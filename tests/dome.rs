@@ -86,9 +86,15 @@ fn assert_invalid(result: Result<[f64; 2], Error>, expected: &str) {
 
 #[test]
 fn excluded_endpoints_and_negative_distance() {
-    assert_invalid(spherical_dome_weight(2.0, 5.0, core::f64::consts::PI), "phi");
+    assert_invalid(
+        spherical_dome_weight(2.0, 5.0, core::f64::consts::PI),
+        "phi",
+    );
     assert_invalid(spherical_dome_snow(2.0, 5.0, 1.6), "phi");
-    assert_invalid(conical_roof_weight(2.0, core::f64::consts::FRAC_PI_2, 1.0), "alpha");
+    assert_invalid(
+        conical_roof_weight(2.0, core::f64::consts::FRAC_PI_2, 1.0),
+        "alpha",
+    );
     assert_invalid(conical_roof_weight(2.0, 0.5, -1.0), "s");
 }
 
