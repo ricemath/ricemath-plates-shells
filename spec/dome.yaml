@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: dome
 module: dome
-status: planned
+status: implemented
 row: DOME-LOADS
 items: [spherical_dome_weight, spherical_dome_snow, conical_roof_weight]
 signatures: |
