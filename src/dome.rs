@@ -1,11 +1,8 @@
 //! Membrane stress resultants of domes under their own weight and under snow: the spherical
 //! dome and the conical roof.
 //!
-//! Status: planned. Row `DOME-LOADS` writes this module and its test file `tests/dome.rs`,
-//! and sets `status: implemented` in `spec/dome.yaml`. Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formulas, the input
-//! rules, the citations and the routes):
+//! Row `DOME-LOADS`; see `spec/dome.yaml` for the formulas, input rules, citations and
+//! validation routes. Public signatures:
 //!
 //! ```text
 //! pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error>
@@ -40,3 +37,97 @@
 //! Write the code without slice indexing (the lint `indexing_slicing` is an error in `src/`).
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_range}` for the input checks.
+
+use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::float::Float;
+
+/// Membrane forces `[n_meridian, n_hoop]` under weight `g` per unit shell area.
+///
+/// For sphere radius `radius` and angle `phi` from the crown, the forces are
+/// `[-g R / (1 + cos(phi)), g R (1 / (1 + cos(phi)) - cos(phi))]`.
+/// Tension is positive. The denominator uses `2 cos²(phi / 2)` to retain accuracy
+/// near `pi`. Negative finite loads are permitted.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for nonfinite `g`, nonfinite or nonpositive `radius`,
+/// or nonfinite `phi` outside `[0, pi)`, checked in argument order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::dome::spherical_dome_weight;
+/// let [meridian, hoop] = spherical_dome_weight(2.0_f64, 5.0, 0.0).unwrap();
+/// assert_eq!((meridian, hoop), (-5.0, -5.0));
+/// ```
+pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
+    check_finite("g", g)?;
+    check_positive("radius", radius)?;
+    check_range("phi", phi, T::ZERO, T::PI)?;
+    if phi >= T::PI {
+        return Err(invalid("phi", "must be less than pi"));
+    }
+    let hc = (phi * T::HALF).cos();
+    let c = T::TWO * (hc * hc);
+    Ok([-(g * radius) / c, g * radius * (T::ONE / c - phi.cos())])
+}
+
+/// Membrane forces `[n_meridian, n_hoop]` under snow load `s` per horizontal area.
+///
+/// For sphere radius `radius` and angle `phi` from the crown, the forces are
+/// `[-s R / 2, -(s R / 2) cos(2 phi)]`, with tension positive.
+/// Negative finite loads are permitted.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for nonfinite `s`, nonfinite or nonpositive `radius`,
+/// or nonfinite `phi` outside `[0, pi / 2]`, checked in argument order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::dome::spherical_dome_snow;
+/// let [meridian, hoop] = spherical_dome_snow(2.0_f64, 5.0, 0.0).unwrap();
+/// assert_eq!((meridian, hoop), (-5.0, -5.0));
+/// ```
+pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
+    check_finite("s", s)?;
+    check_positive("radius", radius)?;
+    check_range("phi", phi, T::ZERO, T::PI * T::HALF)?;
+    Ok([
+        -(s * radius) / T::TWO,
+        -(s * radius / T::TWO * (T::TWO * phi).cos()),
+    ])
+}
+
+/// Membrane forces `[n_meridian, n_hoop]` of a conical roof under its weight.
+///
+/// `g` is the weight per unit shell area, `alpha` the half angle at the apex,
+/// and `s` the distance from the apex along the generator. The forces are
+/// `[-g s / (2 cos(alpha)), -g s sin²(alpha) / cos(alpha)]`, with tension positive.
+/// Negative finite loads are permitted.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for nonfinite `g`, nonfinite `alpha` outside
+/// `[0, pi / 2)`, or nonfinite or negative `s`, checked in argument order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::dome::conical_roof_weight;
+/// let [meridian, hoop] = conical_roof_weight(2.0_f64, 0.0, 3.0).unwrap();
+/// assert_eq!((meridian, hoop), (-3.0, 0.0));
+/// ```
+pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
+    check_finite("g", g)?;
+    let half_pi = T::PI * T::HALF;
+    check_range("alpha", alpha, T::ZERO, half_pi)?;
+    if alpha >= half_pi {
+        return Err(invalid("alpha", "must be less than pi / 2"));
+    }
+    check_range("s", s, T::ZERO, T::MAX)?;
+    let c = alpha.cos();
+    let sa = alpha.sin();
+    Ok([-(g * s / c / T::TWO), -(g * s * (sa * sa) / c)])
+}
