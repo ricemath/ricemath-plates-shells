@@ -88,7 +88,20 @@ fn prepare<T: Float>(
     let om = (a - r) / a * ((a + r) / a);
     let omb = (a - b) / a * ((a + b) / a);
     let den = (T::ONE + nu) * be2 + (T::ONE - nu);
-    Ok(Geom { nu, a, b, r, rho, rho2, be2, lg, lb, om, omb, den })
+    Ok(Geom {
+        nu,
+        a,
+        b,
+        r,
+        rho,
+        rho2,
+        be2,
+        lg,
+        lb,
+        om,
+        omb,
+        den,
+    })
 }
 
 /// `[w, slope, mr, mt, qr]` of the uniform pressure, in the module-doc order.
@@ -97,7 +110,20 @@ fn uniform_values<T: Float>(edge: Edge, q: T, d: T, g: &Geom<T>) -> [T; 5] {
     let three = T::from_f64(3.0);
     let four = T::from_f64(4.0);
     let sixteen = T::from_f64(16.0);
-    let Geom { nu, a, b, r, rho, rho2, be2, lg, lb, om, omb, den } = *g;
+    let Geom {
+        nu,
+        a,
+        b,
+        r,
+        rho,
+        rho2,
+        be2,
+        lg,
+        lb,
+        om,
+        omb,
+        den,
+    } = *g;
     let (c1, c2) = match edge {
         Edge::Clamped => {
             let rhs1 = be2 * (four * (one + nu) * lb + (one - nu));
@@ -105,8 +131,8 @@ fn uniform_values<T: Float>(edge: Edge, q: T, d: T, g: &Geom<T>) -> [T; 5] {
             (-one - c2, c2)
         }
         Edge::SimplySupported => {
-            let c2 = -(be2 * ((three + nu) * omb + four * (one + nu) * be2 * lb))
-                / ((one - nu) * omb);
+            let c2 =
+                -(be2 * ((three + nu) * omb + four * (one + nu) * be2 * lb)) / ((one - nu) * omb);
             let c1 = (four * be2 - (three + nu) + (one - nu) * c2) / (one + nu);
             (c1, c2)
         }
@@ -120,7 +146,8 @@ fn uniform_values<T: Float>(edge: Edge, q: T, d: T, g: &Geom<T>) -> [T; 5] {
         * ((three + nu) * rho2 - four * be2 * ((one + nu) * lg + one) + (one + nu) * c1
             - (one - nu) * c2 / rho2));
     let mt = -(m
-        * ((one + three * nu) * rho2 - four * be2 * ((one + nu) * lg + nu) + (one + nu) * c1
+        * ((one + three * nu) * rho2 - four * be2 * ((one + nu) * lg + nu)
+            + (one + nu) * c1
             + (one - nu) * c2 / rho2));
     let qr = -(q * a / two) * ((r - b) / a * ((r + b) / a) / rho);
     [w, slope, mr, mt, qr]
