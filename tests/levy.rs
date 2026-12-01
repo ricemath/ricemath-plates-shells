@@ -8,16 +8,24 @@ use ricemath_plates_shells::{Error, Float, Plate};
 
 fn supported<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(levy_simply_supported(
-        &c.plate::<T>()?, [c.arg(3), c.arg(4)], c.arg(5),
-        [c.arg(6), c.arg(7)], c.count(8),
-    )?.to_vec())
+        &c.plate::<T>()?,
+        [c.arg(3), c.arg(4)],
+        c.arg(5),
+        [c.arg(6), c.arg(7)],
+        c.count(8),
+    )?
+    .to_vec())
 }
 
 fn clamped<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(levy_clamped(
-        &c.plate::<T>()?, [c.arg(3), c.arg(4)], c.arg(5),
-        [c.arg(6), c.arg(7)], c.count(8),
-    )?.to_vec())
+        &c.plate::<T>()?,
+        [c.arg(3), c.arg(4)],
+        c.arg(5),
+        [c.arg(6), c.arg(7)],
+        c.count(8),
+    )?
+    .to_vec())
 }
 
 #[test]

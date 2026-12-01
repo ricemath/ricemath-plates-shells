@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: levy
 module: levy
-status: planned
+status: implemented
 row: LEVY-SERIES
 items: [levy_simply_supported, levy_clamped]
 signatures: |
