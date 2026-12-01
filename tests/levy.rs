@@ -60,8 +60,8 @@ fn reflection_preserves_deflection_and_bending_and_reverses_twist() {
     let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     for solve in SOLVERS {
         let [w, mx, my, mxy] = solve(&p, [2.0, 3.0], 1.0, [0.6, 0.4], 41).unwrap();
-        let [wr, mxr, myr, mxyr] = solve(&p, [2.0, 3.0], 1.0, [0.6, -0.4], 41).unwrap();
-        assert_eq!([w, mx, my, mxy], [wr, mxr, myr, -mxyr]);
+        let [wr, mxr, myr, reflected_twist] = solve(&p, [2.0, 3.0], 1.0, [0.6, -0.4], 41).unwrap();
+        assert_eq!([w, mx, my, mxy], [wr, mxr, myr, -reflected_twist]);
     }
 }
 
