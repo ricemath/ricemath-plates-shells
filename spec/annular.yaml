@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: annular
 module: annular
-status: planned
+status: implemented
 row: ANNULAR-PLATES
 items: [annular_uniform, annular_inner_load]
 signatures: |
