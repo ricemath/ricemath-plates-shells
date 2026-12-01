@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: cylinder_edge
 module: cylinder_edge
-status: planned
+status: implemented
 row: CYLINDER-EDGE-BENDING
 items: [cylinder_edge]
 signatures: |
