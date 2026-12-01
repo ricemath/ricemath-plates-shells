@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: navier
 module: navier
-status: planned
+status: implemented
 row: NAVIER-SERIES
 items: [navier_uniform, navier_patch, navier_point]
 signatures: |
