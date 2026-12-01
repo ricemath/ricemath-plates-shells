@@ -2,3 +2,4 @@ Implement the three dome membrane load functions from the repository module spec
 Write replay and mechanics property tests first, and confirm the stub fails to compile.
 Preserve fixture data and shared modules; change only the dome module, test, spec, and this required progress record.
 Run focused tests with both feature modes, then the declared repository gate.
+Read the dome method and seed helpers; the CodeGraph index has no symbols, so used direct source reads. Added fixture replays and independent equilibrium, boundary, and validation-order tests.
