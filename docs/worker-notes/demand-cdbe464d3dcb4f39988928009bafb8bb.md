@@ -14,4 +14,6 @@ Read the stub formulas, the numpy mirror operation order, and the circular.rs te
 - 2026-12-01T08:28:23Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
 - 2026-12-01T08:29:23Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
 - 2026-12-01T08:30:23Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
+Clippy was clean. `tools/gate.sh` exited 0 and its last line is GATE GREEN (fixtures, specs, fmt, clippy, both feature sets, doctests, thumbv7em build). Replay counts matched: point 154/4, patch 544/4, f64 and f32. No fixture row failed. Done.
 - 2026-12-01T08:32:54Z launcher: no commit for 60 s; 661 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md, spec/circular_load.yaml, src/circular_load.rs, tests/circular_load.rs.
+Stopping: circular_point and circular_patch are implemented, spec status is implemented, and tools/gate.sh ended GATE GREEN.
