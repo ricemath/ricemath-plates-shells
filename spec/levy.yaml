@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: levy
+module: levy
+status: planned
+row: LEVY-SERIES
+items: [levy_simply_supported, levy_clamped]
+signatures: |
+  pub fn levy_simply_supported<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+  pub fn levy_clamped<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+summary: "a rectangular plate, edges x = 0, a simply supported, edges y = +-b/2 simply supported or clamped, uniform load: the Levy series (partial sum)"
+fixture: cases.tsv levy_simply_supported
+formula: "w = sum over odd m of (4 q / (m pi D lam^4)) (1 + A cosh(lam y) + B lam y sinh(lam y)) sin(lam x), lam = m pi / a, t = lam b / 2; simply supported: B = 1 / (2 cosh t), A = -(2 + t tanh t) / (2 cosh t); clamped: B = sinh t / (t + sinh t cosh t), A = -(sinh t + t cosh t) / (t + sinh t cosh t)"
+range_note: "a, b > 0; q finite; x in [0, a], y in [-b/2, b/2]; terms >= 1"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the same partial sum with cosh and sinh (route S: A and B from mpmath.lu_solve of the edge conditions, derivatives by mpmath.diff, terms <= 41; agreement 1e-30 of scale); bound k * eps * scale, scale = the sum of the absolute parts of each term"
+    test: tests/levy.rs
+  - route: X
+    what: "none in the fixtures (the report row compares levy_simply_supported with navier_uniform, many terms)"
+    test: tests/levy.rs
+  - route: P
+    what: "the input errors; w = 0 at y = +-b/2; symmetry in y; a long plate (b = 20 a) at its centre gives the strip deflection 5 q a^4 / (384 D)"
+    test: tests/levy.rs
+types: [f32, f64]

@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: membrane
+module: membrane
+status: planned
+row: MEMBRANE-PRESSURE
+items: [sphere_pressure, cylinder_pressure, cone_pressure, ellipsoid_pressure, torus_pressure]
+signatures: |
+  pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
+  pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
+  pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error>
+  pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error>
+  pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error>
+summary: "membrane forces (meridian, hoop) of shells of revolution under internal pressure"
+fixture: cases.tsv sphere_pressure
+formula: "N_phi / r1 + N_theta / r2 = p and the cap equilibrium N_phi = p r2 / 2 (closed crown); sphere p R / 2; cylinder p R / 2, p R; cone p r0 / (2 cos alpha), p r0 / cos alpha; ellipsoid r2 = a^2 / sqrt(a^2 sin^2 phi + b^2 cos^2 phi); torus p a (r + r0) / (2 r), p a / 2"
+range_note: "p finite; radius, a, b, r0 > 0; cone alpha in [0, pi/2); ellipsoid phi in [0, pi]; torus r0 > a"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S, cone, ellipsoid, torus: the axial pressure resultant of the cap by mpmath.quad and the Laplace equation with r1 from mpmath.diff of the meridian; sphere and cylinder: definitions; agreement 1e-30 of scale); bound k * eps * scale"
+    test: tests/membrane.rs
+  - route: X
+    what: "none: no independent package computes shell membrane forces on this machine"
+    test: tests/membrane.rs
+  - route: P
+    what: "the input errors; the ellipsoid with a = b equals the sphere; the cone with alpha = 0 equals the cylinder; the Laplace equation holds for each result"
+    test: tests/membrane.rs
+types: [f32, f64]

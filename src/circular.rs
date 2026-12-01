@@ -1,0 +1,115 @@
+//! Solid circular plate under a uniform load (seed).
+//!
+//! Design points D4 and D5 (`PLAN.md`). A solid circular plate of radius `a` with a simply
+//! supported or clamped edge carries the uniform pressure `q` (positive in the direction of
+//! positive `w`). The result at the radius `r` (`0 <= r <= a`) is
+//! `[w, slope, mr, mt, qr]`: the deflection, the slope `dw/dr`, the radial and the
+//! tangential bending moments per unit length (`Mr = -D (w'' + nu w' / r)`,
+//! `Mt = -D (w' / r + nu w'')`) and the radial shear force per unit length.
+//!
+//! The method writes `a^2 - r^2` as `s = (a - r)(a + r)` (exact near the edge) and keeps each
+//! closed form as a sum of terms with `s`:
+//!
+//! ```text
+//! clamped:  w = q/D s^2 / 64                 slope = -(q/D) r s / 16
+//!           mr = q ((3 + nu) s - 2 a^2) / 16  mt = q ((1 + 3 nu) s - 2 nu a^2) / 16
+//! simply supported:
+//!           w = q/D s (4 a^2 / (1 + nu) + s) / 64
+//!           slope = -(q/D) r (2 a^2 / (1 + nu) + s) / 16
+//!           mr = q (3 + nu) s / 16            mt = q (2 (1 - nu) a^2 + (1 + 3 nu) s) / 16
+//! both:     qr = -q r / 2
+//! ```
+
+use crate::error::{Error, check_finite, check_positive, check_range};
+use crate::float::Float;
+use crate::plate::{Edge, Plate};
+
+/// The deflection, slope, bending moments and shear force of a solid circular plate of radius
+/// `a` under the uniform load `q`, at the radius `r`: `[w, slope, mr, mt, qr]`.
+///
+/// The edge at `r = a` is simply supported or clamped (`edge`). The method and the operation
+/// order are in the module doc; the results have a few units of rounding relative to the sum
+/// of the absolute values of the terms of each closed form (`spec/circular.yaml`).
+///
+/// # Errors
+///
+/// `InvalidInput` `"a"` when `a` is not finite and > 0; `"q"` when `q` is not finite; `"r"`
+/// when `r` is not finite or not in `[0, a]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+/// let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap(); // D = 1
+/// let [w, slope, _mr, _mt, qr] = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 0.0).unwrap();
+/// assert_eq!((w, slope, qr), (16.0, 0.0, 0.0)); // q a^4 / (64 D) at the centre
+/// ```
+pub fn circular_uniform<T: Float>(
+    plate: &Plate<T>,
+    edge: Edge,
+    a: T,
+    q: T,
+    r: T,
+) -> Result<[T; 5], Error> {
+    check_positive("a", a)?;
+    check_finite("q", q)?;
+    check_range("r", r, T::ZERO, a)?;
+    let nu = plate.nu;
+    let (one, two, three) = (T::ONE, T::TWO, T::from_f64(3.0));
+    let (sixteen, sixty_four) = (T::from_f64(16.0), T::from_f64(64.0));
+    let s = (a - r) * (a + r);
+    let qd = q / plate.d;
+    let [w, slope, mr, mt] = match edge {
+        Edge::Clamped => [
+            qd * s / sixty_four * s,
+            -(qd * r / sixteen * s),
+            q * ((three + nu) * s - two * a * a) / sixteen,
+            q * ((one + three * nu) * s - two * nu * a * a) / sixteen,
+        ],
+        Edge::SimplySupported => [
+            qd * s / sixty_four * (T::from_f64(4.0) * a * a / (one + nu) + s),
+            -(qd * r / sixteen * (two * a * a / (one + nu) + s)),
+            q * ((three + nu) * s) / sixteen,
+            q * (two * (one - nu) * a * a + (one + three * nu) * s) / sixteen,
+        ],
+    };
+    Ok([w, slope, mr, mt, -(q * r / two)])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::circular_uniform;
+    use crate::error::Error;
+    use crate::plate::{Edge, Plate};
+
+    #[test]
+    fn centre_and_edge_values() {
+        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+        let c = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 0.0).unwrap();
+        assert_eq!(c[0].to_bits(), 16.0_f64.to_bits());
+        let e = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 2.0).unwrap();
+        assert_eq!((e[0].to_bits(), e[1].abs().to_bits()), (0, 0));
+        let s = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 2.0).unwrap();
+        assert_eq!((s[0].to_bits(), s[2].to_bits()), (0, 0));
+        // Simply supported centre deflection: (5 + nu) / (1 + nu) times the clamped one.
+        let s0 = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 0.0).unwrap();
+        assert_eq!(s0[0].to_bits(), 80.0_f64.to_bits());
+    }
+
+    #[test]
+    fn input_errors() {
+        let p = Plate::new(1.0_f32, 1.0, 0.3).unwrap();
+        assert!(matches!(
+            circular_uniform(&p, Edge::Clamped, 0.0, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            circular_uniform(&p, Edge::Clamped, 1.0, f32::NAN, 0.0),
+            Err(Error::InvalidInput { name: "q", .. })
+        ));
+        assert!(matches!(
+            circular_uniform(&p, Edge::SimplySupported, 1.0, 1.0, 1.5),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+    }
+}

@@ -1,0 +1,102 @@
+//! The plate (or shell wall) material and thickness, and the edge condition of a plate.
+//!
+//! Design point D2 (`PLAN.md`). Kirchhoff thin-plate theory: a linear elastic, isotropic,
+//! homogeneous plate of constant thickness `h` with small deflections. The flexural rigidity
+//! is `D = E h^3 / (12 (1 - nu^2))`.
+
+use crate::error::{Error, check_positive, invalid};
+use crate::float::Float;
+
+/// A thin isotropic plate: Young's modulus, thickness, Poisson's ratio and the flexural
+/// rigidity that follows from them.
+///
+/// Make it with [`Plate::new`]; it checks the inputs, so every `Plate` has `e`, `h` and `d`
+/// finite and greater than 0 and `nu` in `(-1, 0.5]`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Plate<T> {
+    /// Young's modulus `E`, finite and > 0.
+    pub e: T,
+    /// The thickness `h`, finite and > 0.
+    pub h: T,
+    /// Poisson's ratio `nu`, in `(-1, 0.5]`.
+    pub nu: T,
+    /// The flexural rigidity `D = E h^3 / (12 (1 - nu^2))`, finite and > 0.
+    pub d: T,
+}
+
+impl<T: Float> Plate<T> {
+    /// The plate of Young's modulus `e`, thickness `h` and Poisson's ratio `nu`.
+    ///
+    /// `d = ((e h) h) h / (12 ((1 - nu) (1 + nu)))` in this operation order.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidInput` `"e"` or `"h"` when the value is not finite and > 0; `"nu"` when `nu` is
+    /// not finite or not in `(-1, 0.5]`; `"h"` when `d` is not finite and > 0 in the type.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_plates_shells::Plate;
+    /// let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+    /// assert_eq!(p.d, 1.0);
+    /// ```
+    pub fn new(e: T, h: T, nu: T) -> Result<Self, Error> {
+        check_positive("e", e)?;
+        check_positive("h", h)?;
+        if !(nu.is_finite() && nu > -T::ONE && nu <= T::HALF) {
+            return Err(invalid("nu", "must be finite and in (-1, 0.5]"));
+        }
+        let twelve = T::from_f64(12.0);
+        let d = e * h * h * h / (twelve * ((T::ONE - nu) * (T::ONE + nu)));
+        if !(d.is_finite() && d > T::ZERO) {
+            return Err(invalid(
+                "h",
+                "the rigidity is not finite and > 0 in the type",
+            ));
+        }
+        Ok(Self { e, h, nu, d })
+    }
+}
+
+/// The support of a plate edge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Edge {
+    /// Simply supported: no deflection and no bending moment at the edge.
+    SimplySupported,
+    /// Clamped (built in): no deflection and no slope at the edge.
+    Clamped,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Plate;
+    use crate::error::Error;
+
+    #[test]
+    fn rigidity_and_checks() {
+        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+        assert_eq!(p.d.to_bits(), 1.0_f64.to_bits());
+        let q = Plate::new(16.0_f32, 1.0, 0.5).unwrap();
+        assert!((q.d - 16.0 / 9.0).abs() < 1e-6);
+        assert!(matches!(
+            Plate::new(0.0_f64, 1.0, 0.3),
+            Err(Error::InvalidInput { name: "e", .. })
+        ));
+        assert!(matches!(
+            Plate::new(1.0_f64, f64::NAN, 0.3),
+            Err(Error::InvalidInput { name: "h", .. })
+        ));
+        assert!(matches!(
+            Plate::new(1.0_f32, 1.0, -1.0),
+            Err(Error::InvalidInput { name: "nu", .. })
+        ));
+        assert!(Plate::new(1.0_f64, 1.0, 0.500_001).is_err());
+        assert!(matches!(
+            Plate::new(1e30_f32, 1e4, 0.3),
+            Err(Error::InvalidInput { name: "h", .. })
+        ));
+    }
+}
