@@ -4,3 +4,4 @@ Read AGENTS.md, PLAN.md, src/circular_load.rs, spec/circular_load.yaml, and the 
 
 No other files. Fixtures and tools stay untouched. Formulas follow the module doc and the spec; route P checks the uniform-load limit, statics, edge conditions, and InvalidInput.
 - 2026-12-01T08:23:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
+- 2026-12-01T08:24:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
