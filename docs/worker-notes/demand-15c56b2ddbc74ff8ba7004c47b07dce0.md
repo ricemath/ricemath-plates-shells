@@ -5,3 +5,4 @@ Write `cylinder_edge` from the operation order in `src/cylinder_edge.rs` (decayi
 No other files: the signature, check order (radius, m0, q0, x) and the float operation order are fixed by the stub so the fixture bounds stay valid. Tests first, so they fail while the function is missing.
 
 - Next: add `tests/cylinder_edge.rs` and confirm it does not compile, then fill in the function.
+- 2026-12-01T08:31:26Z launcher: no commit for 60 s; 540 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md, tests/cylinder_edge.rs.
