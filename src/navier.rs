@@ -1,9 +1,7 @@
 //! Simply supported rectangular plate: the Navier double sine series for a uniform load, a
 //! uniform load on a rectangular patch, and a point load.
 //!
-//! Status: planned. Row `NAVIER-SERIES` writes this module and its test file
-//! `tests/navier.rs`, and sets `status: implemented` in `spec/navier.yaml`. Nothing else is in
-//! this file yet.
+//! Row `NAVIER-SERIES`; replay and property tests are in `tests/navier.rs`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formulas, the input
 //! rules, the citations and the routes):
@@ -53,3 +51,169 @@
 //! Write the code without slice indexing (the lint `indexing_slicing` is an error in `src/`):
 //! destructure the arrays (`let [a, b] = size;`). Use the crate-internal helpers
 //! `crate::error::{invalid, check_finite, check_positive, check_range}`.
+
+use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::float::Float;
+use crate::plate::Plate;
+
+/// Returns `[w, mx, my, mxy]` for uniform pressure `q` using the module's partial sum.
+/// The sine coefficient is `16 q / (pi² m n)` for odd indices, zero otherwise.
+///
+/// # Errors
+/// Checks in order: finite positive `size`, finite `q`, `at` inside the plate,
+/// and positive `terms`. Failures name `"size"`, `"q"`, `"at"`, or `"terms"`.
+///
+/// # Example
+/// ```
+/// use ricemath_plates_shells::{Plate, navier::navier_uniform};
+/// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
+/// let [w, ..] = navier_uniform(&p, [1.0, 1.0], 1.0, [0.5, 0.5], 25).unwrap();
+/// assert!(w > 0.0);
+/// ```
+pub fn navier_uniform<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    q: T,
+    at: [T; 2],
+    terms: u32,
+) -> Result<[T; 4], Error> {
+    check_size(size)?;
+    check_finite("q", q)?;
+    let c0 = T::from_f64(16.0) * q / (T::PI * T::PI);
+    sum(plate, size, at, terms, 2, |mf, nf| c0 / (mf * nf))
+}
+
+/// Returns `[w, mx, my, mxy]` for pressure `q` on `patch = [xi, eta, u, v]`.
+/// Its coefficient is the uniform coefficient times
+/// `sin(m pi xi/a) sin(n pi eta/b) sin(m pi u/(2a)) sin(n pi v/(2b))`.
+/// Odd indices only are summed, in the order specified in the module doc.
+///
+/// # Errors
+/// Checks in order: finite positive `size`, finite `q`, finite positive patch
+/// sides with the whole patch inside the plate, finite `at` inside the plate,
+/// positive `terms`. Error names are `"size"`, `"q"`, `"patch"`, `"at"`, `"terms"`.
+///
+/// # Example
+/// ```
+/// use ricemath_plates_shells::{Plate, navier::navier_patch};
+/// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
+/// let v = navier_patch(&p, [2.0, 3.0], 1.0, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11).unwrap();
+/// assert!(v[0] > 0.0);
+/// ```
+pub fn navier_patch<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    q: T,
+    patch: [T; 4],
+    at: [T; 2],
+    terms: u32,
+) -> Result<[T; 4], Error> {
+    check_size(size)?;
+    check_finite("q", q)?;
+    let [a, b] = size;
+    let [xi, eta, u, v] = patch;
+    check_positive("patch", u)?;
+    check_positive("patch", v)?;
+    for (centre, width, side) in [(xi, u, a), (eta, v, b)] {
+        check_range("patch", centre - width / T::TWO, T::ZERO, side)?;
+        check_range("patch", centre + width / T::TWO, T::ZERO, side)?;
+    }
+    let c0 = T::from_f64(16.0) * q / (T::PI * T::PI);
+    sum(plate, size, at, terms, 2, |mf, nf| {
+        c0 / (mf * nf)
+            * sn(mf, xi, a)
+            * sn(nf, eta, b)
+            * sn(mf, u, T::TWO * a)
+            * sn(nf, v, T::TWO * b)
+    })
+}
+
+/// Returns `[w, mx, my, mxy]` for a force `p` at `load = [xi, eta]`.
+/// The coefficient is `4 p / a / b * sin(m pi xi/a) * sin(n pi eta/b)`;
+/// all indices from 1 through `terms` are included (a partial sum).
+///
+/// # Errors
+/// Checks in order: finite positive `size`, finite `p`, finite `load` inside
+/// the plate, finite `at` inside the plate, positive `terms`. Error names are
+/// `"size"`, `"p"`, `"load"`, `"at"`, and `"terms"`.
+///
+/// # Example
+/// ```
+/// use ricemath_plates_shells::{Plate, navier::navier_point};
+/// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
+/// let v = navier_point(&p, [1.0, 1.0], 1.0, [0.5, 0.5], [0.5, 0.5], 25).unwrap();
+/// assert!(v[0] > 0.0);
+/// ```
+pub fn navier_point<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    p: T,
+    load: [T; 2],
+    at: [T; 2],
+    terms: u32,
+) -> Result<[T; 4], Error> {
+    check_size(size)?;
+    check_finite("p", p)?;
+    check_position("load", size, load)?;
+    let [a, b] = size;
+    let [xi, eta] = load;
+    let c0 = T::from_f64(4.0) * p / a / b;
+    sum(plate, size, at, terms, 1, |mf, nf| {
+        c0 * sn(mf, xi, a) * sn(nf, eta, b)
+    })
+}
+
+fn check_size<T: Float>([a, b]: [T; 2]) -> Result<(), Error> {
+    check_positive("size", a)?;
+    check_positive("size", b)
+}
+
+fn check_position<T: Float>(
+    name: &'static str,
+    [a, b]: [T; 2],
+    [x, y]: [T; 2],
+) -> Result<(), Error> {
+    check_range(name, x, T::ZERO, a)?;
+    check_range(name, y, T::ZERO, b)
+}
+
+fn sn<T: Float>(k: T, x: T, a: T) -> T {
+    (T::PI * (k * x / a)).sin()
+}
+
+fn sum<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    at: [T; 2],
+    terms: u32,
+    step: usize,
+    coefficient: impl Fn(T, T) -> T,
+) -> Result<[T; 4], Error> {
+    check_position("at", size, at)?;
+    if terms == 0 {
+        return Err(invalid("terms", "must be greater than 0"));
+    }
+    let [a, b] = size;
+    let [x, y] = at;
+    let pi2 = T::PI * T::PI;
+    let nu = plate.nu;
+    let (mut w, mut mx, mut my, mut mxy) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    for m in (1..=terms).step_by(step) {
+        let mf = T::from_u32(m);
+        for n in (1..=terms).step_by(step) {
+            let nf = T::from_u32(n);
+            let cmn = coefficient(mf, nf);
+            let am = mf / a;
+            let bn = nf / b;
+            let s2 = am * am + bn * bn;
+            let g = cmn / (pi2 * (s2 * s2));
+            let sxy = sn(mf, x, a) * sn(nf, y, b);
+            let cxy = (T::PI * (mf * x / a)).cos() * (T::PI * (nf * y / b)).cos();
+            w = w + g / pi2 / plate.d * sxy;
+            mx = mx + g * (am * am + nu * (bn * bn)) * sxy;
+            my = my + g * (bn * bn + nu * (am * am)) * sxy;
+            mxy = mxy + (-(g * (T::ONE - nu) * (am * bn) * cxy));
+        }
+    }
+    Ok([w, mx, my, mxy])
+}

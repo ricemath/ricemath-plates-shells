@@ -7,19 +7,38 @@ use ricemath_plates_shells::navier::{navier_patch, navier_point, navier_uniform}
 use ricemath_plates_shells::{Error, Float, Plate};
 
 fn uniform<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(navier_uniform(&c.plate::<T>()?, [c.arg(3), c.arg(4)], c.arg(5),
-        [c.arg(6), c.arg(7)], c.count(8))?.to_vec())
+    Ok(navier_uniform(
+        &c.plate::<T>()?,
+        [c.arg(3), c.arg(4)],
+        c.arg(5),
+        [c.arg(6), c.arg(7)],
+        c.count(8),
+    )?
+    .to_vec())
 }
 
 fn patch<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(navier_patch(&c.plate::<T>()?, [c.arg(3), c.arg(4)], c.arg(5),
+    Ok(navier_patch(
+        &c.plate::<T>()?,
+        [c.arg(3), c.arg(4)],
+        c.arg(5),
         [c.arg(6), c.arg(7), c.arg(8), c.arg(9)],
-        [c.arg(10), c.arg(11)], c.count(12))?.to_vec())
+        [c.arg(10), c.arg(11)],
+        c.count(12),
+    )?
+    .to_vec())
 }
 
 fn point<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(navier_point(&c.plate::<T>()?, [c.arg(3), c.arg(4)], c.arg(5),
-        [c.arg(6), c.arg(7)], [c.arg(8), c.arg(9)], c.count(10))?.to_vec())
+    Ok(navier_point(
+        &c.plate::<T>()?,
+        [c.arg(3), c.arg(4)],
+        c.arg(5),
+        [c.arg(6), c.arg(7)],
+        [c.arg(8), c.arg(9)],
+        c.count(10),
+    )?
+    .to_vec())
 }
 
 #[test]
@@ -82,14 +101,23 @@ fn input_errors_and_validation_order() {
         (navier_uniform(&p, size, 1.0, at, 0), "terms"),
         (navier_patch(&p, size, 1.0, valid_patch, at, 0), "terms"),
         (navier_point(&p, size, 1.0, at, at, 0), "terms"),
-        (navier_patch(&p, size, 1.0, [0.0, 0.5, 1.0, 1.0], at, 1), "patch"),
+        (
+            navier_patch(&p, size, 1.0, [0.0, 0.5, 1.0, 1.0], at, 1),
+            "patch",
+        ),
         (navier_point(&p, size, 1.0, [1.1, 0.5], at, 1), "load"),
         (navier_uniform(&p, size, 1.0, [0.5, 1.1], 1), "at"),
         (navier_uniform(&p, [0.0, 1.0], f64::NAN, at, 0), "size"),
         (navier_patch(&p, size, f64::NAN, [f64::NAN; 4], at, 0), "q"),
         (navier_point(&p, size, f64::NAN, [f64::NAN; 2], at, 0), "p"),
-        (navier_patch(&p, size, 1.0, [f64::NAN; 4], [f64::NAN; 2], 0), "patch"),
-        (navier_point(&p, size, 1.0, [f64::INFINITY; 2], [f64::NAN; 2], 0), "load"),
+        (
+            navier_patch(&p, size, 1.0, [f64::NAN; 4], [f64::NAN; 2], 0),
+            "patch",
+        ),
+        (
+            navier_point(&p, size, 1.0, [f64::INFINITY; 2], [f64::NAN; 2], 0),
+            "load",
+        ),
         (navier_uniform(&p, size, 1.0, [f64::NAN; 2], 0), "at"),
     ] {
         assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
