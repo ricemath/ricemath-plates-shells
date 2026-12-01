@@ -1,9 +1,7 @@
-# Worker notes: demand-15c56b2ddbc74ff8ba7004c47b07dce0
+# CYLINDER-EDGE-BENDING
 
-- 2026-12-01T08:23:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T08:24:56Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
-- 2026-12-01T08:25:56Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
-- 2026-12-01T08:26:56Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
-- 2026-12-01T08:27:56Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
-- 2026-12-01T08:28:56Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
-- 2026-12-01T08:29:56Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-15c56b2ddbc74ff8ba7004c47b07dce0.md.
+Write `cylinder_edge` from the operation order in `src/cylinder_edge.rs` (decaying edge solution), with replay and route P tests in `tests/cylinder_edge.rs`, then set `spec/cylinder_edge.yaml` to `implemented`.
+
+No other files: the signature, check order (radius, m0, q0, x) and the float operation order are fixed by the stub so the fixture bounds stay valid. Tests first, so they fail while the function is missing.
+
+- Next: add `tests/cylinder_edge.rs` and confirm it does not compile, then fill in the function.
