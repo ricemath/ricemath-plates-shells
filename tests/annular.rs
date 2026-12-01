@@ -57,54 +57,63 @@ fn free_inner_edge_and_outer_support() {
     // Plate::new(12, 1, 0.3) has D = 1 / 0.91. Inner edge free; outer edge supported.
     let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let (a, b, q, p) = (1.0, 0.3, 1.0, 1.0);
-    let moment = 1e-12 * (q.abs() + p.abs());
+    let moment_tol = 1e-12 * (q.abs() + p.abs());
     for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let at_b_uniform = annular_uniform(&plate, edge, a, b, q, b).unwrap();
-        let at_b_inner = annular_inner_load(&plate, edge, a, b, p, b).unwrap();
-        let uniform_mr = at_b_uniform[2];
-        let inner_mr = at_b_inner[2];
-        assert!(uniform_mr.abs() <= moment, "uniform Mr(b) = {uniform_mr}");
-        assert!(inner_mr.abs() <= moment, "inner Mr(b) = {inner_mr}");
-        let uniform_qr = at_b_uniform[4];
+        let hole_pressure = annular_uniform(&plate, edge, a, b, q, b).unwrap();
+        let hole_line = annular_inner_load(&plate, edge, a, b, p, b).unwrap();
+        let pressure_moment = hole_pressure[2];
+        let line_moment = hole_line[2];
         assert!(
-            uniform_qr.abs() <= 1e-14 * q.abs(),
-            "uniform Qr(b) = {uniform_qr}"
+            pressure_moment.abs() <= moment_tol,
+            "uniform Mr(b) = {pressure_moment}"
+        );
+        assert!(
+            line_moment.abs() <= moment_tol,
+            "inner Mr(b) = {line_moment}"
+        );
+        let pressure_shear = hole_pressure[4];
+        assert!(
+            pressure_shear.abs() <= 1e-14 * q.abs(),
+            "uniform Qr(b) = {pressure_shear}"
         );
         // The whole line load P is carried by the shear on the inner edge: Qr = -P / (2 pi b).
-        let shear = -p / (2.0 * core::f64::consts::PI * b);
-        let inner_qr = at_b_inner[4];
+        let statics = -p / (2.0 * core::f64::consts::PI * b);
+        let line_shear = hole_line[4];
         assert!(
-            (inner_qr - shear).abs() <= 1e-13 * shear.abs(),
-            "inner Qr(b) = {inner_qr}, statics {shear}"
+            (line_shear - statics).abs() <= 1e-13 * statics.abs(),
+            "inner Qr(b) = {line_shear}, statics {statics}"
         );
 
-        let at_a_uniform = annular_uniform(&plate, edge, a, b, q, a).unwrap();
-        let at_a_inner = annular_inner_load(&plate, edge, a, b, p, a).unwrap();
-        let uniform_w = at_a_uniform[0];
-        let inner_w = at_a_inner[0];
-        assert!(uniform_w.abs() <= 1e-15, "uniform w(a) = {uniform_w}");
-        assert!(inner_w.abs() <= 1e-15, "inner w(a) = {inner_w}");
+        let rim_pressure = annular_uniform(&plate, edge, a, b, q, a).unwrap();
+        let rim_line = annular_inner_load(&plate, edge, a, b, p, a).unwrap();
+        let pressure_defl = rim_pressure[0];
+        let line_defl = rim_line[0];
+        assert!(
+            pressure_defl.abs() <= 1e-15,
+            "uniform w(a) = {pressure_defl}"
+        );
+        assert!(line_defl.abs() <= 1e-15, "inner w(a) = {line_defl}");
         if edge == Edge::Clamped {
-            let uniform_slope = at_a_uniform[1];
-            let inner_slope = at_a_inner[1];
+            let pressure_phi = rim_pressure[1];
+            let line_phi = rim_line[1];
             assert!(
-                uniform_slope.abs() <= 1e-13 * q.abs(),
-                "uniform slope(a) = {uniform_slope}"
+                pressure_phi.abs() <= 1e-13 * q.abs(),
+                "uniform slope(a) = {pressure_phi}"
             );
             assert!(
-                inner_slope.abs() <= 1e-13 * p.abs(),
-                "inner slope(a) = {inner_slope}"
+                line_phi.abs() <= 1e-13 * p.abs(),
+                "inner slope(a) = {line_phi}"
             );
         } else {
-            let uniform_mr_a = at_a_uniform[2];
-            let inner_mr_a = at_a_inner[2];
+            let pressure_rim_moment = rim_pressure[2];
+            let line_rim_moment = rim_line[2];
             assert!(
-                uniform_mr_a.abs() <= 1e-13 * q.abs(),
-                "uniform Mr(a) = {uniform_mr_a}"
+                pressure_rim_moment.abs() <= 1e-13 * q.abs(),
+                "uniform Mr(a) = {pressure_rim_moment}"
             );
             assert!(
-                inner_mr_a.abs() <= 1e-13 * p.abs(),
-                "inner Mr(a) = {inner_mr_a}"
+                line_rim_moment.abs() <= 1e-13 * p.abs(),
+                "inner Mr(a) = {line_rim_moment}"
             );
         }
     }
