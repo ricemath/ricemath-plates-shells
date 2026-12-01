@@ -3,3 +3,4 @@
 Read AGENTS.md, PLAN.md, src/circular_load.rs, spec/circular_load.yaml, and the circular.rs seed (module + tests + replay helper). Write tests/circular_load.rs first so replays fail, then implement circular_point and circular_patch exactly as the module doc states, set spec status to implemented, and run tools/gate.sh.
 
 No other files. Fixtures and tools stay untouched. Formulas follow the module doc and the spec; route P checks the uniform-load limit, statics, edge conditions, and InvalidInput.
+- 2026-12-01T08:23:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cdbe464d3dcb4f39988928009bafb8bb.md.
