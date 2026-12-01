@@ -3,3 +3,4 @@ Write replay and mechanics property tests first and confirm the missing API fail
 Keep fixture, shared API, and tooling files unchanged; change only the row files and this required note.
 Run focused tests, no-default-feature tests, and the declared gate before finishing.
 Read the stub, spec, seed example, and shared API; CodeGraph has zero indexed files, so used direct reads. Added replay counts and mechanics/error tests before implementation; next implement the exact operation order.
+Confirmed the initial test failed with five unresolved imports. Implemented the exact formulas and ordered checks, added public examples, and changed only the spec status; all five focused tests now pass in 0.20 s. Running the full gate next.
