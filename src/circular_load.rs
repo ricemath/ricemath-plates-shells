@@ -1,24 +1,16 @@
 //! Solid circular plate under a central point load and under a uniform load on a central
 //! disk (patch).
 //!
-//! Status: planned. Row `CIRCULAR-POINT-AND-PATCH` writes this module and its test file
-//! `tests/circular_load.rs`, and sets `status: implemented` in `spec/circular_load.yaml`.
-//! Nothing else is in this file yet.
+//! A solid circular plate of radius `a` with a simply supported or clamped edge carries either
+//! the central point force `p` or the uniform pressure `q` on the disk `r <= c` (positive in
+//! the direction of positive `w`). The result at the radius `r` is `[w, slope, mr, mt, qr]`,
+//! with the same signs as [`crate::circular::circular_uniform`]:
+//! `Mr = -D (w'' + nu w' / r)`, `Mt = -D (w' / r + nu w'')`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formulas, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn circular_point<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, r: T) -> Result<[T; 5], Error>
-//! pub fn circular_patch<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, c: T, r: T) -> Result<[T; 5], Error>
-//! ```
-//!
-//! Both give `[w, slope, mr, mt, qr]` at the radius `r`, as `crate::circular::circular_uniform`
-//! (same signs: `Mr = -D (w'' + nu w' / r)`, `Mt = -D (w' / r + nu w'')`). `p` is the total
-//! force of the point load, `q` the pressure on the disk `r <= c`. Use `D = plate.d`,
-//! `nu = plate.nu`, `T::PI`, and `l(x, y) = x.ln_ratio(y)` (the `Float` method: `ln(x / y)`,
-//! accurate when `x / y` is near 1). Write `1 - rho^2` as `om = (a - r) / a * ((a + r) / a)`.
-//! The operation order (left to right as written):
+//! `p` is the total force of the point load and `q` the pressure on the disk. The method uses
+//! `D = plate.d`, `nu = plate.nu`, `T::PI` and `l(x, y) = x.ln_ratio(y)` (`ln(x / y)`,
+//! accurate when `x / y` is near 1). It writes `1 - rho^2` as
+//! `om = (a - r) / a * ((a + r) / a)`. The operation order (left to right as written):
 //!
 //! ```text
 //! circular_point:  rho = r / a;  lg = l(r, a);  k = p / (16 pi) * (a * a) / D
@@ -52,10 +44,170 @@
 //! finite (`"p"`, `"q"`); `circular_patch`: `c` finite and in `(0, a]` (`"c"`);
 //! `circular_point`: `r` finite and in `(0, a]` (`"r"`: the moments are infinite at the
 //! load); `circular_patch`: `r` finite and in `[0, a]` (`"r"`).
-//!
-//! Fixture rows: `circular_point` and `circular_patch`, methods `ss` and `clamped`, `args` =
-//! `e,h,nu,a,p,r` and `e,h,nu,a,q,c,r` (the first three make the `Plate`), `index` 0 to 4.
-//!
-//! Write the code without slice indexing (the lint `indexing_slicing` is an error in `src/`).
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! check_range}` for the input checks.
+
+use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::float::Float;
+use crate::plate::{Edge, Plate};
+
+/// The deflection, slope, bending moments and shear of a solid circular plate of radius `a`
+/// under the central point force `p`, at the radius `r`: `[w, slope, mr, mt, qr]`.
+///
+/// The edge at `r = a` is simply supported or clamped (`edge`). With `rho = r / a`,
+/// `lg = ln(r / a)`, `om = (a - r) / a * ((a + r) / a)` and `k = p a^2 / (16 pi D)`:
+///
+/// ```text
+/// clamped:           w = k (2 rho^2 lg + om),  slope = (p r /(4 pi D)) lg
+/// simply supported:  w = k (((3 + nu) / (1 + nu)) om + 2 rho^2 lg)
+/// both:              qr = -p / (2 pi r)
+/// ```
+///
+/// The operation order is in the module doc. `r = 0` is not a valid input: the moments grow
+/// without bound at the load.
+///
+/// # Errors
+///
+/// `InvalidInput` `"a"` when `a` is not finite and > 0; `"p"` when `p` is not finite; `"r"`
+/// when `r` is not finite or not in `(0, a]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::circular_load::circular_point;
+/// use ricemath_plates_shells::{Edge, Plate};
+/// let plate = Plate::new(12.0_f64, 1.0, 0.0).unwrap(); // D = 1
+/// let pi = core::f64::consts::PI;
+/// let [w, slope, mr, mt, qr] =
+///     circular_point(&plate, Edge::Clamped, 1.0, 4.0 * pi, 1.0).unwrap();
+/// assert_eq!((w, slope, mr, mt, qr), (0.0, 0.0, -1.0, 0.0, -2.0));
+/// ```
+pub fn circular_point<T: Float>(
+    plate: &Plate<T>,
+    edge: Edge,
+    a: T,
+    p: T,
+    r: T,
+) -> Result<[T; 5], Error> {
+    check_positive("a", a)?;
+    check_finite("p", p)?;
+    // `(0, a]`: `check_positive` rejects a non-finite or non-positive radius, then the edge.
+    check_positive("r", r)?;
+    if r > a {
+        return Err(invalid("r", "must be finite and in its stated range"));
+    }
+    let nu = plate.nu;
+    let (one, two, three) = (T::ONE, T::TWO, T::from_f64(3.0));
+    let four = T::from_f64(4.0);
+    let sixteen = T::from_f64(16.0);
+    let pi = T::PI;
+    let rho = r / a;
+    let lg = r.ln_ratio(a);
+    let om = (a - r) / a * ((a + r) / a);
+    let k = p / (sixteen * pi) * (a * a) / plate.d;
+    let m4 = p / (four * pi);
+    let sk = p / (four * pi) * r / plate.d;
+    let (w, slope, mr, mt) = match edge {
+        Edge::Clamped => (
+            k * (two * rho * rho * lg + om),
+            sk * lg,
+            -(m4 * (one + (one + nu) * lg)),
+            -(m4 * (nu + (one + nu) * lg)),
+        ),
+        Edge::SimplySupported => {
+            let cc = (three + nu) / (one + nu);
+            (
+                k * (cc * om + two * rho * rho * lg),
+                sk * (lg - one / (one + nu)),
+                -(m4 * (one + nu) * lg),
+                m4 * ((one - nu) - (one + nu) * lg),
+            )
+        }
+    };
+    Ok([w, slope, mr, mt, -(p / (two * pi)) / r])
+}
+
+/// The deflection, slope, bending moments and shear of a solid circular plate of radius `a`
+/// under the uniform pressure `q` on the central disk `r <= c`, at the radius `r`:
+/// `[w, slope, mr, mt, qr]`.
+///
+/// The edge at `r = a` is simply supported or clamped (`edge`). Inside the disk the slope is
+/// `(q a^3 / (16 D)) (rho^3 + k1 rho)`; outside it is
+/// `(q a^3 / (16 D)) (g^4 / rho + 4 g^2 rho ln(r / c) + k1 rho)`, with `g = c / a`,
+/// `rho = r / a` and `k1` from the edge (the module doc). `c = a` is the uniform load on the
+/// whole plate. The shear follows statics: `qr = -q r / 2` for `r <= c` and
+/// `qr = -q c^2 / (2 r)` outside the disk.
+///
+/// # Errors
+///
+/// `InvalidInput` `"a"` when `a` is not finite and > 0; `"q"` when `q` is not finite; `"c"`
+/// when `c` is not finite or not in `(0, a]`; `"r"` when `r` is not finite or not in `[0, a]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::circular_load::circular_patch;
+/// use ricemath_plates_shells::{Edge, Plate};
+/// let plate = Plate::new(12.0_f64, 1.0, 0.0).unwrap(); // D = 1
+/// // q a^4 / (64 D) at the centre when the loaded disk is the whole plate.
+/// let [w, slope, mr, mt, qr] =
+///     circular_patch(&plate, Edge::Clamped, 1.0, 64.0, 1.0, 0.0).unwrap();
+/// assert_eq!((w, slope, mr, mt, qr), (1.0, 0.0, 4.0, 4.0, 0.0));
+/// ```
+pub fn circular_patch<T: Float>(
+    plate: &Plate<T>,
+    edge: Edge,
+    a: T,
+    q: T,
+    c: T,
+    r: T,
+) -> Result<[T; 5], Error> {
+    check_positive("a", a)?;
+    check_finite("q", q)?;
+    // `(0, a]`: a zero or negative disk radius is `"c"`, and so is a disk past the edge.
+    check_positive("c", c)?;
+    if c > a {
+        return Err(invalid("c", "must be finite and in its stated range"));
+    }
+    check_range("r", r, T::ZERO, a)?;
+    let nu = plate.nu;
+    let (one, two) = (T::ONE, T::TWO);
+    let (three, four) = (T::from_f64(3.0), T::from_f64(4.0));
+    let sixteen = T::from_f64(16.0);
+    let g = c / a;
+    let rho = r / a;
+    let lg = c.ln_ratio(a);
+    let g2 = g * g;
+    let g4 = g2 * g2;
+    let rho_sq = rho * rho;
+    let k1 = match edge {
+        Edge::Clamped => four * g2 * lg - g4,
+        Edge::SimplySupported => {
+            ((one - nu) * g4 + four * g2 * ((one + nu) * lg - one)) / (one + nu)
+        }
+    };
+    let kk = q / plate.d * a * a * a / sixteen;
+    let m16 = q * a * a / sixteen;
+    let omg = (a - c) / a * ((a + c) / a);
+    if r <= c {
+        let wg = -(a * kk) * (-((g4 + two * g2) * lg) + (k1 / two - g2) * omg);
+        let d2 = (c - r) / a * ((c + r) / a);
+        let w = wg - a * kk * (d2 * ((g2 + rho_sq) / four + k1 / two));
+        let slope = kk * rho * (rho_sq + k1);
+        let mr = -(m16 * ((three + nu) * rho_sq + (one + nu) * k1));
+        let mt = -(m16 * ((one + three * nu) * rho_sq + (one + nu) * k1));
+        let qr = -(q * r) / two;
+        Ok([w, slope, mr, mt, qr])
+    } else {
+        let lr = r.ln_ratio(a);
+        let lrg = r.ln_ratio(c);
+        let om = (a - r) / a * ((a + r) / a);
+        let w = -(a * kk)
+            * (-(g4 * lr) - two * g2 * lg - two * g2 * rho_sq * lrg + (k1 / two - g2) * om);
+        let slope = kk * (g4 / rho + four * g2 * rho * lrg + k1 * rho);
+        let mr = -(m16
+            * (four * g2 * ((one + nu) * lrg + one) + (one + nu) * k1 - (one - nu) * g4 / rho_sq));
+        let mt = -(m16
+            * (four * g2 * ((one + nu) * lrg + nu) + (one + nu) * k1 + (one - nu) * g4 / rho_sq));
+        let qr = -(q * c * (c / r)) / two;
+        Ok([w, slope, mr, mt, qr])
+    }
+}
