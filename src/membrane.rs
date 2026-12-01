@@ -1,11 +1,10 @@
 //! Membrane stress resultants of thin shells of revolution under an internal pressure:
 //! sphere, cylinder, cone, ellipsoid of revolution and torus.
 //!
-//! Status: planned. Row `MEMBRANE-PRESSURE` writes this module and its test file
-//! `tests/membrane.rs`, and sets `status: implemented` in `spec/membrane.yaml`. Nothing else is
-//! in this file yet.
+//! Implemented for `f32` and `f64`; fixture replays and equilibrium properties are in
+//! `tests/membrane.rs`, with the public contract in `spec/membrane.yaml`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formulas, the input
+//! Public signatures (the spec file holds the formulas, the input
 //! rules, the citations and the routes):
 //!
 //! ```text
@@ -46,3 +45,127 @@
 //! Write the code without slice indexing (the lint `indexing_slicing` is an error in `src/`).
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_range}` for the input checks.
+
+use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::float::Float;
+
+/// Sphere forces `[p * radius / 2, p * radius / 2]`, meridian then hoop.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::membrane::sphere_pressure;
+/// assert_eq!(sphere_pressure(4.0_f64, 2.0).unwrap(), [4.0, 4.0]);
+/// ```
+pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
+    check_finite("p", p)?;
+    check_positive("radius", radius)?;
+    let n = p * radius / T::TWO;
+    Ok([n, n])
+}
+
+/// Closed cylinder forces `[p * radius / 2, p * radius]`, axial then hoop.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::membrane::cylinder_pressure;
+/// assert_eq!(cylinder_pressure(4.0_f64, 2.0).unwrap(), [4.0, 8.0]);
+/// ```
+pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
+    check_finite("p", p)?;
+    check_positive("radius", radius)?;
+    Ok([p * radius / T::TWO, p * radius])
+}
+
+/// Cone forces `[p * r0 / cos(alpha) / 2, p * r0 / cos(alpha)]`.
+///
+/// `alpha` is the apex half angle in radians; `r0` is the parallel circle radius.
+///
+/// # Errors
+///
+/// Checks in order: `p` finite, `alpha` finite and in `[0, pi / 2)`, then `r0` finite
+/// and positive. Returns `InvalidInput` naming the first invalid argument.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::membrane::cone_pressure;
+/// assert_eq!(cone_pressure(4.0_f64, 0.0, 2.0).unwrap(), [4.0, 8.0]);
+/// ```
+pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
+    check_finite("p", p)?;
+    check_finite("alpha", alpha)?;
+    if alpha < T::ZERO || alpha >= T::PI * T::HALF {
+        return Err(invalid("alpha", "must be in [0, pi / 2)"));
+    }
+    check_positive("r0", r0)?;
+    let c = alpha.cos();
+    Ok([p * r0 / c / T::TWO, p * r0 / c])
+}
+
+/// Ellipsoid forces with equator semi-axis `a`, polar semi-axis `b`, and normal angle `phi`.
+///
+/// With `s = sin(phi)`, `gg = hypot(a * s, b * cos(phi))`, and `r2 = a / gg * a`,
+/// returns `[p * r2 / 2, p * r2 * (b*b - (a-b)*(a+b)*s*s) / (2*b*b)]`.
+///
+/// # Errors
+///
+/// Checks in order: `p` finite, `a` and `b` finite and positive, then `phi` finite and
+/// in `[0, pi]`. Returns `InvalidInput` naming the first invalid argument.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::membrane::ellipsoid_pressure;
+/// assert_eq!(ellipsoid_pressure(4.0_f64, 2.0, 2.0, 0.0).unwrap(), [4.0, 4.0]);
+/// ```
+pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error> {
+    check_finite("p", p)?;
+    check_positive("a", a)?;
+    check_positive("b", b)?;
+    check_range("phi", phi, T::ZERO, T::PI)?;
+    let s = phi.sin();
+    let gg = (a * s).hypot(b * phi.cos());
+    let r2 = a / gg * a;
+    Ok([
+        p * r2 / T::TWO,
+        p * r2 * (b * b - (a - b) * (a + b) * (s * s)) / (T::TWO * b * b),
+    ])
+}
+
+/// Torus forces `[p * a * (r + r0) / (2 * r), p * a / 2]`, where `r = r0 + a * sin(phi)`.
+///
+/// `a` is the tube radius, `r0` its centre's distance from the axis, and `phi` the
+/// normal angle in radians. The result order is meridian then hoop.
+///
+/// # Errors
+///
+/// Checks in order: `p` finite, `a` finite and positive, `r0` finite and greater than
+/// `a`, then `phi` finite. Returns `InvalidInput` naming the first invalid argument.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::membrane::torus_pressure;
+/// assert_eq!(torus_pressure(4.0_f64, 1.0, 3.0, 0.0).unwrap(), [4.0, 2.0]);
+/// ```
+pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error> {
+    check_finite("p", p)?;
+    check_positive("a", a)?;
+    check_finite("r0", r0)?;
+    if r0 <= a {
+        return Err(invalid("r0", "must be greater than a"));
+    }
+    check_finite("phi", phi)?;
+    let r = r0 + a * phi.sin();
+    Ok([p * a * (r + r0) / (T::TWO * r), p * a / T::TWO])
+}

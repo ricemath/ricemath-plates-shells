@@ -92,7 +92,10 @@ fn invalid_inputs_and_check_order() {
     let cases = [
         (sphere_pressure(1.0_f64, 0.0), "radius"),
         (cylinder_pressure(1.0, 0.0), "radius"),
-        (cone_pressure(1.0, core::f64::consts::FRAC_PI_2, 1.0), "alpha"),
+        (
+            cone_pressure(1.0, core::f64::consts::FRAC_PI_2, 1.0),
+            "alpha",
+        ),
         (torus_pressure(1.0, 1.0, 1.0, 0.0), "r0"),
         (torus_pressure(1.0, 1.0, 0.5, 0.0), "r0"),
         (sphere_pressure(f64::NAN, 0.0), "p"),
@@ -104,7 +107,10 @@ fn invalid_inputs_and_check_order() {
         (ellipsoid_pressure(1.0, 0.0, 0.0, -1.0), "a"),
         (ellipsoid_pressure(1.0, 1.0, 0.0, -1.0), "b"),
         (ellipsoid_pressure(1.0, 1.0, 1.0, -1.0), "phi"),
-        (ellipsoid_pressure(1.0, 1.0, 1.0, core::f64::consts::PI + 0.1), "phi"),
+        (
+            ellipsoid_pressure(1.0, 1.0, 1.0, core::f64::consts::PI + 0.1),
+            "phi",
+        ),
         (torus_pressure(f64::NAN, 0.0, 0.0, f64::NAN), "p"),
         (torus_pressure(1.0, 0.0, 0.0, f64::NAN), "a"),
         (torus_pressure(1.0, 1.0, 1.0, f64::NAN), "r0"),
