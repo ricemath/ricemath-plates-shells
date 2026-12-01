@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: circular_load
 module: circular_load
-status: planned
+status: implemented
 row: CIRCULAR-POINT-AND-PATCH
 items: [circular_point, circular_patch]
 signatures: |
