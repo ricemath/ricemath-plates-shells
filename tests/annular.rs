@@ -66,7 +66,10 @@ fn free_inner_edge_and_outer_support() {
         assert!(uniform_mr.abs() <= moment, "uniform Mr(b) = {uniform_mr}");
         assert!(inner_mr.abs() <= moment, "inner Mr(b) = {inner_mr}");
         let uniform_qr = at_b_uniform[4];
-        assert!(uniform_qr.abs() <= 1e-14 * q.abs(), "uniform Qr(b) = {uniform_qr}");
+        assert!(
+            uniform_qr.abs() <= 1e-14 * q.abs(),
+            "uniform Qr(b) = {uniform_qr}"
+        );
         // The whole line load P is carried by the shear on the inner edge: Qr = -P / (2 pi b).
         let shear = -p / (2.0 * core::f64::consts::PI * b);
         let inner_qr = at_b_inner[4];
