@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-plates-shells"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Thin plates and shells for f32 and f64: circular and annular plates, Navier and Levy series of rectangular plates, membrane forces of shells of revolution, edge bending of a long cylinder; no allocation, no_std."

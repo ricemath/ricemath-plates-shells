@@ -1,0 +1,33 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: cylinder_edge
+module: cylinder_edge
+status: planned
+row: CYLINDER-EDGE-BENDING
+items: [cylinder_edge]
+signatures: |
+  pub fn cylinder_edge<T: Float>(plate: &Plate<T>, radius: T, loads: [T; 2], x: T) -> Result<[T; 4], Error>
+summary: "the bending of a long thin cylinder under an edge moment and an edge shear force: w, slope, Mx, Qx"
+fixture: cases.tsv cylinder_edge
+formula: "beta^4 = 3 (1 - nu^2) / (R^2 h^2); w = e^(-beta x) (beta M0 (sin beta x - cos beta x) - Q0 cos beta x) / (2 beta^3 D); Mx = -D w'', Qx = -D w'''"
+range_note: "radius > 0; m0, q0 finite; x >= 0"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S: the decaying basis with the constants from mpmath.lu_solve of Mx(0) = m0, Qx(0) = q0, derivatives by mpmath.diff; agreement 1e-30 of scale); bound k * eps * scale"
+    test: tests/cylinder_edge.rs
+  - route: X
+    what: "none: no independent package computes shell bending on this machine"
+    test: tests/cylinder_edge.rs
+  - route: P
+    what: "the input errors; Mx(0) = m0, Qx(0) = q0; the solution decays as e^(-beta x)"
+    test: tests/cylinder_edge.rs
+types: [f32, f64]

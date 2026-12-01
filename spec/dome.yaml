@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: dome
+module: dome
+status: planned
+row: DOME-LOADS
+items: [spherical_dome_weight, spherical_dome_snow, conical_roof_weight]
+signatures: |
+  pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error>
+  pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error>
+  pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error>
+summary: "membrane forces (meridian, hoop) of a spherical dome and a conical roof under their weight and snow"
+fixture: cases.tsv spherical_dome_weight
+formula: "weight: N_phi = -g R / (1 + cos phi), N_theta = g R (1 / (1 + cos phi) - cos phi); snow: N_phi = -s R / 2, N_theta = -(s R / 2) cos 2 phi; cone: N_s = -g s / (2 cos alpha), N_theta = -g s sin^2 alpha / cos alpha"
+range_note: "load finite; radius > 0; weight phi in [0, pi), snow phi in [0, pi/2]; cone alpha in [0, pi/2), s >= 0"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: the cap load by mpmath.quad and the Laplace equation; agreement 1e-30 of scale); bound k * eps * scale"
+    test: tests/dome.rs
+  - route: X
+    what: "none: no independent package computes shell membrane forces on this machine"
+    test: tests/dome.rs
+  - route: P
+    what: "the input errors; vertical equilibrium of the cap; N_theta of the weight changes sign at cos phi = (sqrt(5) - 1) / 2"
+    test: tests/dome.rs
+types: [f32, f64]

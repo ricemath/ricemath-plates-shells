@@ -1,0 +1,33 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: circular
+module: circular
+status: implemented
+row: seed
+items: [circular_uniform]
+signatures: |
+  pub fn circular_uniform<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, r: T) -> Result<[T; 5], Error>
+summary: "a solid circular plate under a uniform load: w, slope, Mr, Mt, Qr (simply supported or clamped edge)"
+fixture: cases.tsv circular_uniform ss
+formula: "s = (a - r)(a + r); clamped: w = q s^2 / (64 D), w' = -q r s / (16 D), Mr = q ((3 + nu) s - 2 a^2) / 16, Mt = q ((1 + 3 nu) s - 2 nu a^2) / 16; simply supported: w = q s (4 a^2 / (1 + nu) + s) / (64 D), w' = -q r (2 a^2 / (1 + nu) + s) / (16 D), Mr = q (3 + nu) s / 16, Mt = q (2 (1 - nu) a^2 + (1 + 3 nu) s) / 16; Qr = -q r / 2"
+range_note: "a finite and > 0; q finite; r in [0, a]; a^2 and q a^4 / D finite in the type"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S: the biharmonic general solution w = particular + C1 + C2 rho^2 (+ C3 ln rho + C4 rho^2 ln rho) with the constants from mpmath.lu_solve of the edge and continuity conditions and every derivative by mpmath.diff; agreement 1e-30 of scale); bound k * eps * scale, scale = the sum of the absolute terms of the stated form (fixture header)"
+    test: tests/circular.rs
+  - route: X
+    what: "none: no independent package computes plate values on this machine (fluids, ht, gsw, acoustics and miepython have no plate theory)"
+    test: tests/circular.rs
+  - route: P
+    what: "the input errors; centre deflection ratio (5 + nu) / (1 + nu) of the simply supported and the clamped plate; w = 0 at the edge; Qr from statics (2 pi r Qr = -q pi r^2)"
+    test: tests/circular.rs
+types: [f32, f64]

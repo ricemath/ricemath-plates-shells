@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: navier
+module: navier
+status: planned
+row: NAVIER-SERIES
+items: [navier_uniform, navier_patch, navier_point]
+signatures: |
+  pub fn navier_uniform<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+  pub fn navier_patch<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, patch: [T; 4], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+  pub fn navier_point<T: Float>(plate: &Plate<T>, size: [T; 2], p: T, load: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+summary: "a simply supported rectangular plate: the Navier double series (partial sum) of w, Mx, My, Mxy"
+fixture: cases.tsv navier_uniform
+formula: "w = sum_m sum_n q_mn sin(m pi x / a) sin(n pi y / b) / (pi^4 D (m^2 / a^2 + n^2 / b^2)^2), m, n = 1..terms; q_mn = 16 q / (pi^2 m n) (odd m, n), the patch and point load coefficients of the module doc"
+range_note: "a, b > 0; q, P finite; the patch and the load point inside the plate; at in [0, a] x [0, b]; terms >= 1"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the same partial sum (route S: the other summation order at 80 digits with mpmath.sinpi and cospi; agreement 1e-45 of scale); bound k * eps * scale, scale = the sum of the absolute terms with every sine and cosine set to 1"
+    test: tests/navier.rs
+  - route: X
+    what: "numpy float64 of the same partial sum (vectorized), the x column"
+    test: tests/navier.rs
+  - route: P
+    what: "the input errors; symmetry of a square plate (w(x, y) = w(y, x)); w and Mx = 0 at x = 0; the patch on the whole plate equals the uniform load (the report row also compares many terms with the Levy series)"
+    test: tests/navier.rs
+types: [f32, f64]

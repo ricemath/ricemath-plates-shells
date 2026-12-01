@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: plate
+module: plate
+status: implemented
+row: seed
+items: [Plate]
+signatures: |
+  pub struct Plate<T> { pub e: T, pub h: T, pub nu: T, pub d: T }  (non_exhaustive)
+  pub fn new(e: T, h: T, nu: T) -> Result<Self, Error>
+  pub enum Edge { SimplySupported, Clamped }  (non_exhaustive)
+summary: "the plate (E, h, nu) and its flexural rigidity D; the edge condition"
+fixture: cases.tsv plate
+formula: "D = E h^3 / (12 (1 - nu^2)), as ((E h) h) h / (12 ((1 - nu)(1 + nu)))"
+range_note: "E, h finite and > 0; nu finite and in (-1, 0.5]; D finite and > 0 in the type"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the definition; bound k * eps * |D|"
+    test: tests/plate.rs
+  - route: X
+    what: "none: the value is a definition (no independent package value)"
+    test: tests/plate.rs
+  - route: P
+    what: "the input error rows; D = 1 for E = 12, h = 1, nu = 0 (src/plate.rs unit tests)"
+    test: tests/plate.rs
+types: [f32, f64]

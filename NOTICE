@@ -1,0 +1,28 @@
+ricemath-plates-shells
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. The methods are the textbook relations of Kirchhoff thin-plate theory and of the membrane
+   and edge-bending theory of thin shells of revolution: the axisymmetric plate equation and its
+   general solution, the Navier double sine series, the Levy single series, the equilibrium of a
+   shell cap and the Laplace equation of a membrane, and the decaying solution of a long
+   cylinder under edge loads. No text source was read for the seed; the specs cite the book of
+   Timoshenko and Woinowsky-Krieger with `read: none`.
+
+2. No code of another plate, shell or finite element program was read or copied. No content of a
+   design code (factors, clauses, tables) is in this repository.
+
+3. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is in
+   this repository; the generator imports it.
+
+4. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures, and the route X values of the Navier series. No code of it
+   is in this repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
