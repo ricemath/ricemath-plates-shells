@@ -44,9 +44,15 @@ use ricemath_plates_shells::{Error, Plate, cylinder_edge};
 
 let wall = Plate::new(210e9_f64, 0.01, 0.3)?;
 let bad_distance = cylinder_edge(&wall, 1.0, [100.0, -200.0], -0.5);
-assert!(matches!(bad_distance, Err(Error::InvalidInput { name: "x", .. })));
+assert!(matches!(
+    bad_distance,
+    Err(Error::InvalidInput { name: "x", .. })
+));
 let bad_load = cylinder_edge(&wall, 1.0, [f64::NAN, -200.0], 0.0);
-assert!(matches!(bad_load, Err(Error::InvalidInput { name: "m0", .. })));
+assert!(matches!(
+    bad_load,
+    Err(Error::InvalidInput { name: "m0", .. })
+));
 ```
 
 ## Interpret accuracy and avoid pitfalls

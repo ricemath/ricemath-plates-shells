@@ -28,12 +28,11 @@ fn readme_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+fn readme_block_3_example() {
     use ricemath_plates_shells::{Error, Plate};
 
     let bad = Plate::new(-1.0_f64, 0.01, 0.3);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "e", .. })));
-    Ok(())
 }
 
 #[test]
@@ -329,7 +328,11 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .split("## Install")
         .next()
         .ok_or("missing README task groups end")?;
-    for link in groups.split("](docs/guide/").skip(1) {
+    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+        let link = line
+            .split("](docs/guide/")
+            .nth(1)
+            .ok_or("missing task guide link")?;
         let page = link.split(')').next().ok_or("missing guide link end")?;
         assert!(
             root.join("docs/guide").join(page).is_file(),
