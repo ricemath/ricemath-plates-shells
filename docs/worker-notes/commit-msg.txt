@@ -1,0 +1,5 @@
+PLATES-RELEASE-0-1-DRY-RUN: README table, version 0.1.0, CHANGELOG, PLAN status, release checklist
+
+The gate and cargo package --list were not run in this session (approval needed).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
