@@ -1,6 +1,9 @@
 # PLAN: ricemath-plates-shells
 
-Status 2026-12-01: repository seeded (shared API `Float`, `Error`, `Plate`, `Edge`; the solid circular
+Status 2026-12-03: all rows of release 0.1 are done; the owner publishes (see
+`docs/release-checklist-0.1.md`). Nothing is published yet.
+
+Status 2026-12-01 (seed): repository seeded (shared API `Float`, `Error`, `Plate`, `Edge`; the solid circular
 plate under a uniform load `circular_uniform`; the oracle and fixtures of every planned item; stubs and
 specs; gate with lint standard v1). The rows below are drafted for the SkyBuild project of this
 repository; a row key is written here by its tail (the service adds the project prefix `PLATES-`).
