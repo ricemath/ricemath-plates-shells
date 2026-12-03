@@ -1,0 +1,14 @@
+PLATES-FN-DOCS-LINT-CHECK: rustdoc section check for public functions, split gate lint line
+
+- tools/lint/check_fn_docs.py (new): every `pub fn` in src/**/*.rs needs # Usage, # Examples,
+  # See also (and # Errors when it returns Result).
+- tools/gate.sh: the lint standard line is now two lines (no `&&`); new step runs
+  check_fn_docs.py with python3 -I. cargo doc with -D warnings was already a gate step.
+- src/annular.rs: the two functions lacked Usage and See also; "# Example" renamed "# Examples".
+- Proof: with a temporary tools/tmp_fault.py holding a noqa comment, tools/gate.sh exited 1
+  ("check_lints: tools/tmp_fault.py: a noqa comment"). After the fault was removed from the
+  file, tools/gate.sh ended with GATE GREEN.
+- tools/tmp_fault.py remains as a docstring-only placeholder: rm is not allowed in this
+  session. Delete it by hand.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
