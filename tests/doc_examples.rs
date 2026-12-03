@@ -144,3 +144,25 @@ fn shell_guide_block_3_error_radius() {
     let bad = sphere_pressure(1.0e6_f64, -0.5);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "radius", .. })));
 }
+
+// Given guide Rust blocks, when tested, then their complete bodies must match the named tests.
+#[test]
+fn guide_blocks_match_runnable_tests() {
+    let source = include_str!("doc_examples.rs");
+    for (prefix, page) in [
+        ("circular", include_str!("../docs/guide/circular-plate-deflection-and-moments.md")),
+        ("annular", include_str!("../docs/guide/annular-plate-deflection-and-moments.md")),
+        ("rectangular", include_str!("../docs/guide/rectangular-plate-navier-and-levy-series.md")),
+        ("shell", include_str!("../docs/guide/shell-membrane-forces-under-pressure.md")),
+    ] {
+        for (index, section) in page.split("```rust\n").skip(1).enumerate() {
+            let block = section.split("```").next().unwrap();
+            let name = format!("fn {prefix}_guide_block_{}_", index + 1);
+            let body = source.split(&name).nth(1).unwrap();
+            let body = body.split("#[test]").next().unwrap();
+            let block = block.split_whitespace().collect::<Vec<_>>().join(" ");
+            let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(body.contains(&block), "{name}: copy the complete guide block into its test");
+        }
+    }
+}
