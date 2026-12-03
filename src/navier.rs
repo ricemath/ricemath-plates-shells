@@ -59,17 +59,33 @@ use crate::plate::Plate;
 /// Returns `[w, mx, my, mxy]` for uniform pressure `q` using the module's partial sum.
 /// The sine coefficient is `16 q / (pi² m n)` for odd indices, zero otherwise.
 ///
+/// # Usage
+///
+/// Use it for a rectangular plate, simply supported on all four edges, under a uniform
+/// pressure `q`. For a pressure on part of the plate use [`navier_patch`]; for a point force
+/// use [`navier_point`]; for clamped edges see [`levy_clamped`](crate::levy_clamped).
+/// `size = [a, b]` and `at = [x, y]` use one length unit (origin at a corner), `q` is force
+/// per area (`spec/navier.yaml`); `terms >= 1` is the largest index summed. The spec lists
+/// `f32` and `f64`. Common mistakes: `at` from the centre (it is from a corner), and too
+/// few `terms` for a point near an edge.
+///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `q`, `at` inside the plate,
 /// and positive `terms`. Failures name `"size"`, `"q"`, `"at"`, or `"terms"`.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_plates_shells::{Plate, navier::navier_uniform};
 /// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
 /// let [w, ..] = navier_uniform(&p, [1.0, 1.0], 1.0, [0.5, 0.5], 25).unwrap();
 /// assert!(w > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`navier_patch`]: the pressure on a rectangle only.
+/// - [`navier_point`]: a point force.
+/// - [`levy_simply_supported`](crate::levy_simply_supported): the same plate by a single series.
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -88,18 +104,32 @@ pub fn navier_uniform<T: Float>(
 /// `sin(m pi xi/a) sin(n pi eta/b) sin(m pi u/(2a)) sin(n pi v/(2b))`.
 /// Odd indices only are summed, in the order specified in the module doc.
 ///
+/// # Usage
+///
+/// Use it for a simply supported rectangular plate with a pressure `q` on a rectangle only.
+/// For the whole plate use [`navier_uniform`]; for a point force use [`navier_point`].
+/// `patch = [xi, eta, u, v]` is the patch centre and its side lengths, in the unit of
+/// `size = [a, b]` (origin at a corner); `q` is force per area (`spec/navier.yaml`);
+/// `terms >= 1`. The spec lists `f32` and `f64`. Common mistakes: `u`, `v` as half sides, and
+/// a patch that crosses an edge (an error).
+///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `q`, finite positive patch
 /// sides with the whole patch inside the plate, finite `at` inside the plate,
 /// positive `terms`. Error names are `"size"`, `"q"`, `"patch"`, `"at"`, `"terms"`.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_plates_shells::{Plate, navier::navier_patch};
 /// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
 /// let v = navier_patch(&p, [2.0, 3.0], 1.0, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11).unwrap();
 /// assert!(v[0] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`navier_uniform`]: the pressure on the whole plate.
+/// - [`navier_point`]: a point force instead of a patch.
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -132,18 +162,32 @@ pub fn navier_patch<T: Float>(
 /// The coefficient is `4 p / a / b * sin(m pi xi/a) * sin(n pi eta/b)`;
 /// all indices from 1 through `terms` are included (a partial sum).
 ///
+/// # Usage
+///
+/// Use it for a simply supported rectangular plate with one force `p` at `load`. For a
+/// pressure use [`navier_uniform`] or [`navier_patch`]. `size = [a, b]`, `load` and `at` use
+/// one length unit (origin at a corner), `p` is a force, not a pressure (`spec/navier.yaml`);
+/// `terms >= 1`. The spec lists `f32` and `f64`. Common mistakes: `p` as a pressure, and
+/// too few `terms` near the load, where the moments converge slowly.
+///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `p`, finite `load` inside
 /// the plate, finite `at` inside the plate, positive `terms`. Error names are
 /// `"size"`, `"p"`, `"load"`, `"at"`, and `"terms"`.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_plates_shells::{Plate, navier::navier_point};
 /// let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
 /// let v = navier_point(&p, [1.0, 1.0], 1.0, [0.5, 0.5], [0.5, 0.5], 25).unwrap();
 /// assert!(v[0] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`navier_uniform`]: a pressure on the whole plate.
+/// - [`navier_patch`]: a pressure on a rectangle.
+/// - [`circular_point`](crate::circular_point): a point force on a round plate.
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
