@@ -3,10 +3,10 @@ name = "ricemath-plates-shells"
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Thin plates and shells for f32 and f64: solid and annular circular plates (uniform, point, patch and edge loads; simply supported or clamped edge), Navier double series and Levy single series for rectangular plates, membrane stress resultants of shells of revolution under pressure, dead load and snow, and the edge bending of a long cylinder; no allocation, no_std, bit-identical on every platform through libm."
+description = "Thin plate and shell deflection, bending moment and membrane force: circular, annular and rectangular plates (Navier, Levy series), pressure vessels, domes, roofs, long cylinder edge bending. f32, f64, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["plates", "shells", "kirchhoff", "structural", "no-std"]
+keywords = ["plate", "shell", "structural", "bending", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
