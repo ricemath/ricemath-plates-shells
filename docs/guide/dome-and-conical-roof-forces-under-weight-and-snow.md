@@ -57,9 +57,15 @@ use ricemath_plates_shells::{Error, spherical_dome_snow, spherical_dome_weight};
 let [meridian, hoop] = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::FRAC_PI_2)?;
 assert!(meridian < 0.0 && hoop > 0.0);
 let bad_snow = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::PI);
-assert!(matches!(bad_snow, Err(Error::InvalidInput { name: "phi", .. })));
+assert!(matches!(
+    bad_snow,
+    Err(Error::InvalidInput { name: "phi", .. })
+));
 let bad_weight = spherical_dome_weight(2e3_f64, 5.0, core::f64::consts::PI);
-assert!(matches!(bad_weight, Err(Error::InvalidInput { name: "phi", .. })));
+assert!(matches!(
+    bad_weight,
+    Err(Error::InvalidInput { name: "phi", .. })
+));
 ```
 
 ## Interpret accuracy and avoid pitfalls
