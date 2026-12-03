@@ -34,8 +34,8 @@ use crate::plate::{Edge, Plate};
 /// # Usage
 ///
 /// Use it for a solid round plate under a pressure `q` that is the same on the whole plate.
-/// For a central point force use [`circular_point`]; for a pressure on a central disk only
-/// use [`circular_patch`]. Give `a` and `r` in one length unit and `q` in force per area of
+/// For a central point force use [`circular_point`](crate::circular_point); for a pressure on a central disk only
+/// use [`circular_patch`](crate::circular_patch). Give `a` and `r` in one length unit and `q` in force per area of
 /// that unit (`spec/circular.yaml`): `a` finite and > 0, `q` finite, `r` in `[0, a]`. The
 /// spec lists `f32` and `f64`; `a^2` and `q a^4 / D` must stay finite in the type, so use
 /// `f64` when `q a^4 / D` is large. A common mistake is a mixed unit (`E` in `GPa` with `q`
