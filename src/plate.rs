@@ -30,18 +30,33 @@ impl<T: Float> Plate<T> {
     ///
     /// `d = ((e h) h) h / (12 ((1 - nu) (1 + nu)))` in this operation order.
     ///
+    /// # Usage
+    ///
+    /// Make a `Plate` first; every plate and shell function takes it. Give `e` (a pressure
+    /// unit), `h` (a length) and the dimensionless `nu` in one consistent unit system, with
+    /// `e` and `h` finite and > 0 and `nu` in `(-1, 0.5]` (`spec/plate.yaml`). The spec lists
+    /// `f32` and `f64`; `h^3` can overflow or underflow `f32` for extreme units, so use
+    /// `f64` then. Common mistakes: `E` in GPa with `h` in mm, and `nu = 0.5` read as an
+    /// open bound (it is allowed).
+    ///
     /// # Errors
     ///
     /// `InvalidInput` `"e"` or `"h"` when the value is not finite and > 0; `"nu"` when `nu` is
     /// not finite or not in `(-1, 0.5]`; `"h"` when `d` is not finite and > 0 in the type.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_plates_shells::Plate;
     /// let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
     /// assert_eq!(p.d, 1.0);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`circular_uniform`](crate::circular_uniform): a use of the plate, a solid round plate.
+    /// - [`navier_uniform`](crate::navier_uniform): a use of the plate, a rectangular plate.
+    /// - [`cylinder_edge`](crate::cylinder_edge): a use of the plate as a shell wall.
     pub fn new(e: T, h: T, nu: T) -> Result<Self, Error> {
         check_positive("e", e)?;
         check_positive("h", h)?;

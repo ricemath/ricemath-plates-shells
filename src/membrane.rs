@@ -51,16 +51,29 @@ use crate::float::Float;
 
 /// Sphere forces `[p * radius / 2, p * radius / 2]`, meridian then hoop.
 ///
+/// # Usage
+///
+/// Use it for a thin sphere under a uniform inner pressure `p`; the two forces are equal. For
+/// a cylinder use [`cylinder_pressure`]. `p` is force per area, `radius` a length, the result
+/// force per length (`spec/membrane.yaml`): `p` finite, `radius` > 0. The spec lists `f32`
+/// and `f64`. Common mistakes: a diameter for `radius`, and a gauge versus absolute `p`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::membrane::sphere_pressure;
 /// assert_eq!(sphere_pressure(4.0_f64, 2.0).unwrap(), [4.0, 4.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`cylinder_pressure`]: a closed cylinder; the hoop force is twice the axial force.
+/// - [`ellipsoid_pressure`]: an ellipsoid; equal semi-axes give this result.
+/// - [`spherical_dome_weight`](crate::spherical_dome_weight): a dome under weight, not pressure.
 pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
@@ -70,16 +83,31 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 
 /// Closed cylinder forces `[p * radius / 2, p * radius]`, axial then hoop.
 ///
+/// # Usage
+///
+/// Use it for a thin closed cylinder under a uniform inner pressure `p`, away from the ends.
+/// For a sphere use [`sphere_pressure`]; for the bending at an end use
+/// [`cylinder_edge`](crate::cylinder_edge). `p` is force per area, `radius` a length, the
+/// result force per length (`spec/membrane.yaml`): `p` finite, `radius` > 0. The spec lists
+/// `f32` and `f64`. Common mistakes: reading the result as `[hoop, axial]` (it is axial
+/// first), and a diameter for `radius`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::membrane::cylinder_pressure;
 /// assert_eq!(cylinder_pressure(4.0_f64, 2.0).unwrap(), [4.0, 8.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure`]: a sphere; both forces are `p * radius / 2`.
+/// - [`cone_pressure`]: a cone; `alpha = 0` gives this result.
+/// - [`cylinder_edge`](crate::cylinder_edge): bending of the cylinder wall at an edge.
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
@@ -90,17 +118,30 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// `alpha` is the apex half angle in radians; `r0` is the parallel circle radius.
 ///
+/// # Usage
+///
+/// Use it for a thin cone under a uniform inner pressure `p`, at the parallel circle of
+/// radius `r0`. For a cylinder use [`cylinder_pressure`]; for a cone under its weight use
+/// [`conical_roof_weight`](crate::conical_roof_weight). `p` is force per area, `r0` a length
+/// (`spec/membrane.yaml`): `p` finite, `r0` > 0, `alpha` in `[0, pi / 2)` radians. The spec
+/// lists `f32` and `f64`. Common mistakes: `alpha` in degrees, and `r0` as the slant length.
+///
 /// # Errors
 ///
 /// Checks in order: `p` finite, `alpha` finite and in `[0, pi / 2)`, then `r0` finite
 /// and positive. Returns `InvalidInput` naming the first invalid argument.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::membrane::cone_pressure;
 /// assert_eq!(cone_pressure(4.0_f64, 0.0, 2.0).unwrap(), [4.0, 8.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`cylinder_pressure`]: the case `alpha = 0`, with the same result.
+/// - [`conical_roof_weight`](crate::conical_roof_weight): a cone under weight, not pressure.
 pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_finite("alpha", alpha)?;
