@@ -6,11 +6,11 @@ Compute thin pressure-vessel shell membrane forces in N/m, meridional (axial) an
 
 ```rust
 use ricemath_plates_shells::cylinder_pressure;
-use std::io::Write;
+use std::io::{Write, stdout};
 
 // Internal pressure in N/m^2 and radius in m.
 let [axial, hoop] = cylinder_pressure(1e6_f64, 0.5)?;
-writeln!(std::io::stdout(), "axial={axial} N/m, hoop={hoop} N/m")?;
+writeln!(stdout(), "axial={axial} N/m, hoop={hoop} N/m")?;
 ```
 
 The axial force is `p R / 2` and the hoop force is `p R`. Divide each force per unit length by wall thickness to get stress in N/m^2 when thickness is in m.
@@ -19,14 +19,11 @@ The axial force is `p R / 2` and the hoop force is `p R`. Divide each force per 
 
 ```rust
 use ricemath_plates_shells::sphere_pressure;
-use std::io::Write;
+use std::io::{Write, stdout};
 
 // Internal pressure 1e6 N/m^2, radius 0.5 m.
 let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
-writeln!(
-    std::io::stdout(),
-    "meridian={meridian} N/m, hoop={hoop} N/m"
-)?;
+writeln!(stdout(), "meridian={meridian} N/m, hoop={hoop} N/m")?;
 ```
 
 Both sphere forces equal `p R / 2`. `cone_pressure`, `ellipsoid_pressure` and `torus_pressure` return `[n_meridian, n_hoop]` too. See their [signatures](../../README.md#function-index).
@@ -53,10 +50,7 @@ Propagate errors with `?`, or inspect `Error::InvalidInput { name, reason }` and
 use ricemath_plates_shells::{Error, sphere_pressure};
 
 let bad = sphere_pressure(1e6_f64, -0.5);
-assert!(matches!(
-    bad,
-    Err(Error::InvalidInput { name: "radius", .. })
-));
+assert!(matches!(bad, Err(Error::InvalidInput { name, .. }) if name == "radius"));
 ```
 
 ## Interpret accuracy and avoid pitfalls
