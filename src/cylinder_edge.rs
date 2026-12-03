@@ -42,12 +42,22 @@ use crate::plate::Plate;
 ///
 /// The operation order is in the module doc. At the loaded edge, `mx = m0` and `qx = q0`.
 ///
+/// # Usage
+///
+/// Use it for the bending near the end of a long thin cylinder that carries an edge moment
+/// and an edge shear force; the effect decays with `x`. For the membrane forces under a
+/// pressure use [`cylinder_pressure`](crate::cylinder_pressure). Give `radius`, `x` in one
+/// length unit, `m0` per unit length of circumference and `q0` as force per unit length
+/// (`spec/cylinder_edge.yaml`): `radius` > 0, `m0`, `q0` finite, `x` >= 0 from the loaded
+/// edge. The spec lists `f32` and `f64`. Common mistakes: `x` measured from the far end, and
+/// a wall `plate.h` that is not the shell thickness.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"radius"` when `radius` is not finite and > 0; `"m0"` or `"q0"` when the
 /// load is not finite; `"x"` when `x` is not finite or is negative.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::cylinder_edge::cylinder_edge;
@@ -56,6 +66,11 @@ use crate::plate::Plate;
 /// let [_w, _slope, mx, qx] = cylinder_edge(&p, 1.0, [2.0, -3.0], 0.0).unwrap();
 /// assert_eq!((mx, qx), (2.0, -3.0));
 /// ```
+///
+/// # See also
+///
+/// - [`cylinder_pressure`](crate::cylinder_pressure): membrane forces of a closed cylinder under pressure.
+/// - [`Plate::new`](crate::Plate::new): the wall this function needs.
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,
     radius: T,
