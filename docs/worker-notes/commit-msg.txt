@@ -1,0 +1,5 @@
+PLATES-DOCS-README-AND-PACKAGE-METADATA: README rewrite, search metadata, doc example tests
+
+Gate GREEN. README has 8 sections and a function index of all 19 functions plus Plate::new.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
