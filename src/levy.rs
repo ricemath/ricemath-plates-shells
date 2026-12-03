@@ -66,13 +66,23 @@ use crate::{Edge, Error, Float, Plate};
 /// and `A = -(2 + t tanh(t)) / (2 cosh(t))`. Moments follow the second
 /// derivatives as specified in the module documentation. Exponential ratios avoid overflow.
 ///
+/// # Usage
+///
+/// Use it for a rectangular plate under a uniform pressure with all four edges simply
+/// supported, when you want the Levy single series (the origin is at mid-width: `y` runs
+/// over `[-b/2, b/2]`). With the same edges [`navier_uniform`](crate::navier_uniform) gives
+/// the double series; for clamped edges `y = +-b/2` use [`levy_clamped`]. `size = [a, b]`
+/// and `at` use one length unit, `q` is force per area (`spec/levy.yaml`); `terms >= 1`
+/// counts odd `m` up to `terms`. The spec lists `f32` and `f64`. Common mistakes: `y`
+/// measured from an edge (it is from the middle), and `terms = 0`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either size is nonfinite or not positive,
 /// `q` is nonfinite, `x` is outside `[0, a]`, `y` is outside `[-b/2, b/2]`
 /// (including nonfinite coordinates), or `terms` is zero, checked in that order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::{Plate, levy::levy_simply_supported};
@@ -81,6 +91,11 @@ use crate::{Edge, Error, Float, Plate};
 /// assert!(w > 0.0);
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`levy_clamped`]: the edges `y = +-b/2` clamped instead of simply supported.
+/// - [`navier_uniform`](crate::navier_uniform): the same plate and load by the double series.
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],

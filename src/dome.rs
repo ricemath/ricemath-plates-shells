@@ -48,18 +48,33 @@ use crate::float::Float;
 /// Tension is positive. The denominator uses `2 cos²(phi / 2)` to retain accuracy
 /// near `pi`. Negative finite loads are permitted.
 ///
+/// # Usage
+///
+/// Use it for a spherical dome under its own weight (membrane theory, crown at the top, no
+/// hole). For snow on the horizontal projection use [`spherical_dome_snow`]; for a cone use
+/// [`conical_roof_weight`]. `g` is the weight per unit shell area (down positive), `radius`
+/// and the result use one unit system, `phi` is in radians in `[0, pi)`
+/// (`spec/dome.yaml`). The spec lists `f32` and `f64`; near `phi = pi` the half-angle form
+/// keeps accuracy. Common mistakes: `phi` in degrees, and `phi = pi`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `g`, nonfinite or nonpositive `radius`,
 /// or nonfinite `phi` outside `[0, pi)`, checked in argument order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::dome::spherical_dome_weight;
 /// let [meridian, hoop] = spherical_dome_weight(2.0_f64, 5.0, 0.0).unwrap();
 /// assert_eq!((meridian, hoop), (-5.0, -5.0));
 /// ```
+///
+/// # See also
+///
+/// - [`spherical_dome_snow`]: a load per horizontal area, `phi` up to `pi / 2`.
+/// - [`conical_roof_weight`]: the weight of a cone instead of a sphere.
+/// - [`sphere_pressure`](crate::sphere_pressure): a sphere under an inner pressure.
 pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     check_positive("radius", radius)?;
@@ -78,18 +93,31 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 /// `[-s R / 2, -(s R / 2) cos(2 phi)]`, with tension positive.
 /// Negative finite loads are permitted.
 ///
+/// # Usage
+///
+/// Use it for a snow (or other) load `s` per unit of horizontal projection on a spherical
+/// dome. For a load per shell area (own weight) use [`spherical_dome_weight`]. `radius` and
+/// `s` use one unit system, `phi` is in radians in `[0, pi / 2]` (`spec/dome.yaml`). The
+/// spec lists `f32` and `f64`. Common mistakes: `phi` in degrees, and `phi` above `pi / 2`
+/// (this function does not accept it).
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `s`, nonfinite or nonpositive `radius`,
 /// or nonfinite `phi` outside `[0, pi / 2]`, checked in argument order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::dome::spherical_dome_snow;
 /// let [meridian, hoop] = spherical_dome_snow(2.0_f64, 5.0, 0.0).unwrap();
 /// assert_eq!((meridian, hoop), (-5.0, -5.0));
 /// ```
+///
+/// # See also
+///
+/// - [`spherical_dome_weight`]: a load per shell area, `phi` up to `pi`.
+/// - [`conical_roof_weight`]: a cone instead of a sphere.
 pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("s", s)?;
     check_positive("radius", radius)?;
@@ -107,18 +135,32 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 /// `[-g s / (2 cos(alpha)), -g s sin²(alpha) / cos(alpha)]`, with tension positive.
 /// Negative finite loads are permitted.
 ///
+/// # Usage
+///
+/// Use it for a conical roof under its own weight, apex at the top. For a spherical dome use
+/// [`spherical_dome_weight`]. `g` is the weight per unit shell area, `s` the distance from the
+/// apex along the generator (one length unit), `alpha` the half angle in radians in
+/// `[0, pi / 2)` (`spec/dome.yaml`). The spec lists `f32` and `f64`. Common mistakes:
+/// `alpha` in degrees, `alpha` as the angle to the horizontal, and `alpha = pi / 2`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `g`, nonfinite `alpha` outside
 /// `[0, pi / 2)`, or nonfinite or negative `s`, checked in argument order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::dome::conical_roof_weight;
 /// let [meridian, hoop] = conical_roof_weight(2.0_f64, 0.0, 3.0).unwrap();
 /// assert_eq!((meridian, hoop), (-3.0, 0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`spherical_dome_weight`]: the weight of a sphere instead of a cone.
+/// - [`spherical_dome_snow`]: a load per horizontal area on a sphere.
+/// - [`cone_pressure`](crate::cone_pressure): a cone under an inner pressure.
 pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     let half_pi = T::PI * T::HALF;
