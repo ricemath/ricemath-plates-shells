@@ -53,7 +53,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
                 continue
             count += 1
             block = doc_block(lines, index)
-            needed = list(SECTIONS)
+            needed: list[str] = list(SECTIONS)
             if returns_result(lines, index):
                 needed.append("# Errors")
             missing = [s for s in needed if s not in block]
