@@ -1,5 +1,0 @@
-PLATES-FN-DOCS-1: Usage, Examples and See also for 18 public functions
-
-Doc comments only. Gate green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
