@@ -1,69 +1,72 @@
-# Circular plate deflection and moments (uniform, point and patch load)
+# Compute circular plate deflection and moments
 
-Use `circular_uniform`, `circular_point` and `circular_patch` to get the deflection, slope, radial and tangential bending moments and radial shear of a thin solid circular plate (Kirchhoff plate theory, Timoshenko and Woinowsky-Krieger) with a simply supported or clamped edge.
+Compute thin circular plate deflection in m, bending moments in N m/m and shear in N/m under uniform, central point or disk pressure loads with Kirchhoff plate theory. The outer edge is simply supported or clamped. Use one consistent unit system.
 
-## Compute the deflection of a clamped circular plate under uniform pressure
+## Compute deflection under uniform pressure
 
 ```rust
 use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+use std::io::Write;
 
-// Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3. Radius 0.5 m, pressure 1e4 N/m^2.
+// E in N/m^2, h and radius in m, nu dimensionless; pressure in N/m^2.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
-println!("w = {w} m, slope = {slope}, Mr = {mr}, Mt = {mt} N m/m, Qr = {qr} N/m");
+writeln!(std::io::stdout(), "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m")?;
 ```
 
-The result is `[w, slope, mr, mt, qr]`: deflection, slope dw/dr, radial and tangential moment per unit length, radial shear per unit length.
+The result is `[w, slope, mr, mt, qr]`: deflection, dw/dr, radial and tangential moments per unit length, radial shear per unit length. Positive deflection follows a positive load.
 
-## Add a point load or a patch load
+## Apply a central point force or disk pressure
 
 ```rust
 use ricemath_plates_shells::{Edge, Plate, circular_patch, circular_point};
+use std::io::Write;
 
-let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Central force 1e3 N, result at r = 0.1 m.
-let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1.0e3, 0.1)?;
-// Pressure 1e4 N/m^2 on a central disk of radius 0.2 m, result at the centre.
-let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1.0e4, 0.2, 0.0)?;
-println!("{:?} {:?}", point, patch);
+let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
+let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1e3, 0.1)?; // a: m; P: N; r: m.
+let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1e4, 0.2, 0.0)?; // a, c, r: m; q: N/m^2.
+writeln!(std::io::stdout(), "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)]: point={point:?}, patch={patch:?}")?;
 ```
 
-## Inputs
+## Choose valid inputs
+
+All scalar inputs must be finite. `edge` selects the outer support.
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
-| `e` (Young's modulus) | force/area | finite, > 0 | `Error::InvalidInput` named `e` |
-| `h` (thickness) | length | finite, > 0 | `InvalidInput` named `h` |
-| `nu` (Poisson's ratio) | 1 | finite, in (-1, 0.5] | `InvalidInput` named `nu` |
-| `a` (radius) | length | finite, > 0 | `InvalidInput` named `a` |
-| `q` (pressure) or `p` (force) | force/area or force | finite | `InvalidInput` |
-| `c` (patch radius) | length | in (0, a] | `InvalidInput` named `c` |
-| `r` (result radius) | length | `circular_uniform`, `circular_patch`: [0, a]; `circular_point`: (0, a] | `InvalidInput` named `r` |
+| `e`, `h` | force/area, length | both > 0; computed rigidity `d` finite and > 0 | `InvalidInput`: `e` or `h` |
+| `nu` | 1 | (-1, 0.5] | `InvalidInput`: `nu` |
+| `a` | length | > 0 | `InvalidInput`: `a` |
+| `q`, `p` | force/area, force | any finite value | `InvalidInput`: `q` or `p` |
+| `c` | length | (0, a] | `InvalidInput`: `c` |
+| `r` | length | uniform/patch: [0, a]; point: (0, a] | `InvalidInput`: `r` |
 
-The crate is unit-neutral: use one consistent unit system. `D = E h^3 / (12 (1 - nu^2))` and `a^2`, `q a^4 / D` must be finite in the type.
+## Handle invalid inputs
 
-## Errors
-
-Each function returns `Err(Error::InvalidInput { name, reason })` for a NaN, an infinite value or a value outside its domain. It names the first failing input in argument order and computes nothing before the checks pass.
+Propagate errors with `?` in a function returning `Result`, or inspect `Error::InvalidInput { name, reason }` and correct that input. Checks name the first failing argument.
 
 ```rust
-use ricemath_plates_shells::{Error, Plate};
+use ricemath_plates_shells::{Edge, Error, Plate, circular_point};
 
-let bad = Plate::new(210e9_f64, 0.01, 0.6);
-assert!(matches!(bad, Err(Error::InvalidInput { name: "nu", .. })));
+let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+let bad = circular_point(&plate, Edge::Clamped, 0.5, 1e3, 0.0);
+assert!(matches!(bad, Err(Error::InvalidInput { name: "r", .. })));
 ```
 
-## Accuracy
+## Interpret accuracy and avoid pitfalls
 
-`docs/validation-report.json` compares against mpmath at 60 digits. The worst difference of the circular functions is below 2.2 units of rounding of the type (scaled to the row) for `f64` and `f32`, simply supported and clamped. This is a calculation library, not a design tool.
+The [validation report](../validation-report.json) measures `|result - reference| / (eps * scale)`, with the row scale from the [spec](../../spec/circular.yaml) and [load spec](../../spec/circular_load.yaml). References use mpmath at 60 digits. Maxima over both edge conditions:
 
-## Pitfalls
+| Function | f64 worst | f32 worst |
+|---|---|---|
+| `circular_uniform` | 2.132 | 2.077 |
+| `circular_point` | 1.587 | 1.546 |
+| `circular_patch` | 1.626 | 1.709 |
 
-- Mixed units (mm for length, N/m^2 for pressure) give wrong values and no error.
-- The point load deflection at `r = 0` is not accepted; use a small positive `r`.
-- `f32` has about 7 digits; use `f64` when `q a^4 / D` is far from 1.
-- The load `q` is per unit area, the point load `p` is a total force.
+- Keep `a^2` and `q a^4 / D` finite in the chosen type; finite inputs alone do not prevent overflow. Check scales before using `f32`.
+- Do not mix mm with pressure in N/m^2. `p` is total force; `q` is pressure.
+- The point-load centre is excluded because moments and shear are singular. A disk load accepts `r = 0`; `c = a` gives uniform loading.
 
 ## Related
 
-[Annular plate](annular-plate-deflection-and-moments.md), [Rectangular plate](rectangular-plate-navier-and-levy-series.md), [Cylinder edge bending](long-cylinder-edge-bending.md), [function index](../../README.md).
+[Annular plate](annular-plate-deflection-and-moments.md), [Navier and Levy plates](rectangular-plate-navier-and-levy-series.md), [all function signatures](../../README.md#function-index).

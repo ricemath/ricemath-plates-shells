@@ -1,44 +1,49 @@
-# Annular plate (plate with a hole) deflection and moments
+# Compute annular plate deflection and moments
 
-Use `annular_uniform` and `annular_inner_load` to get the deflection, slope, bending moments and shear of a thin annular plate (circular plate with a central hole, free inner edge) under uniform pressure or a line load on the inner edge. The outer edge is simply supported or clamped.
+Compute thin annular plate deflection in m, bending moments in N m/m and shear in N/m for a circular plate with a hole under pressure or an inner-edge load. Kirchhoff plate theory applies. The inner edge is free; `Edge` selects the simply supported or clamped outer edge.
 
-## Compute the deflection of a clamped plate with a hole under uniform pressure
+## Compute deflection under uniform pressure
 
 ```rust
 use ricemath_plates_shells::{Edge, Plate, annular_uniform};
+use std::io::Write;
 
-// E = 210e9 N/m^2, h = 0.01 m, nu = 0.3. Outer radius 0.5 m, hole radius 0.1 m, pressure 1e4 N/m^2.
+// E: N/m^2; h, outer radius a, hole radius b and result radius r: m; q: N/m^2.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, slope, mr, mt, qr] = annular_uniform(&plate, Edge::Clamped, 0.5, 0.1, 1e4, 0.1)?;
-println!("w = {w} m, slope = {slope}, Mr = {mr}, Mt = {mt}, Qr = {qr}");
+writeln!(std::io::stdout(), "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m")?;
 ```
 
-The result is `[w, slope, mr, mt, qr]`, as for the solid plate.
+Results are `[w, slope, mr, mt, qr]`: deflection, dw/dr, radial and tangential moments per unit length, radial shear per unit length. Use one consistent unit system.
 
 ## Load the inner edge
 
 ```rust
 use ricemath_plates_shells::{Edge, Plate, annular_inner_load};
+use std::io::Write;
 
-let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Total force 1e3 N on the inner edge, result at r = 0.3 m.
-let res = annular_inner_load(&plate, Edge::SimplySupported, 0.5, 0.1, 1.0e3, 0.3)?;
-println!("{:?}", res);
+let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
+// Total inner-edge force P = 1e3 N; a = 0.5 m, b = 0.1 m, result at r = 0.3 m.
+let result = annular_inner_load(&plate, Edge::SimplySupported, 0.5, 0.1, 1e3, 0.3)?;
+writeln!(std::io::stdout(), "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)] = {result:?}")?;
 ```
 
-## Inputs
+## Choose valid inputs
+
+All scalar inputs must be finite.
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
-| `plate` | see `Plate::new` | `e`, `h` > 0; `nu` in (-1, 0.5] | `InvalidInput` named `e`, `h` or `nu` |
-| `a` (outer radius) | length | finite, > 0 | `InvalidInput` named `a` |
-| `b` (inner radius) | length | in (0, a) | `InvalidInput` named `b` |
-| `q` or `p` | force/area, or total force | finite | `InvalidInput` |
-| `r` (result radius) | length | in [b, a] | `InvalidInput` named `r` |
+| `e`, `h` | force/area, length | both > 0; computed rigidity `d` finite and > 0 | `InvalidInput`: `e` or `h` |
+| `nu` | 1 | (-1, 0.5] | `InvalidInput`: `nu` |
+| `a` | length | > 0 | `InvalidInput`: `a` |
+| `b` | length | (0, a) | `InvalidInput`: `b` |
+| `q`, `p` | force/area, total force | any finite value | `InvalidInput`: `q` or `p` |
+| `r` | length | [b, a] | `InvalidInput`: `r` |
 
-## Errors
+## Handle invalid inputs
 
-All failures are `Err(Error::InvalidInput { name, reason })`; the first failing input in argument order is named.
+Propagate errors with `?`, or inspect `Error::InvalidInput { name, reason }` and correct the named input. The first failing argument is reported.
 
 ```rust
 use ricemath_plates_shells::{Edge, Error, Plate, annular_uniform};
@@ -48,17 +53,20 @@ let bad = annular_uniform(&plate, Edge::Clamped, 0.5, 0.6, 1e4, 0.5);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "b", .. })));
 ```
 
-## Accuracy
+## Interpret accuracy and avoid pitfalls
 
-`docs/validation-report.json`: the worst difference to mpmath (60 digits) is below 7.4 units of rounding (`annular_uniform`, simply supported, `f64`); the other annular cases are below 2.5. It is a calculation library, not a design tool.
+The [validation report](../validation-report.json) measures `|result - reference| / (eps * scale)` against mpmath at 60 digits. The [spec](../../spec/annular.yaml) defines the row scale. Maxima over both outer-edge conditions:
 
-## Pitfalls
+| Function | f64 worst | f32 worst |
+|---|---|---|
+| `annular_uniform` | 7.310 | 2.410 |
+| `annular_inner_load` | 1.948 | 1.897 |
 
-- `b` must be smaller than `a`; a hole of zero radius is a solid plate, use `circular_uniform`.
-- `r` outside [b, a] is an error, not an extrapolation.
-- `annular_inner_load` takes the total force `p`, not a force per unit length.
-- Keep one unit system for all values.
+- `b = 0` is excluded. Use `circular_uniform` for a solid plate.
+- `annular_inner_load` takes total force, not force per unit circumference.
+- Thin rings (`b / a = 0.99`) and small holes (`b / a = 0.01`) are fixture cases in [PLAN](../../PLAN.md). They do not establish bounds for every hole size.
+- Check finite intermediate values when choosing scales, especially with `f32`; keep length and pressure units consistent.
 
 ## Related
 
-[Circular plate](circular-plate-deflection-and-moments.md), [Rectangular plate](rectangular-plate-navier-and-levy-series.md), [function index](../../README.md).
+[Circular plate](circular-plate-deflection-and-moments.md), [Navier and Levy plates](rectangular-plate-navier-and-levy-series.md), [all function signatures](../../README.md#function-index).
