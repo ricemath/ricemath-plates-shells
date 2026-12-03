@@ -176,7 +176,7 @@ fn shell_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     writeln!(stdout(), "axial={axial} N/m, hoop={hoop} N/m")?;
 
     // Example checks.
-    assert!(axial > 0.0 && hoop == 2.0 * axial);
+    assert!(axial > 0.0 && hoop.to_bits() == (2.0 * axial).to_bits());
     Ok(())
 }
 
@@ -190,20 +190,16 @@ fn shell_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
     writeln!(stdout(), "meridian={meridian} N/m, hoop={hoop} N/m")?;
 
     // Example checks.
-    assert!(meridian > 0.0 && meridian == hoop);
+    assert!(meridian > 0.0 && meridian.to_bits() == hoop.to_bits());
     Ok(())
 }
 
 #[test]
-fn shell_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+fn shell_guide_block_3_example() {
     use ricemath_plates_shells::{Error, sphere_pressure};
 
     let bad = sphere_pressure(1e6_f64, -0.5);
     assert!(matches!(bad, Err(Error::InvalidInput { name, .. }) if name == "radius"));
-
-    // Example checks.
-
-    Ok(())
 }
 
 // Given guide Rust blocks, when tested, then their complete bodies must match the named tests.

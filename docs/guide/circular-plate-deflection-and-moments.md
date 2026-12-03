@@ -7,7 +7,6 @@ Compute thin circular plate deflection in m, bending moments in N m/m and shear 
 ```rust
 use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 use std::io::{Write, stdout};
-
 // E in N/m^2, h and radius in m, nu dimensionless; pressure in N/m^2.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
@@ -24,16 +23,13 @@ The result is `[w, slope, mr, mt, qr]`: deflection, dw/dr, radial and tangential
 ```rust
 use ricemath_plates_shells::{Edge, Plate, circular_patch, circular_point};
 use std::io::{Write, stdout};
-
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
 let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1e3, 0.1)?; // a: m; P: N; r: m.
 let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1e4, 0.2, 0.0)?; // a, c, r: m; q: N/m^2.
 writeln!(stdout(), "point={point:?}, patch={patch:?}")?;
 ```
 
-## Choose valid inputs
-
-All scalar inputs must be finite. `edge` selects the outer support.
+## Choose valid inputs (finite scalar values)
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -50,7 +46,6 @@ Propagate errors with `?` in a function returning `Result`, or inspect `Error::I
 
 ```rust
 use ricemath_plates_shells::{Edge, Error, Plate, circular_point};
-
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let bad = circular_point(&plate, Edge::Clamped, 0.5, 1e3, 0.0);
 assert!(matches!(bad, Err(Error::InvalidInput { name, .. }) if name == "r"));
