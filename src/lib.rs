@@ -1,14 +1,17 @@
 //! Thin plates and shells for `f32` and `f64`: closed forms and series of Kirchhoff plate
 //! theory and of the membrane and edge-bending theory of thin shells of revolution.
 //!
-//! The seed holds the shared API ([`Float`], [`Error`], the plate [`Plate`] with its flexural
-//! rigidity, the edge condition [`Edge`]) and the solid circular plate under a uniform load
-//! ([`circular_uniform`]). The rows of `PLAN.md` add the circular plate under a central point
-//! load and a central patch load, the annular plate with a free inner edge, the Navier double
-//! series (uniform, patch and point loads) and the Levy single series (uniform load) of
-//! rectangular plates, the membrane forces of a sphere, cylinder, cone, ellipsoid and torus
-//! under pressure, of a spherical dome and a conical roof under their weight and snow, and the
-//! bending of a long cylinder under edge loads.
+//! The shared API provides [`Float`], [`Error`], [`Plate`] with its flexural rigidity,
+//! and the edge condition [`Edge`]. Plate solutions include:
+//! - Solid circular plates: [`circular_uniform`], [`circular_point`], [`circular_patch`].
+//! - Annular plates with a free inner edge: [`annular_uniform`], [`annular_inner_load`].
+//! - Rectangular plates: [`navier_uniform`], [`navier_patch`], [`navier_point`],
+//!   [`levy_simply_supported`] and [`levy_clamped`].
+//!
+//! Shell solutions include [`sphere_pressure`], [`cylinder_pressure`], [`cone_pressure`],
+//! [`ellipsoid_pressure`] and [`torus_pressure`] for membrane forces under pressure;
+//! [`spherical_dome_weight`], [`spherical_dome_snow`] and [`conical_roof_weight`] for dome
+//! loads; and [`cylinder_edge()`] for bending of a long cylinder under edge loads.
 //!
 //! The crate is unit-neutral: the caller gives every value in one consistent unit system (for
 //! example metres and newtons: lengths in m, pressures in N/m^2, moments per unit length in
@@ -17,11 +20,14 @@
 //! the default feature `std`. All transcendental math goes through `libm`, so results are the
 //! same bits on every platform.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. The
-//! modules of the rows hold the description of what a row writes.
-//!
 //! ```
-//! use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+//! use ricemath_plates_shells::{
+//!     Plate, Edge, circular_uniform, circular_point, circular_patch, annular_uniform,
+//!     annular_inner_load, navier_uniform, navier_patch, navier_point,
+//!     levy_simply_supported, levy_clamped, sphere_pressure, cylinder_pressure,
+//!     cone_pressure, ellipsoid_pressure, torus_pressure, spherical_dome_weight,
+//!     spherical_dome_snow, conical_roof_weight, cylinder_edge,
+//! };
 //! // Steel plate: E = 210 GPa, h = 10 mm, nu = 0.3; radius 0.5 m; pressure 10 kPa.
 //! let p = Plate::new(210e9_f64, 0.01, 0.3).unwrap();
 //! let [w, _slope, mr, _mt, _qr] = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0).unwrap();
@@ -49,9 +55,16 @@ pub use error::Error;
 pub use float::Float;
 pub use plate::{Edge, Plate};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+pub use annular::{annular_inner_load, annular_uniform};
 pub use circular::circular_uniform;
+pub use circular_load::{circular_patch, circular_point};
+pub use cylinder_edge::cylinder_edge;
+pub use dome::{conical_roof_weight, spherical_dome_snow, spherical_dome_weight};
+pub use levy::{levy_clamped, levy_simply_supported};
+pub use membrane::{
+    cone_pressure, cylinder_pressure, ellipsoid_pressure, sphere_pressure, torus_pressure,
+};
+pub use navier::{navier_patch, navier_point, navier_uniform};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
