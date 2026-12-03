@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: membrane
 module: membrane
-status: planned
+status: implemented
 row: MEMBRANE-PRESSURE
 items: [sphere_pressure, cylinder_pressure, cone_pressure, ellipsoid_pressure, torus_pressure]
 signatures: |

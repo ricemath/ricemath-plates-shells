@@ -1,8 +1,7 @@
 //! Rectangular plate with two opposite edges simply supported: the Levy single series for a
 //! uniform load, with the other two edges simply supported or clamped.
 //!
-//! Status: planned. Row `LEVY-SERIES` writes this module and its test file `tests/levy.rs`,
-//! and sets `status: implemented` in `spec/levy.yaml`. Nothing else is in this file yet.
+//! Implements row `LEVY-SERIES`; replay and property tests are in `tests/levy.rs`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formulas, the input
 //! rules, the citations and the routes):
@@ -54,3 +53,140 @@
 //! Write the code without slice indexing (the lint `indexing_slicing` is an error in `src/`):
 //! destructure the arrays. Use the crate-internal helpers `crate::error::{invalid,
 //! check_finite, check_positive, check_range}`.
+
+use crate::error::{check_finite, check_positive, check_range, invalid};
+use crate::{Edge, Error, Float, Plate};
+
+/// Levy partial sum for a uniform load with all four edges simply supported.
+///
+/// Returns `[w, mx, my, mxy]` for `size = [a, b]`, `at = [x, y]`.
+/// Sums odd `m <= terms` of `w_m = q_m / (D lam^4) * Y(lam y) * sin(lam x)`,
+/// where `q_m = 4 q / (m pi)`, `lam = m pi / a`, `t = lam b / 2`,
+/// `Y(s) = 1 + A cosh(s) + B s sinh(s)`, `B = 1 / (2 cosh(t))`,
+/// and `A = -(2 + t tanh(t)) / (2 cosh(t))`. Moments follow the second
+/// derivatives as specified in the module documentation. Exponential ratios avoid overflow.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either size is nonfinite or not positive,
+/// `q` is nonfinite, `x` is outside `[0, a]`, `y` is outside `[-b/2, b/2]`
+/// (including nonfinite coordinates), or `terms` is zero, checked in that order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::{Plate, levy::levy_simply_supported};
+/// let plate = Plate::new(12.0_f64, 1.0, 0.3)?;
+/// let [w, _, _, _] = levy_simply_supported(&plate, [2.0, 3.0], 1.0, [1.0, 0.0], 41)?;
+/// assert!(w > 0.0);
+/// # Ok::<(), ricemath_plates_shells::Error>(())
+/// ```
+pub fn levy_simply_supported<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    q: T,
+    at: [T; 2],
+    terms: u32,
+) -> Result<[T; 4], Error> {
+    levy(plate, size, q, at, terms, Edge::SimplySupported)
+}
+
+/// Levy partial sum for a uniform load with the edges `y = +-b/2` clamped.
+///
+/// The edges `x = 0, a` are simply supported. Returns `[w, mx, my, mxy]`
+/// for `size = [a, b]`, `at = [x, y]`. Sums odd `m <= terms` of
+/// `w_m = q_m / (D lam^4) * Y(lam y) * sin(lam x)`, where
+/// `q_m = 4 q / (m pi)`, `lam = m pi / a`, `t = lam b / 2`,
+/// `Y(s) = 1 + A cosh(s) + B s sinh(s)`,
+/// `B = sinh(t) / (t + sinh(t) cosh(t))`, and
+/// `A = -(sinh(t) + t cosh(t)) / (t + sinh(t) cosh(t))`.
+/// Moments follow the second derivatives; exponential ratios avoid overflow.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either size is nonfinite or not positive,
+/// `q` is nonfinite, `x` is outside `[0, a]`, `y` is outside `[-b/2, b/2]`
+/// (including nonfinite coordinates), or `terms` is zero, checked in that order.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_plates_shells::{Plate, levy::levy_clamped};
+/// let plate = Plate::new(12.0_f64, 1.0, 0.3)?;
+/// let [w, _, _, _] = levy_clamped(&plate, [2.0, 3.0], 1.0, [1.0, 0.0], 41)?;
+/// assert!(w > 0.0);
+/// # Ok::<(), ricemath_plates_shells::Error>(())
+/// ```
+pub fn levy_clamped<T: Float>(
+    plate: &Plate<T>,
+    size: [T; 2],
+    q: T,
+    at: [T; 2],
+    terms: u32,
+) -> Result<[T; 4], Error> {
+    levy(plate, size, q, at, terms, Edge::Clamped)
+}
+
+fn levy<T: Float>(
+    plate: &Plate<T>,
+    [a, b]: [T; 2],
+    q: T,
+    [x, y]: [T; 2],
+    terms: u32,
+    edge: Edge,
+) -> Result<[T; 4], Error> {
+    check_positive("size", a)?;
+    check_positive("size", b)?;
+    check_finite("q", q)?;
+    check_range("at", x, T::ZERO, a)?;
+    check_range("at", y, -(b / T::TWO), b / T::TWO)?;
+    if terms == 0 {
+        return Err(invalid("terms", "must be at least 1"));
+    }
+    let (one, two, four) = (T::ONE, T::TWO, T::from_f64(4.0));
+    let sg = if y >= T::ZERO { one } else { -one };
+    let (mut w, mut mx, mut my, mut mxy) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    for m in (1..=terms).step_by(2) {
+        let mf = T::from_u32(m);
+        let lam = T::PI * mf / a;
+        let t = lam * b * T::HALF;
+        let s = lam * y.abs();
+        let qm2 = four * q / (mf * T::PI) / (lam * lam);
+        let wfac = qm2 / (plate.d * (lam * lam));
+        let e = (-(t - s)).exp();
+        let fs = (-(two * s)).exp();
+        let gt = (-(two * t)).exp();
+        let local_expm1 = (-(two * s)).exp_m1();
+        let edge_expm1 = (-(two * t)).exp_m1();
+        let ch = e * (one + fs) / (one + gt);
+        let sh = -(e * local_expm1) / (one + gt);
+        let [yh, y1, y2] = match edge {
+            Edge::SimplySupported => {
+                let th = -edge_expm1 / (one + gt);
+                let hh = (two + t * th) / two;
+                [
+                    one - hh * ch + s / two * sh,
+                    -(hh * sh) + (sh + s * ch) / two,
+                    s / two * sh - t * th / two * ch,
+                ]
+            }
+            Edge::Clamped => {
+                let den = one - four * t * gt / (-(four * t)).exp_m1();
+                let cs = -(e * (one + fs)) / edge_expm1;
+                let ss = e * local_expm1 / edge_expm1;
+                [
+                    one - (ch + t * cs - s * sh) / den,
+                    (s * ch - t * ss) / den,
+                    (ch - t * cs + s * sh) / den,
+                ]
+            }
+        };
+        let sx = (lam * x).sin();
+        let cx = (lam * x).cos();
+        w = w + wfac * yh * sx;
+        mx = mx + qm2 * (yh - plate.nu * y2) * sx;
+        my = my + qm2 * (plate.nu * yh - y2) * sx;
+        mxy = mxy + -((one - plate.nu) * qm2 * sg * y1 * cx);
+    }
+    Ok([w, mx, my, mxy])
+}
