@@ -23,7 +23,10 @@ use std::io::Write;
 
 // Internal pressure 1e6 N/m^2, radius 0.5 m.
 let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
-writeln!(std::io::stdout(), "meridian={meridian} N/m, hoop={hoop} N/m")?;
+writeln!(
+    std::io::stdout(),
+    "meridian={meridian} N/m, hoop={hoop} N/m"
+)?;
 ```
 
 Both sphere forces equal `p R / 2`. `cone_pressure`, `ellipsoid_pressure` and `torus_pressure` return `[n_meridian, n_hoop]` too. See their [signatures](../../README.md#function-index).
@@ -50,7 +53,10 @@ Propagate errors with `?`, or inspect `Error::InvalidInput { name, reason }` and
 use ricemath_plates_shells::{Error, sphere_pressure};
 
 let bad = sphere_pressure(1e6_f64, -0.5);
-assert!(matches!(bad, Err(Error::InvalidInput { name: "radius", .. })));
+assert!(matches!(
+    bad,
+    Err(Error::InvalidInput { name: "radius", .. })
+));
 ```
 
 ## Interpret accuracy and avoid pitfalls

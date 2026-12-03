@@ -11,7 +11,10 @@ use std::io::Write;
 // E: N/m^2; h, outer radius a, hole radius b and result radius r: m; q: N/m^2.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, slope, mr, mt, qr] = annular_uniform(&plate, Edge::Clamped, 0.5, 0.1, 1e4, 0.1)?;
-writeln!(std::io::stdout(), "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m")?;
+writeln!(
+    std::io::stdout(),
+    "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m"
+)?;
 ```
 
 Results are `[w, slope, mr, mt, qr]`: deflection, dw/dr, radial and tangential moments per unit length, radial shear per unit length. Use one consistent unit system.
@@ -25,7 +28,10 @@ use std::io::Write;
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
 // Total inner-edge force P = 1e3 N; a = 0.5 m, b = 0.1 m, result at r = 0.3 m.
 let result = annular_inner_load(&plate, Edge::SimplySupported, 0.5, 0.1, 1e3, 0.3)?;
-writeln!(std::io::stdout(), "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)] = {result:?}")?;
+writeln!(
+    std::io::stdout(),
+    "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)] = {result:?}"
+)?;
 ```
 
 ## Choose valid inputs

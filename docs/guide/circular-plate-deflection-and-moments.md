@@ -11,7 +11,10 @@ use std::io::Write;
 // E in N/m^2, h and radius in m, nu dimensionless; pressure in N/m^2.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
-writeln!(std::io::stdout(), "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m")?;
+writeln!(
+    std::io::stdout(),
+    "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m"
+)?;
 ```
 
 The result is `[w, slope, mr, mt, qr]`: deflection, dw/dr, radial and tangential moments per unit length, radial shear per unit length. Positive deflection follows a positive load.
@@ -25,7 +28,10 @@ use std::io::Write;
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
 let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1e3, 0.1)?; // a: m; P: N; r: m.
 let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1e4, 0.2, 0.0)?; // a, c, r: m; q: N/m^2.
-writeln!(std::io::stdout(), "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)]: point={point:?}, patch={patch:?}")?;
+writeln!(
+    std::io::stdout(),
+    "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)]: point={point:?}, patch={patch:?}"
+)?;
 ```
 
 ## Choose valid inputs
