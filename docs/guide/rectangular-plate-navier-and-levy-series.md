@@ -7,7 +7,6 @@ Compute thin rectangular plate deflection in m and bending and twisting moments 
 ```rust
 use ricemath_plates_shells::{Plate, navier_uniform};
 use std::io::{Write, stdout};
-
 // E: N/m^2; h: m; nu: 1; plate 1 m by 1 m; pressure 1e4 N/m^2; at its centre.
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let [w, mx, my, mxy] = navier_uniform(&plate, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
@@ -21,7 +20,6 @@ The result is `[w, mx, my, mxy]`: deflection and moments per unit length. Use on
 ```rust
 use ricemath_plates_shells::{Plate, levy_clamped, levy_simply_supported};
 use std::io::{Write, stdout};
-
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
 // Same 1 m by 1 m plate and 1e4 N/m^2 pressure; Levy centre is (0.5 m, 0 m).
 let [ss_w, ..] = levy_simply_supported(&plate, [1.0, 1.0], 1e4, [0.5, 0.0], 25)?;
@@ -31,9 +29,7 @@ writeln!(stdout(), "simply supported w={ss_w} m, clamped w={cl_w} m")?;
 
 `navier_patch` takes `[xi, eta, u, v]`: patch centre and side lengths. `navier_point` takes `[xi, eta]`: load location. See the [function index](../../README.md#function-index) for signatures.
 
-## Choose valid inputs
-
-All scalar inputs except the integer `terms` must be finite.
+## Choose valid inputs (finite scalar values)
 
 | Name | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -51,7 +47,6 @@ Use `?` to propagate errors, or inspect `Error::InvalidInput { name, reason }` a
 
 ```rust
 use ricemath_plates_shells::{Error, Plate, navier_uniform};
-
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 let bad = navier_uniform(&plate, [1.0, 1.0], 1e4, [0.5, 0.5], 0);
 assert!(matches!(bad, Err(Error::InvalidInput { name, .. }) if name == "terms"));
