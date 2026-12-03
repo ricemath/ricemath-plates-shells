@@ -242,3 +242,25 @@ fn guide_blocks_match_runnable_tests() -> Result<(), Box<dyn core::error::Error>
     }
     Ok(())
 }
+
+// Given README task groups, when opening the index, then every group has a linked page.
+#[test]
+fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let groups = readme
+        .split("## What you can compute")
+        .nth(1)
+        .ok_or("missing README task groups")?
+        .split("## Install")
+        .next()
+        .ok_or("missing README task groups end")?;
+    for link in groups.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().ok_or("missing guide link end")?;
+        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        assert!(index.contains(&format!("]({page})")), "index omits {page}");
+    }
+    assert!(index.contains("## Which function do I need?"));
+    Ok(())
+}
