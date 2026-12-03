@@ -64,12 +64,21 @@ use crate::plate::{Edge, Plate};
 /// The operation order is in the module doc. `r = 0` is not a valid input: the moments grow
 /// without bound at the load.
 ///
+/// # Usage
+///
+/// Use it for a solid round plate with one force `p` at the centre. For a pressure use
+/// [`circular_patch`] (a disk) or [`circular_uniform`](crate::circular_uniform) (the whole
+/// plate). Give `a`, `r` in one length unit and `p` in force (`spec/circular_load.yaml`):
+/// `a` finite and > 0, `p` finite, `r` in `(0, a]`. The spec lists `f32` and `f64`; use
+/// `f64` near `r = 0`, where the moments grow. Common mistakes: `r = 0` (the load point),
+/// and `p` as a force per area.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"p"` when `p` is not finite; `"r"`
 /// when `r` is not finite or not in `(0, a]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::circular_load::circular_point;
@@ -80,6 +89,12 @@ use crate::plate::{Edge, Plate};
 ///     circular_point(&plate, Edge::Clamped, 1.0, 4.0 * pi, 1.0).unwrap();
 /// assert_eq!((w, slope, mr, mt, qr), (0.0, 0.0, -1.0, 0.0, -2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`circular_patch`]: a pressure on a central disk, finite at `r = 0`.
+/// - [`circular_uniform`](crate::circular_uniform): a pressure on the whole plate.
+/// - [`Plate::new`](crate::Plate::new): the plate this function needs.
 pub fn circular_point<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -136,12 +151,21 @@ pub fn circular_point<T: Float>(
 /// whole plate. The shear follows statics: `qr = -q r / 2` for `r <= c` and
 /// `qr = -q c^2 / (2 r)` outside the disk.
 ///
+/// # Usage
+///
+/// Use it for a pressure `q` on a central disk of radius `c` of a solid round plate. For a
+/// pressure on the whole plate use [`circular_uniform`](crate::circular_uniform) (or `c = a`
+/// here); for a point force use [`circular_point`]. Give `a`, `c`, `r` in one length unit and
+/// `q` in force per area (`spec/circular_load.yaml`): `a` > 0, `q` finite, `c` in `(0, a]`,
+/// `r` in `[0, a]`. The spec lists `f32` and `f64`. Common mistakes: `c` as a diameter, and
+/// `c` larger than `a`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"q"` when `q` is not finite; `"c"`
 /// when `c` is not finite or not in `(0, a]`; `"r"` when `r` is not finite or not in `[0, a]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::circular_load::circular_patch;
@@ -152,6 +176,12 @@ pub fn circular_point<T: Float>(
 ///     circular_patch(&plate, Edge::Clamped, 1.0, 64.0, 1.0, 0.0).unwrap();
 /// assert_eq!((w, slope, mr, mt, qr), (1.0, 0.0, 4.0, 4.0, 0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`circular_uniform`](crate::circular_uniform): the whole plate loaded (`c = a`).
+/// - [`circular_point`]: a point force at the centre instead of a disk.
+/// - [`Plate::new`](crate::Plate::new): the plate this function needs.
 pub fn circular_patch<T: Float>(
     plate: &Plate<T>,
     edge: Edge,

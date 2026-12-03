@@ -31,12 +31,22 @@ use crate::plate::{Edge, Plate};
 /// order are in the module doc; the results have a few units of rounding relative to the sum
 /// of the absolute values of the terms of each closed form (`spec/circular.yaml`).
 ///
+/// # Usage
+///
+/// Use it for a solid round plate under a pressure `q` that is the same on the whole plate.
+/// For a central point force use [`circular_point`](crate::circular_point); for a pressure on a central disk only
+/// use [`circular_patch`](crate::circular_patch). Give `a` and `r` in one length unit and `q` in force per area of
+/// that unit (`spec/circular.yaml`): `a` finite and > 0, `q` finite, `r` in `[0, a]`. The
+/// spec lists `f32` and `f64`; `a^2` and `q a^4 / D` must stay finite in the type, so use
+/// `f64` when `q a^4 / D` is large. A common mistake is a mixed unit (`E` in `GPa` with `q`
+/// in Pa), and `r` larger than `a`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"q"` when `q` is not finite; `"r"`
 /// when `r` is not finite or not in `[0, a]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::{Edge, Plate, circular_uniform};
@@ -44,6 +54,12 @@ use crate::plate::{Edge, Plate};
 /// let [w, slope, _mr, _mt, qr] = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 0.0).unwrap();
 /// assert_eq!((w, slope, qr), (16.0, 0.0, 0.0)); // q a^4 / (64 D) at the centre
 /// ```
+///
+/// # See also
+///
+/// - [`circular_point`](crate::circular_point): a central point force instead of a pressure.
+/// - [`circular_patch`](crate::circular_patch): a pressure on a central disk; `c = a` gives this load.
+/// - [`navier_uniform`](crate::navier_uniform): the same load on a rectangular plate.
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
