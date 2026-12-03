@@ -1,0 +1,64 @@
+# Release checklist 0.1 for the owner
+
+This row publishes nothing. `Cargo.toml` has `version = "0.1.0"` and still has `publish = false`.
+
+## Owner steps for the first publish
+
+1. Remove the line `publish = false` (and its comment) from `Cargo.toml`.
+2. Run `tools/gate.sh`. The last line must be `GATE GREEN`.
+3. Run `cargo package --offline --locked --list` and read the file list.
+4. Run `cargo publish --dry-run`.
+5. Run `cargo publish`.
+6. Tag the release: `git tag v0.1.0`, then push the tag.
+
+## Files in the package
+
+The list below comes from `git ls-files`, not from `cargo package --list --allow-dirty`: the
+session that wrote this file could not run that command (it needs approval that the session cannot
+get). `Cargo.toml` has no `include` or `exclude` key, so cargo packs the files that git tracks, plus the
+generated `Cargo.toml.orig` and `.cargo_vcs_info.json`. Run step 3 and compare before you publish.
+
+- `.cargo/config.toml`, `.gitignore`, `AGENTS.md`, `CHANGELOG.md`, `CITATION.cff`, `CLAUDE.md`
+- `Cargo.lock`, `Cargo.toml`, `LICENSE-APACHE`, `LICENSE-MIT`, `NOTICE`, `PLAN.md`, `PROVENANCE.md`
+- `README.md`, `deny.toml`, `rust-toolchain.toml`
+- `docs/metadata.toml`, `docs/validation-report.json`, `docs/release-checklist-0.1.md`
+- `spec/`: `annular.yaml`, `circular.yaml`, `circular_load.yaml`, `cylinder_edge.yaml`, `dome.yaml`,
+  `levy.yaml`, `membrane.yaml`, `navier.yaml`, `plate.yaml`
+- `src/`: `annular.rs`, `circular.rs`, `circular_load.rs`, `cylinder_edge.rs`, `dome.rs`, `error.rs`,
+  `float.rs`, `levy.rs`, `lib.rs`, `membrane.rs`, `navier.rs`, `plate.rs`
+- `tests/`: `annular.rs`, `circular.rs`, `circular_load.rs`, `common/mod.rs`, `cylinder_edge.rs`,
+  `doc_examples.rs`, `dome.rs`, `levy.rs`, `membrane.rs`, `navier.rs`, `plate.rs`, `replay_guard.rs`,
+  `validation_report.rs`
+- `tests/fixtures/`: `MANIFEST`, `cases.tsv`, `cases_f32.tsv`
+- `tools/`: `check_fixtures.py`, `check_specs.py`, `gate.sh`, `lint/` (7 files), `oracle/` (4 files)
+
+`tests/fixtures/` is in the package, and so is `tools/`. The fixture files are about 1.5 MB. The owner
+decides whether the package holds them; to leave them out, add an `exclude` list to `Cargo.toml` (that
+also needs the tests that read them to be left out or to skip). The README links to `docs/guide/*.md`;
+those files are not tracked in git, so check these links before you publish.
+
+## Open points of PLAN.md ("Not measured or not done in the seed")
+
+- The fixtures of the stub items were checked against a float mirror (numpy), not against Rust code. The
+  rows of 0.1 now pass them, but the mirror itself is not a Rust check.
+- The mirror uses the C library of the host; the crate uses `libm`.
+- Route X exists for the Navier series only.
+- Route S of the Levy series runs for `terms <= 41` and the f64 file only; route S of the Navier series
+  runs for the f64 file only.
+- No comparison with the tables of Timoshenko and Woinowsky-Krieger (book not read).
+- The MSRV (1.85) is declared, but no 1.85 toolchain build was made.
+- No CI workflow file: adding one is an owner step.
+- Speed is not measured.
+
+## Owner decisions (the six adjustments to the plan row STRUCT-5)
+
+1. The book of Timoshenko and Woinowsky-Krieger was not read (`read: none`); every formula comes from the
+   mathematics and two independent mpmath routes.
+2. The series functions take `terms` from the caller and give the partial sum; no convergence rule in 0.1.
+3. Levy series: uniform load only; the two other edges both simply supported or both clamped.
+4. Circular plates: central (axisymmetric) loads only; the annular plate has a free inner edge.
+5. Shells: membrane theory for pressure, weight and snow, and the edge bending of a long cylinder. No
+   general shell bending, buckling, vibration, orthotropic plates or large deflections.
+6. Pure mechanics only (owner decision D13): no factor, clause, table or limit of a design code.
+
+The owner can change each one.
