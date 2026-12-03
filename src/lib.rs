@@ -11,7 +11,7 @@
 //! Shell solutions include [`sphere_pressure`], [`cylinder_pressure`], [`cone_pressure`],
 //! [`ellipsoid_pressure`] and [`torus_pressure`] for membrane forces under pressure;
 //! [`spherical_dome_weight`], [`spherical_dome_snow`] and [`conical_roof_weight`] for dome
-//! loads; and [`cylinder_edge`] for bending of a long cylinder under edge loads.
+//! loads; and [`cylinder_edge()`] for bending of a long cylinder under edge loads.
 //!
 //! The crate is unit-neutral: the caller gives every value in one consistent unit system (for
 //! example metres and newtons: lengths in m, pressures in N/m^2, moments per unit length in
