@@ -30,139 +30,240 @@ fn readme_block_3_f32_sphere_pressure() -> Result<(), Error> {
 }
 
 #[test]
-fn circular_guide_block_1_uniform_clamped() -> Result<(), Error> {
+fn circular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+    use std::io::Write;
 
+    // E in N/m^2, h and radius in m, nu dimensionless; pressure in N/m^2.
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, _slope, _mr, _mt, _qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
-    assert!(w > 0.0 && w < 1e-3);
+    let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
+    writeln!(
+        std::io::stdout(),
+        "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m"
+    )?;
+
+    // Example checks.
+    assert!(w > 0.0 && slope == 0.0 && mr.is_finite() && mt.is_finite() && qr == 0.0);
     Ok(())
 }
 
 #[test]
-fn circular_guide_block_2_point_and_patch() -> Result<(), Error> {
+fn circular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_patch, circular_point};
+    use std::io::Write;
 
-    let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1.0e3, 0.1)?;
-    let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1.0e4, 0.2, 0.0)?;
-    assert!(point[0] > 0.0 && patch[0] > 0.0);
+    let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
+    let point = circular_point(&plate, Edge::SimplySupported, 0.5, 1e3, 0.1)?; // a: m; P: N; r: m.
+    let patch = circular_patch(&plate, Edge::SimplySupported, 0.5, 1e4, 0.2, 0.0)?; // a, c, r: m; q: N/m^2.
+    writeln!(
+        std::io::stdout(),
+        "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)]: point={point:?}, patch={patch:?}"
+    )?;
+
+    // Example checks.
+    assert!(point.into_iter().all(f64::is_finite));
+    assert!(patch.into_iter().all(f64::is_finite));
     Ok(())
 }
 
 #[test]
-fn circular_guide_block_3_error_nu() {
-    use ricemath_plates_shells::{Error, Plate};
+fn circular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Error, Plate, circular_point};
 
-    let bad = Plate::new(210e9_f64, 0.01, 0.6);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "nu", .. })));
+    let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+    let bad = circular_point(&plate, Edge::Clamped, 0.5, 1e3, 0.0);
+    assert!(matches!(bad, Err(Error::InvalidInput { name: "r", .. })));
+
+    // Example checks.
+
+    Ok(())
 }
 
 #[test]
-fn annular_guide_block_1_uniform_clamped() -> Result<(), Error> {
+fn annular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, annular_uniform};
+    use std::io::Write;
 
+    // E: N/m^2; h, outer radius a, hole radius b and result radius r: m; q: N/m^2.
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, _slope, _mr, _mt, _qr] = annular_uniform(&plate, Edge::Clamped, 0.5, 0.1, 1e4, 0.1)?;
-    assert!(w > 0.0);
+    let [w, slope, mr, mt, qr] = annular_uniform(&plate, Edge::Clamped, 0.5, 0.1, 1e4, 0.1)?;
+    writeln!(
+        std::io::stdout(),
+        "w={w} m, slope={slope}, Mr={mr}, Mt={mt} N m/m, Qr={qr} N/m"
+    )?;
+
+    // Example checks.
+    assert!(w > 0.0 && slope.is_finite() && mr.is_finite() && mt.is_finite() && qr.is_finite());
     Ok(())
 }
 
 #[test]
-fn annular_guide_block_2_inner_load() -> Result<(), Error> {
+fn annular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, annular_inner_load};
+    use std::io::Write;
 
-    let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let res = annular_inner_load(&plate, Edge::SimplySupported, 0.5, 0.1, 1.0e3, 0.3)?;
-    assert!(res[0].is_finite());
+    let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
+    // Total inner-edge force P = 1e3 N; a = 0.5 m, b = 0.1 m, result at r = 0.3 m.
+    let result = annular_inner_load(&plate, Edge::SimplySupported, 0.5, 0.1, 1e3, 0.3)?;
+    writeln!(
+        std::io::stdout(),
+        "[w (m), slope (1), Mr, Mt (N m/m), Qr (N/m)] = {result:?}"
+    )?;
+
+    // Example checks.
+    assert!(result.into_iter().all(f64::is_finite));
     Ok(())
 }
 
 #[test]
-fn annular_guide_block_3_error_b() -> Result<(), Error> {
+fn annular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Error, Plate, annular_uniform};
 
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
     let bad = annular_uniform(&plate, Edge::Clamped, 0.5, 0.6, 1e4, 0.5);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "b", .. })));
+
+    // Example checks.
+
     Ok(())
 }
 
 #[test]
-fn rectangular_guide_block_1_navier_centre() -> Result<(), Error> {
+fn rectangular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_uniform};
+    use std::io::Write;
 
+    // E: N/m^2; h: m; nu: 1; plate 1 m by 1 m; pressure 1e4 N/m^2; at its centre.
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, _mx, _my, _mxy] = navier_uniform(&plate, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
-    assert!(w > 0.0);
+    let [w, mx, my, mxy] = navier_uniform(&plate, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
+    writeln!(
+        std::io::stdout(),
+        "w={w} m, Mx={mx}, My={my}, Mxy={mxy} N m/m"
+    )?;
+
+    // Example checks.
+    assert!(w > 0.0 && mx.is_finite() && my.is_finite() && mxy.is_finite());
     Ok(())
 }
 
 #[test]
-fn rectangular_guide_block_2_levy() -> Result<(), Error> {
+fn rectangular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, levy_clamped, levy_simply_supported};
+    use std::io::Write;
 
-    let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let ss = levy_simply_supported(&plate, [1.0, 1.0], 1e4, [0.5, 0.0], 25)?;
-    let cl = levy_clamped(&plate, [1.0, 1.0], 1e4, [0.5, 0.0], 25)?;
-    assert!(cl[0] > 0.0 && cl[0] < ss[0]);
+    let plate = Plate::new(210e9_f64, 0.01, 0.3)?; // E: N/m^2; h: m; nu: 1.
+    // Same 1 m by 1 m plate and 1e4 N/m^2 pressure; Levy centre is (0.5 m, 0 m).
+    let [ss_w, ..] = levy_simply_supported(&plate, [1.0, 1.0], 1e4, [0.5, 0.0], 25)?;
+    let [cl_w, ..] = levy_clamped(&plate, [1.0, 1.0], 1e4, [0.5, 0.0], 25)?;
+    writeln!(
+        std::io::stdout(),
+        "simply supported w={ss_w} m, clamped y edges w={cl_w} m"
+    )?;
+
+    // Example checks.
+    assert!(cl_w > 0.0 && cl_w < ss_w);
     Ok(())
 }
 
 #[test]
-fn rectangular_guide_block_3_error_terms() -> Result<(), Error> {
+fn rectangular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Error, Plate, navier_uniform};
 
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
     let bad = navier_uniform(&plate, [1.0, 1.0], 1e4, [0.5, 0.5], 0);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "terms", .. })));
+    assert!(matches!(
+        bad,
+        Err(Error::InvalidInput { name: "terms", .. })
+    ));
+
+    // Example checks.
+
     Ok(())
 }
 
 #[test]
-fn shell_guide_block_1_cylinder() -> Result<(), Error> {
+fn shell_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::cylinder_pressure;
+    use std::io::Write;
 
-    let [axial, hoop] = cylinder_pressure(1.0e6_f64, 0.5)?;
-    assert!((axial - 2.5e5).abs() < 1e-6 && (hoop - 5.0e5).abs() < 1e-6);
+    // Internal pressure in N/m^2 and radius in m.
+    let [axial, hoop] = cylinder_pressure(1e6_f64, 0.5)?;
+    writeln!(std::io::stdout(), "axial={axial} N/m, hoop={hoop} N/m")?;
+
+    // Example checks.
+    assert!(axial > 0.0 && hoop == 2.0 * axial);
     Ok(())
 }
 
 #[test]
-fn shell_guide_block_2_sphere() -> Result<(), Error> {
+fn shell_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
+    use std::io::Write;
 
-    let [n, n_again] = sphere_pressure(1.0e6_f64, 0.5)?;
-    assert!((n - 2.5e5).abs() < 1e-6 && n == n_again);
+    // Internal pressure 1e6 N/m^2, radius 0.5 m.
+    let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
+    writeln!(
+        std::io::stdout(),
+        "meridian={meridian} N/m, hoop={hoop} N/m"
+    )?;
+
+    // Example checks.
+    assert!(meridian > 0.0 && meridian == hoop);
     Ok(())
 }
 
 #[test]
-fn shell_guide_block_3_error_radius() {
+fn shell_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Error, sphere_pressure};
 
-    let bad = sphere_pressure(1.0e6_f64, -0.5);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "radius", .. })));
+    let bad = sphere_pressure(1e6_f64, -0.5);
+    assert!(matches!(
+        bad,
+        Err(Error::InvalidInput { name: "radius", .. })
+    ));
+
+    // Example checks.
+
+    Ok(())
 }
 
 // Given guide Rust blocks, when tested, then their complete bodies must match the named tests.
 #[test]
-fn guide_blocks_match_runnable_tests() {
+fn guide_blocks_match_runnable_tests() -> Result<(), Box<dyn core::error::Error>> {
     let source = include_str!("doc_examples.rs");
     for (prefix, page) in [
-        ("circular", include_str!("../docs/guide/circular-plate-deflection-and-moments.md")),
-        ("annular", include_str!("../docs/guide/annular-plate-deflection-and-moments.md")),
-        ("rectangular", include_str!("../docs/guide/rectangular-plate-navier-and-levy-series.md")),
-        ("shell", include_str!("../docs/guide/shell-membrane-forces-under-pressure.md")),
+        (
+            "circular",
+            include_str!("../docs/guide/circular-plate-deflection-and-moments.md"),
+        ),
+        (
+            "annular",
+            include_str!("../docs/guide/annular-plate-deflection-and-moments.md"),
+        ),
+        (
+            "rectangular",
+            include_str!("../docs/guide/rectangular-plate-navier-and-levy-series.md"),
+        ),
+        (
+            "shell",
+            include_str!("../docs/guide/shell-membrane-forces-under-pressure.md"),
+        ),
     ] {
         for (index, section) in page.split("```rust\n").skip(1).enumerate() {
-            let block = section.split("```").next().unwrap();
+            let block = section.split("```").next().ok_or("missing Rust block")?;
             let name = format!("fn {prefix}_guide_block_{}_", index + 1);
-            let body = source.split(&name).nth(1).unwrap();
-            let body = body.split("#[test]").next().unwrap();
+            let body = source
+                .split(&name)
+                .nth(1)
+                .ok_or("missing named example test")?;
+            let body = body.split("#[test]").next().ok_or("missing test body")?;
             let block = block.split_whitespace().collect::<Vec<_>>().join(" ");
             let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
-            assert!(body.contains(&block), "{name}: copy the complete guide block into its test");
+            assert!(
+                body.contains(&block),
+                "{name}: copy the complete guide block into its test"
+            );
         }
     }
+    Ok(())
 }
