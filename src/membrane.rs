@@ -87,7 +87,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// Use it for a thin closed cylinder under a uniform inner pressure `p`, away from the ends.
 /// For a sphere use [`sphere_pressure`]; for the bending at an end use
-/// [`cylinder_edge`](crate::cylinder_edge). `p` is force per area, `radius` a length, the
+/// [`cylinder_edge`](crate::cylinder_edge()). `p` is force per area, `radius` a length, the
 /// result force per length (`spec/membrane.yaml`): `p` finite, `radius` > 0. The spec lists
 /// `f32` and `f64`. Common mistakes: reading the result as `[hoop, axial]` (it is axial
 /// first), and a diameter for `radius`.
@@ -107,7 +107,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// - [`sphere_pressure`]: a sphere; both forces are `p * radius / 2`.
 /// - [`cone_pressure`]: a cone; `alpha = 0` gives this result.
-/// - [`cylinder_edge`](crate::cylinder_edge): bending of the cylinder wall at an edge.
+/// - [`cylinder_edge`](crate::cylinder_edge()): bending of the cylinder wall at an edge.
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;

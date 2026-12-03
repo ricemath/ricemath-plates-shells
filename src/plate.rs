@@ -56,7 +56,7 @@ impl<T: Float> Plate<T> {
     ///
     /// - [`circular_uniform`](crate::circular_uniform): a use of the plate, a solid round plate.
     /// - [`navier_uniform`](crate::navier_uniform): a use of the plate, a rectangular plate.
-    /// - [`cylinder_edge`](crate::cylinder_edge): a use of the plate as a shell wall.
+    /// - [`cylinder_edge`](crate::cylinder_edge()): a use of the plate as a shell wall.
     pub fn new(e: T, h: T, nu: T) -> Result<Self, Error> {
         check_positive("e", e)?;
         check_positive("h", h)?;
