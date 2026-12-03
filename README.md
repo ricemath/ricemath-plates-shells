@@ -8,6 +8,8 @@ Status: release 0.1 is ready for the owner to publish. Nothing is on crates.io y
 
 ## What you can compute
 
+[Guide index: Which function do I need?](docs/guide/index.md)
+
 - [Circular plate deflection and moments (uniform, point and patch load)](docs/guide/circular-plate-deflection-and-moments.md)
 - [Annular plate (plate with a hole) deflection and moments](docs/guide/annular-plate-deflection-and-moments.md)
 - [Rectangular plate deflection and moments with the Navier and Levy series](docs/guide/rectangular-plate-navier-and-levy-series.md)
@@ -52,6 +54,8 @@ assert!(w > 0.0);
 
 The crate is unit-neutral: give every value in one consistent unit system (for example lengths in m,
 pressures in N/m^2, moments per unit length in N m/m). Angles are in radians.
+
+<a id="function-index"></a>
 
 ## Functions
 
