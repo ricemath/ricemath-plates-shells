@@ -204,7 +204,14 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 /// in `(0, a)`; `"q"` when `q` is not finite; `"r"` when `r` is not finite or not in `[b, a]`.
 /// Inputs are checked in that order.
 ///
-/// # Example
+/// # Usage
+///
+/// Use it for a ring-shaped plate with a free inner edge (radius `b`) and a pressure `q` that
+/// is the same on the whole ring. For a line load on the inner edge use [`annular_inner_load`].
+/// Give `a`, `b` and `r` in one length unit and `q` in force per area of that unit
+/// (`spec/annular.yaml`). A common mistake is `r` outside `[b, a]`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::annular::annular_uniform;
@@ -216,6 +223,10 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 ///     annular_uniform(&plate, Edge::Clamped, 2.0, 1.0, 16.0, 1.0).unwrap();
 /// assert_eq!((w, qr), (0.0, 0.0)); // w = 0 at the outer edge, Qr = 0 on the free inner edge
 /// ```
+///
+/// # See also
+///
+/// - [`annular_inner_load`]: a line load on the inner edge instead of a pressure.
 pub fn annular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -251,7 +262,14 @@ pub fn annular_uniform<T: Float>(
 /// in `(0, a)`; `"p"` when `p` is not finite; `"r"` when `r` is not finite or not in `[b, a]`.
 /// Inputs are checked in that order.
 ///
-/// # Example
+/// # Usage
+///
+/// Use it for a ring-shaped plate with a free inner edge (radius `b`) that carries a line load
+/// of total force `p` on that edge. For a pressure on the whole ring use [`annular_uniform`].
+/// Give `a`, `b` and `r` in one length unit and `p` as a force (`spec/annular.yaml`). A common
+/// mistake is `p` given per length instead of as a total force.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::annular::annular_inner_load;
@@ -264,6 +282,10 @@ pub fn annular_uniform<T: Float>(
 ///     annular_inner_load(&plate, Edge::SimplySupported, 2.0, 1.0, p, 1.0).unwrap();
 /// assert_eq!((w, qr), (0.0, -1.0)); // w = 0 at the outer edge; Qr = -P / (2 pi r) at r = b
 /// ```
+///
+/// # See also
+///
+/// - [`annular_uniform`]: a pressure on the whole ring instead of an inner line load.
 pub fn annular_inner_load<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
