@@ -7,8 +7,12 @@ use std::fs;
 use std::path::Path;
 
 use common::{Case, Report};
-use ricemath_plates_shells::{Error, Float, Plate,
-circular_uniform, circular_point, circular_patch, annular_uniform, annular_inner_load, navier_uniform, navier_patch, navier_point, levy_simply_supported, levy_clamped, sphere_pressure, cylinder_pressure, cone_pressure, ellipsoid_pressure, torus_pressure, spherical_dome_weight, spherical_dome_snow, conical_roof_weight, cylinder_edge};
+use ricemath_plates_shells::{
+    Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
+    circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
+    ellipsoid_pressure, levy_clamped, levy_simply_supported, navier_patch, navier_point,
+    navier_uniform, sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
+};
 
 fn plate<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(vec![c.plate::<T>()?.d])
@@ -196,8 +200,20 @@ fn validation_report_matches_committed_output() {
     // the 50 report lines equal the committed, deterministically formatted output.
     let mut output = String::new();
     for (function, method) in common::PLAN {
-        append_report(&mut output, function, method, "f64", replay::<f64>(function, method));
-        append_report(&mut output, function, method, "f32", replay::<f32>(function, method));
+        append_report(
+            &mut output,
+            function,
+            method,
+            "f64",
+            replay::<f64>(function, method),
+        );
+        append_report(
+            &mut output,
+            function,
+            method,
+            "f32",
+            replay::<f32>(function, method),
+        );
     }
     assert_eq!(output.lines().count(), 50);
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/validation-report.json");
