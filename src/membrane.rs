@@ -158,17 +158,30 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 /// With `s = sin(phi)`, `gg = hypot(a * s, b * cos(phi))`, and `r2 = a / gg * a`,
 /// returns `[p * r2 / 2, p * r2 * (b*b - (a-b)*(a+b)*s*s) / (2*b*b)]`.
 ///
+/// # Usage
+///
+/// Use it for a thin ellipsoid of revolution under a uniform inner pressure `p`, at the
+/// normal angle `phi` from the axis. For a sphere use [`sphere_pressure`]. `a` and `b` are
+/// lengths, `p` is force per area (`spec/membrane.yaml`): `p` finite, `a`, `b` > 0, `phi` in
+/// `[0, pi]` radians. The spec lists `f32` and `f64`. Common mistakes: `a` and `b` swapped,
+/// and `phi` in degrees.
+///
 /// # Errors
 ///
 /// Checks in order: `p` finite, `a` and `b` finite and positive, then `phi` finite and
 /// in `[0, pi]`. Returns `InvalidInput` naming the first invalid argument.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::membrane::ellipsoid_pressure;
 /// assert_eq!(ellipsoid_pressure(4.0_f64, 2.0, 2.0, 0.0).unwrap(), [4.0, 4.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure`]: the case `a = b`, with the same result.
+/// - [`torus_pressure`]: a ring shell instead of an ellipsoid.
 pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
@@ -188,17 +201,30 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 /// `a` is the tube radius, `r0` its centre's distance from the axis, and `phi` the
 /// normal angle in radians. The result order is meridian then hoop.
 ///
+/// # Usage
+///
+/// Use it for a thin ring shell (torus) under a uniform inner pressure `p`. For other shells
+/// of revolution use [`sphere_pressure`] or [`ellipsoid_pressure`]. `a` and `r0` are lengths,
+/// `p` is force per area (`spec/membrane.yaml`): `p` finite, `a` > 0, `r0 > a`, `phi` in
+/// radians. The spec lists `f32` and `f64`. Common mistakes: `r0` as the outer radius (it is
+/// to the tube centre), and `r0 <= a`.
+///
 /// # Errors
 ///
 /// Checks in order: `p` finite, `a` finite and positive, `r0` finite and greater than
 /// `a`, then `phi` finite. Returns `InvalidInput` naming the first invalid argument.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_plates_shells::membrane::torus_pressure;
 /// assert_eq!(torus_pressure(4.0_f64, 1.0, 3.0, 0.0).unwrap(), [4.0, 2.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure`]: a sphere; both forces are `p * radius / 2`.
+/// - [`ellipsoid_pressure`]: an ellipsoid of revolution.
 pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
