@@ -1,27 +1,43 @@
-//! Each Rust block of the pages that the row writes, as one test (README.md and docs/guide blocks).
-
-use ricemath_plates_shells::Error;
+//! Runnable README and guide examples, task coverage and repository link checks.
 
 #[test]
-fn readme_block_1_centre_deflection_clamped_circular_plate() -> Result<(), Error> {
+fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 
+    // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3; radius 0.5 m; pressure 1e4 N/m^2; at the centre.
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, _slope, _mr, _mt, _qr] = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0)?;
+    let [w, slope, mr, mt, qr] = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0)?;
+    // w: deflection, slope: dw/dr, mr and mt: bending moments per unit length, qr: shear per unit length.
     assert!(w > 0.0 && w < 1e-3);
+    let _ = (slope, mr, mt, qr);
     Ok(())
 }
 
 #[test]
-fn readme_block_2_errors_invalid_input() {
+fn readme_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, navier_uniform};
+
+    // Square plate 1 m by 1 m, simply supported on four edges; pressure 1e4 N/m^2; at the centre.
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // The result is the partial sum of the first `terms` = 25 terms of the double series.
+    let [w, mx, my, mxy] = navier_uniform(&p, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
+    // w: deflection; mx, my: bending moments per unit length; mxy: twisting moment (0 at the centre).
+    assert!(w > 0.0);
+    let _ = (mx, my, mxy);
+    Ok(())
+}
+
+#[test]
+fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Error, Plate};
 
     let bad = Plate::new(-1.0_f64, 0.01, 0.3);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "e", .. })));
+    Ok(())
 }
 
 #[test]
-fn readme_block_3_f32_sphere_pressure() -> Result<(), Error> {
+fn readme_block_4_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
     let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
@@ -30,7 +46,95 @@ fn readme_block_3_f32_sphere_pressure() -> Result<(), Error> {
 }
 
 #[test]
-fn circular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+fn dome_and_conical_roof_forces_under_weight_and_snow_block_1_example()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{spherical_dome_snow, spherical_dome_weight};
+
+    // Loads in N/m^2, radius in m, angle from the crown in radians.
+    let radius = 5.0_f64;
+    let phi = core::f64::consts::FRAC_PI_4;
+    let [weight_meridian, weight_hoop] = spherical_dome_weight(2e3, radius, phi)?; // Per shell surface area.
+    let [snow_meridian, snow_hoop] = spherical_dome_snow(1e3, radius, phi)?; // Per horizontal projected area.
+    let meridian = weight_meridian + snow_meridian;
+    let hoop = weight_hoop + snow_hoop;
+    assert!(meridian < 0.0 && hoop.is_finite());
+    Ok(())
+}
+
+#[test]
+fn dome_and_conical_roof_forces_under_weight_and_snow_block_2_example()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::conical_roof_weight;
+
+    // Weight per shell area in N/m^2; half-angle from the axis in radians;
+    // distance from the apex along the sloping generator in m.
+    let [meridian, hoop] = conical_roof_weight(2e3_f64, core::f64::consts::FRAC_PI_4, 5.0)?;
+    assert!(meridian < 0.0 && hoop < 0.0);
+    // The apex is accepted and carries zero resultants in this formula.
+    let apex = conical_roof_weight(2e3_f64, core::f64::consts::FRAC_PI_4, 0.0)?;
+    assert!(apex.into_iter().all(|n| n == 0.0));
+    Ok(())
+}
+
+#[test]
+fn dome_and_conical_roof_forces_under_weight_and_snow_block_3_example()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Error, spherical_dome_snow, spherical_dome_weight};
+
+    let [meridian, hoop] = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::FRAC_PI_2)?;
+    assert!(meridian < 0.0 && hoop > 0.0);
+    let bad_snow = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::PI);
+    assert!(matches!(
+        bad_snow,
+        Err(Error::InvalidInput { name: "phi", .. })
+    ));
+    let bad_weight = spherical_dome_weight(2e3_f64, 5.0, core::f64::consts::PI);
+    assert!(matches!(
+        bad_weight,
+        Err(Error::InvalidInput { name: "phi", .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn long_cylinder_edge_bending_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, cylinder_edge};
+
+    // E in N/m^2, wall thickness in m, Poisson's ratio dimensionless.
+    let wall = Plate::new(210e9_f64, 0.01, 0.3)?;
+    let radius = 1.0; // m
+    let loads = [100.0, -200.0]; // Moment in N m/m, shear in N/m of circumference.
+    let [w, slope, mx, qx] = cylinder_edge(&wall, radius, loads, 0.0)?;
+    assert!(w.is_finite() && slope.is_finite());
+    let [m0, q0] = loads;
+    assert!((mx - m0).abs() < 1e-10 && (qx - q0).abs() < 1e-10);
+    // x is axial distance in m from that same loaded edge.
+    let inside = cylinder_edge(&wall, radius, loads, 0.5)?;
+    assert!(inside.into_iter().all(f64::is_finite));
+    Ok(())
+}
+
+#[test]
+fn long_cylinder_edge_bending_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Error, Plate, cylinder_edge};
+
+    let wall = Plate::new(210e9_f64, 0.01, 0.3)?;
+    let bad_distance = cylinder_edge(&wall, 1.0, [100.0, -200.0], -0.5);
+    assert!(matches!(
+        bad_distance,
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    let bad_load = cylinder_edge(&wall, 1.0, [f64::NAN, -200.0], 0.0);
+    assert!(matches!(
+        bad_load,
+        Err(Error::InvalidInput { name: "m0", .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn circular_plate_deflection_and_moments_block_1_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
     use std::io::{Write, stdout};
 
@@ -48,7 +152,8 @@ fn circular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn circular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+fn circular_plate_deflection_and_moments_block_2_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Plate, circular_patch, circular_point};
     use std::io::{Write, stdout};
 
@@ -64,7 +169,8 @@ fn circular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn circular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+fn circular_plate_deflection_and_moments_block_3_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Error, Plate, circular_point};
 
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
@@ -77,7 +183,8 @@ fn circular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn annular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+fn annular_plate_deflection_and_moments_block_1_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Plate, annular_uniform};
     use std::io::{Write, stdout};
 
@@ -95,7 +202,8 @@ fn annular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn annular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+fn annular_plate_deflection_and_moments_block_2_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Plate, annular_inner_load};
     use std::io::{Write, stdout};
 
@@ -110,7 +218,8 @@ fn annular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn annular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+fn annular_plate_deflection_and_moments_block_3_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::{Edge, Error, Plate, annular_uniform};
 
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
@@ -123,7 +232,8 @@ fn annular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn rectangular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+fn rectangular_plate_navier_and_levy_series_block_1_example()
+-> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_uniform};
     use std::io::{Write, stdout};
 
@@ -138,7 +248,8 @@ fn rectangular_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>
 }
 
 #[test]
-fn rectangular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+fn rectangular_plate_navier_and_levy_series_block_2_example()
+-> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, levy_clamped, levy_simply_supported};
     use std::io::{Write, stdout};
 
@@ -154,7 +265,8 @@ fn rectangular_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>
 }
 
 #[test]
-fn rectangular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+fn rectangular_plate_navier_and_levy_series_block_3_example()
+-> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Error, Plate, navier_uniform};
 
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
@@ -167,7 +279,8 @@ fn rectangular_guide_block_3_example() -> Result<(), Box<dyn core::error::Error>
 }
 
 #[test]
-fn shell_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+fn shell_membrane_forces_under_pressure_block_1_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::cylinder_pressure;
     use std::io::{Write, stdout};
 
@@ -181,7 +294,8 @@ fn shell_guide_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn shell_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+fn shell_membrane_forces_under_pressure_block_2_example() -> Result<(), Box<dyn core::error::Error>>
+{
     use ricemath_plates_shells::sphere_pressure;
     use std::io::{Write, stdout};
 
@@ -195,52 +309,11 @@ fn shell_guide_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn shell_guide_block_3_example() {
+fn shell_membrane_forces_under_pressure_block_3_example() {
     use ricemath_plates_shells::{Error, sphere_pressure};
 
     let bad = sphere_pressure(1e6_f64, -0.5);
     assert!(matches!(bad, Err(Error::InvalidInput { name, .. }) if name == "radius"));
-}
-
-// Given guide Rust blocks, when tested, then their complete bodies must match the named tests.
-#[test]
-fn guide_blocks_match_runnable_tests() -> Result<(), Box<dyn core::error::Error>> {
-    let source = include_str!("doc_examples.rs");
-    for (prefix, page) in [
-        (
-            "circular",
-            include_str!("../docs/guide/circular-plate-deflection-and-moments.md"),
-        ),
-        (
-            "annular",
-            include_str!("../docs/guide/annular-plate-deflection-and-moments.md"),
-        ),
-        (
-            "rectangular",
-            include_str!("../docs/guide/rectangular-plate-navier-and-levy-series.md"),
-        ),
-        (
-            "shell",
-            include_str!("../docs/guide/shell-membrane-forces-under-pressure.md"),
-        ),
-    ] {
-        for (index, section) in page.split("```rust\n").skip(1).enumerate() {
-            let block = section.split("```").next().ok_or("missing Rust block")?;
-            let name = format!("fn {prefix}_guide_block_{}_", index + 1);
-            let body = source
-                .split(&name)
-                .nth(1)
-                .ok_or("missing named example test")?;
-            let body = body.split("#[test]").next().ok_or("missing test body")?;
-            let block = block.split_whitespace().collect::<Vec<_>>().join(" ");
-            let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
-            assert!(
-                body.contains(&block),
-                "{name}: copy the complete guide block into its test"
-            );
-        }
-    }
-    Ok(())
 }
 
 // Given README task groups, when opening the index, then every group has a linked page.
@@ -258,9 +331,109 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .ok_or("missing README task groups end")?;
     for link in groups.split("](docs/guide/").skip(1) {
         let page = link.split(')').next().ok_or("missing guide link end")?;
-        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        assert!(
+            root.join("docs/guide").join(page).is_file(),
+            "missing {page}"
+        );
         assert!(index.contains(&format!("]({page})")), "index omits {page}");
     }
     assert!(index.contains("## Which function do I need?"));
+    Ok(())
+}
+
+fn documentation_pages() -> Result<Vec<std::path::PathBuf>, std::io::Error> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    Ok(pages)
+}
+
+// Given documented Rust blocks, when tested, then each complete body matches a named test.
+#[test]
+fn guide_blocks_match_runnable_tests() -> Result<(), Box<dyn core::error::Error>> {
+    let source = include_str!("doc_examples.rs");
+    for path in documentation_pages()? {
+        let page = std::fs::read_to_string(&path)?;
+        let prefix = path
+            .file_stem()
+            .and_then(std::ffi::OsStr::to_str)
+            .ok_or("missing page name")?
+            .to_lowercase()
+            .replace('-', "_");
+        for (index, section) in page.split("```rust\n").skip(1).enumerate() {
+            let block = section.split("```").next().ok_or("missing Rust block")?;
+            let name = format!("fn {prefix}_block_{}_", index + 1);
+            let body = source.split(&name).nth(1).ok_or("missing example test")?;
+            let body = body.split("#[test]").next().ok_or("missing test body")?;
+            let block = block.split_whitespace().collect::<Vec<_>>().join(" ");
+            let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(
+                body.contains(&block),
+                "{name}: copy the complete Rust block"
+            );
+        }
+    }
+    Ok(())
+}
+
+fn heading_anchor(heading: &str) -> String {
+    heading
+        .trim()
+        .to_lowercase()
+        .chars()
+        .filter_map(|c| match c {
+            ' ' => Some('-'),
+            '-' | '_' => Some(c),
+            c if c.is_alphanumeric() => Some(c),
+            _ => None,
+        })
+        .collect()
+}
+
+fn check_document_link(
+    page: &std::path::Path,
+    root: &std::path::Path,
+    link: &str,
+) -> Result<(), Box<dyn core::error::Error>> {
+    let (file, anchor) = link
+        .split_once('#')
+        .map_or((link, None), |(f, a)| (f, Some(a)));
+    let target = if file.is_empty() {
+        page.to_path_buf()
+    } else {
+        page.parent().ok_or("missing parent")?.join(file)
+    };
+    let target = target.canonicalize()?;
+    assert!(
+        target.starts_with(root),
+        "{link}: target outside repository"
+    );
+    assert!(target.is_file(), "{link}: target must be a file");
+    if let Some(anchor) = anchor {
+        let content = std::fs::read_to_string(target)?;
+        let found = content.lines().any(|line| {
+            line.starts_with('#') && heading_anchor(line.trim_start_matches('#')) == anchor
+        }) || content.contains(&format!("id=\"{anchor}\""));
+        assert!(found, "{}: missing anchor {link}", page.display());
+    }
+    Ok(())
+}
+
+// Given README and guide links, when resolved, then files and fragments exist inside the repo.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    for path in documentation_pages()? {
+        let page = std::fs::read_to_string(&path)?;
+        for section in page.split("](").skip(1) {
+            let link = section.split(')').next().ok_or("missing link end")?;
+            check_document_link(&path, &root, link)?;
+        }
+    }
     Ok(())
 }

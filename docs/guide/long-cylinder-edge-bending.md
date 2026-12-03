@@ -13,7 +13,8 @@ let radius = 1.0; // m
 let loads = [100.0, -200.0]; // Moment in N m/m, shear in N/m of circumference.
 let [w, slope, mx, qx] = cylinder_edge(&wall, radius, loads, 0.0)?;
 assert!(w.is_finite() && slope.is_finite());
-assert!((mx - loads[0]).abs() < 1e-10 && (qx - loads[1]).abs() < 1e-10);
+let [m0, q0] = loads;
+assert!((mx - m0).abs() < 1e-10 && (qx - q0).abs() < 1e-10);
 // x is axial distance in m from that same loaded edge.
 let inside = cylinder_edge(&wall, radius, loads, 0.5)?;
 assert!(inside.into_iter().all(f64::is_finite));

@@ -10,9 +10,10 @@ use ricemath_plates_shells::{spherical_dome_snow, spherical_dome_weight};
 // Loads in N/m^2, radius in m, angle from the crown in radians.
 let radius = 5.0_f64;
 let phi = core::f64::consts::FRAC_PI_4;
-let weight = spherical_dome_weight(2e3, radius, phi)?; // Per shell surface area.
-let snow = spherical_dome_snow(1e3, radius, phi)?; // Per horizontal projected area.
-let [meridian, hoop] = [weight[0] + snow[0], weight[1] + snow[1]];
+let [weight_meridian, weight_hoop] = spherical_dome_weight(2e3, radius, phi)?; // Per shell surface area.
+let [snow_meridian, snow_hoop] = spherical_dome_snow(1e3, radius, phi)?; // Per horizontal projected area.
+let meridian = weight_meridian + snow_meridian;
+let hoop = weight_hoop + snow_hoop;
 assert!(meridian < 0.0 && hoop.is_finite());
 ```
 
@@ -53,8 +54,8 @@ Propagate errors with `?`, or inspect `Error::InvalidInput { name, reason }`. Ch
 ```rust
 use ricemath_plates_shells::{Error, spherical_dome_snow, spherical_dome_weight};
 
-let equator = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::FRAC_PI_2)?;
-assert!(equator[0] < 0.0 && equator[1] > 0.0);
+let [meridian, hoop] = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::FRAC_PI_2)?;
+assert!(meridian < 0.0 && hoop > 0.0);
 let bad_snow = spherical_dome_snow(1e3_f64, 5.0, core::f64::consts::PI);
 assert!(matches!(bad_snow, Err(Error::InvalidInput { name: "phi", .. })));
 let bad_weight = spherical_dome_weight(2e3_f64, 5.0, core::f64::consts::PI);
