@@ -36,7 +36,7 @@ impl<T: Float> Plate<T> {
     /// unit), `h` (a length) and the dimensionless `nu` in one consistent unit system, with
     /// `e` and `h` finite and > 0 and `nu` in `(-1, 0.5]` (`spec/plate.yaml`). The spec lists
     /// `f32` and `f64`; `h^3` can overflow or underflow `f32` for extreme units, so use
-    /// `f64` then. Common mistakes: `E` in GPa with `h` in mm, and `nu = 0.5` read as an
+    /// `f64` then. Common mistakes: `E` in `GPa` with `h` in mm, and `nu = 0.5` read as an
     /// open bound (it is allowed).
     ///
     /// # Errors
