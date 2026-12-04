@@ -55,10 +55,8 @@ func TestCircularUniformShearFromStatics(t *testing.T) {
 
 func TestCircularUniformCentreAndEdgeValues(t *testing.T) {
 	p, _ := NewPlate(12.0, 1.0, 0.0)
-	c, _ := CircularUniform(p, EdgeClamped, 2, 64, 0)
-	e, _ := CircularUniform(p, EdgeClamped, 2, 64, 2)
-	s, _ := CircularUniform(p, EdgeSimplySupported, 2, 64, 2)
-	s0, _ := CircularUniform(p, EdgeSimplySupported, 2, 64, 0)
+	at := func(e Edge, r float64) [5]float64 { v, _ := CircularUniform(p, e, 2, 64, r); return v }
+	c, e, s, s0 := at(EdgeClamped, 0), at(EdgeClamped, 2), at(EdgeSimplySupported, 2), at(EdgeSimplySupported, 0)
 	if c[0] != 16 || e[0] != 0 || e[1] != 0 || s[0] != 0 || s[2] != 0 || s0[0] != 80 {
 		t.Fatalf("values %v %v %v %v", c, e, s, s0)
 	}
@@ -66,10 +64,11 @@ func TestCircularUniformCentreAndEdgeValues(t *testing.T) {
 
 func TestCircularUniformInputErrors(t *testing.T) {
 	p, _ := NewPlate[float32](1, 1, 0.3)
-	_, err := CircularUniform(p, EdgeClamped, 0, 1, 0)
-	wantName(t, err, "a")
-	_, err = CircularUniform(p, EdgeClamped, 1, float32(math.NaN()), 0)
-	wantName(t, err, "q")
-	_, err = CircularUniform(p, EdgeSimplySupported, 1, 1, 1.5)
-	wantName(t, err, "r")
+	for _, c := range []struct {
+		a, q, r float32
+		name    string
+	}{{0, 1, 0, "a"}, {1, float32(math.NaN()), 0, "q"}, {1, 1, 1.5, "r"}} {
+		_, err := CircularUniform(p, EdgeClamped, c.a, c.q, c.r)
+		wantName(t, err, c.name)
+	}
 }

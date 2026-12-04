@@ -12,11 +12,10 @@ type Plate[T Float] struct {
 // It gives InvalidInputError "e" or "h" when the value is not finite and > 0, "nu" when nu is
 // not finite or not in (-1, 0.5], and "h" when d is not finite and > 0 in the type.
 func NewPlate[T Float](e, h, nu T) (*Plate[T], error) {
-	if err := checkPositive("e", e); err != nil {
-		return nil, err
-	}
-	if err := checkPositive("h", h); err != nil {
-		return nil, err
+	for _, err := range []error{checkPositive("e", e), checkPositive("h", h)} {
+		if err != nil {
+			return nil, err
+		}
 	}
 	if !isFinite(nu) || nu <= -1 || nu > 0.5 {
 		return nil, &InvalidInputError{Name: "nu", Reason: "must be finite and in (-1, 0.5]"}
