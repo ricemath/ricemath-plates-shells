@@ -18,17 +18,21 @@ my %errors;
 # from wasm/examples/fixture_results.rs (the gate supplies its output, including f32).
 my $results = $ENV{RICEMATH_PLATES_SHELLS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $rows, '<', $results or croak "Cannot open $results: $OS_ERROR";
-while ( my $line = <$rows> ) {
+my @rows = <$rows>;
+close $rows or croak "Cannot close results: $OS_ERROR";
+
+sub replay {
+    my ($line) = @_;
     chomp $line;
     my ( $tag, $precision, $number, $label, $input, $output, $status, $field ) = split /\t/xms,
         $line;
-    next if $tag ne 'R';
+    return if $tag ne 'R';
     my ($name) = split m{/}xms, $label;
-    next if !$wanted{$name};
+    return if !$wanted{$name};
     my $key = "$precision/$name";
-    next if $status  && $errors{$key};
-    next if !$status && keys %{ $seen{$key} // {} } >= 2;
-    next if !$status && $seen{$key}{$input}++;
+    return if $status  && $errors{$key};
+    return if !$status && keys %{ $seen{$key} // {} } >= 2;
+    return if !$status && $seen{$key}{$input}++;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
 
     if ( $name =~ /\A(?:circular|annular|cylinder_edge)/xms ) {
@@ -41,7 +45,7 @@ while ( my $line = <$rows> ) {
     }
     my $sub = Math::RiceMath::PlatesShells->can( $name . ( $precision eq 'f32' ? '_f32' : q{} ) );
     ok( $sub, "$key is available" );
-    next if !$sub;
+    return if !$sub;
     if ($status) {
         my $error = dies( sub { $sub->(@args) } );
         isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
@@ -53,7 +57,7 @@ while ( my $line = <$rows> ) {
         like( "$error", qr/\Q$field\E/xms, "$key message" );
         is( $error->expected, undef, "$key unset numeric detail" );
         $errors{$key}++;
-        next;
+        return;
     }
     my $out = $sub->(@args);
     my @fields
@@ -67,8 +71,9 @@ while ( my $line = <$rows> ) {
         [ map { unpack 'H*', pack $format, $_ } @expected ],
         "$key Rust bits"
     );
+    return;
 }
-close $rows or croak "Cannot close results: $OS_ERROR";
+replay($_) for @rows;
 for my $name (@names) {
     for my $precision (qw(f64 f32)) {
         is( scalar keys %{ $seen{"$precision/$name"} }, 2, "$precision/$name two distinct inputs" );

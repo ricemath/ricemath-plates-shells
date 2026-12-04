@@ -4,3 +4,4 @@ Write failing Perl tests first, verify C ABI and compare results with Rust core 
 Run focused Perl validation and tools/gate.sh; report any unavailable checks.
 Confirmed all required C exports exist; wrote native-bit replay tests before implementation and started the existing Rust reference runner.
 The populated native replay fails on the scaffold as required. Implemented table-driven calls, ABI records and error subclasses; correcting pointer record types after the first focused run exposed a by-value ABI mismatch.
+Native-bit comparisons now pass for two inputs per function and precision; error cases check class, status, kind, field and position. Resolving Perl lint findings and shutdown lifetime warnings before the full gate.

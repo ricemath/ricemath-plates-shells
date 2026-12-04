@@ -2,13 +2,14 @@ package Math::RiceMath::PlatesShells::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
 my @classes = qw(Ok InvalidInput NullPointer Panic UnknownError);
 my @kinds   = qw(ok invalid_input null_pointer panic unknown_error);
 
 sub throw {
     my ( $class, %fields ) = @_;
-    die bless \%fields, $class;
+    croak bless \%fields, $class;
 }
 
 sub from_detail {
@@ -46,23 +47,11 @@ for my $name (
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
-package Math::RiceMath::PlatesShells::Error::Ok;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
-
-package Math::RiceMath::PlatesShells::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
-
-package Math::RiceMath::PlatesShells::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
-
-package Math::RiceMath::PlatesShells::Error::Panic;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
-
-package Math::RiceMath::PlatesShells::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
-
-package Math::RiceMath::PlatesShells::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::PlatesShells::Error';
+for my $name ( @classes, 'LibraryNotFound' ) {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare the fixed error subclass hierarchy.
+    no strict 'refs';
+    @{ __PACKAGE__ . '::' . $name . '::ISA' } = (__PACKAGE__);
+}
 1;
 __END__
 =head1 NAME
