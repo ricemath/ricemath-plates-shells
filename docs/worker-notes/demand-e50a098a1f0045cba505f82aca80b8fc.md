@@ -5,3 +5,4 @@ Keep the existing branch and leave git writes to the launcher.
 The merged checkout already contains part 2; lint and formatting pass. Build native artifacts and run replay tests, then cover independent signatures and positional calls.
 Added independent export/signature expectations and positional versus reversed-keyword checks; lint and formatting still pass. Native replay data generated successfully; run the full gate next.
 Focused Python suite passed: 40 tests in 1.65 seconds. The gate passed fixture/spec checks, formatting, clippy, and language lint checks; Rust tests are building.
+Rust standard/no_std tests, rustdoc, and the microcontroller build passed. No binding defect found; the final delta strengthens independent API and call-order coverage. Remaining gate steps are running.
