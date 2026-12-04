@@ -5,3 +5,4 @@ Run focused race tests and tools/gate.sh; leave git writes to the launcher.
 Read Rust implementations, tests, fixture header and existing Go replay helpers; writing both-type replay, equilibrium and validation tests before implementation.
 Both test files are written and the initial focused run started without implementation; now porting the exact arithmetic with explicit product rounding and stable Levy ratios.
 Initial focused race tests passed all 636 rows per float type and property/error checks after the expected missing-function failure; tightened explicit rounding before running the complete gate.
+Final focused race run passed: 636 fixture rows per type and all property/error checks; four Go files total 321 lines. Full gate is running, with Rust format, clippy and lint checks passed so far.
