@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ricemath/ricemath-plates-shells-rust/go"
+	platesshells "github.com/ricemath/ricemath-plates-shells-rust/go"
 )
 
 func ExampleCircularUniform() {
