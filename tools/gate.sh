@@ -114,6 +114,7 @@ step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 step "lint standard v1"
+node --test tools/lint/check-lints.test.mjs
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "every public function has Usage, Examples, See also (and Errors) rustdoc sections"

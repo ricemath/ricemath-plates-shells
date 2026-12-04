@@ -24,6 +24,7 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 
 from __future__ import annotations
 
+import io
 import json
 import pathlib
 import re
@@ -31,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tokenize
 
 SKIP = {"target", ".git", "node_modules"}
 
@@ -108,10 +110,11 @@ TSCONFIG = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True,
             "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"],
             "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
-EXPECT = re.compile(r"#!?\[\s*expect\s*\((.*?)\)\s*\]", re.DOTALL)
+ATTRIBUTE = re.compile(r"#!?\[(.*?)\]", re.DOTALL)
+EXPECT = re.compile(r"\bexpect\s*\((.*?)\)", re.DOTALL)
 ALLOW = re.compile(r"#!?\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\()")
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
-NOQA = "# " + "noqa"
+NOQA = re.compile(r"#\s*noqa\b", re.IGNORECASE)
 
 
 def significant(text: str) -> list[str]:
@@ -191,14 +194,21 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
         if path.suffix == ".rs":
             if ALLOW.search(text):
                 faults.append(f"{rel}: an allow( lint attribute (use #[expect(lint, reason)])")
-            for m in EXPECT.finditer(text):
-                body = m.group(1)
-                if 'reason = "' not in body:
-                    faults.append(f"{rel}: an expect( attribute without reason")
-                lints = body.split("reason")[0]
-                n += len([x for x in re.split(r"[,\s]+", lints) if re.match(r"[a-z_:]+$", x)])
-        if path.suffix == ".py" and NOQA in text:
-            faults.append(f"{rel}: a noqa comment")
+            for attribute in ATTRIBUTE.finditer(text):
+                for m in EXPECT.finditer(attribute.group(1)):
+                    body = m.group(1)
+                    if not re.search(r'\breason\s*=\s*"', body):
+                        faults.append(f"{rel}: an expect( attribute without reason")
+                    lints = re.split(r"\breason\s*=", body)[0]
+                    n += len([x for x in re.split(r"[,\s]+", lints)
+                              if re.fullmatch(r"[a-z_:]+", x)])
+        if path.suffix == ".py":
+            tokens = tokenize.generate_tokens(io.StringIO(text).readline)
+            try:
+                if any(t.type == tokenize.COMMENT and NOQA.search(t.string) for t in tokens):
+                    faults.append(f"{rel}: a noqa comment")
+            except (tokenize.TokenError, IndentationError) as error:
+                faults.append(f"{rel}: cannot tokenize Python: {error}")
         if path.suffix != ".py":
             n += len(MARKERS.findall(text))
         if n:
@@ -236,9 +246,11 @@ def check_r5(root: pathlib.Path) -> list[str]:
     run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
                          check=False)
+    if run.returncode != 0:
+        return [f"ruff: check failed ({run.returncode}): {run.stderr.strip()[:200]}"]
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
-                 for d in json.loads(run.stdout or "[]")}
+                 for d in json.loads(run.stdout)}
     except ValueError:
         return [f"ruff: no json output: {run.stderr.strip()[:200]}"]
     if found != listed:
