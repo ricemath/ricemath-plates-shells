@@ -1,7 +1,5 @@
-//! C library over `ricemath-plates-shells`.
-//!
-//! Each function checks its pointers, calls the core function and writes the result. The return
-//! code is 0, or `kind + 256 * (position + 1)`; the last argument may point to an error detail.
+//! C library over `ricemath-plates-shells`: the return code is 0, or `kind + 256 * (position + 1)`;
+//! the last argument may point to an error detail.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_plates_shells::{Edge, Error, Float, Plate, circular_uniform};
@@ -60,11 +58,8 @@ pub struct RmPlatesshellsResult5<T> {
 }
 /// A fault: the code and the texts of the detail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Fault {
-    code: i32,
-    field: &'static str,
-    reason: &'static str,
-}
+#[rustfmt::skip]
+pub struct Fault { code: i32, field: &'static str, reason: &'static str }
 #[rustfmt::skip]
 const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
     code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0,
@@ -78,12 +73,12 @@ fn code_at(kind: i32, position: Option<usize>) -> i32 {
 /// The code of an error: the kind, plus `256 * (position + 1)` when a parameter name matches.
 /// `params[k]` holds the core error names of C parameter `k`.
 #[must_use]
+#[rustfmt::skip]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     match e {
-        Error::InvalidInput { name, .. } => code_at(
-            RM_PLATESSHELLS_INVALID_INPUT,
-            params.iter().position(|p| p.contains(name)),
-        ),
+        Error::InvalidInput { name, .. } => {
+            code_at(RM_PLATESSHELLS_INVALID_INPUT, params.iter().position(|p| p.contains(name)))
+        }
         _ => RM_PLATESSHELLS_UNKNOWN_ERROR,
     }
 }
@@ -97,30 +92,24 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     };
     Fault { code: error_code(e, params), field, reason }
 }
+#[rustfmt::skip]
 fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
     let mut n = text.len().min(N.saturating_sub(1));
-    while !text.is_char_boundary(n) {
-        n = n.saturating_sub(1);
-    }
-    for (d, s) in dst.iter_mut().zip(text.bytes().take(n)) {
-        *d = c_char::from_ne_bytes([s]);
-    }
+    while !text.is_char_boundary(n) { n = n.saturating_sub(1); }
+    for (d, s) in dst.iter_mut().zip(text.bytes().take(n)) { *d = c_char::from_ne_bytes([s]); }
 }
 impl Fault {
     /// The detail of this fault: texts cut at a character boundary to 31 and 127 bytes.
     #[must_use]
-    #[rustfmt::skip]
     pub fn detail(&self) -> RmPlatesshellsErrorDetail {
         let mut d = RmPlatesshellsErrorDetail { code: self.code, ..ZERO };
-        fill(&mut d.field, self.field);
-        fill(&mut d.reason, self.reason);
+        (fill(&mut d.field, self.field), fill(&mut d.reason, self.reason));
         d
     }
 }
 #[rustfmt::skip]
 fn null_fault(position: usize, field: &'static str) -> Fault {
-    let code = code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position));
-    Fault { code, field, reason: "the pointer is null" }
+    Fault { code: code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position)), field, reason: "the pointer is null" }
 }
 /// Runs the core call; with `std` a panic gives the panic fault.
 #[rustfmt::skip]
@@ -139,8 +128,7 @@ fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
 /// # Safety
 /// `out` is not null and valid for one write.
 #[rustfmt::skip]
-unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, v: [T; 5]) {
-    let [w, slope, mr, mt, shear] = v;
+unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, [w, slope, mr, mt, shear]: [T; 5]) {
     // SAFETY: valid for one write by the contract of this function.
     unsafe { out.write(RmPlatesshellsResult5 { w, slope, mr, mt, shear }) };
 }
@@ -295,15 +283,11 @@ mod tests {
     where
         T::Err: core::fmt::Debug,
     {
-        for line in file.lines().filter(|l| l.starts_with("circular_uniform\t")) {
-            let c: Vec<&str> = line.split('\t').collect();
-            if (c[5] != "-") != bad || c[4] != "0" {
-                continue;
-            }
-            let args = c[3].split(',').map(|v| v.parse::<T>().unwrap()).collect();
-            return (i32::from(c[1] == "clamped"), args, c[5].replace("InvalidInput:", ""));
-        }
-        panic!("no row");
+        let rows = file.lines().filter(|l| l.starts_with("circular_uniform\t"));
+        let c: Vec<&str> = rows.map(|l| l.split('\t').collect::<Vec<_>>())
+            .find(|c| (c[5] != "-") == bad && c[4] == "0").expect("no row");
+        let args = c[3].split(',').map(|v| v.parse::<T>().unwrap()).collect();
+        (i32::from(c[1] == "clamped"), args, c[5].replace("InvalidInput:", ""))
     }
     macro_rules! tests_for {
         ($m:ident, $t:ty, $f:ident, $file:literal) => {
