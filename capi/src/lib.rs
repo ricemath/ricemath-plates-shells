@@ -214,14 +214,14 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPlatesshellsErrorDeta
     }
     code
 }
-/// C argument rules: f64 is double; generic floats have double and float twins.
-/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
-/// A bool is int32_t, 0 or 1. A slice is a pointer and size_t length; even an empty
+/// C argument rules: `f64` is `double`; generic floats have `double` and `float` twins.
+/// Integers retain width: `u64/uint64_t`, `i64/int64_t`, `usize/size_t`, `u32/uint32_t`.
+/// A `bool` is `int32_t`, 0 or 1. A slice is a pointer and `size_t` length; even an empty
 /// slice needs a non-null pointer. A fixed array is a pointer to one complete array.
-/// Result structs are repr(C) mirrors with From conversions from core results.
-/// An Option result is a value and int32_t presence flag. A Vec result uses a
+/// Result structs are `repr(C)` mirrors with `From` conversions from core results.
+/// An `Option` result is a value and `int32_t` presence flag. A `Vec` result uses a
 /// caller buffer, capacity and written count. A callback is a C function pointer
-/// with void *ctx. An enum without data is an int32_t code.
+/// with `void *ctx`. An enum without data is an `int32_t` code.
 #[rustfmt::skip]
 macro_rules! abi {
     (plate, $t:ty) => { *const RmPlatesshellsPlate<$t> };
@@ -523,6 +523,33 @@ mod tests {
         assert_eq!(size_of::<RmPlatesshellsResult5<f32>>(), 20);
         assert_eq!(offset_of!(RmPlatesshellsResult5<f64>, shear), 32);
     }
+    // Given null inputs, when checked before core validation, then outputs stay untouched.
+    macro_rules! pointer_tests {
+        ($name:ident, $t:ty, $ffi:ident) => {
+            #[test]
+            fn $name() {
+                let (_, values, _) = fixture::<$t>(include_str!("../../tests/fixtures/cases.tsv"), false);
+                let [e, h, nu, _, _, _]: [$t; 6] = values.try_into().unwrap();
+                let plate = RmPlatesshellsPlate { e, h, nu };
+                let sentinel = RmPlatesshellsResult4 { w: 9.0, slope: 9.0, mx: 9.0, qx: 9.0 };
+                let (mut out, mut detail) = (sentinel, ZERO);
+                // SAFETY: null loads and output are allowed; the plate is readable.
+                let code = unsafe { $ffi(&raw const plate, -1.0, null(), 0.0, null_mut(), &raw mut detail) };
+                assert_eq!(code, 2 + 256 * 3);
+                assert_eq!(detail, null_fault(2, "loads").detail());
+                // SAFETY: null loads is allowed; output is writable and detail is optional.
+                let code = unsafe { $ffi(&raw const plate, -1.0, null(), 0.0, &raw mut out, null_mut()) };
+                assert_eq!((code, out), (2 + 256 * 3, sentinel));
+                // SAFETY: all null inputs are allowed and checked before use.
+                let code = unsafe { $ffi(null(), -1.0, null(), 0.0, &raw mut out, &raw mut detail) };
+                assert_eq!(code, 2 + 256);
+                assert_eq!(detail, null_fault(0, "plate").detail());
+                assert_eq!(out, sentinel);
+            }
+        };
+    }
+    pointer_tests!(null_cylinder_f64, f64, rm_platesshells_cylinder_edge);
+    pointer_tests!(null_cylinder_f32, f32, rm_platesshells_cylinder_edge_f32);
     // Given repr(C) mirrors, when queried, then every field has its C offset.
     #[test]
     fn added_layouts() {
