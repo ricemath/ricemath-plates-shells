@@ -4,3 +4,4 @@ Add Rust-core bit comparisons and C error-detail checks, then run Python lint, t
 Keep the existing branch and leave git writes to the launcher.
 The merged checkout already contains part 2; lint and formatting pass. Build native artifacts and run replay tests, then cover independent signatures and positional calls.
 Added independent export/signature expectations and positional versus reversed-keyword checks; lint and formatting still pass. Native replay data generated successfully; run the full gate next.
+Focused Python suite passed: 40 tests in 1.65 seconds. The gate passed fixture/spec checks, formatting, clippy, and language lint checks; Rust tests are building.
