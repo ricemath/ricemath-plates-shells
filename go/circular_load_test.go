@@ -8,14 +8,18 @@ import (
 
 func circularPointRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	v, err := CircularPoint(p, edgeOf(c), arg[T](c, 3), arg[T](c, 4), arg[T](c, 5))
 	return v[:], err
 }
 
 func circularPatchRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	v, err := CircularPatch(p, edgeOf(c), arg[T](c, 3), arg[T](c, 4), arg[T](c, 5), arg[T](c, 6))
 	return v[:], err
 }
@@ -47,7 +51,9 @@ func TestCircularPatchCoveringThePlateMatchesUniform(t *testing.T) {
 			check(t, err == nil, "patch: %v", err)
 			want, err := CircularUniform(p, edge, 1, 2.5, r)
 			check(t, err == nil, "uniform: %v", err)
-			for i := range got { check(t, math.Abs(got[i]-want[i]) <= 1e-13, "%v r=%g component %d: %g vs %g", edge, r, i, got[i], want[i]) }
+			for i := range got {
+				check(t, math.Abs(got[i]-want[i]) <= 1e-13, "%v r=%g component %d: %g vs %g", edge, r, i, got[i], want[i])
+			}
 		}
 	}
 }
@@ -75,7 +81,9 @@ func TestCircularPointLoadEdgeConditions(t *testing.T) {
 		v, err := CircularPoint(p, edge, 1, 3, 1)
 		check(t, err == nil, "point: %v", err)
 		i := 2
-		if edge == EdgeClamped { i = 1 }
+		if edge == EdgeClamped {
+			i = 1
+		}
 		check(t, math.Abs(v[0]) <= 3e-14 && math.Abs(v[i]) <= 3e-14, "support: %v", v)
 	}
 }
@@ -92,17 +100,29 @@ func circularLoadRejectedInputs[T Float](t *testing.T) {
 			v, err = CircularPatch(p, edge, 1, 1, T(bad), 0.5)
 			check(t, errors.As(err, &input) && input.Name == "c" && v == [5]T{}, "patch radius %g: %v", bad, err)
 		}
-		for _, c := range []struct { a, load, radius float64; name string }{
-			{0, math.NaN(), math.NaN(), "a"}, {-1, 1, 0.5, "a"}, {math.NaN(), 1, 0.5, "a"}, {math.Inf(1), 1, 0.5, "a"},
-			{1, math.NaN(), math.NaN(), "load"}, {1, math.Inf(1), 0.5, "load"}, {1, math.Inf(-1), 0.5, "load"},
+		for _, c := range []struct {
+			a, load, radius float64
+			name            string
+		}{
+			{0, math.NaN(), math.NaN(), "a"},
+			{-1, 1, 0.5, "a"},
+			{math.NaN(), 1, 0.5, "a"},
+			{math.Inf(1), 1, 0.5, "a"},
+			{1, math.NaN(), math.NaN(), "load"},
+			{1, math.Inf(1), 0.5, "load"},
+			{1, math.Inf(-1), 0.5, "load"},
 		} {
 			_, err := CircularPoint(p, edge, T(c.a), T(c.load), T(c.radius))
 			var input *InvalidInputError
 			name := c.name
-			if name == "load" { name = "p" }
+			if name == "load" {
+				name = "p"
+			}
 			check(t, errors.As(err, &input) && input.Name == name, "point order: %v", err)
 			_, err = CircularPatch(p, edge, T(c.a), T(c.load), T(c.radius), T(math.NaN()))
-			if c.name == "load" { name = "q" }
+			if c.name == "load" {
+				name = "q"
+			}
 			check(t, errors.As(err, &input) && input.Name == name, "patch order: %v", err)
 		}
 		for _, r := range []float64{-1, 2, math.NaN(), math.Inf(1), math.Inf(-1)} {
