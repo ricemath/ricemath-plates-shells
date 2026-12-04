@@ -7,14 +7,10 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
-use FFI::Platypus::Record;
 use Math::RiceMath::PlatesShells::Error;
 my $prefix = __PACKAGE__;
-my $ffi;
-END { undef $ffi; }
 
 sub library {
-    return $ffi if $ffi;
     my $root = dirname( abs_path(__FILE__) );
     $root = dirname($root) for 1 .. 5;
     my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -30,8 +26,7 @@ sub library {
     }
     my $new = FFI::Platypus->new( api => 2 );
     $new->lib($path);
-    $ffi = $new;
-    return $ffi;
+    return $new;
 }
 
 sub binding {
