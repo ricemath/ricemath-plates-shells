@@ -66,10 +66,8 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
             # Hex comes from one Rust core run; f32 results are packed back to their native bits.
             fmt = "<f" if suffix else "<d"
             expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in output.split(",")]
-            verify(
-                [struct.pack(fmt, v) for v in vars(result).values()],
-                [struct.pack(fmt, v) for v in expected],
-            )
+            got = [struct.pack(fmt, v) for v in vars(result).values()]
+            verify(got, [struct.pack(fmt, v) for v in expected])
             valid.add(arguments)
     verify(len(valid) > 1, expected=True)
     verify(bool(invalid), expected=True)
@@ -89,10 +87,8 @@ def test_public_stub_and_version() -> None:
     for name in plates.__all__:
         verify(name in definitions, expected=True)
         if inspect.isfunction(getattr(plates, name)):
-            verify(
-                list(inspect.signature(getattr(plates, name)).parameters),
-                [arg.arg for arg in definitions[name].args.args],
-            )
+            params = list(inspect.signature(getattr(plates, name)).parameters)
+            verify(params, [arg.arg for arg in definitions[name].args.args])
     verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
 
 
@@ -106,12 +102,6 @@ def test_missing_library() -> None:
         check=False,
         text=True,
     )
-    verify(
-        (
-            process.returncode == 0,
-            "LibraryNotFoundError" in process.stderr,
-            missing in process.stderr,
-            "target/release" in process.stderr,
-        ),
-        (False, True, True, True),
-    )
+    verify(bool(process.returncode), expected=True)
+    for text in ("LibraryNotFoundError", missing, "target/release"):
+        verify(text in process.stderr, expected=True)
