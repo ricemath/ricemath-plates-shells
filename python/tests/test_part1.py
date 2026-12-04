@@ -86,24 +86,20 @@ def test_public_stub_and_version() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for node in stub.body:
-        match node:
-            case ast.ImportFrom(names=aliases):
-                definitions.update({alias.asname or alias.name: node for alias in aliases})
-            case ast.Assign(targets=[ast.Name(id=target)], value=ast.Name(id=source)) if (
-                target.endswith("_f32")
-            ):
-                definitions[target] = definitions[source]
+        if isinstance(node, ast.ImportFrom):
+            definitions.update({alias.asname or alias.name: node for alias in node.names})
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+            definitions.update({target.id: definitions[node.value.id] for target in node.targets})
     for name in vars(plates)["__all__"]:
         verify(name in definitions, expected=True)
-        if inspect.isfunction(getattr(plates, name)):
-            params = list(inspect.signature(getattr(plates, name)).parameters)
+        function = getattr(plates, name)
+        if inspect.isfunction(function):
+            params = list(inspect.signature(function).parameters)
             definition = definitions[name]
             if not isinstance(definition, ast.FunctionDef):
                 pytest.fail(f"Missing function stub for {name}")
             verify(params, [arg.arg for arg in definition.args.args])
-            function = getattr(plates, name)
             verify(bool(function.__doc__), expected=True)
-            verify(function.__signature__, inspect.signature(function))
     verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
 
 

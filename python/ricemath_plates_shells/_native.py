@@ -83,13 +83,12 @@ for _name, _params, _out in CALLS:
         _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
         _symbol = "rm_platesshells_" + _name + ("_f32" if _precision else "")
         PROTOTYPES[_symbol] = (_args, ct.c_int32)
-PROTOTYPES.update(
-    {
-        "rm_platesshells_error_kind": ([ct.c_int32], ct.c_int32),
-        "rm_platesshells_error_kind_name": ([ct.c_int32], ct.c_char_p),
-        "rm_platesshells_version": ([], ct.c_char_p),
-    },
-)
+for _name, _args, _return in (
+    ("error_kind", [ct.c_int32], ct.c_int32),
+    ("error_kind_name", [ct.c_int32], ct.c_char_p),
+    ("version", [], ct.c_char_p),
+):
+    PROTOTYPES["rm_platesshells_" + _name] = (_args, _return)
 LIB = load()
 for _name, (_args, _return) in PROTOTYPES.items():
     _function = getattr(LIB, _name)
