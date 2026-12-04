@@ -8,6 +8,8 @@ use Exporter qw(import);
 
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
+my %calls;
+END { %calls = (); }
 my @functions = (
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
     [ annular_uniform    => 'rm_platesshells_annular_uniform',    [qw(plate edge a b q r)],   5 ],
@@ -24,14 +26,14 @@ for my $row (@functions) {
     for my $single ( 0, 1 ) {
         my ( $name, $c_name, $args, $shape ) = @{$row};
         my $suffix = $single ? '_f32' : q{};
-        my $call;
+        my $public = $name . $suffix;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install names from the fixed API table.
         no strict 'refs';
-        *{ $name . $suffix } = sub {
+        *{$public} = sub {
             require Math::RiceMath::PlatesShells::FFI;
-            $call //= Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
+            $calls{$public} //= Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
                 $args, $shape, $single );
-            return $call->(@_);
+            return $calls{$public}->(@_);
         };
         push @EXPORT_OK, $name . $suffix;
     }
@@ -69,7 +71,7 @@ C<circular_uniform(plate, edge, a, q, r)>.
 
 =head2 circular_uniform_f32
 
-Single precision version of C<circular_uniform> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 annular_uniform
 
@@ -77,7 +79,7 @@ C<annular_uniform(plate, edge, a, b, q, r)>.
 
 =head2 annular_uniform_f32
 
-Single precision version of C<annular_uniform> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 annular_inner_load
 
@@ -85,7 +87,7 @@ C<annular_inner_load(plate, edge, a, b, p, r)>.
 
 =head2 annular_inner_load_f32
 
-Single precision version of C<annular_inner_load> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 circular_point
 
@@ -93,7 +95,7 @@ C<circular_point(plate, edge, a, p, r)>.
 
 =head2 circular_point_f32
 
-Single precision version of C<circular_point> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 circular_patch
 
@@ -101,7 +103,7 @@ C<circular_patch(plate, edge, a, q, c, r)>.
 
 =head2 circular_patch_f32
 
-Single precision version of C<circular_patch> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 cylinder_edge
 
@@ -109,7 +111,7 @@ C<cylinder_edge(plate, radius, loads, x)>.
 
 =head2 cylinder_edge_f32
 
-Single precision version of C<cylinder_edge> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 spherical_dome_weight
 
@@ -117,7 +119,7 @@ C<spherical_dome_weight(g, radius, phi)>.
 
 =head2 spherical_dome_weight_f32
 
-Single precision version of C<spherical_dome_weight> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 spherical_dome_snow
 
@@ -125,7 +127,7 @@ C<spherical_dome_snow(s, radius, phi)>.
 
 =head2 spherical_dome_snow_f32
 
-Single precision version of C<spherical_dome_snow> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head2 conical_roof_weight
 
@@ -133,7 +135,7 @@ C<conical_roof_weight(g, alpha, s)>.
 
 =head2 conical_roof_weight_f32
 
-Single precision version of C<conical_roof_weight> with the same arguments.
+Single precision; same arguments and result fields.
 
 =head1 ERRORS
 

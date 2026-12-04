@@ -55,7 +55,7 @@ sub binding {
         my $out    = $result->new;
         my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new;
         my $status = $function->call( @args, $out, $detail );
-        die Math::RiceMath::PlatesShells::Error->from_detail($detail) if $status;
+        croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         my @fields
             = $shape == 5 ? qw(w slope mr mt shear)
             : $shape == 4 ? qw(w slope mx qx)
@@ -64,6 +64,7 @@ sub binding {
     };
 }
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI record layouts need distinct classes in this internal file.
 package Math::RiceMath::PlatesShells::FFI::Plate64;
 use FFI::Platypus::Record;
 record_layout_1(qw(double e double h double nu));
