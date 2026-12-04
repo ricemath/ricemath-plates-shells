@@ -26,6 +26,7 @@ func CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, erro
 	}
 	return [5]T{v[0], v[1], v[2], v[3], -(q * r / 2)}, nil
 }
+
 func circularClamped[T Float](nu, a, q, r, s, qd T) [4]T {
 	three, sixteen := fromF64[T](3), fromF64[T](16)
 	return [4]T{
@@ -35,6 +36,7 @@ func circularClamped[T Float](nu, a, q, r, s, qd T) [4]T {
 		q * (T((1+T(three*nu))*s) - T(2*nu*a*a)) / sixteen,
 	}
 }
+
 func circularSimple[T Float](nu, a, q, r, s, qd T) [4]T {
 	three, sixteen := fromF64[T](3), fromF64[T](16)
 	return [4]T{

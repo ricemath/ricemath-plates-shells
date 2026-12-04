@@ -5,6 +5,7 @@ import (
 	"math"
 	"testing"
 )
+
 func plateRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
 	if err != nil {
@@ -28,6 +29,7 @@ func TestPlateRigidityScalesWithTheCubeOfTheThickness(t *testing.T) {
 		t.Fatal("ratio")
 	}
 }
+
 func wantName(t *testing.T, err error, name string) {
 	t.Helper()
 	var e *InvalidInputError

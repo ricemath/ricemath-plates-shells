@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 )
+
 func uniformRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
 	if err != nil {
