@@ -89,6 +89,36 @@ for my $name (@names) {
         ok( $errors{"$precision/$name"}, "$precision/$name invalid input covered" );
     }
 }
+
+# Given a supported edge, when rectangular functions run, then w, mx and my vanish.
+# Given zero terms, when the same calls run, then C reports the final input argument.
+for my $suffix ( q{}, '_f32' ) {
+    for my $name (qw(levy_simply_supported levy_clamped navier_uniform navier_patch navier_point)) {
+        my @args = ( { e => 2e11, h => 0.02, nu => 0.3 }, [ 2, 3 ], 1000 );
+        push @args, [ 1, 1.5, 0.5, 0.75 ] if $name eq 'navier_patch';
+        push @args, [ 1, 1.5 ] if $name eq 'navier_point';
+        push @args, [ 0, 0.5 ], 7;
+        my $sub = Math::RiceMath::PlatesShells->can( $name . $suffix );
+        next if !$sub;
+        my $out = $sub->(@args);
+        is( [ @{$out}{qw(w mx my)} ], [ 0, 0, 0 ], "$name$suffix supported edge" );
+        $args[-1] = 0;
+        my $error = dies( sub { $sub->(@args) } );
+        isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
+        is( [ $error->field, $error->position,  $error->reason ],
+            [ 'terms',       scalar(@args) - 1, 'must be greater than 0' ],
+            "$name$suffix zero terms detail"
+        );
+    }
+
+    # Given equal ellipsoid axes, when pressure is applied, then the result is spherical.
+    my $sphere    = Math::RiceMath::PlatesShells->can( 'sphere_pressure' . $suffix );
+    my $ellipsoid = Math::RiceMath::PlatesShells->can( 'ellipsoid_pressure' . $suffix );
+    next if !$sphere || !$ellipsoid;
+    is( $ellipsoid->( 4, 2, 2, 0 ), $sphere->( 4, 2 ), "Ellipsoid sphere limit$suffix" );
+    is( $sphere->( 0, 2 ),          { n_meridian => 0, n_hoop => 0 }, "Zero pressure$suffix" );
+}
+
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/PlatesShells.pm" or croak $OS_ERROR;
 local $INPUT_RECORD_SEPARATOR = undef;
 my $text = <$pod>;
