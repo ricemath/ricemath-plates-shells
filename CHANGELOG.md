@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: C99 library with 41 exported functions, error details, replay and thread tests, and a documented example checked with static and shared linking.
+
 ## 0.1.0 (not yet published)
 
 - Release 0.1: every item of the plan is in the crate and at the crate root: `circular_point`,
