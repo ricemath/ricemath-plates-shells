@@ -98,7 +98,7 @@ sub replay_stream {
     while ( my $line = <$handle> ) {
         chomp $line;
         croak 'Data after END' if defined $end;
-        if ( $line =~ /\AEND (\d+)\z/xms ) {
+        if ( $line =~ /\AEND[ ](\d+)\z/xms ) {
             $end = $1;
             next;
         }
