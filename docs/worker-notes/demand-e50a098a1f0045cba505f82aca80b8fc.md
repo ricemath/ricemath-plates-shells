@@ -6,3 +6,4 @@ The merged checkout already contains part 2; lint and formatting pass. Build nat
 Added independent export/signature expectations and positional versus reversed-keyword checks; lint and formatting still pass. Native replay data generated successfully; run the full gate next.
 Focused Python suite passed: 40 tests in 1.65 seconds. The gate passed fixture/spec checks, formatting, clippy, and language lint checks; Rust tests are building.
 Rust standard/no_std tests, rustdoc, and the microcontroller build passed. No binding defect found; the final delta strengthens independent API and call-order coverage. Remaining gate steps are running.
+Gate stopped at Staticcheck because its default cache is outside writable paths. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no repository configuration change.
