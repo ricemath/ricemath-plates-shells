@@ -28,10 +28,10 @@ func num(s string) float64 {
 }
 
 func arg[T Float](c *kase, i int) T {
-	if i < len(c.args) {
-		return T(c.args[i])
+	if i >= len(c.args) {
+		return T(math.NaN())
 	}
-	return T(math.NaN())
+	return T(c.args[i])
 }
 
 func plateOf[T Float](c *kase) (*Plate[T], error) {
@@ -55,10 +55,7 @@ func readCases[T Float]() (string, []kase, error) {
 		if err != nil || err2 != nil {
 			return name, nil, fmt.Errorf("%s: bad row %v", name, f)
 		}
-		cases = append(cases, kase{
-			function: f[0], method: f[1], label: f[2], args: args, index: idx, errName: f[5],
-			o: num(f[6]), scale: num(f[7]), k: num(f[8]), x: num(f[9]),
-		})
+		cases = append(cases, kase{f[0], f[1], f[2], f[5], args, idx, num(f[6]), num(f[7]), num(f[8]), num(f[9])})
 	}
 	return name, cases, nil
 }
@@ -82,8 +79,7 @@ func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, 
 	r, failures, err := replayRows(function, method, f)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if len(failures) > 0 {
+	} else if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	t.Logf("%s %s: rows %d error rows %d x rows %d worst %.3f", function, method, r.rows, r.errorRows, r.xRows, r.worst)
@@ -103,28 +99,29 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 		}
 		r.rows++
 		at := fmt.Sprintf("%s %s %s %s index=%d", name, function, method, c.label, c.index)
+		fail := func(format string, v ...any) { failures = append(failures, at+": "+fmt.Sprintf(format, v...)) }
 		got, err := f(c)
 		if c.errName != "-" {
 			r.errorRows++
 			if !errorMatches(c.errName, err) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v %v", at, c.errName, got, err))
+				fail("expected %s, got %v %v", c.errName, got, err)
 			}
 			continue
 		}
 		if err != nil || c.index >= len(got) {
-			failures = append(failures, fmt.Sprintf("%s: expected %e, got error %v", at, c.o, err))
+			fail("expected %e, got error %v", c.o, err)
 			continue
 		}
 		y := float64(got[c.index])
 		bound := c.k * eps * c.scale
 		r.worst = math.Max(r.worst, math.Abs(y-c.o)/(eps*c.scale))
 		if math.Abs(y-c.o) > bound || math.IsNaN(y) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %e, oracle %e, bound %e", at, y, c.o, bound))
+			fail("route O: got %e, oracle %e, bound %e", y, c.o, bound)
 		}
 		if !math.IsNaN(c.x) {
 			r.xRows++
 			if math.Abs(y-c.x) > bound+math.Abs(c.x-c.o) {
-				failures = append(failures, fmt.Sprintf("%s: route X: got %e, x %e", at, y, c.x))
+				fail("route X: got %e, x %e", y, c.x)
 			}
 		}
 	}
@@ -136,15 +133,11 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 
 func TestReplayRejectsWrongValues(t *testing.T) {
 	_, failures, err := replayRows("circular_uniform", "ss", func(c *kase) ([]float64, error) {
-		p, err := plateOf[float64](c)
-		if err != nil {
-			return nil, err
-		}
-		v, err := CircularUniform(p, edgeOf(c), arg[float64](c, 3), arg[float64](c, 4), arg[float64](c, 5))
+		v, err := uniformRow[float64](c)
 		for i := range v {
 			v[i] *= 1 + 1e-6
 		}
-		return v[:], err
+		return v, err
 	})
 	if err != nil || len(failures) == 0 {
 		t.Fatalf("replay accepted wrong values: %v", err)
