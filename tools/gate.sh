@@ -104,4 +104,20 @@ if have_go "cross builds of go/"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if have nm; then
+  grep -oE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h | tr -d '(' | sort > target/capi/declared.txt
+  nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_platesshells.h"\nint main(void) { return 0; }\n' > target/capi/header_check.c
+if have cc; then cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c; fi
+if have c++; then c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c; fi
+
 printf '\nGATE GREEN\n'
