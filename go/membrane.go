@@ -18,7 +18,10 @@ func SpherePressure[T Float](p T, radius T) ([2]T, error) {
 // p is force/area, radius length. InvalidInputError checks p finite then radius finite >0.
 func CylinderPressure[T Float](p T, radius T) ([2]T, error) {
 	v, err := SpherePressure(p, radius)
-	return [2]T{v[0], p * radius}, err
+	if err != nil {
+		return [2]T{}, err
+	}
+	return [2]T{v[0], p * radius}, nil
 }
 
 // ConePressure gives [p r0/cos(alpha)/2, p r0/cos(alpha)] in force/length.
@@ -47,7 +50,7 @@ func EllipsoidPressure[T Float](p T, a T, b T, phi T) ([2]T, error) {
 	s := sin(phi)
 	gg := hypot(a*s, b*cos(phi))
 	r2 := a / gg * a
-	return [2]T{p * r2 / 2, p * r2 * (b*b - T((a-b)*(a+b)*(s*s))) / (2 * b * b)}, nil
+	return [2]T{p * r2 / 2, p * r2 * (T(b*b) - T((a-b)*(a+b)*(s*s))) / (2 * b * b)}, nil
 }
 
 // TorusPressure gives [p a (r+r0)/(2r), p a/2], r=r0+a sin(phi), in force/length.
