@@ -1,7 +1,8 @@
+# Copyright (c) Kevin J. Rice
 """Immutable Python values and signature-preserving native call factory."""
 
-from collections.abc import Callable
 import ctypes as ct
+from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -9,34 +10,45 @@ from inspect import Parameter, Signature
 from . import _native
 from ._errors import check
 
-Edge = IntEnum('Edge', {'SimplySupported': 0, 'Clamped': 1})
-TYPES = {key: make_dataclass(name, [(field, float) for field in _native.FIELDS[key].split()],
-                           frozen=True) for key, name in
-         (('plate', 'Plate'), ('out5', 'Result5'), ('out4', 'Result4'), ('out2', 'Result2'))}
+Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
+TYPES = {
+    key: make_dataclass(
+        name, [(field, float) for field in _native.FIELDS[key].split()], frozen=True
+    )
+    for key, name in (
+        ("plate", "Plate"),
+        ("out5", "Result5"),
+        ("out4", "Result4"),
+        ("out2", "Result2"),
+    )
+}
 globals().update({value.__name__: value for value in TYPES.values()})
 
 
 def factory(name: str, params: str, out: str) -> Callable:
     """Build a bound call with the Rust parameter names and owned C storage."""
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD)
-                           for p in params.split()])
-    precision = int(name.endswith('_f32'))
+    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
+    precision = int(name.endswith("_f32"))
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         values = _native.arguments(name, tuple(bound.arguments.values()))
         result, detail = _native.RESULTS[out][precision](), _native.ErrorDetail()
-        code = getattr(_native.LIB, 'rm_platesshells_' + name)(
-            *values, ct.byref(result), ct.byref(detail))
+        code = getattr(_native.LIB, "rm_platesshells_" + name)(
+            *values, ct.byref(result), ct.byref(detail)
+        )
         check(code, detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
-    function.__name__, function.__doc__ = name, f'Compute {name}; consistent units and radians.'
+    function.__name__, function.__doc__ = name, f"Compute {name}; consistent units and radians."
     function.__signature__ = signature
-    function.__annotations__ = {**dict.fromkeys(params.split(), float), 'return': TYPES[out]}
+    function.__annotations__ = {**dict.fromkeys(params.split(), float), "return": TYPES[out]}
     return function
 
 
-FUNCTIONS = {name + suffix: factory(name + suffix, params, out)
-             for name, params, out in _native.PROTOTYPES[:9] for suffix in ('', '_f32')}
+FUNCTIONS = {
+    name + suffix: factory(name + suffix, params, out)
+    for name, params, out in _native.PROTOTYPES[:9]
+    for suffix in ("", "_f32")
+}
 globals().update(FUNCTIONS)
