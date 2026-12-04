@@ -7,11 +7,8 @@ use core::ffi::c_char;
 use ricemath_plates_shells::{Edge, Error, Float, Plate, circular_uniform};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
-fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
-    loop {
-        core::hint::spin_loop();
-    }
-}
+#[rustfmt::skip]
+fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! { loop { core::hint::spin_loop(); } }
 #[rustfmt::skip]
 mod consts {
     #[doc = "Kind: success."] pub const RM_PLATESSHELLS_OK: i32 = 0;
@@ -73,10 +70,10 @@ const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
     code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0,
     field: [0; 32], reason: [0; 128],
 };
+#[rustfmt::skip]
 fn code_at(kind: i32, position: Option<usize>) -> i32 {
-    let at = position.and_then(|p| i32::try_from(p).ok());
-    at.and_then(|p| p.checked_add(1)?.checked_mul(256)?.checked_add(kind))
-        .unwrap_or(kind)
+    let at = position.and_then(|p| i32::try_from(p).ok()?.checked_add(1)?.checked_mul(256));
+    at.and_then(|p| p.checked_add(kind)).unwrap_or(kind)
 }
 /// The code of an error: the kind, plus `256 * (position + 1)` when a parameter name matches.
 /// `params[k]` holds the core error names of C parameter `k`.
@@ -152,21 +149,19 @@ trait Take {
     type Core;
     fn take(self) -> Result<Self::Core, Error>;
 }
+#[rustfmt::skip]
 macro_rules! take_scalar {
-    ($($t:ty),*) => {$(impl Take for $t {
-        type Core = $t;
-        fn take(self) -> Result<$t, Error> { Ok(self) }
-    })*};
+    ($($t:ty),*) => {$(impl Take for $t { type Core = $t; fn take(self) -> Result<$t, Error> { Ok(self) } })*};
 }
 take_scalar!(f64, f32);
+#[rustfmt::skip]
 impl Take for i32 {
     type Core = Edge;
     fn take(self) -> Result<Edge, Error> {
-        let (name, reason) = ("edge", "must be 0 or 1");
         match self {
             0 => Ok(Edge::SimplySupported),
             1 => Ok(Edge::Clamped),
-            _ => Err(Error::InvalidInput { name, reason }),
+            _ => Err(Error::InvalidInput { name: "edge", reason: "must be 0 or 1" }),
         }
     }
 }
@@ -184,16 +179,14 @@ impl<T: Float> Take for *const RmPlatesshellsPlate<T> {
 /// # Safety
 /// `detail` is null or valid for one write.
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPlatesshellsErrorDetail) -> i32 {
-    let (code, d) = match result {
-        Ok(()) => (RM_PLATESSHELLS_OK, ZERO),
-        Err(f) => (f.code, f.detail()),
-    };
+    let (code, d) = result.map_or_else(|f| (f.code, f.detail()), |()| (RM_PLATESSHELLS_OK, ZERO));
     if !detail.is_null() {
         // SAFETY: not null, and valid for one write by the contract of this function.
         unsafe { detail.write(d) };
     }
     code
 }
+#[rustfmt::skip]
 macro_rules! abi {
     (plate, $t:ty) => { *const RmPlatesshellsPlate<$t> };
     (edge, $t:ty) => { i32 };
@@ -369,11 +362,9 @@ mod tests {
     #[test]
     fn layouts() {
         type D = RmPlatesshellsErrorDetail;
-        assert_eq!(size_of::<D>(), 208);
         let o = [offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected), offset_of!(D, found)];
-        assert_eq!(o, [0, 4, 8, 16]);
-        let o = [offset_of!(D, index), offset_of!(D, expected_value), offset_of!(D, found_value)];
-        assert_eq!(o, [24, 32, 40]);
+        let p = [offset_of!(D, index), offset_of!(D, expected_value), offset_of!(D, found_value)];
+        assert_eq!((size_of::<D>(), o, p), (208, [0, 4, 8, 16], [24, 32, 40]));
         assert_eq!([offset_of!(D, field), offset_of!(D, reason)], [48, 80]);
         assert_eq!(size_of::<RmPlatesshellsResult5<f64>>(), 40);
         assert_eq!(size_of::<RmPlatesshellsResult5<f32>>(), 20);
