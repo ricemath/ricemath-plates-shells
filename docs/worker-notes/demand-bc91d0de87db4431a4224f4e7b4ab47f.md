@@ -3,3 +3,5 @@ I will preserve the task scope and repository provenance rules while fixing conc
 I will run focused Python checks and the project gate, and record the outcome here.
 The merged implementation includes all exports and passes Ruff check and formatting; checking Refurb directly and running all Python binding tests next.
 Refurb v2.3.1 completed successfully with no findings; all 40 Python tests passed in 2.11 seconds. Running the declared project gate next; no source defect has reproduced.
+The gate has passed lint checks and Rust workspace/no_std tests so far. A second Refurb run without incremental analysis also exits 0 with no findings; the structured-report error has not reproduced as a code issue.
+The gate stopped at Go Staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository configuration change is needed.
