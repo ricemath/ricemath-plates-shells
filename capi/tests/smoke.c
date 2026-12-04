@@ -49,13 +49,16 @@ static void detail_layout(void)
     OFFSET(RmPlatesshellsErrorDetail, reason, 80);
 }
 
+/* Compare byte snapshots to detect any write, including an equal float value. */
 #define ERROR(call, code, field, reason) do { \
     unsigned char saved[sizeof out]; \
+    unsigned char after[sizeof out]; \
     (void)memcpy(saved, &out, sizeof out); \
     (void)memset(&detail, 0x5a, sizeof detail); \
     CHECK((call) == (code)); \
     detail_check(&detail, code, field, reason); \
-    CHECK(memcmp(saved, &out, sizeof out) == 0); \
+    (void)memcpy(after, &out, sizeof out); \
+    CHECK(memcmp(saved, after, sizeof out) == 0); \
 } while (0)
 
 /* Given either float ABI, when called, then these same checks hold.
