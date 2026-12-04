@@ -250,6 +250,7 @@ pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
 }
 /// The name of a kind as a static 0 terminated text; `unknown` for another value.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_platesshells_error_kind_name(code: i32) -> *const c_char {
     let names = [c"ok", c"invalid_input", c"null_pointer", c"panic", c"unknown_error"];
     let name = usize::try_from(code & 255).ok().and_then(|k| names.get(k));
