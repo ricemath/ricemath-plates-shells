@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: workspace member, numbered calls, module ABI | Implemented; native tests pass |
-| 2: JavaScript wrapper | Pending |
+| 2: JavaScript wrapper | done |
 | 3: gate types check and fixture replay | Pending |
 | 4: wrapper guide and example | Pending |
 
@@ -54,3 +54,82 @@ Arguments below are flattened left to right: `plate = e,h,nu`, `size = a,b`, `at
 | 16 | `navier_uniform` | plate,size,q,at,terms | D |
 | 17 | `navier_patch` | plate,size,q,patch,at,terms | D |
 | 18 | `navier_point` | plate,size,p,load,at,terms | D |
+
+## JavaScript wrapper
+
+`wasm/js/plates-shells.js` is an ES module for Node 22 and browsers. It exports
+`STATUS`, `PlatesShellsError`, and `load`. It has no imports, dependencies, or network
+access. The adjacent hand-written `plates-shells.d.ts` declares the API and the
+read-only `RoundResult`, `CylinderResult`, `MembraneResult`, and `MomentsResult` types.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a Node
+`Buffer`), a `DataView`, or a compiled `WebAssembly.Module`. Each load creates its own
+instance. The returned object has exactly `version` (text), `exports` (the raw module
+exports), `functionNames` (a frozen list in module order), `f64`, and `f32`.
+Both precision objects have the same members. `f32` rounds inputs in the module and
+widens results to JavaScript numbers. Every numerical result comes from the module.
+
+Each member takes positional numbers in the order below. `edge` is 0 for simply
+supported and 1 for clamped; `terms` is a u32 integer. Units must be consistent and
+angles are radians. Argument groups in the ABI table above are flattened here.
+
+| Member | Module function | Arguments | Result type |
+|---|---|---|---|
+| `circularUniform` | `circular_uniform` | e,h,nu,edge,a,q,r | RoundResult |
+| `annularUniform` | `annular_uniform` | e,h,nu,edge,a,b,q,r | RoundResult |
+| `annularInnerLoad` | `annular_inner_load` | e,h,nu,edge,a,b,p,r | RoundResult |
+| `circularPoint` | `circular_point` | e,h,nu,edge,a,p,r | RoundResult |
+| `circularPatch` | `circular_patch` | e,h,nu,edge,a,q,c,r | RoundResult |
+| `cylinderEdge` | `cylinder_edge` | e,h,nu,radius,m0,q0,x | CylinderResult |
+| `sphericalDomeWeight` | `spherical_dome_weight` | g,radius,phi | MembraneResult |
+| `sphericalDomeSnow` | `spherical_dome_snow` | s,radius,phi | MembraneResult |
+| `conicalRoofWeight` | `conical_roof_weight` | g,alpha,s | MembraneResult |
+| `levySimplySupported` | `levy_simply_supported` | e,h,nu,a,b,q,x,y,terms | MomentsResult |
+| `levyClamped` | `levy_clamped` | e,h,nu,a,b,q,x,y,terms | MomentsResult |
+| `spherePressure` | `sphere_pressure` | p,radius | MembraneResult |
+| `cylinderPressure` | `cylinder_pressure` | p,radius | MembraneResult |
+| `conePressure` | `cone_pressure` | p,alpha,r0 | MembraneResult |
+| `ellipsoidPressure` | `ellipsoid_pressure` | p,a,b,phi | MembraneResult |
+| `torusPressure` | `torus_pressure` | p,a,r0,phi | MembraneResult |
+| `navierUniform` | `navier_uniform` | e,h,nu,a,b,q,x,y,terms | MomentsResult |
+| `navierPatch` | `navier_patch` | e,h,nu,a,b,q,xi,eta,u,v,x,y,terms | MomentsResult |
+| `navierPoint` | `navier_point` | e,h,nu,a,b,p,xi,eta,x,y,terms | MomentsResult |
+
+`call(name, args)` takes a module function name and a flat array of numbers, for
+example `m.f64.call('sphere_pressure', [2, 3])`. Function numbers are discovered
+from `functionNames` at load time. Named members come from a single metadata table.
+Both forms return frozen result objects with the C Rust struct fields:
+`w,slope,mr,mt,shear`, `w,slope,mx,qx`, `n_meridian,n_hoop`, or `w,mx,my,mxy`.
+Views of exported memory are made after export calls so memory growth is supported.
+
+`PlatesShellsError` extends `Error`: `status` retains the full C code (including
+argument position), `code` is the module's kind name, `input` is the detail's field,
+and `reason` is the detail's reason. Compare `status & 255` with the frozen `STATUS`
+kinds `OK`, `INVALID_INPUT`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, or `BAD_CALL`.
+An unknown function name throws `BAD_CALL` (100), with code `bad_call` and an empty
+input, before any module export is called. Other validation is performed by Rust.
+The raw exports share the instance's buffers; use wrapper calls sequentially.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, PlatesShellsError } from './wasm/js/plates-shells.js';
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm'));
+console.log(m.version, m.f64.spherePressure(2, 3));
+console.log(m.f32.cylinderPressure(2, 3));
+try { m.f64.spherePressure(2, -3); }
+catch (error) {
+  if (!(error instanceof PlatesShellsError)) throw error;
+  console.log(error.status, error.code, error.input, error.reason);
+}
+```
+
+After building, a Node check for two members is:
+
+```sh
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load} from './wasm/js/plates-shells.js'; const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm')); console.log(m.f64.spherePressure(2,3), m.f32.cylinderPressure(2,3));"
+```
+
+To check declaration member parity, load the module as above, read the declarations
+with `readFileSync`, and compare the names matched by
+`/interface Functions \{([\s\S]*?)\n\}/` and `/^  (\w+)\(/gm` against
+`Object.keys(m.f64)`. The list includes `call` and all 19 named members.
