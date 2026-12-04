@@ -15,6 +15,12 @@ from ricemath_plates_shells import _native
 NAMES = tuple(row[0] for row in _native.CALLS[9:])
 
 
+def verify(actual: object, expected: object) -> None:
+    """Report unequal values without relying on Python assert statements."""
+    if actual != expected:
+        pytest.fail(f"{actual!r} != {expected!r}")
+
+
 @pytest.fixture(scope="module")
 def core_rows() -> list[list[str]]:
     """Read hex bit patterns emitted by one run of the Rust core in the gate."""
@@ -40,7 +46,7 @@ def inputs(params: list[str], arguments: str) -> list[object]:
         else:
             value = next(scalars)
         values.append(value)
-    assert next(scalars, None) is None
+    verify(next(scalars, None), None)
     return values
 
 
@@ -49,24 +55,28 @@ def check_error(name: str, values: list[object], field: str) -> None:
     native = getattr(_native.LIB, "rm_platesshells_" + name)
     converted = []
     for kind, value in zip(native.argtypes[:-2], values, strict=True):
+        converted_value = value
         if isinstance(value, plates.Plate):
-            value = ct.byref(kind._type_(value.e, value.h, value.nu))
+            converted_value = ct.byref(kind._type_(value.e, value.h, value.nu))
         elif isinstance(value, tuple):
-            value = (kind._type_ * len(value))(*value)
-        converted.append(value)
+            converted_value = (kind._type_ * len(value))(*value)
+        converted.append(converted_value)
     result, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
     code = native(*converted, ct.byref(result), ct.byref(detail))
     with pytest.raises(plates.InvalidInputError) as caught:
         getattr(plates, name)(*values)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        code,
-        field,
-        detail.reason.decode(),
-        (code >> 8) - 1 if code >> 8 else None,
+    verify(
+        (error.status, error.name, error.reason, error.position),
+        (
+            code,
+            field,
+            detail.reason.decode(),
+            (code >> 8) - 1 if code >> 8 else None,
+        ),
     )
-    assert error.name == detail.field.decode()
-    assert (error.kind, error.kind_name) == (1, "invalid_input")
+    verify(error.name, detail.field.decode())
+    verify((error.kind, error.kind_name), (1, "invalid_input"))
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -89,11 +99,12 @@ def test_core_bits_and_errors(name: str, suffix: str, core_rows: list[list[str]]
         # Hex is from one Rust core run; pack f32 with struct.pack("<f", v) to recover its bits.
         fmt = "<f" if suffix else "<d"
         expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in output.split(",")]
-        assert [struct.pack(fmt, v) for v in vars(result).values()] == [
-            struct.pack(fmt, v) for v in expected
-        ]
+        verify(
+            [struct.pack(fmt, v) for v in vars(result).values()],
+            [struct.pack(fmt, v) for v in expected],
+        )
         fields = ("w", "mx", "my", "mxy") if "plate" in params else ("n_meridian", "n_hoop")
-        assert tuple(vars(result)) == fields
+        verify(tuple(vars(result)), fields)
         valid.add(arguments)
-    assert len(valid) >= 2
-    assert invalid > 0
+    verify(len(valid) > 1, expected=True)
+    verify(bool(invalid), expected=True)
