@@ -21,16 +21,10 @@ require Math::RiceMath::PlatesShells::FFI;
 # Given presence bits, when decoding, then expose only marked numeric details.
 my @numeric = qw(expected found index expected_value found_value);
 for my $kind ( 0 .. 4 ) {
+    my %values;
+    @values{@numeric} = ( 2 .. 6 );
     my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new(
-        {   code           => 256 + $kind,
-            set            => 31,
-            expected       => 2,
-            found          => 3,
-            index          => 4,
-            expected_value => 5,
-            found_value    => 6
-        }
-    );
+        { %values, code => 256 + $kind, set => 31 } );
     my $error   = Math::RiceMath::PlatesShells::Error->from_detail($detail);
     my @classes = qw(Ok InvalidInput NullPointer Panic UnknownError);
     isa_ok( $error, [ 'Math::RiceMath::PlatesShells::Error::' . $classes[$kind] ] );
