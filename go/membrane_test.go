@@ -91,13 +91,25 @@ func TestSpherePressureCylinderPressureConePressureEllipsoidPressureTorusPressur
 		err  error
 		name string
 	}{
-		{pressureError(SpherePressure(1., 0)), "radius"}, {pressureError(CylinderPressure(1., 0)), "radius"},
-		{pressureError(ConePressure(1., math.Pi/2, 1)), "alpha"}, {pressureError(TorusPressure(1., 1, 1, 0)), "r0"}, {pressureError(TorusPressure(1., 1, 0.5, 0)), "r0"},
-		{pressureError(SpherePressure(nan, 0)), "p"}, {pressureError(CylinderPressure(inf, 0)), "p"}, {pressureError(ConePressure(nan, -1, 0)), "p"},
-		{pressureError(ConePressure(1., -1, 0)), "alpha"}, {pressureError(ConePressure(1., 0, 0)), "r0"},
-		{pressureError(EllipsoidPressure(nan, 0, 0, -1)), "p"}, {pressureError(EllipsoidPressure(1., 0, 0, -1)), "a"}, {pressureError(EllipsoidPressure(1., 1, 0, -1)), "b"},
-		{pressureError(EllipsoidPressure(1., 1, 1, -1)), "phi"}, {pressureError(EllipsoidPressure(1., 1, 1, math.Pi+0.1)), "phi"},
-		{pressureError(TorusPressure(nan, 0, 0, nan)), "p"}, {pressureError(TorusPressure(1., 0, 0, nan)), "a"}, {pressureError(TorusPressure(1., 1, 1, nan)), "r0"}, {pressureError(TorusPressure(1., 1, 2, nan)), "phi"},
+		{pressureError(SpherePressure(1., 0)), "radius"},
+		{pressureError(CylinderPressure(1., 0)), "radius"},
+		{pressureError(ConePressure(1., math.Pi/2, 1)), "alpha"},
+		{pressureError(TorusPressure(1., 1, 1, 0)), "r0"},
+		{pressureError(TorusPressure(1., 1, 0.5, 0)), "r0"},
+		{pressureError(SpherePressure(nan, 0)), "p"},
+		{pressureError(CylinderPressure(inf, 0)), "p"},
+		{pressureError(ConePressure(nan, -1, 0)), "p"},
+		{pressureError(ConePressure(1., -1, 0)), "alpha"},
+		{pressureError(ConePressure(1., 0, 0)), "r0"},
+		{pressureError(EllipsoidPressure(nan, 0, 0, -1)), "p"},
+		{pressureError(EllipsoidPressure(1., 0, 0, -1)), "a"},
+		{pressureError(EllipsoidPressure(1., 1, 0, -1)), "b"},
+		{pressureError(EllipsoidPressure(1., 1, 1, -1)), "phi"},
+		{pressureError(EllipsoidPressure(1., 1, 1, math.Pi+0.1)), "phi"},
+		{pressureError(TorusPressure(nan, 0, 0, nan)), "p"},
+		{pressureError(TorusPressure(1., 0, 0, nan)), "a"},
+		{pressureError(TorusPressure(1., 1, 1, nan)), "r0"},
+		{pressureError(TorusPressure(1., 1, 2, nan)), "phi"},
 	} {
 		assertInput(t, c.err, c.name)
 	}
