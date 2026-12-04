@@ -11,12 +11,8 @@ from . import _errors, _native
 
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 TYPES = {}
-for _key, _name in {
-    "plate": "Plate",
-    "out5": "Result5",
-    "out4": "Result4",
-    "out2": "Result2",
-}.items():
+_names = {"plate": "Plate", "out5": "Result5", "out4": "Result4", "out2": "Result2"}
+for _key, _name in _names.items():
     _fields = [(field, float) for field in _native.FIELDS[_key].split()]
     TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
 

@@ -7,6 +7,12 @@ from ._native import LIB, ErrorDetail
 class PlatesShellsError(Exception):
     """Native failure with its argument position and optional numeric details."""
 
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the caller-owned detail before its storage is released."""
         self.status, self.kind = status, LIB.rm_platesshells_error_kind(status)
@@ -37,7 +43,5 @@ class UnknownError(PlatesShellsError, ArithmeticError):
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the matching exception unless the call succeeded."""
     if code:
-        raise {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}.get(
-            code & 255,
-            UnknownError,
-        )(code, detail)
+        errors = {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}
+        raise errors.get(code & 255, UnknownError)(code, detail)

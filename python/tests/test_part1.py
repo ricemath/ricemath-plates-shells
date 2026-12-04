@@ -50,10 +50,11 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
             with pytest.raises(plates.InvalidInputError) as caught:
                 function(*values)
             detail = _native.ErrorDetail()
-            native_args = _native.arguments(name + suffix, values)
-            result = getattr(_native.LIB, "rm_platesshells_" + name + suffix).argtypes[-2]._type_()
             native = getattr(_native.LIB, "rm_platesshells_" + name + suffix)
-            code = native(*native_args, ct.byref(result), ct.byref(detail))
+            result = native.argtypes[-2]._type_()
+            code = native(
+                *_native.arguments(name + suffix, values), ct.byref(result), ct.byref(detail)
+            )
             error = caught.value
             verify(
                 (error.status, error.name, error.reason, error.position),
@@ -106,7 +107,10 @@ def test_missing_library() -> None:
         check=False,
         text=True,
     )
-    verify(bool(process.returncode), expected=True)
-    verify("LibraryNotFoundError" in process.stderr, expected=True)
-    verify(missing in process.stderr, expected=True)
-    verify("target/release" in process.stderr, expected=True)
+    verify(
+        bool(process.returncode)
+        and all(
+            text in process.stderr for text in ("LibraryNotFoundError", missing, "target/release")
+        ),
+        expected=True,
+    )
