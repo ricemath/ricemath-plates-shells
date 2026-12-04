@@ -49,7 +49,7 @@
 3. When the items of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `allow` of a lint, no new `expect` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in
-   `src/`.
+   `src/`. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -111,3 +111,13 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+1. Each exported function has the error detail pointer as its last argument; it may be null.
+2. The fixed functions (`error_kind`, `error_kind_name`, `version`) have no detail argument.
+3. `Fault` holds code, field and reason; `finish` writes the detail and returns the code.
+4. Write order: check the pointers, call the core, write the outputs (only on success), then the detail once.
+5. Field rule: `field` is the core error name or the argument name; `reason` is a short text; both are cut at a character boundary.
+6. A null detail is never an error. All other pointers: null gives the code of its position.
+7. No stored state: no thread-local, no static error, no allocation.
