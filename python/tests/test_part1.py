@@ -52,6 +52,8 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
         params = list(inspect.signature(function).parameters)
         if params[0] == "plate":
             values[:3] = [plates.Plate(*values[:3])]
+            if "edge" in params:
+                values[1] = int(values[1])
         if name == "cylinder_edge":
             values[2:4] = [tuple(values[2:4])]
         if int(status):
@@ -59,13 +61,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 function(*values)
             detail = _native.ErrorDetail()
             native_args = _native.arguments(name + suffix, values)
-            result = _native.RESULTS[
-                "out5"
-                if name.startswith(("circular", "annular"))
-                else "out4"
-                if name == "cylinder_edge"
-                else "out2"
-            ][bool(suffix)]()
+            result = getattr(_native.LIB, "rm_platesshells_" + name + suffix).argtypes[-2]._type_()
             code = getattr(_native.LIB, "rm_platesshells_" + name + suffix)(
                 *native_args,
                 ct.byref(result),
@@ -88,8 +84,8 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 [struct.pack(fmt, v) for v in expected],
             )
             valid.add(arguments)
-    verify(len(valid) > 1, True)
-    verify(bool(invalid), True)
+    verify(len(valid) > 1, expected=True)
+    verify(bool(invalid), expected=True)
 
 
 def test_public_stub_and_version() -> None:
@@ -98,14 +94,17 @@ def test_public_stub_and_version() -> None:
     definitions = {
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
+    for node in stub.body:
+        if isinstance(node, ast.Assign):
+            definitions[node.targets[0].id] = definitions[node.value.id]
     for name in plates.__all__:
-        verify(name in definitions, True)
+        verify(name in definitions, expected=True)
         if inspect.isfunction(getattr(plates, name)):
             verify(
                 list(inspect.signature(getattr(plates, name)).parameters),
                 [arg.arg for arg in definitions[name].args.args],
             )
-    verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), True)
+    verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
 
 
 def test_missing_library() -> None:
@@ -118,7 +117,7 @@ def test_missing_library() -> None:
         check=False,
         text=True,
     )
-    verify(bool(process.returncode), True)
-    verify("LibraryNotFoundError" in process.stderr, True)
-    verify(missing in process.stderr, True)
-    verify("target/release" in process.stderr, True)
+    verify(bool(process.returncode), expected=True)
+    verify("LibraryNotFoundError" in process.stderr, expected=True)
+    verify(missing in process.stderr, expected=True)
+    verify("target/release" in process.stderr, expected=True)

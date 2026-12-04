@@ -15,6 +15,6 @@ globals().update({value.__name__: value for value in _functions.TYPES.values()})
 globals().update(_functions.FUNCTIONS)
 Edge = _functions.Edge
 LibraryNotFoundError = _native.LibraryNotFoundError
-__all__ = _ERRORS + ["LibraryNotFoundError", "Edge", "Plate", "Result5", "Result4", "Result2"]
-__all__.extend(_functions.FUNCTIONS)
+__all__ = [*_ERRORS, "LibraryNotFoundError", "Edge", "Plate", "Result5", "Result4", "Result2"]
+__all__ += _functions.FUNCTIONS.keys()
 __version__ = _native.LIB.rm_platesshells_version().decode()
