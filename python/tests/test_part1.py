@@ -83,7 +83,7 @@ def test_public_stub_and_version() -> None:
     for node in stub.body:
         if isinstance(node, ast.ImportFrom):
             definitions.update({alias.asname or alias.name: node for alias in node.names})
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name):
+        if isinstance(node, ast.Assign) and getattr(node.value, "id", None) in NAMES:
             definitions.update({target.id: definitions[node.value.id] for target in node.targets})
     for name in vars(plates)["__all__"]:
         verify(name in definitions, expected=True)
