@@ -1,0 +1,120 @@
+# Python package
+
+## Status
+
+The package `ricemath_plates_shells` in `python/` is not published: there is no wheel and no upload to
+PyPI. It runs from the repository and needs the C library of `capi/`.
+
+## Why ctypes
+
+The package uses `ctypes` of the standard library. It has no dependency, needs no compiler at install
+time and calls the 41 exports of the C library (see [c-api.md](c-api.md)) through their prototypes.
+
+## Setup
+
+Build the C library, then put `python/` on the import path:
+
+```sh
+cargo build --release -p ricemath-plates-shells-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package loads `target/release/libricemath_plates_shells_capi.so` (the `.dylib` or `.dll` name on
+other systems). Set `RICEMATH_PLATES_SHELLS_LIB` to the full path of a library to use another file. If
+no file exists, the import raises `LibraryNotFoundError`.
+
+## API
+
+Each function has the parameter names of the Rust function and returns a frozen dataclass. The `_f32`
+function passes `float` to the C library; the result is still a Python `float`. `Plate(e, h, nu)` is the
+plate argument. `Edge` is `Edge.SimplySupported` (0) or `Edge.Clamped` (1). Pairs (`size`, `at`, `load`,
+`loads`) are tuples of two floats; `patch` is a tuple of four. `terms` is an `int`.
+
+| Python function | C function | Result type |
+|---|---|---|
+| `circular_uniform` | `rm_platesshells_circular_uniform` | `Result5` |
+| `circular_uniform_f32` | `rm_platesshells_circular_uniform_f32` | `Result5` |
+| `annular_uniform` | `rm_platesshells_annular_uniform` | `Result5` |
+| `annular_uniform_f32` | `rm_platesshells_annular_uniform_f32` | `Result5` |
+| `annular_inner_load` | `rm_platesshells_annular_inner_load` | `Result5` |
+| `annular_inner_load_f32` | `rm_platesshells_annular_inner_load_f32` | `Result5` |
+| `circular_point` | `rm_platesshells_circular_point` | `Result5` |
+| `circular_point_f32` | `rm_platesshells_circular_point_f32` | `Result5` |
+| `circular_patch` | `rm_platesshells_circular_patch` | `Result5` |
+| `circular_patch_f32` | `rm_platesshells_circular_patch_f32` | `Result5` |
+| `cylinder_edge` | `rm_platesshells_cylinder_edge` | `Result4` |
+| `cylinder_edge_f32` | `rm_platesshells_cylinder_edge_f32` | `Result4` |
+| `spherical_dome_weight` | `rm_platesshells_spherical_dome_weight` | `Result2` |
+| `spherical_dome_weight_f32` | `rm_platesshells_spherical_dome_weight_f32` | `Result2` |
+| `spherical_dome_snow` | `rm_platesshells_spherical_dome_snow` | `Result2` |
+| `spherical_dome_snow_f32` | `rm_platesshells_spherical_dome_snow_f32` | `Result2` |
+| `conical_roof_weight` | `rm_platesshells_conical_roof_weight` | `Result2` |
+| `conical_roof_weight_f32` | `rm_platesshells_conical_roof_weight_f32` | `Result2` |
+| `levy_simply_supported` | `rm_platesshells_levy_simply_supported` | `RectangularResult` |
+| `levy_simply_supported_f32` | `rm_platesshells_levy_simply_supported_f32` | `RectangularResult` |
+| `levy_clamped` | `rm_platesshells_levy_clamped` | `RectangularResult` |
+| `levy_clamped_f32` | `rm_platesshells_levy_clamped_f32` | `RectangularResult` |
+| `sphere_pressure` | `rm_platesshells_sphere_pressure` | `Result2` |
+| `sphere_pressure_f32` | `rm_platesshells_sphere_pressure_f32` | `Result2` |
+| `cylinder_pressure` | `rm_platesshells_cylinder_pressure` | `Result2` |
+| `cylinder_pressure_f32` | `rm_platesshells_cylinder_pressure_f32` | `Result2` |
+| `cone_pressure` | `rm_platesshells_cone_pressure` | `Result2` |
+| `cone_pressure_f32` | `rm_platesshells_cone_pressure_f32` | `Result2` |
+| `ellipsoid_pressure` | `rm_platesshells_ellipsoid_pressure` | `Result2` |
+| `ellipsoid_pressure_f32` | `rm_platesshells_ellipsoid_pressure_f32` | `Result2` |
+| `torus_pressure` | `rm_platesshells_torus_pressure` | `Result2` |
+| `torus_pressure_f32` | `rm_platesshells_torus_pressure_f32` | `Result2` |
+| `navier_uniform` | `rm_platesshells_navier_uniform` | `RectangularResult` |
+| `navier_uniform_f32` | `rm_platesshells_navier_uniform_f32` | `RectangularResult` |
+| `navier_patch` | `rm_platesshells_navier_patch` | `RectangularResult` |
+| `navier_patch_f32` | `rm_platesshells_navier_patch_f32` | `RectangularResult` |
+| `navier_point` | `rm_platesshells_navier_point` | `RectangularResult` |
+| `navier_point_f32` | `rm_platesshells_navier_point_f32` | `RectangularResult` |
+
+Types and names that are not functions:
+
+| Name | Meaning |
+|---|---|
+| `Plate` | `e`, `h`, `nu` |
+| `Result5` | `w`, `slope`, `mr`, `mt`, `shear` |
+| `Result4` | `w`, `slope`, `mx`, `qx` |
+| `Result2` | `n_meridian`, `n_hoop` |
+| `RectangularResult` | `w`, `mx`, `my`, `mxy` |
+| `Edge` | edge code enumeration |
+| `LibraryNotFoundError` | the C library file was not found (an `OSError`) |
+| `PlatesShellsError` | base class of the errors below |
+| `InvalidInputError` | the core refused an input (also a `ValueError`) |
+| `NullPointerError` | a required pointer was null (also a `ValueError`) |
+| `PanicError` | the library caught a panic (also an `ArithmeticError`) |
+| `UnknownError` | unknown failure (also an `ArithmeticError`) |
+
+Every error has `status` (the C code), `kind`, `kind_name`, `name` (the argument), `reason`, `position`
+(argument index or `None`) and the optional `expected`, `found`, `index`, `expected_value` and
+`found_value` (each `None` when not set). The fields are copied when the error is made.
+
+## Threads
+
+Calls may come from many threads. The C library has no state, each call makes its own detail struct and
+result, and `ctypes` releases the interpreter lock during the C call. `python/tests/test_threads.py`
+runs every fixture row 4 times in 8 threads and compares with the serial run.
+
+## Equal bits
+
+The package returns the bits of the C library, which returns those of the Rust core. The gate replays
+every fixture row (`python/tests/test_replay.py`) and compares values bit for bit and errors by class,
+`status` and `name`.
+
+## Example
+
+[example.py](../python/examples/example.py) prints the lines of the C example. `test_example.py` runs it
+and compares its output with this block, and this block with the block of [c-api.md](c-api.md).
+
+<!-- expected output of python/examples/example.py -->
+
+```text
+circular: w=0.0005078125 mr=203.125
+navier: w=0.00211242394506621 mx=478.911379731952
+dome: meridian=-5325.99748366425 hoop=-3449.82813523948
+sphere_f32: meridian=100000 hoop=100000
+error: code=513 kind=1 name=invalid_input position=1 field=radius reason=must be finite and greater than 0
+```

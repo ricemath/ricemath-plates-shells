@@ -17,7 +17,7 @@ BLOCK = r"<!-- expected output of {} -->\s*```text\n(.*?)```"
 
 def block(document: str, marker: str) -> str:
     """Return the text block after a marker of a document."""
-    found = re.search(BLOCK.format(re.escape(marker)), (ROOT / document).read_text("utf-8"), re.S)
+    found = re.search(BLOCK.format(re.escape(marker)), (ROOT / document).read_text("utf-8"), re.DOTALL)
     require(found is not None, f"{document}: no block for {marker}")
     return found.group(1) if found else ""
 
