@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "capi" / "src" / "lib.rs"
 HEADER_NAME = "capi/include/ricemath_platesshells.h"
 HEADER = ROOT / HEADER_NAME
-PREFIX = "rm_platesshells_"
 SCALARS = {
     "i32": "int32_t",
     "u32": "uint32_t",
@@ -84,19 +83,16 @@ def ctype(rust: str, flt: str, structs: dict[str, bool], item: str) -> str:
         message = f"unknown type {rust!r} in {item}"
         raise GenError(message)
     if pointer is None:
-        return result
+        return result + " "
     return ("const " if pointer.group(1) == "const" else "") + result + " *"
 
 
-def declare(ctext: str, name: str) -> str:
-    """Return a C parameter of a type text and a name."""
-    return ctext + ("" if ctext.endswith("*") else " ") + name.strip()
-
-
 def doc_before(text: str, position: int) -> str:
-    """Return the `///` doc lines that end right before `position`."""
+    """Return the `///` doc lines that end right before `position`, past attribute lines."""
     lines = text[:position].rstrip("\n").split("\n")
     docs: list[str] = []
+    while lines and lines[-1].startswith("#["):
+        lines.pop()
     while lines and lines[-1].lstrip().startswith("///"):
         docs.insert(0, lines.pop().lstrip()[3:].strip())
     return " ".join(docs)
@@ -149,8 +145,8 @@ def field_text(name: str, rust: str, flt: str, structs: dict[str, bool], item: s
     """Return the C field of a struct field."""
     array = re.fullmatch(r"\[(\w+); (\d+)\]", rust)
     if array:
-        return f"{ctype(array.group(1), flt, structs, item)} {name}[{array.group(2)}];"
-    return f"{ctype(rust, flt, structs, item)} {name};"
+        return f"{ctype(array.group(1), flt, structs, item)}{name}[{array.group(2)}];"
+    return f"{ctype(rust, flt, structs, item)}{name};"
 
 
 def struct_lines(
@@ -199,8 +195,7 @@ def read_exports(text: str, abi: dict[str, str], structs: dict[str, bool]) -> li
                 if kind.strip() not in abi:
                     message = f"unknown kind {kind.strip()!r} in {name}"
                     raise GenError(message)
-                ctext = ctype(abi[kind.strip()], flt, structs, name)
-                arguments.append(declare(ctext, pname))
+                arguments.append(ctype(abi[kind.strip()], flt, structs, name) + pname.strip())
             arguments.append(f"{DETAIL} *detail")
             found.append((name, comment(doc) + f"\nint32_t {name}({', '.join(arguments)});"))
     return found
@@ -215,20 +210,11 @@ def read_fixed(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]:
         arguments = []
         for param in (p for p in params.split(",") if p.strip()):
             pname, rust = param.split(":")
-            arguments.append(declare(ctype(rust, "f64", structs, name), pname))
-        doc = doc_before(text, match.start() - len(_attributes(text, match.start())))
-        line = f"{ctype(result, 'f64', structs, name)} {name}({', '.join(arguments) or 'void'});"
+            arguments.append(ctype(rust, "f64", structs, name) + pname.strip())
+        doc = doc_before(text, match.start())
+        line = f"{ctype(result, 'f64', structs, name)}{name}({', '.join(arguments) or 'void'});"
         found.append((name, (comment(doc) + "\n" if doc else "") + line))
     return found
-
-
-def _attributes(text: str, position: int) -> str:
-    """Return the attribute lines right before an item."""
-    lines = text[:position].rstrip("\n").split("\n")
-    taken = []
-    while lines and lines[-1].startswith("#["):
-        taken.append(lines.pop() + "\n")
-    return "".join(taken)
 
 
 def build() -> str:
