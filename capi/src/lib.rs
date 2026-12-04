@@ -12,26 +12,20 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-/// Kind: success.
-pub const RM_PLATESSHELLS_OK: i32 = 0;
-/// Kind: the core refused an input (`Error::InvalidInput`).
-pub const RM_PLATESSHELLS_INVALID_INPUT: i32 = 1;
-/// Kind: a pointer argument is null.
-pub const RM_PLATESSHELLS_NULL_POINTER: i32 = 2;
-/// Kind: the library had an internal error (a panic).
-pub const RM_PLATESSHELLS_PANIC: i32 = 3;
-/// Kind: an error the library does not know.
-pub const RM_PLATESSHELLS_UNKNOWN_ERROR: i32 = 4;
-/// Detail bit: `expected` is set.
-pub const RM_PLATESSHELLS_DETAIL_EXPECTED: u32 = 1;
-/// Detail bit: `found` is set.
-pub const RM_PLATESSHELLS_DETAIL_FOUND: u32 = 2;
-/// Detail bit: `index` is set.
-pub const RM_PLATESSHELLS_DETAIL_INDEX: u32 = 4;
-/// Detail bit: `expected_value` is set.
-pub const RM_PLATESSHELLS_DETAIL_EXPECTED_VALUE: u32 = 8;
-/// Detail bit: `found_value` is set.
-pub const RM_PLATESSHELLS_DETAIL_FOUND_VALUE: u32 = 16;
+#[rustfmt::skip]
+mod consts {
+    #[doc = "Kind: success."] pub const RM_PLATESSHELLS_OK: i32 = 0;
+    #[doc = "Kind: the core refused an input (`Error::InvalidInput`)."] pub const RM_PLATESSHELLS_INVALID_INPUT: i32 = 1;
+    #[doc = "Kind: a pointer argument is null."] pub const RM_PLATESSHELLS_NULL_POINTER: i32 = 2;
+    #[doc = "Kind: the library had an internal error (a panic)."] pub const RM_PLATESSHELLS_PANIC: i32 = 3;
+    #[doc = "Kind: an error the library does not know."] pub const RM_PLATESSHELLS_UNKNOWN_ERROR: i32 = 4;
+    #[doc = "Detail bit: `expected` is set."] pub const RM_PLATESSHELLS_DETAIL_EXPECTED: u32 = 1;
+    #[doc = "Detail bit: `found` is set."] pub const RM_PLATESSHELLS_DETAIL_FOUND: u32 = 2;
+    #[doc = "Detail bit: `index` is set."] pub const RM_PLATESSHELLS_DETAIL_INDEX: u32 = 4;
+    #[doc = "Detail bit: `expected_value` is set."] pub const RM_PLATESSHELLS_DETAIL_EXPECTED_VALUE: u32 = 8;
+    #[doc = "Detail bit: `found_value` is set."] pub const RM_PLATESSHELLS_DETAIL_FOUND_VALUE: u32 = 16;
+}
+pub use consts::*;
 /// The error detail that the caller owns. A function writes the whole struct once.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -131,51 +125,31 @@ impl Fault {
         d
     }
 }
+#[rustfmt::skip]
 fn null_fault(position: usize, field: &'static str) -> Fault {
     let code = code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position));
-    let reason = "the pointer is null";
-    Fault {
-        code,
-        field,
-        reason,
-    }
+    Fault { code, field, reason: "the pointer is null" }
 }
 /// Runs the core call; with `std` a panic gives the panic fault.
+#[rustfmt::skip]
 fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
     {
         let reason = "the library had an internal error";
-        let code = RM_PLATESSHELLS_PANIC;
-        let panic = Fault {
-            code,
-            field: "",
-            reason,
-        };
+        let panic = Fault { code: RM_PLATESSHELLS_PANIC, field: "", reason };
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(Err(panic))
     }
     #[cfg(not(feature = "std"))]
     f()
 }
 /// Writes one output, once. Only the success path calls it.
-trait Put {
-    type Core;
-    fn put(self, v: Self::Core);
-}
-impl<T> Put for *mut RmPlatesshellsResult5<T> {
-    type Core = [T; 5];
-    fn put(self, v: [T; 5]) {
-        let [w, slope, mr, mt, shear] = v;
-        let r = RmPlatesshellsResult5 {
-            w,
-            slope,
-            mr,
-            mt,
-            shear,
-        };
-        // SAFETY: the caller of the exported function guarantees that a non-null pointer is valid
-        // for one write; the macro checked that it is not null.
-        unsafe { self.write(r) };
-    }
+///
+/// # Safety
+/// `out` is not null and valid for one write.
+unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, v: [T; 5]) {
+    let [w, slope, mr, mt, shear] = v;
+    // SAFETY: valid for one write by the contract of this function.
+    unsafe { out.write(RmPlatesshellsResult5 { w, slope, mr, mt, shear }) };
 }
 /// Reads one input into the core value.
 trait Take {
@@ -288,7 +262,8 @@ macro_rules! export {
                     ($body)($(Take::take($p).map_err(|e| fault_of(&e, params))?),*)
                         .map_err(|e| fault_of(&e, params))
                 })?;
-                Put::put($o, r);
+                // SAFETY: the null check above passed, so `$o` is valid for one write.
+                unsafe { put($o, r) };
                 Ok(())
             })();
             // SAFETY: `detail` is null or valid for one write by the contract of this function.
