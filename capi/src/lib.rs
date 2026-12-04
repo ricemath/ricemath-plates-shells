@@ -4,8 +4,9 @@
 use core::ffi::c_char;
 use ricemath_plates_shells::{
     Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
-    circular_uniform, conical_roof_weight, cylinder_edge, spherical_dome_snow,
-    spherical_dome_weight,
+    circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
+    ellipsoid_pressure, levy_clamped, levy_simply_supported, navier_patch, navier_point,
+    navier_uniform, sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
 };
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -78,6 +79,16 @@ pub struct RmPlatesshellsResult2<T> {
     #[doc = "Meridional membrane force."] pub n_meridian: T,
     #[doc = "Hoop membrane force."] pub n_hoop: T,
 }
+/// Deflection and the three bending moments of a rectangular plate at one point.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
+pub struct RmPlatesshellsResultMoments<T> {
+    #[doc = "Deflection."] pub w: T,
+    #[doc = "Bending moment about the y axis."] pub mx: T,
+    #[doc = "Bending moment about the x axis."] pub my: T,
+    #[doc = "Twisting moment."] pub mxy: T,
+}
 #[rustfmt::skip]
 macro_rules! result_from {
     ($result:ident, $n:literal, $($field:ident),+) => {
@@ -89,6 +100,7 @@ macro_rules! result_from {
 result_from!(RmPlatesshellsResult5, 5, w, slope, mr, mt, shear);
 result_from!(RmPlatesshellsResult4, 4, w, slope, mx, qx);
 result_from!(RmPlatesshellsResult2, 2, n_meridian, n_hoop);
+result_from!(RmPlatesshellsResultMoments, 4, w, mx, my, mxy);
 /// A fault: the code and the texts of the detail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[rustfmt::skip]
@@ -174,7 +186,7 @@ trait Take { type Core; fn take(self) -> Result<Self::Core, Error>; }
 macro_rules! take_scalar {
     ($($t:ty),*) => {$(impl Take for $t { type Core = $t; fn take(self) -> Result<$t, Error> { Ok(self) } })*};
 }
-take_scalar!(f64, f32);
+take_scalar!(f64, f32, u32);
 #[rustfmt::skip]
 impl Take for i32 {
     type Core = Edge;
@@ -198,6 +210,13 @@ impl<T: Float> Take for *const RmPlatesshellsPlate<T> {
 impl<T: Float> Take for *const [T; 2] {
     type Core = [T; 2];
     fn take(self) -> Result<[T; 2], Error> {
+        // SAFETY: the export checks null; the caller guarantees one readable array.
+        Ok(unsafe { self.read() })
+    }
+}
+impl<T: Float> Take for *const [T; 4] {
+    type Core = [T; 4];
+    fn take(self) -> Result<[T; 4], Error> {
         // SAFETY: the export checks null; the caller guarantees one readable array.
         Ok(unsafe { self.read() })
     }
@@ -228,6 +247,10 @@ macro_rules! abi {
     (edge, $t:ty) => { i32 };
     (scalar, $t:ty) => { $t };
     (loads, $t:ty) => { *const [$t; 2] };
+    (pair, $t:ty) => { *const [$t; 2] };
+    (quad, $t:ty) => { *const [$t; 4] };
+    (count, $t:ty) => { u32 };
+    (outm, $t:ty) => { *mut RmPlatesshellsResultMoments<$t> };
     (out4, $t:ty) => { *mut RmPlatesshellsResult4<$t> };
     (out2, $t:ty) => { *mut RmPlatesshellsResult2<$t> };
     (out5, $t:ty) => { *mut RmPlatesshellsResult5<$t> };
@@ -236,6 +259,9 @@ macro_rules! abi {
 macro_rules! null {
     (plate, $v:expr) => { $v.is_null() };
     (loads, $v:expr) => { $v.is_null() };
+    (pair, $v:expr) => { $v.is_null() };
+    (quad, $v:expr) => { $v.is_null() };
+    (outm, $v:expr) => { $v.is_null() };
     (out4, $v:expr) => { $v.is_null() };
     (out2, $v:expr) => { $v.is_null() };
     (out5, $v:expr) => { $v.is_null() };
@@ -247,6 +273,10 @@ macro_rules! names {
     (edge, $p:ident) => { &["edge"] };
     (scalar, $p:ident) => { &[stringify!($p)] };
     (loads, $p:ident) => { &["m0", "q0"] };
+    (pair, $p:ident) => { &[stringify!($p)] };
+    (quad, $p:ident) => { &[stringify!($p)] };
+    (count, $p:ident) => { &[stringify!($p)] };
+    (outm, $p:ident) => { &[] };
     (out4, $p:ident) => { &[] };
     (out2, $p:ident) => { &[] };
     (out5, $p:ident) => { &[] };
@@ -324,6 +354,36 @@ export!("Spherical dome membrane forces under snow per horizontal area.",
 export!("Conical roof membrane forces under weight per shell area.",
     rm_platesshells_conical_roof_weight, rm_platesshells_conical_roof_weight_f32,
     (g: scalar, alpha: scalar, s: scalar; out: out2), conical_roof_weight);
+export!("Rectangular plate, two opposite edges simply supported, uniform pressure (Levy series).",
+    rm_platesshells_levy_simply_supported, rm_platesshells_levy_simply_supported_f32,
+    (plate: plate, size: pair, q: scalar, at: pair, terms: count; out: outm), |plate, size, q, at, terms| levy_simply_supported(&plate, size, q, at, terms));
+export!("Rectangular plate, two opposite edges simply supported and two clamped, uniform pressure.",
+    rm_platesshells_levy_clamped, rm_platesshells_levy_clamped_f32,
+    (plate: plate, size: pair, q: scalar, at: pair, terms: count; out: outm), |plate, size, q, at, terms| levy_clamped(&plate, size, q, at, terms));
+export!("Membrane forces of a sphere under pressure.",
+    rm_platesshells_sphere_pressure, rm_platesshells_sphere_pressure_f32,
+    (p: scalar, radius: scalar; out: out2), sphere_pressure);
+export!("Membrane forces of a cylinder under pressure.",
+    rm_platesshells_cylinder_pressure, rm_platesshells_cylinder_pressure_f32,
+    (p: scalar, radius: scalar; out: out2), cylinder_pressure);
+export!("Membrane forces of a cone under pressure.",
+    rm_platesshells_cone_pressure, rm_platesshells_cone_pressure_f32,
+    (p: scalar, alpha: scalar, r0: scalar; out: out2), cone_pressure);
+export!("Membrane forces of an ellipsoid of revolution under pressure.",
+    rm_platesshells_ellipsoid_pressure, rm_platesshells_ellipsoid_pressure_f32,
+    (p: scalar, a: scalar, b: scalar, phi: scalar; out: out2), ellipsoid_pressure);
+export!("Membrane forces of a torus under pressure.",
+    rm_platesshells_torus_pressure, rm_platesshells_torus_pressure_f32,
+    (p: scalar, a: scalar, r0: scalar, phi: scalar; out: out2), torus_pressure);
+export!("Simply supported rectangular plate under uniform pressure (Navier series).",
+    rm_platesshells_navier_uniform, rm_platesshells_navier_uniform_f32,
+    (plate: plate, size: pair, q: scalar, at: pair, terms: count; out: outm), |plate, size, q, at, terms| navier_uniform(&plate, size, q, at, terms));
+export!("Simply supported rectangular plate under pressure on a patch [xi, eta, u, v].",
+    rm_platesshells_navier_patch, rm_platesshells_navier_patch_f32,
+    (plate: plate, size: pair, q: scalar, patch: quad, at: pair, terms: count; out: outm), |plate, size, q, patch, at, terms| navier_patch(&plate, size, q, patch, at, terms));
+export!("Simply supported rectangular plate under a point force at load.",
+    rm_platesshells_navier_point, rm_platesshells_navier_point_f32,
+    (plate: plate, size: pair, p: scalar, load: pair, at: pair, terms: count; out: outm), |plate, size, p, load, at, terms| navier_point(&plate, size, p, load, at, terms));
 /// The kind of a code: `code & 255`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
@@ -493,6 +553,26 @@ mod tests {
             [n_meridian, n_hoop], 3, ["s", "radius", "phi"], [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
+        (levy_simply_supported, rm_platesshells_levy_simply_supported, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (levy_clamped, rm_platesshells_levy_clamped, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (navier_uniform, rm_platesshells_navier_uniform, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (navier_patch, rm_platesshells_navier_patch, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(terms)]),
+        (navier_point, rm_platesshells_navier_point, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(terms)]),
+        (sphere_pressure, rm_platesshells_sphere_pressure, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::sphere_pressure(p, radius), [p, radius]),
+        (cylinder_pressure, rm_platesshells_cylinder_pressure, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::cylinder_pressure(p, radius), [p, radius]),
+        (cone_pressure, rm_platesshells_cone_pressure, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 3, ["p", "alpha", "r0"], [p, alpha, r0], |_| ricemath_plates_shells::cone_pressure(p, alpha, r0), [p, alpha, r0]),
+        (ellipsoid_pressure, rm_platesshells_ellipsoid_pressure, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 4, ["p", "a", "b", "phi"], [p, a, b, phi], |_| ricemath_plates_shells::ellipsoid_pressure(p, a, b, phi), [p, a, b, phi]),
+        (torus_pressure, rm_platesshells_torus_pressure, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 4, ["p", "a", "r0", "phi"], [p, a, r0, phi], |_| ricemath_plates_shells::torus_pressure(p, a, r0, phi), [p, a, r0, phi]),
     );
     row_tests!(added_f32, f32, "../../tests/fixtures/cases_f32.tsv", edge,
         (annular_uniform, rm_platesshells_annular_uniform_f32, RmPlatesshellsResult5,
@@ -511,6 +591,26 @@ mod tests {
             [n_meridian, n_hoop], 3, ["s", "radius", "phi"], [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight_f32, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
+        (levy_simply_supported, rm_platesshells_levy_simply_supported_f32, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (levy_clamped, rm_platesshells_levy_clamped_f32, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (navier_uniform, rm_platesshells_navier_uniform_f32, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+        (navier_patch, rm_platesshells_navier_patch_f32, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(terms)]),
+        (navier_point, rm_platesshells_navier_point_f32, RmPlatesshellsResultMoments,
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(terms)]),
+        (sphere_pressure, rm_platesshells_sphere_pressure_f32, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::sphere_pressure(p, radius), [p, radius]),
+        (cylinder_pressure, rm_platesshells_cylinder_pressure_f32, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::cylinder_pressure(p, radius), [p, radius]),
+        (cone_pressure, rm_platesshells_cone_pressure_f32, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 3, ["p", "alpha", "r0"], [p, alpha, r0], |_| ricemath_plates_shells::cone_pressure(p, alpha, r0), [p, alpha, r0]),
+        (ellipsoid_pressure, rm_platesshells_ellipsoid_pressure_f32, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 4, ["p", "a", "b", "phi"], [p, a, b, phi], |_| ricemath_plates_shells::ellipsoid_pressure(p, a, b, phi), [p, a, b, phi]),
+        (torus_pressure, rm_platesshells_torus_pressure_f32, RmPlatesshellsResult2,
+            [n_meridian, n_hoop], 4, ["p", "a", "r0", "phi"], [p, a, r0, phi], |_| ricemath_plates_shells::torus_pressure(p, a, r0, phi), [p, a, r0, phi]),
     );
     #[test]
     fn layouts() {
@@ -550,6 +650,8 @@ mod tests {
     }
     pointer_tests!(null_cylinder_f64, f64, rm_platesshells_cylinder_edge);
     pointer_tests!(null_cylinder_f32, f32, rm_platesshells_cylinder_edge_f32);
+    /// A fixture count as `u32`.
+    fn count(v: impl ToString) -> u32 { v.to_string().parse().unwrap() }
     // Given repr(C) mirrors, when queried, then every field has its C offset.
     #[test]
     fn added_layouts() {
@@ -559,6 +661,10 @@ mod tests {
                 type R4 = RmPlatesshellsResult4<$t>;
                 assert_eq!(size_of::<R2>(), 2 * $width);
                 assert_eq!([offset_of!(R2, n_meridian), offset_of!(R2, n_hoop)], [0, $width]);
+                type M = RmPlatesshellsResultMoments<$t>;
+                assert_eq!(size_of::<M>(), 4 * $width);
+                assert_eq!([offset_of!(M, w), offset_of!(M, mx), offset_of!(M, my), offset_of!(M, mxy)],
+                    [0, $width, 2 * $width, 3 * $width]);
                 assert_eq!(size_of::<R4>(), 4 * $width);
                 assert_eq!([offset_of!(R4, w), offset_of!(R4, slope), offset_of!(R4, mx), offset_of!(R4, qx)],
                     [0, $width, 2 * $width, 3 * $width]);
