@@ -13,18 +13,22 @@ func domeRows[T Float](t *testing.T, name string, count int, f func(T, T, T) ([2
 	})
 	check(t, r.rows == count && r.errorRows == 4, "counts: %+v", r)
 }
+
 func TestSphericalDomeWeightRowsF64AndF32(t *testing.T) {
 	domeRows(t, "spherical_dome_weight", 52, SphericalDomeWeight[float64])
 	domeRows(t, "spherical_dome_weight", 52, SphericalDomeWeight[float32])
 }
+
 func TestSphericalDomeSnowRowsF64AndF32(t *testing.T) {
 	domeRows(t, "spherical_dome_snow", 44, SphericalDomeSnow[float64])
 	domeRows(t, "spherical_dome_snow", 44, SphericalDomeSnow[float32])
 }
+
 func TestConicalRoofWeightRowsF64AndF32(t *testing.T) {
 	domeRows(t, "conical_roof_weight", 52, ConicalRoofWeight[float64])
 	domeRows(t, "conical_roof_weight", 52, ConicalRoofWeight[float32])
 }
+
 func TestSphericalDomeWeightCapVerticalEquilibrium(t *testing.T) {
 	for _, phi := range []float64{0.2, 1, 2} {
 		v, err := SphericalDomeWeight(2., 5., phi)
@@ -32,23 +36,27 @@ func TestSphericalDomeWeightCapVerticalEquilibrium(t *testing.T) {
 		check(t, err == nil && math.Abs(rim-load) <= 1e-13*math.Abs(load), "equilibrium: %v %v", v, err)
 	}
 }
+
 func TestSphericalDomeSnowNormalEquilibrium(t *testing.T) {
 	for _, phi := range []float64{0, 0.5, 1.2} {
 		v, err := SphericalDomeSnow(2., 5., phi)
 		check(t, err == nil && math.Abs((v[0]+v[1])/5+2*math.Pow(math.Cos(phi), 2)) <= 2e-13, "equilibrium: %v %v", v, err)
 	}
 }
+
 func TestSphericalDomeWeightHoopChangesFromCompressionToTension(t *testing.T) {
 	a, ea := SphericalDomeWeight(2., 5., 0.85)
 	b, eb := SphericalDomeWeight(2., 5., 0.95)
 	check(t, ea == nil && eb == nil && a[1] < 0 && b[1] > 0, "hoop: %v %v", a, b)
 }
+
 func TestConicalRoofWeightApexHasZeroForces(t *testing.T) {
 	for _, alpha := range []float64{0, 0.5, 1.2} {
 		v, err := ConicalRoofWeight(2., alpha, 0.)
 		check(t, err == nil && v == [2]float64{}, "apex: %v %v", v, err)
 	}
 }
+
 func domeInvalid[T Float](t *testing.T) {
 	funcs := []func(T, T, T) ([2]T, error){SphericalDomeWeight[T], SphericalDomeSnow[T], ConicalRoofWeight[T]}
 	for _, c := range []struct {
@@ -56,8 +64,13 @@ func domeInvalid[T Float](t *testing.T) {
 		a, b, c float64
 		name    string
 	}{
-		{0, 2, 5, math.Pi, "phi"}, {1, 2, 5, 1.6, "phi"}, {2, 2, math.Pi / 2, 1, "alpha"}, {2, 2, 0.5, -1, "s"},
-		{0, 2, 5, -0.1, "phi"}, {1, 2, 5, -0.1, "phi"}, {2, 2, -0.1, -1, "alpha"},
+		{0, 2, 5, math.Pi, "phi"},
+		{1, 2, 5, 1.6, "phi"},
+		{2, 2, math.Pi / 2, 1, "alpha"},
+		{2, 2, 0.5, -1, "s"},
+		{0, 2, 5, -0.1, "phi"},
+		{1, 2, 5, -0.1, "phi"},
+		{2, 2, -0.1, -1, "alpha"},
 	} {
 		_, err := funcs[c.i](T(c.a), T(c.b), T(c.c))
 		var input *InvalidInputError
@@ -94,10 +107,12 @@ func domeInvalid[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestSphericalDomeWeightSphericalDomeSnowConicalRoofWeightInvalidInputs(t *testing.T) {
 	domeInvalid[float64](t)
 	domeInvalid[float32](t)
 }
+
 func TestSphericalDomeSnowEquatorAndConicalRoofWeightAxisAreIncluded(t *testing.T) {
 	a, ea := SphericalDomeSnow(2., 5., math.Pi/2)
 	b, eb := ConicalRoofWeight(2., 0., 3.)

@@ -20,10 +20,12 @@ func levyRows[T Float](t *testing.T) {
 		check(t, r.rows == 244 && r.errorRows == 4, "counts: %+v", r)
 	}
 }
+
 func TestLevySimplySupportedLevyClampedRowsF64AndF32(t *testing.T) {
 	levyRows[float64](t)
 	levyRows[float32](t)
 }
+
 func TestLevySimplySupportedLevyClampedProperties(t *testing.T) {
 	p, err := NewPlate(12., 1., 0.3)
 	check(t, err == nil, "plate: %v", err)
@@ -48,6 +50,7 @@ func TestLevySimplySupportedLevyClampedProperties(t *testing.T) {
 		})
 	}
 }
+
 func levyInvalid[T Float](t *testing.T) {
 	p, err := NewPlate[T](12, 1, 0.3)
 	check(t, err == nil, "plate: %v", err)
@@ -78,6 +81,7 @@ func levyInvalid[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestLevySimplySupportedLevyClampedInvalidInputsAndCheckOrder(t *testing.T) {
 	levyInvalid[float64](t)
 	levyInvalid[float32](t)
