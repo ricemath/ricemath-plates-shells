@@ -11,7 +11,13 @@ from . import _errors, _native
 
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 TYPES = {}
-_names = {"plate": "Plate", "out5": "Result5", "out4": "Result4", "out2": "Result2"}
+_names = {
+    "plate": "Plate",
+    "out5": "Result5",
+    "out4": "Result4",
+    "out2": "Result2",
+    "outm": "RectangularResult",
+}
 for _key, _name in _names.items():
     _fields = [(field, float) for field in _native.FIELDS[_key].split()]
     TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
@@ -24,6 +30,10 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
+        if "patch" in bound.arguments:
+            xi, eta, u, v = bound.arguments["patch"]
+            scalar = ct.c_float if name.endswith("_f32") else ct.c_double
+            bound.arguments["patch"] = (scalar * 4)(xi, eta, u, v)
         values = _native.arguments(name, tuple(bound.arguments.values()))
         result, detail = result_type(), _native.ErrorDetail()
         native = getattr(_native.LIB, "rm_platesshells_" + name)
@@ -32,7 +42,13 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     function.__name__, function.__doc__ = name, f"Compute {name}; consistent units and radians."
     function.__signature__ = signature
-    annotations = {"plate": TYPES["plate"], "edge": Edge, "loads": tuple[float, float]}
+    annotations = {
+        "plate": TYPES["plate"],
+        "edge": Edge,
+        "terms": int,
+        "patch": tuple[float, float, float, float],
+        **dict.fromkeys(("loads", "size", "at", "load"), tuple[float, float]),
+    }
     function.__annotations__ = {p: annotations.get(p, float) for p in params.split()}
     function.__annotations__["return"] = TYPES[out]
     return function
@@ -40,7 +56,7 @@ def factory(name: str, params: str, out: str) -> Callable:
 
 FUNCTIONS = {
     name + suffix: factory(name + suffix, params, out)
-    for name, params, out in _native.CALLS[:9]
+    for name, params, out in _native.CALLS
     for suffix in ("", "_f32")
 }
 exports = list(FUNCTIONS) + [value.__name__ for value in TYPES.values()]
