@@ -34,7 +34,7 @@ func prepareAnnular[T Float](plate *Plate[T], a, b, load T, name string, r T) (a
 // With rho=r/a, beta=b/a, L=ln(r/a), the slope is
 // q a^3/(16D) (rho^3 - 4 beta^2 rho L + c1 rho + c2/rho).
 // The constants enforce mr(b)=0 and slope(a)=0 (clamped) or mr(a)=0 (supported).
-// w = -integral_r^a slope(s) ds, mr = -D(w”+nu w'/r), mt = -D(w'/r+nu w”),
+// w = -integral_r^a slope(s) ds, mr = -D(d(slope)/dr+nu slope/r), mt = -D(slope/r+nu d(slope)/dr),
 // and qr = -q(r^2-b^2)/(2r), evaluated with grouped gaps near the edge.
 // InvalidInputError names "a" unless finite and > 0, "b" unless finite in (0,a),
 // "q" unless finite, or "r" unless finite in [b,a], checked in that order.
@@ -69,7 +69,7 @@ func AnnularUniform[T Float](plate *Plate[T], edge Edge, a, b, q, r T) ([5]T, er
 // p is force, w is length, slope = dw/dr, moments are force, qr is force/length.
 // With rho=r/a and L=ln(r/a), slope = p a/(4 pi D) (rho L + c1 rho + c2/rho).
 // The constants enforce mr(b)=0 and slope(a)=0 (clamped) or mr(a)=0 (supported).
-// w = -integral_r^a slope(s) ds, mr = -D(w”+nu w'/r), mt = -D(w'/r+nu w”),
+// w = -integral_r^a slope(s) ds, mr = -D(d(slope)/dr+nu slope/r), mt = -D(slope/r+nu d(slope)/dr),
 // and qr = -p/(2 pi r). The force p is a total force, not a force per length.
 // InvalidInputError names "a" unless finite and > 0, "b" unless finite in (0,a),
 // "p" unless finite, or "r" unless finite in [b,a], checked in that order.
