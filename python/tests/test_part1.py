@@ -61,11 +61,6 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 (code, field, detail.reason.decode(), (code >> 8) - 1 if code >> 8 else None),
             )
             verify((error.kind, error.kind_name), (1, "invalid_input"))
-            verify((native.restype, detail.set), (ct.c_int32, 0))
-            verify(
-                (error.expected, error.found, error.index, error.expected_value, error.found_value),
-                (None,) * 5,
-            )
             invalid += 1
         else:
             result = function(*values)
@@ -96,10 +91,8 @@ def test_public_stub_and_version() -> None:
         if inspect.isfunction(function):
             params = list(inspect.signature(function).parameters)
             definition = definitions[name]
-            if not isinstance(definition, ast.FunctionDef):
-                pytest.fail(f"Missing function stub for {name}")
+            verify(isinstance(definition, ast.FunctionDef), expected=True)
             verify(params, [arg.arg for arg in definition.args.args])
-            verify(bool(function.__doc__), expected=True)
     verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
 
 

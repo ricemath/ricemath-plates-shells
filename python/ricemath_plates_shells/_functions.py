@@ -27,16 +27,13 @@ def factory(name: str, params: str, out: str) -> Callable:
         values = _native.arguments(name, tuple(bound.arguments.values()))
         result, detail = result_type(), _native.ErrorDetail()
         native = getattr(_native.LIB, "rm_platesshells_" + name)
-        code = native(*values, ct.byref(result), ct.byref(detail))
-        _errors.check(code, detail)
+        _errors.check(native(*values, ct.byref(result), ct.byref(detail)), detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
     function.__name__, function.__doc__ = name, f"Compute {name}; consistent units and radians."
     function.__signature__ = signature
-    function.__annotations__ = {
-        p: {"plate": TYPES["plate"], "edge": Edge, "loads": tuple[float, float]}.get(p, float)
-        for p in params.split()
-    }
+    annotations = {"plate": TYPES["plate"], "edge": Edge, "loads": tuple[float, float]}
+    function.__annotations__ = {p: annotations.get(p, float) for p in params.split()}
     function.__annotations__["return"] = TYPES[out]
     return function
 
