@@ -8,7 +8,9 @@ import (
 
 func cylinderEdgeRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	v, err := CylinderEdge(p, arg[T](c, 3), [2]T{arg[T](c, 4), arg[T](c, 5)}, arg[T](c, 6))
 	return v[:], err
 }
@@ -62,11 +64,24 @@ func cylinderEdgeInputErrors[T Float](t *testing.T) {
 	t.Helper()
 	p, err := NewPlate[T](2.1e11, 0.01, 0.3)
 	check(t, err == nil, "plate: %v", err)
-	for _, c := range []struct { radius, m, q, x float64; name string }{
-		{0, 2, -3, 0, "radius"}, {-1, 2, -3, 0, "radius"}, {math.NaN(), 2, -3, 0, "radius"}, {math.Inf(1), 2, -3, 0, "radius"},
-		{1, math.NaN(), -3, 0, "m0"}, {1, math.Inf(1), -3, 0, "m0"}, {1, 2, math.NaN(), 0, "q0"}, {1, 2, math.Inf(-1), 0, "q0"},
-		{1, 2, -3, -1, "x"}, {1, 2, -3, math.NaN(), "x"}, {1, 2, -3, math.Inf(1), "x"},
-		{0, math.NaN(), math.NaN(), -1, "radius"}, {1, math.NaN(), math.NaN(), -1, "m0"}, {1, 2, math.NaN(), -1, "q0"},
+	for _, c := range []struct {
+		radius, m, q, x float64
+		name            string
+	}{
+		{0, 2, -3, 0, "radius"},
+		{-1, 2, -3, 0, "radius"},
+		{math.NaN(), 2, -3, 0, "radius"},
+		{math.Inf(1), 2, -3, 0, "radius"},
+		{1, math.NaN(), -3, 0, "m0"},
+		{1, math.Inf(1), -3, 0, "m0"},
+		{1, 2, math.NaN(), 0, "q0"},
+		{1, 2, math.Inf(-1), 0, "q0"},
+		{1, 2, -3, -1, "x"},
+		{1, 2, -3, math.NaN(), "x"},
+		{1, 2, -3, math.Inf(1), "x"},
+		{0, math.NaN(), math.NaN(), -1, "radius"},
+		{1, math.NaN(), math.NaN(), -1, "m0"},
+		{1, 2, math.NaN(), -1, "q0"},
 	} {
 		v, err := CylinderEdge(p, T(c.radius), [2]T{T(c.m), T(c.q)}, T(c.x))
 		var input *InvalidInputError
