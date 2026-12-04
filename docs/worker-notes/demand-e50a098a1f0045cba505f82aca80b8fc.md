@@ -3,3 +3,4 @@ Read the repository plan and binding conventions before editing the four task pa
 Add Rust-core bit comparisons and C error-detail checks, then run Python lint, tests, and the gate.
 Keep the existing branch and leave git writes to the launcher.
 The merged checkout already contains part 2; lint and formatting pass. Build native artifacts and run replay tests, then cover independent signatures and positional calls.
+Added independent export/signature expectations and positional versus reversed-keyword checks; lint and formatting still pass. Native replay data generated successfully; run the full gate next.
