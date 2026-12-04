@@ -126,9 +126,9 @@ int32_t rm_platesshells_navier_point_f32(const RmPlatesshellsPlate_f32 *plate, c
 /* The kind of a code: `code & 255`. */
 int32_t rm_platesshells_error_kind(int32_t code);
 /* The name of a kind as a static 0 terminated text; `unknown` for another value. */
-const char * rm_platesshells_error_kind_name(int32_t code);
+const char *rm_platesshells_error_kind_name(int32_t code);
 /* The version of the library as a static 0 terminated text. */
-const char * rm_platesshells_version(void);
+const char *rm_platesshells_version(void);
 #ifdef __cplusplus
 }
 #endif
