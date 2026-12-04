@@ -45,23 +45,21 @@ func lnRatio[T Float](x, y T) T {
 	return ln(x / y)
 }
 func isFinite[T Float](x T) bool { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
-func checkFinite[T Float](name string, v T) error {
-	if isFinite(v) {
+func checked(name, reason string, ok bool) error {
+	if ok {
 		return nil
 	}
-	return &InvalidInputError{Name: name, Reason: "must be finite"}
+	return &InvalidInputError{Name: name, Reason: reason}
+}
+
+func checkFinite[T Float](name string, v T) error {
+	return checked(name, "must be finite", isFinite(v))
 }
 
 func checkPositive[T Float](name string, v T) error {
-	if isFinite(v) && v > 0 {
-		return nil
-	}
-	return &InvalidInputError{Name: name, Reason: "must be finite and greater than 0"}
+	return checked(name, "must be finite and greater than 0", isFinite(v) && v > 0)
 }
 
 func checkRange[T Float](name string, v, lo, hi T) error {
-	if isFinite(v) && v >= lo && v <= hi {
-		return nil
-	}
-	return &InvalidInputError{Name: name, Reason: "must be finite and in its stated range"}
+	return checked(name, "must be finite and in its stated range", isFinite(v) && v >= lo && v <= hi)
 }

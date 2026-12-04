@@ -139,9 +139,14 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 			}
 			return v, err
 		})
-		if err != nil || len(failures) == 0 {
-			t.Fatalf("replay accepted wrong values: %v", err)
-		}
+		check(t, err == nil && len(failures) > 0, "replay accepted wrong values: %v", err)
 		t.Logf("perturbation %g rejected with %d failed checks", delta, len(failures))
+	}
+}
+
+func check(t *testing.T, ok bool, format string, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatalf(format, args...)
 	}
 }
