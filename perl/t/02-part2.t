@@ -84,7 +84,11 @@ sub replay {
             [ $status,        1,            'invalid_input',   $field, int( $status / 256 ) - 1 ],
             "$key detail"
         );
-        ok( length $error->reason, "$key reason" );
+        my $reason
+            = $field eq 'b'           ? 'must be finite and in (0, a)'
+            : $field =~ /\A[gs]\z/xms ? 'must be finite'
+            :                           'must be finite and greater than 0';
+        is( $error->reason, $reason, "$key C reason" );
         like( "$error", qr/\Q$field\E/xms, "$key message" );
         is( $error->expected, undef, "$key unset numeric detail" );
         $errors{$key}++;
