@@ -3,10 +3,8 @@
 //! Each function checks its pointers, calls the core function and writes the result. The return
 //! code is 0, or `kind + 256 * (position + 1)`; the last argument may point to an error detail.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_plates_shells::{Edge, Error, Float, Plate, circular_uniform};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -14,7 +12,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Kind: success.
 pub const RM_PLATESSHELLS_OK: i32 = 0;
 /// Kind: the core refused an input (`Error::InvalidInput`).
@@ -25,7 +22,6 @@ pub const RM_PLATESSHELLS_NULL_POINTER: i32 = 2;
 pub const RM_PLATESSHELLS_PANIC: i32 = 3;
 /// Kind: an error the library does not know.
 pub const RM_PLATESSHELLS_UNKNOWN_ERROR: i32 = 4;
-
 /// Detail bit: `expected` is set.
 pub const RM_PLATESSHELLS_DETAIL_EXPECTED: u32 = 1;
 /// Detail bit: `found` is set.
@@ -36,7 +32,6 @@ pub const RM_PLATESSHELLS_DETAIL_INDEX: u32 = 4;
 pub const RM_PLATESSHELLS_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Detail bit: `found_value` is set.
 pub const RM_PLATESSHELLS_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// The error detail that the caller owns. A function writes the whole struct once.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -60,7 +55,6 @@ pub struct RmPlatesshellsErrorDetail {
     /// A short text, 0 terminated.
     pub reason: [c_char; 128],
 }
-
 /// A plate for the C functions: the Young modulus, the thickness and the Poisson ratio.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -72,7 +66,6 @@ pub struct RmPlatesshellsPlate<T> {
     /// Poisson ratio.
     pub nu: T,
 }
-
 /// The five results of a solid round plate load: deflection, slope, radial and tangential moment, shear.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -88,7 +81,6 @@ pub struct RmPlatesshellsResult5<T> {
     /// Shear force.
     pub shear: T,
 }
-
 /// A fault: the code and the texts of the detail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fault {
@@ -96,7 +88,6 @@ pub struct Fault {
     field: &'static str,
     reason: &'static str,
 }
-
 /// The code of an error: the kind, plus `256 * (position + 1)` when a parameter name matches.
 /// `params[k]` holds the core error names of C parameter `k`.
 #[must_use]
@@ -109,7 +100,6 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
         _ => RM_PLATESSHELLS_UNKNOWN_ERROR,
     }
 }
-
 fn code_at(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| p.checked_add(1))
@@ -118,7 +108,6 @@ fn code_at(kind: i32, position: Option<usize>) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// The fault of a core error.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
@@ -136,7 +125,6 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         },
     }
 }
-
 fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
     let mut n = text.len().min(N.saturating_sub(1));
     while !text.is_char_boundary(n) {
@@ -146,7 +134,6 @@ fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
         *d = c_char::from_ne_bytes([s]);
     }
 }
-
 impl Fault {
     /// The detail of this fault: texts cut at a character boundary to 31 and 127 bytes.
     #[must_use]
@@ -160,7 +147,6 @@ impl Fault {
         d
     }
 }
-
 const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
     code: 0,
     set: 0,
@@ -172,7 +158,6 @@ const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
     field: [0; 32],
     reason: [0; 128],
 };
-
 fn null_fault(position: usize, field: &'static str) -> Fault {
     let code = code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position));
     Fault {
@@ -181,7 +166,6 @@ fn null_fault(position: usize, field: &'static str) -> Fault {
         reason: "the pointer is null",
     }
 }
-
 /// Runs the core call; with `std` a panic gives the panic fault.
 fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
@@ -198,13 +182,11 @@ fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
         f()
     }
 }
-
 /// Writes one output, once. Only the success path calls it.
 trait Put {
     type Core;
     fn put(self, v: Self::Core);
 }
-
 impl<T> Put for *mut RmPlatesshellsResult5<T> {
     type Core = [T; 5];
     fn put(self, v: [T; 5]) {
@@ -221,13 +203,11 @@ impl<T> Put for *mut RmPlatesshellsResult5<T> {
         unsafe { self.write(r) };
     }
 }
-
 /// Reads one input into the core value.
 trait Take {
     type Core;
     fn take(self) -> Result<Self::Core, Error>;
 }
-
 macro_rules! take_scalar {
     ($($t:ty),*) => {$(impl Take for $t {
         type Core = $t;
@@ -235,7 +215,6 @@ macro_rules! take_scalar {
     })*};
 }
 take_scalar!(f64, f32);
-
 impl Take for i32 {
     type Core = Edge;
     fn take(self) -> Result<Edge, Error> {
@@ -249,7 +228,6 @@ impl Take for i32 {
         }
     }
 }
-
 impl<T: Float> Take for *const RmPlatesshellsPlate<T> {
     type Core = Plate<T>;
     fn take(self) -> Result<Plate<T>, Error> {
@@ -259,7 +237,6 @@ impl<T: Float> Take for *const RmPlatesshellsPlate<T> {
         Plate::new(p.e, p.h, p.nu)
     }
 }
-
 /// Writes the detail (all zero on success) and returns the code.
 ///
 /// # Safety
@@ -275,14 +252,12 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPlatesshellsErrorDeta
     }
     code
 }
-
 macro_rules! abi {
     (plate, $t:ty) => { *const RmPlatesshellsPlate<$t> };
     (edge, $t:ty) => { i32 };
     (scalar, $t:ty) => { $t };
     (out5, $t:ty) => { *mut RmPlatesshellsResult5<$t> };
 }
-
 macro_rules! null {
     (plate, $v:expr) => {
         $v.is_null()
@@ -294,7 +269,6 @@ macro_rules! null {
         false
     };
 }
-
 macro_rules! names {
     (plate, $p:ident) => {
         &["e", "h", "nu"]
@@ -309,7 +283,6 @@ macro_rules! names {
         &[]
     };
 }
-
 macro_rules! export {
     ($doc:literal, $n64:ident, $n32:ident, ($($p:ident : $k:ident),*; $o:ident : $ok:ident), $body:expr) => {
         export!(@one $doc, $n64, f64, ($($p : $k),*; $o : $ok), $body);
@@ -351,7 +324,6 @@ macro_rules! export {
         }
     };
 }
-
 export!(
     "The deflection, slope, moments and shear of a solid round plate under a uniform pressure.",
     rm_platesshells_circular_uniform,
@@ -359,13 +331,11 @@ export!(
     (plate: plate, edge: edge, a: scalar, q: scalar, r: scalar; out: out5),
     |plate, edge, a, q, r| circular_uniform(&plate, edge, a, q, r)
 );
-
 /// The kind of a code: `code & 255`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
     code & 255
 }
-
 /// The name of a kind as a static 0 terminated text; `unknown` for another value.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind_name(code: i32) -> *const c_char {
@@ -379,15 +349,12 @@ pub extern "C" fn rm_platesshells_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 static VERSION_Z: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
-
 /// The version of the library as a static 0 terminated text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_version() -> *const c_char {
     VERSION_Z.as_ptr().cast::<c_char>()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
