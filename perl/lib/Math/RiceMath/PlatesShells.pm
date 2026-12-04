@@ -67,75 +67,57 @@ Functions are exported only on request.
 
 =head2 circular_uniform
 
-C<circular_uniform(plate, edge, a, q, r)>.
-
 =head2 circular_uniform_f32
 
-Single precision; same arguments and result fields.
+C<circular_uniform(plate, edge, a, q, r)>.
 
 =head2 annular_uniform
 
-C<annular_uniform(plate, edge, a, b, q, r)>.
-
 =head2 annular_uniform_f32
 
-Single precision; same arguments and result fields.
+C<annular_uniform(plate, edge, a, b, q, r)>.
 
 =head2 annular_inner_load
 
-C<annular_inner_load(plate, edge, a, b, p, r)>.
-
 =head2 annular_inner_load_f32
 
-Single precision; same arguments and result fields.
+C<annular_inner_load(plate, edge, a, b, p, r)>.
 
 =head2 circular_point
 
-C<circular_point(plate, edge, a, p, r)>.
-
 =head2 circular_point_f32
 
-Single precision; same arguments and result fields.
+C<circular_point(plate, edge, a, p, r)>.
 
 =head2 circular_patch
 
-C<circular_patch(plate, edge, a, q, c, r)>.
-
 =head2 circular_patch_f32
 
-Single precision; same arguments and result fields.
+C<circular_patch(plate, edge, a, q, c, r)>.
 
 =head2 cylinder_edge
 
-C<cylinder_edge(plate, radius, loads, x)>.
-
 =head2 cylinder_edge_f32
 
-Single precision; same arguments and result fields.
+C<cylinder_edge(plate, radius, loads, x)>.
 
 =head2 spherical_dome_weight
 
-C<spherical_dome_weight(g, radius, phi)>.
-
 =head2 spherical_dome_weight_f32
 
-Single precision; same arguments and result fields.
+C<spherical_dome_weight(g, radius, phi)>.
 
 =head2 spherical_dome_snow
 
-C<spherical_dome_snow(s, radius, phi)>.
-
 =head2 spherical_dome_snow_f32
 
-Single precision; same arguments and result fields.
+C<spherical_dome_snow(s, radius, phi)>.
 
 =head2 conical_roof_weight
 
-C<conical_roof_weight(g, alpha, s)>.
-
 =head2 conical_roof_weight_f32
 
-Single precision; same arguments and result fields.
+C<conical_roof_weight(g, alpha, s)>.
 
 =head1 ERRORS
 
