@@ -32,7 +32,7 @@ replace github.com/ricemath/ricemath-plates-shells-rust/go => /path/to/clone/go
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-plates-shells-rust/go"
+import platesshells "github.com/ricemath/ricemath-plates-shells-rust/go"
 ```
 
 ## API
