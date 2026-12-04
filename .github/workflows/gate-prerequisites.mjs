@@ -162,3 +162,33 @@ test("CI runs the setup, prerequisite tests and gate on push and pull request", 
     assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
   }
 });
+
+for (const [name, file, change] of [
+  ["malformed JSON", ".zenodo.json", () => "{"],
+  ["non-object JSON", ".zenodo.json", () => "[]"],
+  ["different title", ".zenodo.json", text => JSON.stringify({ ...JSON.parse(text), title: "different" })],
+  ["wrong Zenodo license", ".zenodo.json", text => JSON.stringify({ ...JSON.parse(text), license: "MIT" })],
+  ["filled publication date", ".zenodo.json", text => JSON.stringify({ ...JSON.parse(text), publication_date: "filled" })],
+  ["filled creator ORCID", ".zenodo.json", text => JSON.stringify({ ...JSON.parse(text), creators: [{ name: "Rice, Kevin J.", orcid: "filled" }] })],
+  ["missing creators", ".zenodo.json", text => JSON.stringify({ ...JSON.parse(text), creators: [] })],
+  ["missing DOI", ".zenodo.json", text => { const value = JSON.parse(text); delete value.doi; return JSON.stringify(value); }],
+  ["wrong CFF version", "CITATION.cff", text => text.replace("cff-version: 1.2.0", "cff-version: 1.1.0")],
+  ["missing CFF title", "CITATION.cff", text => text.replace(/^title:.*\n/m, "")],
+  ["wrong CFF license", "CITATION.cff", text => text.replace('license: "MIT OR Apache-2.0"', 'license: "MIT"')],
+  ["filled CFF release date", "CITATION.cff", text => text + '\ndate-released: "filled"\n'],
+  ["filled nested CFF ORCID", "CITATION.cff", text => text.replace('    given-names:', '    orcid: "filled"\n    given-names:')],
+]) {
+  test(`release files reject ${name}`, () => {
+    const result = runReleaseCheck({ [file]: change(readFileSync(join(root, file), "utf8")) });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test("CFF explicitly empty owner fields pass", () => {
+  const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+  const result = runReleaseCheck({ "CITATION.cff": citation + '\norcid: ""\ndoi: ""\ndate-released: ""\n' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
