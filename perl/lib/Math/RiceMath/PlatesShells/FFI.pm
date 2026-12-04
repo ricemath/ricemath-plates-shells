@@ -2,8 +2,8 @@ package Math::RiceMath::PlatesShells::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Cwd qw(abs_path);
+use Carp           qw(croak);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -11,75 +11,97 @@ use FFI::Platypus::Record;
 use Math::RiceMath::PlatesShells::Error;
 my $prefix = __PACKAGE__;
 my $ffi;
+
 sub library {
     return $ffi if $ffi;
-    my $root = dirname(abs_path(__FILE__));
+    my $root = dirname( abs_path(__FILE__) );
     $root = dirname($root) for 1 .. 5;
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->catfile($root, 'target', 'release', "libricemath_plates_shells_capi.$suffix");
+    my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $default = File::Spec->catfile( $root, 'target', 'release',
+        "libricemath_plates_shells_capi.$suffix" );
     my $override = $ENV{RICEMATH_PLATES_SHELLS_LIB};
-    my $path = $override // $default;
-    if (!-f $path) {
+    my $path     = $override // $default;
+    if ( !-f $path ) {
         Math::RiceMath::PlatesShells::Error::LibraryNotFound->throw(
-            message => 'Library not found: RICEMATH_PLATES_SHELLS_LIB=' . ($override // '(unset)')
-                . "; repository default=$default");
+                  message => 'Library not found: RICEMATH_PLATES_SHELLS_LIB='
+                . ( $override // '(unset)' )
+                . "; repository default=$default" );
     }
-    my $new = FFI::Platypus->new(api => 2);
+    my $new = FFI::Platypus->new( api => 2 );
     $new->lib($path);
     $ffi = $new;
     return $ffi;
 }
+
 sub binding {
-    my ($name, $names, $shape, $single) = @_;
-    my $real = $single ? 'float' : 'double';
-    my $plate = $prefix . ($single ? '::Plate32' : '::Plate64');
-    my $result = $prefix . '::Result' . $shape . ($single ? 'f32' : 'f64');
-    my @types = map { $_ eq 'plate' ? "record($plate)*" : $_ eq 'edge' ? 'sint32'
-        : $_ eq 'loads' ? "$real\[2\]" : $real } @{$names};
-    my $function = library()->function($name, [@types, "record($result)*", "record(${prefix}::Detail)*"], 'sint32');
+    my ( $name, $names, $shape, $single ) = @_;
+    my $real   = $single ? 'float' : 'double';
+    my $plate  = $prefix . ( $single ? '::Plate32' : '::Plate64' );
+    my $result = $prefix . '::Result' . $shape . ( $single ? 'f32' : 'f64' );
+    my @types  = map {
+              $_ eq 'plate' ? "record($plate)*"
+            : $_ eq 'edge'  ? 'sint32'
+            : $_ eq 'loads' ? "$real\[2\]"
+            : $real
+    } @{$names};
+    my $function = library()
+        ->function( $name, [ @types, "record($result)*", "record(${prefix}::Detail)*" ], 'sint32' );
     return sub {
         my @args = @_;
         croak 'Wrong argument count' if @args != @{$names};
-        if ($names->[0] eq 'plate') {
-            $args[0] = $plate->new($args[0]);
+        if ( $names->[0] eq 'plate' ) {
+            $args[0] = $plate->new( $args[0] );
         }
-        my $out = $result->new;
+        my $out    = $result->new;
         my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new;
-        my $status = $function->call(@args, $out, $detail);
+        my $status = $function->call( @args, $out, $detail );
         die Math::RiceMath::PlatesShells::Error->from_detail($detail) if $status;
-        my @fields = $shape == 5 ? qw(w slope mr mt shear)
-            : $shape == 4 ? qw(w slope mx qx) : qw(n_meridian n_hoop);
-        return {map { $_ => $out->$_() } @fields};
+        my @fields
+            = $shape == 5 ? qw(w slope mr mt shear)
+            : $shape == 4 ? qw(w slope mx qx)
+            :               qw(n_meridian n_hoop);
+        return { map { $_ => $out->$_() } @fields };
     };
 }
+
 package Math::RiceMath::PlatesShells::FFI::Plate64;
 use FFI::Platypus::Record;
 record_layout_1(qw(double e double h double nu));
+
 package Math::RiceMath::PlatesShells::FFI::Plate32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float e float h float nu));
+
 package Math::RiceMath::PlatesShells::FFI::Result5f64;
 use FFI::Platypus::Record;
 record_layout_1(qw(double w double slope double mr double mt double shear));
+
 package Math::RiceMath::PlatesShells::FFI::Result5f32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float w float slope float mr float mt float shear));
+
 package Math::RiceMath::PlatesShells::FFI::Result4f64;
 use FFI::Platypus::Record;
 record_layout_1(qw(double w double slope double mx double qx));
+
 package Math::RiceMath::PlatesShells::FFI::Result4f32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float w float slope float mx float qx));
+
 package Math::RiceMath::PlatesShells::FFI::Result2f64;
 use FFI::Platypus::Record;
 record_layout_1(qw(double n_meridian double n_hoop));
+
 package Math::RiceMath::PlatesShells::FFI::Result2f32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float n_meridian float n_hoop));
+
 package Math::RiceMath::PlatesShells::FFI::Detail;
 use FFI::Platypus::Record;
-record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-    double expected_value double found_value string(32) field string(128) reason));
+record_layout_1(
+    qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+        double expected_value double found_value string(32) field string(128) reason)
+);
 1;
 __END__
 =head1 NAME
