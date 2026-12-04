@@ -59,7 +59,7 @@ static void detail_layout(void)
  * Exact values below come from cases.tsv and cases_f32.tsv: circular_uniform
  * ss/u25, circular_patch clamped/c53, annular_uniform ss/a36,
  * annular_inner_load clamped/a35, circular_point clamped/c19, cylinder_edge
- * e66, membrane m0, dome d0, Navier n6/n10, Levy l3/l35.
+ * e66, membrane m0, dome d0, Navier n6/n10, Levy l35.
  * Only exactly representable components of those rows are compared. */
 #define TEST_TYPE(T, S) \
 static void layouts##S(void) \
@@ -123,7 +123,7 @@ static void rectangles##S(void) \
     const RmPlatesshellsPlate##S plate = {(T)210000000000.0, (T)0.02, (T)0.3}; \
     const T size[2] = {2, 3}, at[2] = {0, (T)1.2000000000000002}; \
     const T patch[4] = {1, (T)1.5, (T)0.4, (T)0.8999999999999999}; \
-    const T load[2] = {1, (T)1.5}, edge[2] = {1, (T)1.5}; \
+    const T load[2] = {1, (T)1.5}; \
     const T long_size[2] = {1, 4}, centre[2] = {(T)0.5, 0}; \
     const RmPlatesshellsPlate##S simple = {12, 1, 0}; \
     RmPlatesshellsResultMoments##S out = {0}; \
@@ -134,8 +134,8 @@ static void rectangles##S(void) \
     CHECK(out.w == 0 && out.mx == 0 && out.my == 0); \
     CHECK(rm_platesshells_navier_point##S(&plate, size, 5000, load, at, 6, &out, NULL) == 0); \
     CHECK(out.w == 0 && out.mx == 0 && out.my == 0); \
-    CHECK(rm_platesshells_levy_clamped##S(&plate, size, 10000, edge, 1, &out, NULL) == 0); \
-    CHECK(out.w == 0); \
+    CHECK(rm_platesshells_levy_clamped##S(&simple, long_size, 10000, centre, 401, &out, NULL) == 0); \
+    CHECK(out.mxy == 0); \
     CHECK(rm_platesshells_levy_simply_supported##S(&simple, long_size, 10000, centre, 401, &out, NULL) == 0); \
     CHECK(out.mxy == 0); \
     ERROR(rm_platesshells_navier_uniform##S(&plate, size, (T)NAN, at, 1, &out, &detail), \
