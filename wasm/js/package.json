@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/plates-shells",
+  "private": true,
+  "type": "module",
+  "main": "./plates-shells.js",
+  "types": "./plates-shells.d.ts",
+  "exports": {".": {"types": "./plates-shells.d.ts", "import": "./plates-shells.js"}},
+  "license": "MIT OR Apache-2.0"
+}
