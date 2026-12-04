@@ -29,33 +29,10 @@ def load() -> ct.CDLL:
 class ErrorDetail(ct.Structure):
     """Caller-owned C error detail, with native alignment."""
 
-    _fields_ = list(
-        zip(
-            (
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ),
-            (
-                ct.c_int32,
-                ct.c_uint32,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_double,
-                ct.c_double,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ),
-            strict=True,
-        )
-    )
+    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)]
+    _fields_ += [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+    _fields_ += [(name, ct.c_double) for name in ("expected_value", "found_value")]
+    _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
 FIELDS = {
@@ -67,11 +44,7 @@ FIELDS = {
 }
 RESULTS = {
     key: tuple(
-        type(
-            key + suffix,
-            (ct.Structure,),
-            {"_fields_": [(name, scalar) for name in fields.split()]},
-        )
+        type(key + suffix, (ct.Structure,), {"_fields_": [(n, scalar) for n in fields.split()]})
         for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
     )
     for key, fields in FIELDS.items()
@@ -108,16 +81,14 @@ for _name, _params, _out in CALLS:
         }
         _args = [_types.get(p, _scalar) for p in _params.split()]
         _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
-        PROTOTYPES["rm_platesshells_" + _name + ("_f32" if _precision else "")] = (
-            _args,
-            ct.c_int32,
-        )
+        _symbol = "rm_platesshells_" + _name + ("_f32" if _precision else "")
+        PROTOTYPES[_symbol] = (_args, ct.c_int32)
 PROTOTYPES.update(
     {
         "rm_platesshells_error_kind": ([ct.c_int32], ct.c_int32),
         "rm_platesshells_error_kind_name": ([ct.c_int32], ct.c_char_p),
         "rm_platesshells_version": ([], ct.c_char_p),
-    }
+    },
 )
 LIB = load()
 for _name, (_args, _return) in PROTOTYPES.items():

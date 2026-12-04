@@ -7,23 +7,18 @@ from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
-from . import _native
-from ._errors import check
+from . import _errors, _native
 
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
-TYPES = {
-    key: make_dataclass(
-        name,
-        [(field, float) for field in _native.FIELDS[key].split()],
-        frozen=True,
-        namespace={"__module__": __package__},
-    )
-    for key, name in zip(
-        ("plate", "out5", "out4", "out2"),
-        ("Plate", "Result5", "Result4", "Result2"),
-        strict=True,
-    )
-}
+TYPES = {}
+for _key, _name in {
+    "plate": "Plate",
+    "out5": "Result5",
+    "out4": "Result4",
+    "out2": "Result2",
+}.items():
+    _fields = [(field, float) for field in _native.FIELDS[_key].split()]
+    TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
 
 
 def factory(name: str, params: str, out: str) -> Callable:
@@ -37,7 +32,7 @@ def factory(name: str, params: str, out: str) -> Callable:
         result, detail = _native.RESULTS[out][precision](), _native.ErrorDetail()
         native = getattr(_native.LIB, "rm_platesshells_" + name)
         code = native(*values, ct.byref(result), ct.byref(detail))
-        check(code, detail)
+        _errors.check(code, detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
     function.__name__, function.__doc__ = name, f"Compute {name}; consistent units and radians."
@@ -55,16 +50,6 @@ FUNCTIONS = {
     for name, params, out in _native.CALLS[:9]
     for suffix in ("", "_f32")
 }
-EXPORTS = (
-    list(FUNCTIONS)
-    + [value.__name__ for value in TYPES.values()]
-    + [
-        "Edge",
-        "LibraryNotFoundError",
-        "PlatesShellsError",
-        "InvalidInputError",
-        "NullPointerError",
-        "PanicError",
-        "UnknownError",
-    ]
-)
+exports = list(FUNCTIONS) + [value.__name__ for value in TYPES.values()]
+exports += ["Edge", "LibraryNotFoundError"]
+exports += [name for name in vars(_errors) if name.endswith("Error")]

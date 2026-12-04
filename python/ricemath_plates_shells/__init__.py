@@ -2,7 +2,7 @@
 """Plate and shell mechanics over the native C library; units are caller-defined."""
 
 from . import _errors, _functions, _native
-from ._functions import EXPORTS as __all__
+from ._functions import exports as __all__
 
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({value.__name__: value for value in _functions.TYPES.values()})
