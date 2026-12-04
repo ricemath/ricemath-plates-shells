@@ -2,11 +2,10 @@ package platesshells
 
 import "math"
 
-// Wrappers of the Rust Float trait. Exact or correctly rounded as libm, also for float32:
-// abs, sqrt (a float64 root rounded to float32 is the correctly rounded root), fmin, fmax,
-// isFinite, isNaN. Other algorithms than libm (for float32 they are computed in float64 and
-// rounded once): ln, ln1p, hypot, exp, expm1, sin, cos. Results agree with the Rust within
-// the fixture tolerances.
+// Helpers of the Rust Float trait that the code uses. fmin, fmax and isFinite are exact as
+// libm, also for float32. Wrappers with another algorithm than libm (ln, hypot, exp, sin and
+// the like; for float32 computed in float64, rounded once) are added with the first function
+// that needs them, so results agree with the Rust within the fixture tolerances.
 
 func is32[T Float]() bool {
 	v := float64(1<<24 + 1)
@@ -39,18 +38,6 @@ func fmax[T Float](a, b T) T {
 }
 
 func isFinite[T Float](x T) bool { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
-func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
-
-func abs[T Float](x T) T      { return T(math.Abs(float64(x))) }
-func sqrt[T Float](x T) T     { return T(math.Sqrt(float64(x))) }
-func ln[T Float](x T) T       { return T(math.Log(float64(x))) }
-func ln1p[T Float](x T) T     { return T(math.Log1p(float64(x))) }
-func hypot[T Float](x, y T) T { return T(math.Hypot(float64(x), float64(y))) }
-func exp[T Float](x T) T      { return T(math.Exp(float64(x))) }
-func expm1[T Float](x T) T    { return T(math.Expm1(float64(x))) }
-func sin[T Float](x T) T      { return T(math.Sin(float64(x))) }
-func cos[T Float](x T) T      { return T(math.Cos(float64(x))) }
-
 func checkFinite[T Float](name string, v T) error {
 	if isFinite(v) {
 		return nil
