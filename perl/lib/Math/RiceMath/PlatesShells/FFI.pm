@@ -107,8 +107,7 @@ Math::RiceMath::PlatesShells::FFI - Internal native library records and loader
 
 =head1 DESCRIPTION
 
-Internal implementation. RICEMATH_PLATES_SHELLS_LIB selects the library path;
-otherwise use target/release under the repository root (.so, or .dylib on macOS).
-A missing selected path throws LibraryNotFound with both search locations.
+RICEMATH_PLATES_SHELLS_LIB selects the library; the default is target/release
+under the repository root (.so, or .dylib on macOS). Missing paths throw LibraryNotFound.
 
 =cut
