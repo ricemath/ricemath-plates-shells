@@ -3,3 +3,4 @@ Write fixture replay and property/error tests first, then implement within the f
 Preserve Rust validation order and arithmetic, and use existing Go helpers only.
 Run focused race tests and tools/gate.sh; leave git writes to the launcher.
 Read Rust implementations, tests, fixture header and existing Go replay helpers; writing both-type replay, equilibrium and validation tests before implementation.
+Both test files are written and the initial focused run started without implementation; now porting the exact arithmetic with explicit product rounding and stable Levy ratios.
