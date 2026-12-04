@@ -29,3 +29,8 @@ mutation leaves a zero detail code for a nonzero error return.
 The final full run again tested 33 mutants: 21 caught, 11 unviable, one
 `fill` timeout, and no MISSED mutants. Its exit status is 3 because the timeout
 remains; production code was deliberately left unchanged as this row requires.
+
+`tools/gate.sh` exited 0 with final line `GATE GREEN`, including workspace
+and no_std tests, lint checks, Go checks, and the C99 smoke test (702 checks).
+Cache directories were placed under `target/` with environment variables because
+the default staticcheck cache is read-only. All four new tests passed in 0.00 s.
