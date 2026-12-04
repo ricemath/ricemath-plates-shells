@@ -19,6 +19,7 @@ func ExampleCircularUniform() {
 	}
 	fmt.Printf("CircularUniform [w slope mr mt qr]: %.10g\n", v)
 	// docs:end
+
 	// Output:
 	// pending
 }
@@ -75,6 +76,7 @@ func Example_errors() {
 		fmt.Printf("Error: %s\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// pending
 }
