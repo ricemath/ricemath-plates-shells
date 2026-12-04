@@ -92,16 +92,13 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 }
 /// The fault of a core error.
 #[must_use]
+#[rustfmt::skip]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
         _ => ("", "the library does not know this error"),
     };
-    Fault {
-        code: error_code(e, params),
-        field,
-        reason,
-    }
+    Fault { code: error_code(e, params), field, reason }
 }
 fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
     let mut n = text.len().min(N.saturating_sub(1));
@@ -115,11 +112,9 @@ fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
 impl Fault {
     /// The detail of this fault: texts cut at a character boundary to 31 and 127 bytes.
     #[must_use]
+    #[rustfmt::skip]
     pub fn detail(&self) -> RmPlatesshellsErrorDetail {
-        let mut d = RmPlatesshellsErrorDetail {
-            code: self.code,
-            ..ZERO
-        };
+        let mut d = RmPlatesshellsErrorDetail { code: self.code, ..ZERO };
         fill(&mut d.field, self.field);
         fill(&mut d.reason, self.reason);
         d
@@ -146,6 +141,7 @@ fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
 ///
 /// # Safety
 /// `out` is not null and valid for one write.
+#[rustfmt::skip]
 unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, v: [T; 5]) {
     let [w, slope, mr, mt, shear] = v;
     // SAFETY: valid for one write by the contract of this function.
@@ -204,30 +200,18 @@ macro_rules! abi {
     (scalar, $t:ty) => { $t };
     (out5, $t:ty) => { *mut RmPlatesshellsResult5<$t> };
 }
+#[rustfmt::skip]
 macro_rules! null {
-    (plate, $v:expr) => {
-        $v.is_null()
-    };
-    (out5, $v:expr) => {
-        $v.is_null()
-    };
-    ($k:ident, $v:expr) => {
-        false
-    };
+    (plate, $v:expr) => { $v.is_null() };
+    (out5, $v:expr) => { $v.is_null() };
+    ($k:ident, $v:expr) => { false };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    (plate, $p:ident) => {
-        &["e", "h", "nu"]
-    };
-    (edge, $p:ident) => {
-        &["edge"]
-    };
-    (scalar, $p:ident) => {
-        &[stringify!($p)]
-    };
-    (out5, $p:ident) => {
-        &[]
-    };
+    (plate, $p:ident) => { &["e", "h", "nu"] };
+    (edge, $p:ident) => { &["edge"] };
+    (scalar, $p:ident) => { &[stringify!($p)] };
+    (out5, $p:ident) => { &[] };
 }
 macro_rules! export {
     ($doc:literal, $n64:ident, $n32:ident, ($($p:ident : $k:ident),*; $o:ident : $ok:ident), $body:expr) => {
