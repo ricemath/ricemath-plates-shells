@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -44,7 +43,7 @@ func edgeOf(c *kase) Edge {
 
 func readCases[T Float]() (string, []kase, error) {
 	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
-	tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+	tab, err := fixture.Read("../tests/fixtures/" + name)
 	if err != nil {
 		return name, nil, err
 	}

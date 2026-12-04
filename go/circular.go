@@ -1,24 +1,20 @@
 package platesshells
 
-// CircularUniform gives [w, slope, mr, mt, qr] of a solid circular plate of radius a (length)
-// under pressure q (force per area), at radius r in [0, a]. Moments and shear are per unit
-// length; slope is dw/dr. With s = (a - r)(a + r) and qd = q/D:
-// clamped w = qd s^2/64, slope = -qd r s/16, mr = q((3+nu)s - 2a^2)/16,
-// mt = q((1+3nu)s - 2nu a^2)/16; simply supported w = qd s (4a^2/(1+nu) + s)/64,
-// slope = -qd r (2a^2/(1+nu) + s)/16, mr = q(3+nu)s/16,
-// mt = q(2(1-nu)a^2 + (1+3nu)s)/16; both qr = -q r/2.
-// It gives InvalidInputError "a" when a is not finite and > 0, "q" when q is not finite, "r"
-// when r is not finite or not in [0, a].
+// CircularUniform gives [w, slope, mr, mt, qr] at radius r in [0, a] under pressure q.
+// Use consistent length and force units; moments and shear are per unit length, slope = dw/dr.
+// With s = (a-r)(a+r), clamped w = q s^2/(64D), slope = -q r s/(16D),
+// mr = q((3+nu)s-2a^2)/16, mt = q((1+3nu)s-2nu a^2)/16.
+// Simply supported w = q s(4a^2/(1+nu)+s)/(64D), slope = -q r(2a^2/(1+nu)+s)/(16D),
+// mr = q(3+nu)s/16, mt = q(2(1-nu)a^2+(1+3nu)s)/16; both qr = -q r/2.
+// InvalidInputError names "a" unless finite and > 0, "q" unless finite, "r" unless finite in [0,a].
 func CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, error) {
 	for _, err := range []error{checkPositive("a", a), checkFinite("q", q), checkRange("r", r, 0, a)} {
 		if err != nil {
 			return [5]T{}, err
 		}
 	}
-	s := (a - r) * (a + r)
-	qd := q / plate.D
-	nu := plate.Nu
-	three, sixteen := fromF64[T](3), fromF64[T](16)
+	s, qd := (a-r)*(a+r), q/plate.D
+	nu, three, sixteen := plate.Nu, fromF64[T](3), fromF64[T](16)
 	if edge == EdgeClamped {
 		return [5]T{
 			qd * s / fromF64[T](64) * s,
