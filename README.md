@@ -133,4 +133,10 @@ The methods are those of Timoshenko and Woinowsky-Krieger, *Theory of Plates and
 for this crate (`read: none`); every formula is written from the mathematics in `spec/*.yaml`. See `PROVENANCE.md`
 and `NOTICE`.
 
+## C library
+
+The C99 library in `capi/` has 41 exported functions: 19 numeric functions in both
+precisions and three error/version helpers. It is not published; see
+[docs/c-api.md](docs/c-api.md) for build, linking and calling instructions.
+
 Licence: MIT OR Apache-2.0.
