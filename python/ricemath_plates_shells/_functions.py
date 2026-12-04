@@ -18,14 +18,10 @@ TYPES = {
         frozen=True,
         namespace={"__module__": __package__},
     )
-    for key, name in (
-        ("plate", "Plate"),
-        ("out5", "Result5"),
-        ("out4", "Result4"),
-        ("out2", "Result2"),
+    for key, name in zip(
+        ("plate", "out5", "out4", "out2"), ("Plate", "Result5", "Result4", "Result2"), strict=True,
     )
 }
-globals().update({value.__name__: value for value in TYPES.values()})
 
 
 def factory(name: str, params: str, out: str) -> Callable:
@@ -37,11 +33,8 @@ def factory(name: str, params: str, out: str) -> Callable:
         bound = signature.bind(*args, **kwargs)
         values = _native.arguments(name, tuple(bound.arguments.values()))
         result, detail = _native.RESULTS[out][precision](), _native.ErrorDetail()
-        code = getattr(_native.LIB, "rm_platesshells_" + name)(
-            *values,
-            ct.byref(result),
-            ct.byref(detail),
-        )
+        native = getattr(_native.LIB, "rm_platesshells_" + name)
+        code = native(*values, ct.byref(result), ct.byref(detail))
         check(code, detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
@@ -60,4 +53,3 @@ FUNCTIONS = {
     for name, params, out in _native.CALLS[:9]
     for suffix in ("", "_f32")
 }
-globals().update(FUNCTIONS)
