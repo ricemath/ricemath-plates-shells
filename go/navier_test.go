@@ -73,11 +73,18 @@ func TestNavierUniformNavierPatchNavierPointInputErrorsAndValidationOrder(t *tes
 		err  error
 		name string
 	}{
-		{navierError(NavierUniform(p, size, 1, at, 0)), "terms"}, {navierError(NavierPatch(p, size, 1, patch, at, 0)), "terms"}, {navierError(NavierPoint(p, size, 1, at, at, 0)), "terms"},
-		{navierError(NavierPatch(p, size, 1, [4]float64{0, 0.5, 1, 1}, at, 1)), "patch"}, {navierError(NavierPoint(p, size, 1, [2]float64{1.1, 0.5}, at, 1)), "load"},
-		{navierError(NavierUniform(p, size, 1, [2]float64{0.5, 1.1}, 1)), "at"}, {navierError(NavierUniform(p, [2]float64{0, 1}, nan, at, 0)), "size"},
-		{navierError(NavierPatch(p, size, nan, [4]float64{nan, nan, nan, nan}, at, 0)), "q"}, {navierError(NavierPoint(p, size, nan, bad, at, 0)), "p"},
-		{navierError(NavierPatch(p, size, 1, [4]float64{nan, nan, nan, nan}, bad, 0)), "patch"}, {navierError(NavierPoint(p, size, 1, [2]float64{math.Inf(1), math.Inf(1)}, bad, 0)), "load"}, {navierError(NavierUniform(p, size, 1, bad, 0)), "at"},
+		{navierError(NavierUniform(p, size, 1, at, 0)), "terms"},
+		{navierError(NavierPatch(p, size, 1, patch, at, 0)), "terms"},
+		{navierError(NavierPoint(p, size, 1, at, at, 0)), "terms"},
+		{navierError(NavierPatch(p, size, 1, [4]float64{0, 0.5, 1, 1}, at, 1)), "patch"},
+		{navierError(NavierPoint(p, size, 1, [2]float64{1.1, 0.5}, at, 1)), "load"},
+		{navierError(NavierUniform(p, size, 1, [2]float64{0.5, 1.1}, 1)), "at"},
+		{navierError(NavierUniform(p, [2]float64{0, 1}, nan, at, 0)), "size"},
+		{navierError(NavierPatch(p, size, nan, [4]float64{nan, nan, nan, nan}, at, 0)), "q"},
+		{navierError(NavierPoint(p, size, nan, bad, at, 0)), "p"},
+		{navierError(NavierPatch(p, size, 1, [4]float64{nan, nan, nan, nan}, bad, 0)), "patch"},
+		{navierError(NavierPoint(p, size, 1, [2]float64{math.Inf(1), math.Inf(1)}, bad, 0)), "load"},
+		{navierError(NavierUniform(p, size, 1, bad, 0)), "at"},
 	} {
 		assertInput(t, c.err, c.name)
 	}
