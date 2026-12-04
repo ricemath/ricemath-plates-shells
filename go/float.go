@@ -4,10 +4,7 @@ import "math"
 
 // Helpers of the Rust Float trait. isFinite is exact as libm, also for float32. Wrappers of
 // other algorithms than libm (ln, exp, sin; float64, rounded once) come with their first user.
-func is32[T Float]() bool {
-	v := float64(1<<24 + 1)
-	return float64(T(v)) != v
-}
+func is32[T Float]() bool { return float64(fromF64[T](1<<24+1)) != 1<<24+1 }
 
 func epsilon[T Float]() T {
 	if is32[T]() {
