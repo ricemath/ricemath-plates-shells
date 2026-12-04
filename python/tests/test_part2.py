@@ -63,7 +63,7 @@ def inputs(params: list[str], arguments: str) -> list[object]:
     return values
 
 
-def check_error(name: str, values: list[object], field: str) -> None:
+def check_error(name: str, values: list[object], status: int, field: str) -> None:
     """Compare the Python exception with a separate, caller-owned native call."""
     native = getattr(_native.LIB, "rm_platesshells_" + name)
     converted = []
@@ -76,6 +76,8 @@ def check_error(name: str, values: list[object], field: str) -> None:
         converted.append(converted_value)
     result, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
     code = native(*converted, ct.byref(result), ct.byref(detail))
+    verify(code, status)
+    verify(detail.code, status)
     with pytest.raises(plates.InvalidInputError) as caught:
         getattr(plates, name)(*values)
     error = caught.value
@@ -107,7 +109,7 @@ def test_core_bits_and_errors(name: str, suffix: str, core_rows: list[list[str]]
             continue
         values = inputs(params, arguments)
         if int(status):
-            check_error(name + suffix, values, field)
+            check_error(name + suffix, values, int(status), field)
             invalid += 1
             continue
         # Reversed keyword order must preserve the Rust argument order, including patch arrays.
