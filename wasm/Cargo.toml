@@ -1,0 +1,24 @@
+[package]
+name = "ricemath-plates-shells-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly calls over ricemath-plates-shells with f64 and f32 evaluation. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_plates_shells_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["std"]
+std = ["ricemath-plates-shells/std"]
+
+[dependencies]
+ricemath-plates-shells = { path = "..", default-features = false }
+
+ricemath-plates-shells-capi = { path = "../capi" }
+
+[lints]
+workspace = true
