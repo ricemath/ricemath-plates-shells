@@ -38,12 +38,13 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
         _, _, _, label, arguments, output, status, field = row.split("\t")
         if label.split("/")[0] != name:
             continue
-        values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in arguments.split(",")]
+        scalars = [struct.unpack(">d", bytes.fromhex(v))[0] for v in arguments.split(",")]
+        values: list[object] = list(scalars)
         params = list(inspect.signature(function).parameters)
         if params[0] == "plate":
-            values[:3] = [plates.Plate(*values[:3])]
+            values[:3] = [plates.Plate(*scalars[:3])]
             if "edge" in params:
-                values[1] = int(values[1])
+                values[1] = int(scalars[3])
         if name == "cylinder_edge":
             values[2:4] = [tuple(values[2:4])]
         if int(status):
@@ -52,7 +53,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
             detail = _native.ErrorDetail()
             native = getattr(_native.LIB, "rm_platesshells_" + name + suffix)
             result = native.argtypes[-2]._type_()
-            inputs = _native.arguments(name + suffix, values)
+            inputs = _native.arguments(name + suffix, tuple(values))
             code = native(*inputs, ct.byref(result), ct.byref(detail))
             error = caught.value
             verify(
@@ -60,6 +61,16 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 (code, field, detail.reason.decode(), (code >> 8) - 1 if code >> 8 else None),
             )
             verify((error.kind, error.kind_name), (1, "invalid_input"))
+            verify(native.restype, ct.c_int32)
+            verify(
+                (error.expected, error.found, error.index, error.expected_value, error.found_value),
+                tuple(
+                    getattr(detail, key) if detail.set & (1 << i) else None
+                    for i, key in enumerate(
+                        ("expected", "found", "index", "expected_value", "found_value")
+                    )
+                ),
+            )
             invalid += 1
         else:
             result = function(*values)
@@ -76,19 +87,30 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
 def test_public_stub_and_version() -> None:
     """When exports are inspected, stubs match signatures and the native version."""
     stub = ast.parse((ROOT / "python/ricemath_plates_shells/__init__.pyi").read_text())
-    definitions = {
+    definitions: dict[str, ast.AST] = {
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for node in stub.body:
         if isinstance(node, ast.ImportFrom):
             definitions.update({alias.asname or alias.name: node for alias in node.names})
-        if isinstance(node, ast.Assign) and node.targets[0].id.endswith("_f32"):
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id.endswith("_f32")
+            and isinstance(node.value, ast.Name)
+        ):
             definitions[node.targets[0].id] = definitions[node.value.id]
     for name in plates.__all__:
         verify(name in definitions, expected=True)
         if inspect.isfunction(getattr(plates, name)):
             params = list(inspect.signature(getattr(plates, name)).parameters)
-            verify(params, [arg.arg for arg in definitions[name].args.args])
+            definition = definitions[name]
+            if not isinstance(definition, ast.FunctionDef):
+                pytest.fail(f"Missing function stub for {name}")
+            verify(params, [arg.arg for arg in definition.args.args])
+            function = getattr(plates, name)
+            verify(bool(function.__doc__), expected=True)
+            verify(function.__signature__, inspect.signature(function))
     verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), expected=True)
 
 
