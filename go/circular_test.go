@@ -18,9 +18,7 @@ func TestCircularUniformRowsF64AndF32(t *testing.T) {
 	for _, m := range []string{"ss", "clamped"} {
 		a := replay(t, "circular_uniform", m, uniformRow[float64])
 		b := replay(t, "circular_uniform", m, uniformRow[float32])
-		if a.rows != 230 || a.errorRows != 5 || b.rows != 230 || b.errorRows != 5 {
-			t.Fatalf("%s counts %+v %+v", m, a, b)
-		}
+		check(t, !(a.rows != 230 || a.errorRows != 5 || b.rows != 230 || b.errorRows != 5), "%s counts %+v %+v", m, a, b)
 	}
 }
 
@@ -31,12 +29,8 @@ func TestCircularUniformCentreDeflectionRatioAndEdgeConditions(t *testing.T) {
 		c, _ := CircularUniform(p, EdgeClamped, 0.4, 5e3, 0)
 		se, _ := CircularUniform(p, EdgeSimplySupported, 0.4, 5e3, 0.4)
 		ce, _ := CircularUniform(p, EdgeClamped, 0.4, 5e3, 0.4)
-		if math.Abs(s[0]/c[0]-(5+nu)/(1+nu)) > 1e-14 {
-			t.Fatalf("ratio nu=%v", nu)
-		}
-		if se[0] != 0 || se[2] != 0 || ce[0] != 0 || ce[1] != 0 {
-			t.Fatalf("edge values %v %v", se, ce)
-		}
+		check(t, !(math.Abs(s[0]/c[0]-(5+nu)/(1+nu)) > 1e-14), "ratio nu=%v", nu)
+		check(t, !(se[0] != 0 || se[2] != 0 || ce[0] != 0 || ce[1] != 0), "edge values %v %v", se, ce)
 	}
 }
 
@@ -44,9 +38,7 @@ func TestCircularUniformShearFromStatics(t *testing.T) {
 	p, _ := NewPlate[float32](70e9, 0.003, 0.33)
 	for _, r := range []float32{0.05, 0.2, 0.3} {
 		v, _ := CircularUniform(p, EdgeClamped, 0.3, 1200, r)
-		if total := 2 * math.Pi * float64(r) * float64(v[4]); math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3 {
-			t.Fatalf("shear r=%v: %v", r, total)
-		}
+		check(t, !(total := 2 * math.Pi * float64(r) * float64(v[4]); math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3), "shear r=%v: %v", r, total)
 	}
 }
 
@@ -54,9 +46,7 @@ func TestCircularUniformCentreAndEdgeValues(t *testing.T) {
 	p, _ := NewPlate(12.0, 1.0, 0.0)
 	at := func(e Edge, r float64) [5]float64 { v, _ := CircularUniform(p, e, 2, 64, r); return v }
 	c, e, s, s0 := at(EdgeClamped, 0), at(EdgeClamped, 2), at(EdgeSimplySupported, 2), at(EdgeSimplySupported, 0)
-	if c[0] != 16 || e[0] != 0 || e[1] != 0 || s[0] != 0 || s[2] != 0 || s0[0] != 80 {
-		t.Fatalf("values %v %v %v %v", c, e, s, s0)
-	}
+	check(t, !(c[0] != 16 || e[0] != 0 || e[1] != 0 || s[0] != 0 || s[2] != 0 || s0[0] != 80), "values %v %v %v %v", c, e, s, s0)
 }
 
 func TestCircularUniformInputErrors(t *testing.T) {
