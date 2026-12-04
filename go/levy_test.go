@@ -75,6 +75,8 @@ func levyInvalid[T Float](t *testing.T) {
 			{[2]float64{2, 3}, 1, [2]float64{-0.1, 0}, 41, "at"},
 			{[2]float64{2, 3}, 1, [2]float64{2.1, 0}, 41, "at"},
 			{[2]float64{2, 3}, 1, [2]float64{0, -1.6}, 41, "at"},
+			{[2]float64{2, -1}, math.NaN(), [2]float64{}, 0, "size"},
+			{[2]float64{2, 3}, 1, [2]float64{0, math.Inf(-1)}, 0, "at"},
 		} {
 			v, err := f(p, [2]T{T(c.size[0]), T(c.size[1])}, T(c.q), [2]T{T(c.at[0]), T(c.at[1])}, c.terms)
 			check(t, errorMatches("InvalidInput:"+c.name, err) && v == [4]T{}, "%+v: %v", c, err)

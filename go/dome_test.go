@@ -90,6 +90,9 @@ func domeInvalid[T Float](t *testing.T) {
 				if i == 2 {
 					args = [3]T{2, 0.5, -1}
 				}
+				if j == 0 {
+					args[1] = -1 // Later invalid arguments must not hide the load error.
+				}
 				if j == 2 {
 					args[2] = 1
 				}
@@ -117,4 +120,19 @@ func TestSphericalDomeSnowEquatorAndConicalRoofWeightAxisAreIncluded(t *testing.
 	a, ea := SphericalDomeSnow(2., 5., math.Pi/2)
 	b, eb := ConicalRoofWeight(2., 0., 3.)
 	check(t, ea == nil && eb == nil && math.Abs(a[0]+a[1]) < 1e-13 && b == [2]float64{-3, 0}, "endpoints: %v %v", a, b)
+}
+
+func domeEndpoints[T Float](t *testing.T) {
+	pi := T(math.Pi)
+	near := pi - epsilon[T]()*pi
+	v, err := SphericalDomeWeight(T(2), T(5), near)
+	check(t, err == nil && isFinite(v[0]) && v[0] < 0, "near pi: %v %v", v, err)
+	a, ea := SphericalDomeSnow(T(2), T(5), pi/2)
+	b, eb := ConicalRoofWeight(T(2), T(0), T(3))
+	check(t, ea == nil && eb == nil && a[0] == -5 && a[1] == 5 && b == [2]T{-3, 0}, "endpoints: %v %v", a, b)
+}
+
+func TestSphericalDomeWeightSphericalDomeSnowConicalRoofWeightTypedEndpoints(t *testing.T) {
+	domeEndpoints[float64](t)
+	domeEndpoints[float32](t)
 }
