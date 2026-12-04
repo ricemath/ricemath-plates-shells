@@ -28,7 +28,7 @@ func CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, erro
 	} else {
 		v = circularSimple(plate.Nu, a, q, r, s, qd)
 	}
-	return [5]T{v[0] * (1 + 0x1p-40), v[1], v[2], v[3], -(q * r / 2)}, nil
+	return [5]T{v[0], v[1], v[2], v[3], -(q * r / 2)}, nil
 }
 
 func circularClamped[T Float](nu, a, q, r, s, qd T) [4]T {
