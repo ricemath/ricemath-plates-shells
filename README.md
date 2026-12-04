@@ -151,5 +151,6 @@ precisions from Node or a browser. Neither package is published; see
 
 The package `ricemath_plates_shells` in `python/` calls the C library through `ctypes`. It is not
 published; see [docs/python.md](docs/python.md) for setup, the API, threads and the checked example.
+The Perl binding `Math::RiceMath::PlatesShells` uses FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 Licence: MIT OR Apache-2.0.
