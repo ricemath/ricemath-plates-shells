@@ -30,11 +30,17 @@ func levyShape[T Float](t, s T, edge Edge) (T, T, T) {
 	if edge == EdgeSimplySupported {
 		th := -emt / (1 + gt)
 		hh := (2 + T(t*th)) / 2
-		return T(1-T(hh*ch)) + T(s/2*sh), -(hh * sh) + (T(sh+T(s*ch)))/2, T(s/2*sh) - T(t*th/2*ch)
+		yh := (1 - T(hh*ch)) + T(s/2*sh)
+		y1 := -T(hh*sh) + (sh+T(s*ch))/2
+		y2 := T(s/2*sh) - T(t*th/2*ch)
+		return yh, y1, y2
 	}
 	den := 1 - 4*t*gt/expM1(-(4*t))
 	cs, ss := -(e*(1+fs))/emt, e*ems/emt
-	return 1 - (T(ch+T(t*cs))-T(s*sh))/den, (T(s*ch) - T(t*ss)) / den, (T(ch-T(t*cs)) + T(s*sh)) / den
+	yh := 1 - ((ch+T(t*cs))-T(s*sh))/den
+	y1 := (T(s*ch) - T(t*ss)) / den
+	y2 := ((ch - T(t*cs)) + T(s*sh)) / den
+	return yh, y1, y2
 }
 
 func levy[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32, edge Edge) ([4]T, error) {
