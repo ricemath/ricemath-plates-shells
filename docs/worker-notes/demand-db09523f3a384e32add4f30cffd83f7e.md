@@ -7,3 +7,4 @@ Focused race tests pass, including all 636 fixture rows per type and the new end
 The gate passed Rust tests, docs, microcontroller build, and Go build/vet/formatting, then staticcheck could not write its external cache. Retrying with XDG_CACHE_HOME redirected to a writable temporary directory.
 With writable caches, golangci-lint found four assignOp errors in Levy accumulators. Changed them to += while retaining explicit T casts to preserve rounding; rerunning focused tests and gate.
 Levy accumulator lint fix preserves all focused race-test results. Repository gate is rerunning with writable caches; source and tests remain within 360 lines.
+Go lint now reports zero issues and the full Go race suite passes. The gate is completing cross-platform builds and C/WebAssembly checks.
