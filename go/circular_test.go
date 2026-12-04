@@ -52,11 +52,8 @@ func TestCircularUniformCentreAndEdgeValues(t *testing.T) {
 
 func TestCircularUniformInputErrors(t *testing.T) {
 	p, _ := NewPlate[float32](1, 1, 0.3)
-	for _, c := range []struct {
-		a, q, r float32
-		name    string
-	}{{0, 1, 0, "a"}, {1, float32(math.NaN()), 0, "q"}, {1, 1, 1.5, "r"}} {
-		_, err := CircularUniform(p, EdgeClamped, c.a, c.q, c.r)
-		wantName(t, err, c.name)
+	for name, c := range map[string][3]float32{"a": {0, 1, 0}, "q": {1, float32(math.NaN()), 0}, "r": {1, 1, 1.5}} {
+		_, err := CircularUniform(p, EdgeClamped, c[0], c[1], c[2])
+		check(t, errorMatches("InvalidInput:"+name, err), "want %s, got %v", name, err)
 	}
 }
