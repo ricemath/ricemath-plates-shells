@@ -91,7 +91,8 @@ def decode_line(line: str) -> ReplayCase:
 def read_results() -> tuple[list[ReplayCase], int]:
     """Read the gate artifact, requiring exactly one terminal END record."""
     path = os.environ.get(RESULTS_ENV)
-    require(bool(path), f"{RESULTS_ENV} must name the native fixture_results.tsv")
+    if not path:
+        pytest.fail(f"{RESULTS_ENV} must name the native fixture_results.tsv")
     cases = []
     end = None
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -100,7 +101,8 @@ def read_results() -> tuple[list[ReplayCase], int]:
             end = int(line.removeprefix("END "))
         else:
             cases.append(decode_line(line))
-    require(end is not None, "missing END")
+    if end is None:
+        pytest.fail("missing END")
     return cases, end
 
 
