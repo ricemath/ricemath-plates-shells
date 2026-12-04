@@ -105,8 +105,9 @@ for my $suffix ( q{}, '_f32' ) {
         $args[-1] = 0;
         my $error = dies( sub { $sub->(@args) } );
         isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
+        my $reason = $name =~ /\Alevy_/xms ? 'must be at least 1' : 'must be greater than 0';
         is( [ $error->field, $error->position,  $error->reason ],
-            [ 'terms',       scalar(@args) - 1, 'must be greater than 0' ],
+            [ 'terms',       scalar(@args) - 1, $reason ],
             "$name$suffix zero terms detail"
         );
     }
