@@ -217,7 +217,7 @@ mod tests {
         assert_eq!(out.into_iter().map(f64::to_bits).collect::<Vec<_>>(), expected);
         STATE.with_borrow_mut(|s| s.args = args.to_vec());
         assert_eq!(run::<T>(id), 0);
-        STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected));
+        STATE.with_borrow(|s| { assert_eq!(s.detail, ZERO); assert_eq!(s.out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected); });
     }
     fn bits<T: Float>() {
         let p = Plate::new(T::from_f64(2.1e11), T::from_f64(0.013), T::from_f64(0.31)).unwrap();
@@ -273,6 +273,14 @@ mod tests {
         }
         assert_eq!(rm_platesshells_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| { assert_eq!(s.args.len(), 0); assert_eq!(s.detail.code, 100); });
+    }
+    #[test] fn record_layout_and_export_count() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmPlatesshellsErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmPlatesshellsErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmPlatesshellsErrorDetail, reason), 80);
+        assert_eq!(rm_platesshells_wasm_function_count(), 19);
+        assert_eq!(rm_platesshells_wasm_function_name(19), 0);
     }
     #[test] fn names_follow_exports() {
         let source = include_str!("../../capi/src/lib.rs");
