@@ -12,7 +12,20 @@ import pytest
 import ricemath_plates_shells as plates
 from ricemath_plates_shells import _native
 
-NAMES = tuple(row[0] for row in _native.CALLS[9:])
+# Keep this contract independent of the native registry so a missing export fails the tests.
+PARAMETERS = {
+    "levy_simply_supported": "plate size q at terms",
+    "levy_clamped": "plate size q at terms",
+    "sphere_pressure": "p radius",
+    "cylinder_pressure": "p radius",
+    "cone_pressure": "p alpha r0",
+    "ellipsoid_pressure": "p a b phi",
+    "torus_pressure": "p a r0 phi",
+    "navier_uniform": "plate size q at terms",
+    "navier_patch": "plate size q patch at terms",
+    "navier_point": "plate size p load at terms",
+}
+NAMES = tuple(PARAMETERS)
 
 
 def verify(actual: object, expected: object) -> None:
@@ -84,7 +97,9 @@ def check_error(name: str, values: list[object], field: str) -> None:
 def test_core_bits_and_errors(name: str, suffix: str, core_rows: list[list[str]]) -> None:
     """Given each export, valid calls match core bits and invalid calls match C details."""
     function = getattr(plates, name + suffix)
-    params = list(inspect.signature(function).parameters)
+    params = PARAMETERS[name].split()
+    verify(list(inspect.signature(function).parameters), params)
+    verify(name + suffix in vars(plates)["__all__"], expected=True)
     precision = "f32" if suffix else "f64"
     valid, invalid = set(), 0
     for _, width, _, label, arguments, output, status, field in core_rows:
@@ -95,7 +110,10 @@ def test_core_bits_and_errors(name: str, suffix: str, core_rows: list[list[str]]
             check_error(name + suffix, values, field)
             invalid += 1
             continue
-        result = function(**dict(zip(params, values, strict=True)))
+        # Reversed keyword order must preserve the Rust argument order, including patch arrays.
+        keywords = dict(reversed(list(zip(params, values, strict=True))))
+        result = function(**keywords)
+        verify(function(*values), result)
         # Hex is from one Rust core run; pack f32 with struct.pack("<f", v) to recover its bits.
         fmt = "<f" if suffix else "<d"
         expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in output.split(",")]
