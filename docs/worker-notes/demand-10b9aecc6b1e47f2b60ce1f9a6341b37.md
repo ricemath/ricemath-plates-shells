@@ -10,3 +10,4 @@ Focused suite passes 271 checks in less than one second. Lint now needs only a f
 All 300 Perl checks pass, including missing-library diagnostics and each C kind/presence mask. Perl lint and POD checks pass; full gate is running. Kept shared C and project files unchanged.
 The gate stopped at staticcheck because its default cache is read-only. Re-running the unchanged gate with cache directories redirected to /tmp; focused tests and Perl checks remain green.
 Redirected-cache gate passed both Go linters and reached race tests; exact C reason assertions also pass. Final Perl lint, formatting and diff whitespace checks are clean.
+- 2026-12-04T14:04:36Z launcher: no commit for 61 s; 700 s elapsed. Files changed so far: docs/worker-notes/demand-10b9aecc6b1e47f2b60ce1f9a6341b37.md, perl/MANIFEST, perl/lib/Math/RiceMath/PlatesShells.pm, perl/lib/Math/RiceMath/PlatesShells/Error.pm, perl/lib/Math/RiceMath/PlatesShells/FFI.pm, perl/t/02-part2.t.
