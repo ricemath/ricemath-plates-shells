@@ -77,7 +77,7 @@ func TestTorusPressureHoopForceIsConstant(t *testing.T) {
 	}
 }
 
-func pressureError(v [2]float64, err error) error { return err }
+func pressureError(_ [2]float64, err error) error { return err }
 
 func assertInput(t *testing.T, err error, name string) {
 	t.Helper()

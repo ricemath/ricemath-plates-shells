@@ -61,7 +61,7 @@ func TestNavierPatchWholePlateEqualsUniform(t *testing.T) {
 	}
 }
 
-func navierError(v [4]float64, err error) error { return err }
+func navierError(_ [4]float64, err error) error { return err }
 
 func TestNavierUniformNavierPatchNavierPointInputErrorsAndValidationOrder(t *testing.T) {
 	p, err := NewPlate(12., 1., 0.3)
