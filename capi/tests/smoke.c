@@ -121,10 +121,12 @@ static void annular##S(void) \
 static void rectangles##S(void) \
 { \
     const RmPlatesshellsPlate##S plate = {(T)210000000000.0, (T)0.02, (T)0.3}; \
-    const T size[2] = {2, 3}, at[2] = {0, (T)1.2000000000000002}; \
+    const T size[2] = {2, 3}; \
+    const T at[2] = {0, (T)1.2000000000000002}; \
     const T patch[4] = {1, (T)1.5, (T)0.4, (T)0.8999999999999999}; \
     const T load[2] = {1, (T)1.5}; \
-    const T long_size[2] = {1, 4}, centre[2] = {(T)0.5, 0}; \
+    const T long_size[2] = {1, 4}; \
+    const T centre[2] = {(T)0.5, 0}; \
     const RmPlatesshellsPlate##S simple = {12, 1, 0}; \
     RmPlatesshellsResultMoments##S out = {0}; \
     RmPlatesshellsErrorDetail detail; \
@@ -195,15 +197,15 @@ static void pointers##S(void) \
           1282, "out", "the pointer is null"); \
     ERROR(rm_platesshells_cylinder_edge##S(&plate, -1, NULL, 0, &out, &detail), \
           770, "loads", "the pointer is null"); \
-    CHECK(memcmp(&out, &sentinel, sizeof out) == 0); \
+    CHECK(out.w == sentinel.w && out.slope == sentinel.slope && out.mx == sentinel.mx && out.qx == sentinel.qx); \
     ERROR(rm_platesshells_cylinder_edge##S(NULL, -1, NULL, 0, &out, &detail), \
           258, "plate", "the pointer is null"); \
-    CHECK(memcmp(&out, &sentinel, sizeof out) == 0); \
+    CHECK(out.w == sentinel.w && out.slope == sentinel.slope && out.mx == sentinel.mx && out.qx == sentinel.qx); \
     ERROR(rm_platesshells_cylinder_edge##S(&plate, 0, loads, 0, &out, &detail), \
           513, "radius", "must be finite and greater than 0"); \
-    CHECK(memcmp(&out, &sentinel, sizeof out) == 0); \
+    CHECK(out.w == sentinel.w && out.slope == sentinel.slope && out.mx == sentinel.mx && out.qx == sentinel.qx); \
     CHECK(rm_platesshells_cylinder_edge##S(&plate, 0, loads, 0, &out, NULL) == 513); \
-    CHECK(memcmp(&out, &sentinel, sizeof out) == 0); \
+    CHECK(out.w == sentinel.w && out.slope == sentinel.slope && out.mx == sentinel.mx && out.qx == sentinel.qx); \
     CHECK(rm_platesshells_cylinder_edge##S(&plate, 1, loads, 0, NULL, NULL) == 1282); \
 } \
 static void run##S(void) \
