@@ -2,7 +2,11 @@
 //! the last argument may point to an error detail.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_plates_shells::{Edge, Error, Float, Plate, circular_uniform};
+use ricemath_plates_shells::{
+    Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
+    circular_uniform, conical_roof_weight, cylinder_edge, spherical_dome_snow,
+    spherical_dome_weight,
+};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 #[rustfmt::skip]
@@ -56,6 +60,35 @@ pub struct RmPlatesshellsResult5<T> {
     #[doc = "Tangential bending moment."] pub mt: T,
     #[doc = "Shear force."] pub shear: T,
 }
+/// Deflection, slope, axial bending moment and shear of a cylindrical shell.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
+pub struct RmPlatesshellsResult4<T> {
+    #[doc = "Deflection."] pub w: T,
+    #[doc = "Slope."] pub slope: T,
+    #[doc = "Axial bending moment."] pub mx: T,
+    #[doc = "Axial shear force."] pub qx: T,
+}
+/// Membrane forces per unit length, with tension positive.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
+pub struct RmPlatesshellsResult2<T> {
+    #[doc = "Meridional membrane force."] pub n_meridian: T,
+    #[doc = "Hoop membrane force."] pub n_hoop: T,
+}
+#[rustfmt::skip]
+macro_rules! result_from {
+    ($result:ident, $n:literal, $($field:ident),+) => {
+        impl<T> From<[T; $n]> for $result<T> {
+            fn from([$($field),+]: [T; $n]) -> Self { Self { $($field),+ } }
+        }
+    };
+}
+result_from!(RmPlatesshellsResult5, 5, w, slope, mr, mt, shear);
+result_from!(RmPlatesshellsResult4, 4, w, slope, mx, qx);
+result_from!(RmPlatesshellsResult2, 2, n_meridian, n_hoop);
 /// A fault: the code and the texts of the detail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[rustfmt::skip]
@@ -130,9 +163,9 @@ fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
 /// # Safety
 /// `out` is not null and valid for one write.
 #[rustfmt::skip]
-unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, [w, slope, mr, mt, shear]: [T; 5]) {
+unsafe fn put<R, O: From<R>>(out: *mut O, value: R) {
     // SAFETY: valid for one write by the contract of this function.
-    unsafe { out.write(RmPlatesshellsResult5 { w, slope, mr, mt, shear }) };
+    unsafe { out.write(O::from(value)) };
 }
 /// Reads one input into the core value.
 #[rustfmt::skip]
@@ -162,6 +195,13 @@ impl<T: Float> Take for *const RmPlatesshellsPlate<T> {
         Plate::new(p.e, p.h, p.nu)
     }
 }
+impl<T: Float> Take for *const [T; 2] {
+    type Core = [T; 2];
+    fn take(self) -> Result<[T; 2], Error> {
+        // SAFETY: the export checks null; the caller guarantees one readable array.
+        Ok(unsafe { self.read() })
+    }
+}
 /// Writes the detail (all zero on success) and returns the code.
 ///
 /// # Safety
@@ -174,16 +214,30 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPlatesshellsErrorDeta
     }
     code
 }
+/// C argument rules: f64 is double; generic floats have double and float twins.
+/// Integers retain width: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
+/// A bool is int32_t, 0 or 1. A slice is a pointer and size_t length; even an empty
+/// slice needs a non-null pointer. A fixed array is a pointer to one complete array.
+/// Result structs are repr(C) mirrors with From conversions from core results.
+/// An Option result is a value and int32_t presence flag. A Vec result uses a
+/// caller buffer, capacity and written count. A callback is a C function pointer
+/// with void *ctx. An enum without data is an int32_t code.
 #[rustfmt::skip]
 macro_rules! abi {
     (plate, $t:ty) => { *const RmPlatesshellsPlate<$t> };
     (edge, $t:ty) => { i32 };
     (scalar, $t:ty) => { $t };
+    (loads, $t:ty) => { *const [$t; 2] };
+    (out4, $t:ty) => { *mut RmPlatesshellsResult4<$t> };
+    (out2, $t:ty) => { *mut RmPlatesshellsResult2<$t> };
     (out5, $t:ty) => { *mut RmPlatesshellsResult5<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
     (plate, $v:expr) => { $v.is_null() };
+    (loads, $v:expr) => { $v.is_null() };
+    (out4, $v:expr) => { $v.is_null() };
+    (out2, $v:expr) => { $v.is_null() };
     (out5, $v:expr) => { $v.is_null() };
     ($k:ident, $v:expr) => { false };
 }
@@ -192,6 +246,9 @@ macro_rules! names {
     (plate, $p:ident) => { &["e", "h", "nu"] };
     (edge, $p:ident) => { &["edge"] };
     (scalar, $p:ident) => { &[stringify!($p)] };
+    (loads, $p:ident) => { &["m0", "q0"] };
+    (out4, $p:ident) => { &[] };
+    (out2, $p:ident) => { &[] };
     (out5, $p:ident) => { &[] };
 }
 macro_rules! export {
@@ -243,6 +300,30 @@ export!(
     (plate: plate, edge: edge, a: scalar, q: scalar, r: scalar; out: out5),
     |plate, edge, a, q, r| circular_uniform(&plate, edge, a, q, r)
 );
+export!("Annular plate under uniform pressure.",
+    rm_platesshells_annular_uniform, rm_platesshells_annular_uniform_f32,
+    (plate: plate, edge: edge, a: scalar, b: scalar, q: scalar, r: scalar; out: out5), |plate, edge, a, b, q, r| annular_uniform(&plate, edge, a, b, q, r));
+export!("Annular plate under a total force along the inner edge.",
+    rm_platesshells_annular_inner_load, rm_platesshells_annular_inner_load_f32,
+    (plate: plate, edge: edge, a: scalar, b: scalar, p: scalar, r: scalar; out: out5), |plate, edge, a, b, p, r| annular_inner_load(&plate, edge, a, b, p, r));
+export!("Circular plate under a central point force.",
+    rm_platesshells_circular_point, rm_platesshells_circular_point_f32,
+    (plate: plate, edge: edge, a: scalar, p: scalar, r: scalar; out: out5), |plate, edge, a, p, r| circular_point(&plate, edge, a, p, r));
+export!("Circular plate under pressure on a central disk.",
+    rm_platesshells_circular_patch, rm_platesshells_circular_patch_f32,
+    (plate: plate, edge: edge, a: scalar, q: scalar, c: scalar, r: scalar; out: out5), |plate, edge, a, q, c, r| circular_patch(&plate, edge, a, q, c, r));
+export!("Cylinder edge bending; loads points to [m0, q0].",
+    rm_platesshells_cylinder_edge, rm_platesshells_cylinder_edge_f32,
+    (plate: plate, radius: scalar, loads: loads, x: scalar; out: out4), |plate, radius, loads, x| cylinder_edge(&plate, radius, loads, x));
+export!("Spherical dome membrane forces under weight per shell area.",
+    rm_platesshells_spherical_dome_weight, rm_platesshells_spherical_dome_weight_f32,
+    (g: scalar, radius: scalar, phi: scalar; out: out2), spherical_dome_weight);
+export!("Spherical dome membrane forces under snow per horizontal area.",
+    rm_platesshells_spherical_dome_snow, rm_platesshells_spherical_dome_snow_f32,
+    (s: scalar, radius: scalar, phi: scalar; out: out2), spherical_dome_snow);
+export!("Conical roof membrane forces under weight per shell area.",
+    rm_platesshells_conical_roof_weight, rm_platesshells_conical_roof_weight_f32,
+    (g: scalar, alpha: scalar, s: scalar; out: out2), conical_roof_weight);
 /// The kind of a code: `code & 255`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
@@ -358,7 +439,7 @@ mod tests {
                         let [$($arg),+]: [$t; row_tests!(@count $($arg),+)] = values.try_into().unwrap();
                         let $edge = i32::from(columns.get(1) == Some(&"clamped"));
                         let expected = ($core)($edge).unwrap();
-                        let sentinel = $result { $($field: 9.0),+ };
+                        let sentinel: $result<$t> = $result { $($field: 9.0),+ };
                         let (mut out, mut detail) = (sentinel, ZERO);
                         // SAFETY: inputs and outputs are valid for their declared uses.
                         let code = unsafe { $ffi($($input,)* &raw mut out, &raw mut detail) };
@@ -380,39 +461,39 @@ mod tests {
     }
     row_tests!(added_f64, f64, "../../tests/fixtures/cases.tsv", edge,
         (annular_uniform, rm_platesshells_annular_uniform, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| ricemath_plates_shells::annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
         (annular_inner_load, rm_platesshells_annular_inner_load, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| ricemath_plates_shells::annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
         (circular_point, rm_platesshells_circular_point, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
+            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| ricemath_plates_shells::circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
         (circular_patch, rm_platesshells_circular_patch, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| ricemath_plates_shells::circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
         (cylinder_edge, rm_platesshells_cylinder_edge, RmPlatesshellsResult4,
-            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&raw const RmPlatesshellsPlate { e, h, nu }, radius, &raw const [m0, q0], x]),
+            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| ricemath_plates_shells::cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
         (spherical_dome_weight, rm_platesshells_spherical_dome_weight, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, radius, phi], |_| spherical_dome_weight(g, radius, phi), [g, radius, phi]),
+            [n_meridian, n_hoop], 3, [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
         (spherical_dome_snow, rm_platesshells_spherical_dome_snow, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [s, radius, phi], |_| spherical_dome_snow(s, radius, phi), [s, radius, phi]),
+            [n_meridian, n_hoop], 3, [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, alpha, s], |_| conical_roof_weight(g, alpha, s), [g, alpha, s]),
+            [n_meridian, n_hoop], 3, [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
     );
     row_tests!(added_f32, f32, "../../tests/fixtures/cases_f32.tsv", edge,
         (annular_uniform, rm_platesshells_annular_uniform_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| ricemath_plates_shells::annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
         (annular_inner_load, rm_platesshells_annular_inner_load_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| ricemath_plates_shells::annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
         (circular_point, rm_platesshells_circular_point_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
+            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| ricemath_plates_shells::circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
         (circular_patch, rm_platesshells_circular_patch_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&raw const RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
+            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| ricemath_plates_shells::circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
         (cylinder_edge, rm_platesshells_cylinder_edge_f32, RmPlatesshellsResult4,
-            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&raw const RmPlatesshellsPlate { e, h, nu }, radius, &raw const [m0, q0], x]),
+            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| ricemath_plates_shells::cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
         (spherical_dome_weight, rm_platesshells_spherical_dome_weight_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, radius, phi], |_| spherical_dome_weight(g, radius, phi), [g, radius, phi]),
+            [n_meridian, n_hoop], 3, [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
         (spherical_dome_snow, rm_platesshells_spherical_dome_snow_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [s, radius, phi], |_| spherical_dome_snow(s, radius, phi), [s, radius, phi]),
+            [n_meridian, n_hoop], 3, [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, alpha, s], |_| conical_roof_weight(g, alpha, s), [g, alpha, s]),
+            [n_meridian, n_hoop], 3, [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
     );
     #[test]
     fn layouts() {
