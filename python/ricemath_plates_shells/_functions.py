@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Immutable Python values and signature-preserving native call factory."""
 
 import ctypes as ct
@@ -13,7 +13,10 @@ from ._errors import check
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 TYPES = {
     key: make_dataclass(
-        name, [(field, float) for field in _native.FIELDS[key].split()], frozen=True
+        name,
+        [(field, float) for field in _native.FIELDS[key].split()],
+        frozen=True,
+        namespace={"__module__": __package__},
     )
     for key, name in (
         ("plate", "Plate"),
@@ -35,20 +38,26 @@ def factory(name: str, params: str, out: str) -> Callable:
         values = _native.arguments(name, tuple(bound.arguments.values()))
         result, detail = _native.RESULTS[out][precision](), _native.ErrorDetail()
         code = getattr(_native.LIB, "rm_platesshells_" + name)(
-            *values, ct.byref(result), ct.byref(detail)
+            *values,
+            ct.byref(result),
+            ct.byref(detail),
         )
         check(code, detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
     function.__name__, function.__doc__ = name, f"Compute {name}; consistent units and radians."
     function.__signature__ = signature
-    function.__annotations__ = {**dict.fromkeys(params.split(), float), "return": TYPES[out]}
+    function.__annotations__ = {
+        p: {"plate": TYPES["plate"], "edge": Edge, "loads": tuple[float, float]}.get(p, float)
+        for p in params.split()
+    }
+    function.__annotations__["return"] = TYPES[out]
     return function
 
 
 FUNCTIONS = {
     name + suffix: factory(name + suffix, params, out)
-    for name, params, out in _native.PROTOTYPES[:9]
+    for name, params, out in _native.CALLS[:9]
     for suffix in ("", "_f32")
 }
 globals().update(FUNCTIONS)

@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """C layouts and prototypes in the export order of capi/src/lib.rs."""
 
 import ctypes as ct
@@ -50,13 +50,15 @@ FIELDS = {
 RESULTS = {
     key: tuple(
         type(
-            key + suffix, (ct.Structure,), {"_fields_": [(name, scalar) for name in fields.split()]}
+            key + suffix,
+            (ct.Structure,),
+            {"_fields_": [(name, scalar) for name in fields.split()]},
         )
         for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
     )
     for key, fields in FIELDS.items()
 }
-PROTOTYPES = (
+CALLS = (
     ("circular_uniform", "plate edge a q r", "out5"),
     ("annular_uniform", "plate edge a b q r", "out5"),
     ("annular_inner_load", "plate edge a b p r", "out5"),
@@ -78,8 +80,8 @@ PROTOTYPES = (
     ("navier_point", "plate size p load at terms", "outm"),
 )
 LIB = load()
-KINDS = {}
-for _name, _params, _out in PROTOTYPES:
+KINDS, PROTOTYPES = {}, {}
+for _name, _params, _out in CALLS:
     for _precision, _scalar in enumerate((ct.c_double, ct.c_float)):
         _full = _name + ("_f32" if _precision else "")
         _types = {
@@ -96,6 +98,7 @@ for _name, _params, _out in PROTOTYPES:
             ct.POINTER(ErrorDetail),
         ]
         _function.restype = ct.c_int32
+        PROTOTYPES[_full] = (_function.argtypes, _function.restype)
 for _name, _args, _return in (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
@@ -103,6 +106,7 @@ for _name, _args, _return in (
 ):
     _function = getattr(LIB, "rm_platesshells_" + _name)
     _function.argtypes, _function.restype = _args, _return
+    PROTOTYPES[_name] = (_args, _return)
 
 
 def arguments(name: str, values: tuple) -> list:
@@ -112,7 +116,8 @@ def arguments(name: str, values: tuple) -> list:
         if hasattr(value, "e"):
             converted = ct.byref(kind._type_(value.e, value.h, value.nu))
         elif isinstance(value, (tuple, list)):
-            converted = (kind._type_ * len(value))(*value)
+            first, second = value
+            converted = (kind._type_ * 2)(first, second)
         else:
             converted = value
         result.append(converted)

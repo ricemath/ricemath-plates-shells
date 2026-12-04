@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Given the native library, verify Python signatures, core bits, and call details."""
 
 import ast
@@ -10,16 +10,13 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
-
-CHECK = TestCase()
 
 import pytest
 import ricemath_plates_shells as plates
 from ricemath_plates_shells import _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = (
+NAMES = [
     "circular_uniform",
     "annular_uniform",
     "annular_inner_load",
@@ -29,7 +26,13 @@ NAMES = (
     "spherical_dome_weight",
     "spherical_dome_snow",
     "conical_roof_weight",
-)
+]
+
+
+def verify(actual: object, expected: object) -> None:
+    """Fail with both values while keeping checks independent of Python optimization."""
+    if actual != expected:
+        pytest.fail(f"{actual!r} != {expected!r}")
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -64,27 +67,29 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 else "out2"
             ][bool(suffix)]()
             code = getattr(_native.LIB, "rm_platesshells_" + name + suffix)(
-                *native_args, ct.byref(result), ct.byref(detail)
+                *native_args,
+                ct.byref(result),
+                ct.byref(detail),
             )
             error = caught.value
-            CHECK.assertEqual(
+            verify(
                 (error.status, error.name, error.reason, error.position),
                 (code, field, detail.reason.decode(), (code >> 8) - 1 if code >> 8 else None),
             )
-            CHECK.assertEqual((error.kind, error.kind_name), (1, "invalid_input"))
+            verify((error.kind, error.kind_name), (1, "invalid_input"))
             invalid += 1
         else:
             result = function(*values)
             # Hex comes from one Rust core run; f32 results are packed back to their native bits.
             fmt = "<f" if suffix else "<d"
             expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in output.split(",")]
-            CHECK.assertEqual(
+            verify(
                 [struct.pack(fmt, v) for v in vars(result).values()],
                 [struct.pack(fmt, v) for v in expected],
             )
             valid.add(arguments)
-    CHECK.assertGreater(len(valid), 1)
-    CHECK.assertTrue(invalid)
+    verify(len(valid) > 1, True)
+    verify(bool(invalid), True)
 
 
 def test_public_stub_and_version() -> None:
@@ -94,13 +99,13 @@ def test_public_stub_and_version() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for name in plates.__all__:
-        CHECK.assertIn(name, definitions)
+        verify(name in definitions, True)
         if inspect.isfunction(getattr(plates, name)):
-            CHECK.assertEqual(
+            verify(
                 list(inspect.signature(getattr(plates, name)).parameters),
                 [arg.arg for arg in definitions[name].args.args],
             )
-    CHECK.assertIn(f'version = "{plates.__version__}"', (ROOT / "Cargo.toml").read_text())
+    verify(f'version = "{plates.__version__}"' in (ROOT / "Cargo.toml").read_text(), True)
 
 
 def test_missing_library() -> None:
@@ -113,7 +118,7 @@ def test_missing_library() -> None:
         check=False,
         text=True,
     )
-    CHECK.assertNotEqual(process.returncode, 0)
-    CHECK.assertIn("LibraryNotFoundError", process.stderr)
-    CHECK.assertIn(missing, process.stderr)
-    CHECK.assertIn("target/release", process.stderr)
+    verify(bool(process.returncode), True)
+    verify("LibraryNotFoundError" in process.stderr, True)
+    verify(missing in process.stderr, True)
+    verify("target/release" in process.stderr, True)

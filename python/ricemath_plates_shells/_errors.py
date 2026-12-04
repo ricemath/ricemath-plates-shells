@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions carrying the status and detail of one native call."""
 
 from ._native import LIB, ErrorDetail
@@ -38,5 +38,6 @@ def check(code: int, detail: ErrorDetail) -> None:
     """Raise the matching exception unless the call succeeded."""
     if code:
         raise {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}.get(
-            code & 255, UnknownError
+            code & 255,
+            UnknownError,
         )(code, detail)
