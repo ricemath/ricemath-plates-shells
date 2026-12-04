@@ -94,7 +94,7 @@ for (const workflow of ["steps:\n  - uses: actions/checkout@v4\n",
 for (const [name, workflow] of [
   ["no workflows", undefined],
   ["pinned action", "steps:\n  - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n"],
-  ["pinned nested action", "steps:\n  - uses: owner/repo/path@ABCDEF0123456789ABCDEF0123456789ABCDEF0123 # v1\n"],
+  ["pinned nested action", "steps:\n  - uses: owner/repo/path@ABCDEF0123456789ABCDEF0123456789ABCDEF01 # v1\n"],
 ]) {
   test(`${name} passes prerequisites and workflow validation`, () => {
     const result = runGate({ workflow });

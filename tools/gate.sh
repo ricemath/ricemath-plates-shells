@@ -3,12 +3,56 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+}
+require_target() {
+  local installed
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) ;;
+    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+  esac
+}
+
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
+  require_tool "$tool"
+done
+require_target thumbv7em-none-eabihf
+require_target wasm32-unknown-unknown
+perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node --input-type=module <<'JS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+const pinned = /^\s*(?:-\s*)?uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[a-fA-F0-9]{40} +# +\S.*$/;
+for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWith('.yml')) : []) {
+  const lines = readFileSync(`${folder}/${file}`, 'utf8').split(/\r?\n/);
+  for (const [index, line] of lines.entries()) {
+    if (/^\s*(?:-\s*)?uses\s*:/.test(line) && !pinned.test(line)) {
+      console.error(`gate: ERROR: workflow action is not pinned by full commit hash (${folder}/${file}:${index + 1})`);
+      process.exitCode = 1;
+    }
+  }
+}
+JS
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -22,7 +66,6 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
@@ -31,22 +74,20 @@ python3 -I tools/lint/check_fn_docs.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
-if have node; then
   for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
-  if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
-fi
+  if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -60,51 +101,29 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
-have_go() { if command -v go >/dev/null 2>&1; then return 0; fi; echo "SKIPPED: go is not installed; $1"; return 1; }
 
-if have_go "build and vet of go/"; then
-  step "Go: build, vet, standard library only (go/)"
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
-fi
-if have_go "gofumpt and goimports of go/"; then
-  step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-    if ! command -v "$tool" >/dev/null 2>&1; then echo "SKIPPED: $tool is not installed"; continue; fi
-    out=$("$tool" -l go)
-    if [ -n "$out" ]; then echo "$tool -l lists:"; echo "$out"; exit 1; fi
-  done
-fi
-if have_go "staticcheck and golangci-lint of go/"; then
-  step "Go: staticcheck and golangci-lint"
-  if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...); else echo "SKIPPED: staticcheck is not installed"; fi
-  if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...); else echo "SKIPPED: golangci-lint is not installed"; fi
-fi
-if have_go "tests of go/"; then
-  step "Go: tests with the race detector, benchmarks once"
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
-if have_go "cross builds of go/"; then
-  step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-fi
+step "Go: build, vet, standard library only (go/)"
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod
+(cd go && go build ./... && go vet ./...)
+step "Go: gofumpt -l and goimports -l print nothing"
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then echo "$tool -l lists:"; echo "$out"; exit 1; fi
+done
+step "Go: staticcheck and golangci-lint"
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
+step "Go: tests with the race detector, benchmarks once"
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -112,82 +131,59 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
-if have nm; then
-  grep -oE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h | tr -d '(' | sort > target/capi/declared.txt
-  nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
-fi
+grep -oE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h | tr -d '(' | sort > target/capi/declared.txt
+nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: header is valid C99 and C++11"
 printf '#include "ricemath_platesshells.h"\nint main(void) { return 0; }\n' > target/capi/header_check.c
-if have cc; then cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c; fi
-if have c++; then c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c; fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header_check.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x c++ target/capi/header_check.c
 
 step "C library: C99 smoke test"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/example-static
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_plates_shells_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
-    marked && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example-expected.txt
-  test -s target/capi/example-expected.txt
-  target/capi/example-static > target/capi/example-static.txt
-  target/capi/example-shared > target/capi/example-shared.txt
-  diff -u target/capi/example-expected.txt target/capi/example-static.txt
-  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_plates_shells_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static > target/capi/example-static.txt
+target/capi/example-shared > target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if ! have node; then
-  :
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
-else
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs
-  cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! have node; then
-  :
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
-else
-  node wasm/js/example.mjs target/wasm/ricemath_plates_shells_wasm.wasm > target/wasm/example.txt
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
-    marked && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example-expected.txt
-  test -s target/wasm/example-expected.txt
-  diff -u target/wasm/example-expected.txt target/wasm/example.txt
-fi
+node wasm/js/example.mjs target/wasm/ricemath_plates_shells_wasm.wasm > target/wasm/example.txt
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+diff -u target/wasm/example-expected.txt target/wasm/example.txt
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python; fi
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' 2>/dev/null; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-PATH="$PATH:$HOME/perl5/bin"
-export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
@@ -212,25 +208,17 @@ perl -ne '
   }
   END { exit($bad ? 1 : 0) }
 ' "${perl_files[@]}"
-if have perlcritic; then perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"; fi
+perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
 
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  for f in "${perl_files[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-fi
+for f in "${perl_files[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
-  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
-elif ! perl -MTest2::V0 -e1 2>/dev/null; then
-  echo "SKIPPED: Test2::V0 is not installed"
-else
-  cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
+cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 printf '\nGATE GREEN\n'
