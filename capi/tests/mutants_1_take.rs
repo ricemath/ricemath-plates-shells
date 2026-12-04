@@ -73,6 +73,7 @@ macro_rules! edge_test {
                     unsafe { ffi::$call(&input, edge, 1.0, 2.0, 0.0, &mut out, &mut detail) };
                 assert_eq!(code, 513);
                 assert_eq!(ffi::rm_platesshells_error_kind(code), 1);
+                assert_eq!(detail.code, code);
                 assert_eq!(detail, empty_detail());
                 assert_eq!(out, sentinel);
             }
