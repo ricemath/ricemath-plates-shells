@@ -422,7 +422,7 @@ mod tests {
     // Given fixture inputs, when either C precision runs, then results match core bits.
     macro_rules! row_tests {
         ($module:ident, $t:ty, $file:literal, $edge:ident, $(($name:ident, $ffi:ident, $result:ident,
-            [$($field:ident),+], $position:literal, [$($arg:ident),+], $core:expr, [$($input:expr),*])),+ $(,)?) => {
+            [$($field:ident),+], $position:literal, $params:expr, [$($arg:ident),+], $core:expr, [$($input:expr),*])),+ $(,)?) => {
             mod $module {
                 use super::*;
                 $(#[test]
@@ -433,16 +433,33 @@ mod tests {
                     // Test every valid fixture input, including both edge conditions and limits.
                     for line in rows {
                         let columns: Vec<_> = line.split('\t').collect();
-                        if columns.get(5) != Some(&"-") || columns.get(4) != Some(&"0") { continue; }
+                        if columns.get(4) != Some(&"0") { continue; }
                         let values: Vec<$t> = columns.get(3).unwrap().split(',')
                             .map(|v| v.parse().unwrap()).collect();
                         let [$($arg),+]: [$t; row_tests!(@count $($arg),+)] = values.try_into().unwrap();
                         let $edge = i32::from(columns.get(1) == Some(&"clamped"));
-                        let expected = ($core)($edge).unwrap();
+                        let expected = ($core)($edge);
                         let sentinel: $result<$t> = $result { $($field: 9.0),+ };
                         let (mut out, mut detail) = (sentinel, ZERO);
                         // SAFETY: inputs and outputs are valid for their declared uses.
                         let code = unsafe { $ffi($($input,)* &raw mut out, &raw mut detail) };
+                        let expected = match expected {
+                            Ok(values) => values,
+                            Err(Error::InvalidInput { name, reason }) => {
+                                let params: &[&str] = &$params;
+                                let position = params.iter().position(|p| p.split(',').any(|n| n == name)).unwrap();
+                                let position = i32::try_from(position).unwrap();
+                                let expected_code = 1 + 256 * (position + 1);
+                                assert_eq!((code, detail.code), (expected_code, expected_code));
+                                assert_eq!((text(&detail.field), text(&detail.reason)), (name.into(), reason.into()));
+                                assert_eq!(out, sentinel);
+                                // SAFETY: valid pointers, with the optional detail omitted.
+                                let code = unsafe { $ffi($($input,)* &raw mut out, null_mut()) };
+                                assert_eq!((code, out), (expected_code, sentinel));
+                                continue;
+                            }
+                            Err(error) => panic!("unexpected core error: {error:?}"),
+                        };
                         assert_eq!((code, detail), (0, ZERO));
                         let got = [$(out.$field),+];
                         assert!(got.iter().zip(expected).all(|(g, e)| g.to_bits() == e.to_bits()));
@@ -461,39 +478,39 @@ mod tests {
     }
     row_tests!(added_f64, f64, "../../tests/fixtures/cases.tsv", edge,
         (annular_uniform, rm_platesshells_annular_uniform, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| ricemath_plates_shells::annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "b", "q", "r"], [e, h, nu, a, b, q, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::annular_uniform(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
         (annular_inner_load, rm_platesshells_annular_inner_load, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| ricemath_plates_shells::annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "b", "p", "r"], [e, h, nu, a, b, p, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::annular_inner_load(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
         (circular_point, rm_platesshells_circular_point, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| ricemath_plates_shells::circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
+            [w, slope, mr, mt, shear], 5, ["e,h,nu", "edge", "a", "p", "r"], [e, h, nu, a, p, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::circular_point(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
         (circular_patch, rm_platesshells_circular_patch, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| ricemath_plates_shells::circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "q", "c", "r"], [e, h, nu, a, q, c, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::circular_patch(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
         (cylinder_edge, rm_platesshells_cylinder_edge, RmPlatesshellsResult4,
-            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| ricemath_plates_shells::cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
+            [w, slope, mx, qx], 4, ["e,h,nu", "radius", "m0,q0", "x"], [e, h, nu, radius, m0, q0, x], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::cylinder_edge(&plate, radius, [m0, q0], x)), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
         (spherical_dome_weight, rm_platesshells_spherical_dome_weight, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
+            [n_meridian, n_hoop], 3, ["g", "radius", "phi"], [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
         (spherical_dome_snow, rm_platesshells_spherical_dome_snow, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
+            [n_meridian, n_hoop], 3, ["s", "radius", "phi"], [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
+            [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
     );
     row_tests!(added_f32, f32, "../../tests/fixtures/cases_f32.tsv", edge,
         (annular_uniform, rm_platesshells_annular_uniform_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, q, r], |edge| ricemath_plates_shells::annular_uniform(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "b", "q", "r"], [e, h, nu, a, b, q, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::annular_uniform(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, q, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, q, r]),
         (annular_inner_load, rm_platesshells_annular_inner_load_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, b, p, r], |edge| ricemath_plates_shells::annular_inner_load(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "b", "p", "r"], [e, h, nu, a, b, p, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::annular_inner_load(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, b, p, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, b, p, r]),
         (circular_point, rm_platesshells_circular_point_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 5, [e, h, nu, a, p, r], |edge| ricemath_plates_shells::circular_point(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
+            [w, slope, mr, mt, shear], 5, ["e,h,nu", "edge", "a", "p", "r"], [e, h, nu, a, p, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::circular_point(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, p, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, p, r]),
         (circular_patch, rm_platesshells_circular_patch_f32, RmPlatesshellsResult5,
-            [w, slope, mr, mt, shear], 6, [e, h, nu, a, q, c, r], |edge| ricemath_plates_shells::circular_patch(&Plate::new(e, h, nu).unwrap(), if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
+            [w, slope, mr, mt, shear], 6, ["e,h,nu", "edge", "a", "q", "c", "r"], [e, h, nu, a, q, c, r], |edge| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::circular_patch(&plate, if edge == 1 { Edge::Clamped } else { Edge::SimplySupported }, a, q, c, r)), [&RmPlatesshellsPlate { e, h, nu }, edge, a, q, c, r]),
         (cylinder_edge, rm_platesshells_cylinder_edge_f32, RmPlatesshellsResult4,
-            [w, slope, mx, qx], 4, [e, h, nu, radius, m0, q0, x], |_| ricemath_plates_shells::cylinder_edge(&Plate::new(e, h, nu).unwrap(), radius, [m0, q0], x), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
+            [w, slope, mx, qx], 4, ["e,h,nu", "radius", "m0,q0", "x"], [e, h, nu, radius, m0, q0, x], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::cylinder_edge(&plate, radius, [m0, q0], x)), [&RmPlatesshellsPlate { e, h, nu }, radius, &[m0, q0], x]),
         (spherical_dome_weight, rm_platesshells_spherical_dome_weight_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
+            [n_meridian, n_hoop], 3, ["g", "radius", "phi"], [g, radius, phi], |_| ricemath_plates_shells::spherical_dome_weight(g, radius, phi), [g, radius, phi]),
         (spherical_dome_snow, rm_platesshells_spherical_dome_snow_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
+            [n_meridian, n_hoop], 3, ["s", "radius", "phi"], [s, radius, phi], |_| ricemath_plates_shells::spherical_dome_snow(s, radius, phi), [s, radius, phi]),
         (conical_roof_weight, rm_platesshells_conical_roof_weight_f32, RmPlatesshellsResult2,
-            [n_meridian, n_hoop], 3, [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
+            [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
     );
     #[test]
     fn layouts() {
@@ -505,6 +522,23 @@ mod tests {
         assert_eq!(size_of::<RmPlatesshellsResult5<f64>>(), 40);
         assert_eq!(size_of::<RmPlatesshellsResult5<f32>>(), 20);
         assert_eq!(offset_of!(RmPlatesshellsResult5<f64>, shear), 32);
+    }
+    // Given repr(C) mirrors, when queried, then every field has its C offset.
+    #[test]
+    fn added_layouts() {
+        macro_rules! layout {
+            ($t:ty, $width:literal) => {{
+                type R2 = RmPlatesshellsResult2<$t>;
+                type R4 = RmPlatesshellsResult4<$t>;
+                assert_eq!(size_of::<R2>(), 2 * $width);
+                assert_eq!([offset_of!(R2, n_meridian), offset_of!(R2, n_hoop)], [0, $width]);
+                assert_eq!(size_of::<R4>(), 4 * $width);
+                assert_eq!([offset_of!(R4, w), offset_of!(R4, slope), offset_of!(R4, mx), offset_of!(R4, qx)],
+                    [0, $width, 2 * $width, 3 * $width]);
+            }};
+        }
+        layout!(f64, 8);
+        layout!(f32, 4);
     }
     #[test]
     fn fixed_functions_and_texts() {
