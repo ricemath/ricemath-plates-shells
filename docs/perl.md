@@ -168,7 +168,7 @@ printf "error: code=%d kind=%d name=%s position=%d field=%s reason=%s\n", $error
 <!-- expected output of perl/examples/example.pl -->
 
 ```text
-changed: w=0.000434765625 mr=206.25
+circular: w=0.000434765625 mr=206.25
 navier: w=0.000843463518302884 mx=324.664939017533
 dome: meridian=-5325.99748366425 hoop=-3449.82813523948
 sphere_f32: meridian=100000 hoop=100000
