@@ -1,9 +1,8 @@
 package platesshells
 
 // CircularUniform gives [w, slope, mr, mt, qr] of a solid circular plate of radius a (length)
-// under the uniform pressure q (force per area), at the radius r in [0, a]: the deflection,
-// the slope dw/dr, the radial and tangential bending moments per unit length and the radial
-// shear force per unit length. With s = (a - r)(a + r) and qd = q/D:
+// under pressure q (force per area), at radius r in [0, a]. Moments and shear are per unit
+// length; slope is dw/dr. With s = (a - r)(a + r) and qd = q/D:
 // clamped w = qd s^2/64, slope = -qd r s/16, mr = q((3+nu)s - 2a^2)/16,
 // mt = q((1+3nu)s - 2nu a^2)/16; simply supported w = qd s (4a^2/(1+nu) + s)/64,
 // slope = -qd r (2a^2/(1+nu) + s)/16, mr = q(3+nu)s/16,
