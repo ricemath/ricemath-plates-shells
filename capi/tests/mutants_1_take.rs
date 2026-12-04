@@ -69,9 +69,8 @@ macro_rules! edge_test {
                 };
                 let mut out = sentinel;
                 // SAFETY: input is readable; out and detail are writable, disjoint structs.
-                let code = unsafe {
-                    ffi::$call(&input, edge, 1.0, 2.0, 0.0, &mut out, &mut detail)
-                };
+                let code =
+                    unsafe { ffi::$call(&input, edge, 1.0, 2.0, 0.0, &mut out, &mut detail) };
                 assert_eq!(code, 513);
                 assert_eq!(ffi::rm_platesshells_error_kind(code), 1);
                 assert_eq!(detail, empty_detail());
@@ -111,9 +110,8 @@ fn packed_kind_names() {
             let code = position_bits + kind;
             assert_eq!(ffi::rm_platesshells_error_kind(code), kind);
             // SAFETY: the helper returns a static nul-terminated string.
-            let name = unsafe {
-                core::ffi::CStr::from_ptr(ffi::rm_platesshells_error_kind_name(code))
-            };
+            let name =
+                unsafe { core::ffi::CStr::from_ptr(ffi::rm_platesshells_error_kind_name(code)) };
             assert_eq!(name.to_bytes_with_nul(), expected);
         }
     }
