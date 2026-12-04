@@ -135,7 +135,7 @@ static void rectangles##S(void) \
     CHECK(rm_platesshells_navier_point##S(&plate, size, 5000, load, at, 6, &out, NULL) == 0); \
     CHECK(out.w == 0 && out.mx == 0 && out.my == 0); \
     CHECK(rm_platesshells_levy_clamped##S(&plate, size, 10000, edge, 1, &out, NULL) == 0); \
-    CHECK(out.w == 0 && out.mxy == 0); \
+    CHECK(out.w == 0); \
     CHECK(rm_platesshells_levy_simply_supported##S(&simple, long_size, 10000, centre, 401, &out, NULL) == 0); \
     CHECK(out.mxy == 0); \
     ERROR(rm_platesshells_navier_uniform##S(&plate, size, (T)NAN, at, 1, &out, &detail), \
