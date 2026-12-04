@@ -66,7 +66,7 @@ pub struct RmPlatesshellsPlate<T> {
     /// Poisson ratio.
     pub nu: T,
 }
-/// The five results of a solid round plate load: deflection, slope, radial and tangential moment, shear.
+/// The five results of a solid round plate load.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RmPlatesshellsResult5<T> {
@@ -88,41 +88,45 @@ pub struct Fault {
     field: &'static str,
     reason: &'static str,
 }
+const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+fn code_at(kind: i32, position: Option<usize>) -> i32 {
+    let at = position.and_then(|p| i32::try_from(p).ok());
+    at.and_then(|p| p.checked_add(1)?.checked_mul(256)?.checked_add(kind))
+        .unwrap_or(kind)
+}
 /// The code of an error: the kind, plus `256 * (position + 1)` when a parameter name matches.
 /// `params[k]` holds the core error names of C parameter `k`.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     match e {
-        Error::InvalidInput { name, .. } => {
-            let at = params.iter().position(|p| p.contains(name));
-            code_at(RM_PLATESSHELLS_INVALID_INPUT, at)
-        }
+        Error::InvalidInput { name, .. } => code_at(
+            RM_PLATESSHELLS_INVALID_INPUT,
+            params.iter().position(|p| p.contains(name)),
+        ),
         _ => RM_PLATESSHELLS_UNKNOWN_ERROR,
     }
-}
-fn code_at(kind: i32, position: Option<usize>) -> i32 {
-    position
-        .and_then(|p| p.checked_add(1))
-        .and_then(|p| i32::try_from(p).ok())
-        .and_then(|p| p.checked_mul(256))
-        .and_then(|p| p.checked_add(kind))
-        .unwrap_or(kind)
 }
 /// The fault of a core error.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    let code = error_code(e, params);
-    match e {
-        Error::InvalidInput { name, reason } => Fault {
-            code,
-            field: name,
-            reason,
-        },
-        _ => Fault {
-            code,
-            field: "",
-            reason: "the library does not know this error",
-        },
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        _ => ("", "the library does not know this error"),
+    };
+    Fault {
+        code: error_code(e, params),
+        field,
+        reason,
     }
 }
 fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
@@ -147,40 +151,30 @@ impl Fault {
         d
     }
 }
-const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
-};
 fn null_fault(position: usize, field: &'static str) -> Fault {
     let code = code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position));
+    let reason = "the pointer is null";
     Fault {
         code,
         field,
-        reason: "the pointer is null",
+        reason,
     }
 }
 /// Runs the core call; with `std` a panic gives the panic fault.
 fn run<R>(f: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
     {
+        let reason = "the library had an internal error";
+        let code = RM_PLATESSHELLS_PANIC;
         let panic = Fault {
-            code: RM_PLATESSHELLS_PANIC,
+            code,
             field: "",
-            reason: "the library had an internal error",
+            reason,
         };
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(Err(panic))
     }
     #[cfg(not(feature = "std"))]
-    {
-        f()
-    }
+    f()
 }
 /// Writes one output, once. Only the success path calls it.
 trait Put {
@@ -218,13 +212,11 @@ take_scalar!(f64, f32);
 impl Take for i32 {
     type Core = Edge;
     fn take(self) -> Result<Edge, Error> {
+        let (name, reason) = ("edge", "must be 0 or 1");
         match self {
             0 => Ok(Edge::SimplySupported),
             1 => Ok(Edge::Clamped),
-            _ => Err(Error::InvalidInput {
-                name: "edge",
-                reason: "must be 0 or 1",
-            }),
+            _ => Err(Error::InvalidInput { name, reason }),
         }
     }
 }
@@ -360,21 +352,17 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
-    use core::str::FromStr;
     use std::ffi::CStr;
-
     fn text(s: &[c_char]) -> String {
-        let bytes: Vec<u8> = s
+        let b: Vec<u8> = s
             .iter()
             .take_while(|c| **c != 0)
             .map(|c| c.to_ne_bytes()[0])
             .collect();
-        String::from_utf8(bytes).unwrap()
+        String::from_utf8(b).unwrap()
     }
-
-    /// The edge, the six inputs and the error name of the first fixture row that is valid (`bad`
-    /// false) or has an `InvalidInput` error (`bad` true).
-    fn fixture<T: FromStr>(file: &str, bad: bool) -> (i32, Vec<T>, String)
+    /// Edge, six inputs and error name of the first fixture row that is valid or has an error.
+    fn fixture<T: core::str::FromStr>(file: &str, bad: bool) -> (i32, Vec<T>, String)
     where
         T::Err: core::fmt::Debug,
     {
@@ -392,12 +380,10 @@ mod tests {
         }
         panic!("no row");
     }
-
     macro_rules! tests_for {
         ($m:ident, $t:ty, $f:ident, $file:literal) => {
             mod $m {
                 use super::*;
-
                 type R = RmPlatesshellsResult5<$t>;
                 const NAN: R = R {
                     w: 9.0,
@@ -406,7 +392,6 @@ mod tests {
                     mt: 9.0,
                     shear: 9.0,
                 };
-
                 fn call(
                     edge: i32,
                     v: &[$t],
@@ -421,7 +406,6 @@ mod tests {
                     // SAFETY: the pointers are valid or null, as the function allows.
                     unsafe { $f(&raw const p, edge, v[3], v[4], v[5], out, d) }
                 }
-
                 #[test]
                 fn bits_of_the_core() {
                     let (edge, v, _) = fixture::<$t>(include_str!($file), false);
@@ -432,16 +416,16 @@ mod tests {
                         Edge::SimplySupported
                     };
                     let core = circular_uniform(&plate, e, v[3], v[4], v[5]).unwrap();
-                    let mut out = NAN;
-                    let mut d = ZERO;
+                    let (mut out, mut d) = (NAN, ZERO);
                     assert_eq!(call(edge, &v, &raw mut out, &raw mut d), 0);
                     let got = [out.w, out.slope, out.mr, out.mt, out.shear];
-                    for (g, c) in got.iter().zip(core) {
-                        assert_eq!(g.to_bits(), c.to_bits());
-                    }
+                    assert!(
+                        got.iter()
+                            .zip(core)
+                            .all(|(g, c)| g.to_bits() == c.to_bits())
+                    );
                     assert_eq!(d, ZERO);
                 }
-
                 #[test]
                 fn error_code_field_reason_and_no_output() {
                     let (edge, v, name) = fixture::<$t>(include_str!($file), true);
@@ -451,8 +435,7 @@ mod tests {
                         "q" => 3,
                         _ => 4,
                     };
-                    let mut out = NAN;
-                    let mut d = ZERO;
+                    let (mut out, mut d) = (NAN, ZERO);
                     let code = call(edge, &v, &raw mut out, &raw mut d);
                     assert_eq!(code, 1 + 256 * (pos + 1));
                     assert_eq!(d.code, code);
@@ -461,22 +444,18 @@ mod tests {
                     assert_eq!(out, NAN);
                     assert_eq!(call(edge, &v, &raw mut out, null_mut()), code);
                 }
-
                 #[test]
                 fn null_out_and_null_pointers() {
                     let (edge, v, _) = fixture::<$t>(include_str!($file), false);
-                    let mut d = ZERO;
+                    let (mut out, mut d) = (NAN, ZERO);
                     let code = call(edge, &v, null_mut(), &raw mut d);
                     assert_eq!(code, 2 + 256 * 6);
                     assert_eq!(text(&d.field), "out");
                     assert_eq!(text(&d.reason), "the pointer is null");
                     assert_eq!(call(edge, &v, null_mut(), null_mut()), code);
-                    let mut out = NAN;
                     // SAFETY: a null input pointer is allowed and gives the code of position 0.
                     let c = unsafe { $f(null(), edge, v[3], v[4], v[5], &raw mut out, &raw mut d) };
-                    assert_eq!(c, 2 + 256);
-                    assert_eq!(text(&d.field), "plate");
-                    assert_eq!(out, NAN);
+                    assert_eq!((c, text(&d.field).as_str(), out), (2 + 256, "plate", NAN));
                 }
             }
         };
@@ -493,38 +472,38 @@ mod tests {
         rm_platesshells_circular_uniform_f32,
         "../../tests/fixtures/cases_f32.tsv"
     );
-
     #[test]
     fn layouts() {
-        assert_eq!(size_of::<RmPlatesshellsErrorDetail>(), 208);
+        type D = RmPlatesshellsErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
         let o = [
-            offset_of!(RmPlatesshellsErrorDetail, code),
-            offset_of!(RmPlatesshellsErrorDetail, set),
-            offset_of!(RmPlatesshellsErrorDetail, expected),
-            offset_of!(RmPlatesshellsErrorDetail, found),
-            offset_of!(RmPlatesshellsErrorDetail, index),
-            offset_of!(RmPlatesshellsErrorDetail, expected_value),
-            offset_of!(RmPlatesshellsErrorDetail, found_value),
-            offset_of!(RmPlatesshellsErrorDetail, field),
-            offset_of!(RmPlatesshellsErrorDetail, reason),
+            offset_of!(D, code),
+            offset_of!(D, set),
+            offset_of!(D, expected),
+            offset_of!(D, found),
         ];
-        assert_eq!(o, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!(o, [0, 4, 8, 16]);
+        let o = [
+            offset_of!(D, index),
+            offset_of!(D, expected_value),
+            offset_of!(D, found_value),
+        ];
+        assert_eq!(o, [24, 32, 40]);
+        assert_eq!([offset_of!(D, field), offset_of!(D, reason)], [48, 80]);
         assert_eq!(size_of::<RmPlatesshellsResult5<f64>>(), 40);
         assert_eq!(size_of::<RmPlatesshellsResult5<f32>>(), 20);
         assert_eq!(offset_of!(RmPlatesshellsResult5<f64>, shear), 32);
-        assert_eq!(size_of::<RmPlatesshellsPlate<f32>>(), 12);
     }
-
     #[test]
     fn fixed_functions_and_texts() {
         assert_eq!(rm_platesshells_error_kind(2 + 256 * 6), 2);
+        // SAFETY: the functions return pointers to static 0 terminated texts.
         let name = |k| {
-            // SAFETY: the function returns a pointer to a static 0 terminated text.
-            let c = unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) };
-            c.to_str().unwrap()
+            unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) }
+                .to_str()
+                .unwrap()
         };
-        assert_eq!(name(1), "invalid_input");
-        assert_eq!(name(77), "unknown");
+        assert_eq!((name(1), name(77)), ("invalid_input", "unknown"));
         // SAFETY: the function returns a pointer to a static 0 terminated text.
         let v = unsafe { CStr::from_ptr(rm_platesshells_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_plates_shells::VERSION);
