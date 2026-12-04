@@ -124,8 +124,16 @@ fn code_at(kind: i32, position: Option<usize>) -> i32 {
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     let code = error_code(e, params);
     match e {
-        Error::InvalidInput { name, reason } => Fault { code, field: name, reason },
-        _ => Fault { code, field: "", reason: "the library does not know this error" },
+        Error::InvalidInput { name, reason } => Fault {
+            code,
+            field: name,
+            reason,
+        },
+        _ => Fault {
+            code,
+            field: "",
+            reason: "the library does not know this error",
+        },
     }
 }
 
@@ -143,7 +151,10 @@ impl Fault {
     /// The detail of this fault: texts cut at a character boundary to 31 and 127 bytes.
     #[must_use]
     pub fn detail(&self) -> RmPlatesshellsErrorDetail {
-        let mut d = RmPlatesshellsErrorDetail { code: self.code, ..ZERO };
+        let mut d = RmPlatesshellsErrorDetail {
+            code: self.code,
+            ..ZERO
+        };
         fill(&mut d.field, self.field);
         fill(&mut d.reason, self.reason);
         d
@@ -164,7 +175,11 @@ const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
 
 fn null_fault(position: usize, field: &'static str) -> Fault {
     let code = code_at(RM_PLATESSHELLS_NULL_POINTER, Some(position));
-    Fault { code, field, reason: "the pointer is null" }
+    Fault {
+        code,
+        field,
+        reason: "the pointer is null",
+    }
 }
 
 /// Runs the core call; with `std` a panic gives the panic fault.
@@ -194,9 +209,16 @@ impl<T> Put for *mut RmPlatesshellsResult5<T> {
     type Core = [T; 5];
     fn put(self, v: [T; 5]) {
         let [w, slope, mr, mt, shear] = v;
+        let r = RmPlatesshellsResult5 {
+            w,
+            slope,
+            mr,
+            mt,
+            shear,
+        };
         // SAFETY: the caller of the exported function guarantees that a non-null pointer is valid
         // for one write; the macro checked that it is not null.
-        unsafe { self.write(RmPlatesshellsResult5 { w, slope, mr, mt, shear }) };
+        unsafe { self.write(r) };
     }
 }
 
@@ -220,7 +242,10 @@ impl Take for i32 {
         match self {
             0 => Ok(Edge::SimplySupported),
             1 => Ok(Edge::Clamped),
-            _ => Err(Error::InvalidInput { name: "edge", reason: "must be 0 or 1" }),
+            _ => Err(Error::InvalidInput {
+                name: "edge",
+                reason: "must be 0 or 1",
+            }),
         }
     }
 }
@@ -259,16 +284,30 @@ macro_rules! abi {
 }
 
 macro_rules! null {
-    (plate, $v:expr) => { $v.is_null() };
-    (out5, $v:expr) => { $v.is_null() };
-    ($k:ident, $v:expr) => { false };
+    (plate, $v:expr) => {
+        $v.is_null()
+    };
+    (out5, $v:expr) => {
+        $v.is_null()
+    };
+    ($k:ident, $v:expr) => {
+        false
+    };
 }
 
 macro_rules! names {
-    (plate, $p:ident) => { &["e", "h", "nu"] };
-    (edge, $p:ident) => { &["edge"] };
-    (scalar, $p:ident) => { &[stringify!($p)] };
-    (out5, $p:ident) => { &[] };
+    (plate, $p:ident) => {
+        &["e", "h", "nu"]
+    };
+    (edge, $p:ident) => {
+        &["edge"]
+    };
+    (scalar, $p:ident) => {
+        &[stringify!($p)]
+    };
+    (out5, $p:ident) => {
+        &[]
+    };
 }
 
 macro_rules! export {
@@ -354,11 +393,15 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
+    use core::str::FromStr;
     use std::ffi::CStr;
-    use std::str::FromStr;
 
     fn text(s: &[c_char]) -> String {
-        let bytes: Vec<u8> = s.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        let bytes: Vec<u8> = s
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| c.to_ne_bytes()[0])
+            .collect();
         String::from_utf8(bytes).unwrap()
     }
 
@@ -374,7 +417,11 @@ mod tests {
                 continue;
             }
             let args = c[3].split(',').map(|v| v.parse::<T>().unwrap()).collect();
-            return (i32::from(c[1] == "clamped"), args, c[5].replace("InvalidInput:", ""));
+            return (
+                i32::from(c[1] == "clamped"),
+                args,
+                c[5].replace("InvalidInput:", ""),
+            );
         }
         panic!("no row");
     }
@@ -385,10 +432,25 @@ mod tests {
                 use super::*;
 
                 type R = RmPlatesshellsResult5<$t>;
-                const NAN: R = R { w: 9.0, slope: 9.0, mr: 9.0, mt: 9.0, shear: 9.0 };
+                const NAN: R = R {
+                    w: 9.0,
+                    slope: 9.0,
+                    mr: 9.0,
+                    mt: 9.0,
+                    shear: 9.0,
+                };
 
-                fn call(edge: i32, v: &[$t], out: *mut R, d: *mut RmPlatesshellsErrorDetail) -> i32 {
-                    let p = RmPlatesshellsPlate { e: v[0], h: v[1], nu: v[2] };
+                fn call(
+                    edge: i32,
+                    v: &[$t],
+                    out: *mut R,
+                    d: *mut RmPlatesshellsErrorDetail,
+                ) -> i32 {
+                    let p = RmPlatesshellsPlate {
+                        e: v[0],
+                        h: v[1],
+                        nu: v[2],
+                    };
                     // SAFETY: the pointers are valid or null, as the function allows.
                     unsafe { $f(&raw const p, edge, v[3], v[4], v[5], out, d) }
                 }
@@ -397,7 +459,11 @@ mod tests {
                 fn bits_of_the_core() {
                     let (edge, v, _) = fixture::<$t>(include_str!($file), false);
                     let plate = Plate::new(v[0], v[1], v[2]).unwrap();
-                    let e = if edge == 1 { Edge::Clamped } else { Edge::SimplySupported };
+                    let e = if edge == 1 {
+                        Edge::Clamped
+                    } else {
+                        Edge::SimplySupported
+                    };
                     let core = circular_uniform(&plate, e, v[3], v[4], v[5]).unwrap();
                     let mut out = NAN;
                     let mut d = ZERO;
@@ -412,7 +478,12 @@ mod tests {
                 #[test]
                 fn error_code_field_reason_and_no_output() {
                     let (edge, v, name) = fixture::<$t>(include_str!($file), true);
-                    let pos = match name.as_str() { "e" | "h" | "nu" => 0, "a" => 2, "q" => 3, _ => 4 };
+                    let pos = match name.as_str() {
+                        "e" | "h" | "nu" => 0,
+                        "a" => 2,
+                        "q" => 3,
+                        _ => 4,
+                    };
                     let mut out = NAN;
                     let mut d = ZERO;
                     let code = call(edge, &v, &raw mut out, &raw mut d);
@@ -443,8 +514,18 @@ mod tests {
             }
         };
     }
-    tests_for!(f64_fns, f64, rm_platesshells_circular_uniform, "../../tests/fixtures/cases.tsv");
-    tests_for!(f32_fns, f32, rm_platesshells_circular_uniform_f32, "../../tests/fixtures/cases_f32.tsv");
+    tests_for!(
+        f64_fns,
+        f64,
+        rm_platesshells_circular_uniform,
+        "../../tests/fixtures/cases.tsv"
+    );
+    tests_for!(
+        f32_fns,
+        f32,
+        rm_platesshells_circular_uniform_f32,
+        "../../tests/fixtures/cases_f32.tsv"
+    );
 
     #[test]
     fn layouts() {
@@ -470,12 +551,22 @@ mod tests {
     #[test]
     fn fixed_functions_and_texts() {
         assert_eq!(rm_platesshells_error_kind(2 + 256 * 6), 2);
-        let name = |k| unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) }.to_str().unwrap();
+        let name = |k| {
+            // SAFETY: the function returns a pointer to a static 0 terminated text.
+            let c = unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) };
+            c.to_str().unwrap()
+        };
         assert_eq!(name(1), "invalid_input");
         assert_eq!(name(77), "unknown");
+        // SAFETY: the function returns a pointer to a static 0 terminated text.
         let v = unsafe { CStr::from_ptr(rm_platesshells_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_plates_shells::VERSION);
-        let long = Fault { code: 1, field: "é".repeat(40).leak(), reason: "r" };
+        let field = "é".repeat(40).leak();
+        let long = Fault {
+            code: 1,
+            field,
+            reason: "r",
+        };
         assert_eq!(text(&long.detail().field).len(), 30);
     }
 }
