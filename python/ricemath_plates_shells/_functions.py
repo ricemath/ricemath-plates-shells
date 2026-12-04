@@ -20,12 +20,12 @@ for _key, _name in _names.items():
 def factory(name: str, params: str, out: str) -> Callable:
     """Build a bound call with the Rust parameter names and owned C storage."""
     signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
-    precision = int(name.endswith("_f32"))
+    result_type = _native.RESULTS[out][name.endswith("_f32")]
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         values = _native.arguments(name, tuple(bound.arguments.values()))
-        result, detail = _native.RESULTS[out][precision](), _native.ErrorDetail()
+        result, detail = result_type(), _native.ErrorDetail()
         native = getattr(_native.LIB, "rm_platesshells_" + name)
         code = native(*values, ct.byref(result), ct.byref(detail))
         _errors.check(code, detail)

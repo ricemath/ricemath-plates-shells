@@ -29,14 +29,14 @@ def verify(actual: object, expected: object) -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_core_bits_and_errors(name: str, suffix: str) -> None:
     """When fixtures run, results preserve Rust bits and errors preserve C details."""
-    rows = Path(os.environ["RICEMATH_PLATES_SHELLS_RESULTS"]).read_text().splitlines()
     valid, invalid = set(), 0
     function = getattr(plates, name + suffix)
-    for row in rows:
-        if not row.startswith("R\t"):
+    precision = "f32" if suffix else "f64"
+    for row in Path(os.environ["RICEMATH_PLATES_SHELLS_RESULTS"]).read_text().splitlines():
+        if not row.startswith(f"R\t{precision}\t"):
             continue
-        _, precision, _, label, arguments, output, status, field = row.split("\t")
-        if precision != ("f32" if suffix else "f64") or label.split("/")[0] != name:
+        _, _, _, label, arguments, output, status, field = row.split("\t")
+        if label.split("/")[0] != name:
             continue
         values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in arguments.split(",")]
         params = list(inspect.signature(function).parameters)
@@ -52,9 +52,8 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
             detail = _native.ErrorDetail()
             native = getattr(_native.LIB, "rm_platesshells_" + name + suffix)
             result = native.argtypes[-2]._type_()
-            code = native(
-                *_native.arguments(name + suffix, values), ct.byref(result), ct.byref(detail)
-            )
+            inputs = _native.arguments(name + suffix, values)
+            code = native(*inputs, ct.byref(result), ct.byref(detail))
             error = caught.value
             verify(
                 (error.status, error.name, error.reason, error.position),
@@ -108,9 +107,11 @@ def test_missing_library() -> None:
         text=True,
     )
     verify(
-        bool(process.returncode)
-        and all(
-            text in process.stderr for text in ("LibraryNotFoundError", missing, "target/release")
+        (
+            process.returncode == 0,
+            "LibraryNotFoundError" in process.stderr,
+            missing in process.stderr,
+            "target/release" in process.stderr,
         ),
-        expected=True,
+        (False, True, True, True),
     )
