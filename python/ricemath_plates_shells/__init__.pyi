@@ -1,22 +1,18 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
-from enum import IntEnum
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PlatesShellsError as PlatesShellsError
 from ._errors import UnknownError as UnknownError
+from ._functions import Edge as Edge
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
 
 __version__: str
-
-class Edge(IntEnum):
-    SimplySupported = 0
-    Clamped = 1
 
 @dataclass(frozen=True)
 class Plate:
