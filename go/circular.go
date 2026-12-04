@@ -36,8 +36,8 @@ func circularClamped[T Float](nu, a, q, r, s, qd T) [4]T {
 	return [4]T{
 		qd * s / fromF64[T](64) * s,
 		-(qd * r / sixteen * s),
-		q * (T((three+nu)*s) - 2*a*a) / sixteen,
-		q * (T((1+T(three*nu))*s) - 2*nu*a*a) / sixteen,
+		q * (T((three+nu)*s) - T(2*a*a)) / sixteen,
+		q * (T((1+T(three*nu))*s) - T(2*nu*a*a)) / sixteen,
 	}
 }
 

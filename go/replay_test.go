@@ -47,28 +47,28 @@ func edgeOf(c *kase) Edge {
 	return EdgeClamped
 }
 
-func readCases[T Float](t *testing.T) (string, []kase) {
+func readCases[T Float]() (string, []kase, error) {
 	name := "cases.tsv"
 	if is32[T]() {
 		name = "cases_f32.tsv"
 	}
 	tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
 	if err != nil {
-		t.Fatal(err)
+		return name, nil, err
 	}
 	var cases []kase
 	for _, f := range tab.Rows {
 		args, err := fixture.Floats(f[3], ",")
 		idx, err2 := strconv.Atoi(f[4])
 		if err != nil || err2 != nil {
-			t.Fatalf("%s: bad row %v", name, f)
+			return name, nil, fmt.Errorf("%s: bad row %v", name, f)
 		}
 		cases = append(cases, kase{
 			function: f[0], method: f[1], label: f[2], args: args, index: idx, errName: f[5],
 			o: num(f[6]), scale: num(f[7]), k: num(f[8]), x: num(f[9]), hasX: f[9] != "-",
 		})
 	}
-	return name, cases
+	return name, cases, nil
 }
 
 // report is what a replay did, as Report of tests/common/mod.rs.
@@ -87,9 +87,22 @@ func errorMatches(want string, got error) bool {
 // name. Route O: |y - o| <= k eps scale. Route X: |y - x| <= k eps scale + |x - o|.
 func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, error)) report {
 	t.Helper()
-	name, cases := readCases[T](t)
-	var r report
-	var failures []string
+	r, failures, err := replayRows(function, method, f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(failures) > 0 {
+		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
+	}
+	t.Logf("%s %s: rows %d error rows %d x rows %d worst %.3f", function, method, r.rows, r.errorRows, r.xRows, r.worst)
+	return r
+}
+
+func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r report, failures []string, err error) {
+	name, cases, err := readCases[T]()
+	if err != nil {
+		return r, nil, err
+	}
 	eps := float64(epsilon[T]())
 	for i := range cases {
 		c := &cases[i]
@@ -124,13 +137,9 @@ func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, 
 		}
 	}
 	if r.rows == 0 {
-		t.Fatalf("%s: no rows of %s %s", name, function, method)
+		return r, nil, fmt.Errorf("%s: no rows of %s %s", name, function, method)
 	}
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %s: %d\n%s", name, len(failures), strings.Join(failures, "\n"))
-	}
-	t.Logf("%s %s %s: rows %d error rows %d x rows %d worst %.3f", name, function, method, r.rows, r.errorRows, r.xRows, r.worst)
-	return r
+	return r, failures, nil
 }
 
 func TestFloatHelpers(t *testing.T) {
@@ -153,27 +162,18 @@ func TestFloatHelpers(t *testing.T) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	inner := &testing.T{}
-	ok := false
-	done := make(chan struct{})
-	go func() { // a failing t.Errorf on a bare T does not stop the goroutine
-		defer close(done)
-		defer func() { _ = recover() }()
-		replay(inner, "circular_uniform", "ss", func(c *kase) ([]float64, error) {
-			p, err := plateOf[float64](c)
-			if err != nil {
-				return nil, err
-			}
-			v, err := CircularUniform(p, edgeOf(c), arg[float64](c, 3), arg[float64](c, 4), arg[float64](c, 5))
-			for i := range v {
-				v[i] *= 1 + 1e-6
-			}
-			return v[:], err
-		})
-	}()
-	<-done
-	ok = inner.Failed()
-	if !ok {
-		t.Fatal("replay accepted wrong values")
+	_, failures, err := replayRows("circular_uniform", "ss", func(c *kase) ([]float64, error) {
+		p, err := plateOf[float64](c)
+		if err != nil {
+			return nil, err
+		}
+		v, err := CircularUniform(p, edgeOf(c), arg[float64](c, 3), arg[float64](c, 4), arg[float64](c, 5))
+		for i := range v {
+			v[i] *= 1 + 1e-6
+		}
+		return v[:], err
+	})
+	if err != nil || len(failures) == 0 {
+		t.Fatalf("replay accepted wrong values: %v", err)
 	}
 }
