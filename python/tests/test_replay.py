@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture row through Python with equal bits and error fields."""
 
@@ -35,6 +36,15 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[int, ...], tuple[int, ...]]] = {
     "navier_point": (plates.navier_point, (10,), (3, 2, 1, 2, 2, 1)),
 }
 RESULTS_ENV = "RICEMATH_PLATES_SHELLS_RESULTS"
+COLUMNS = 8
+PLATE_WIDTH = 3
+MAX_DIFFERENCES = 10
+
+
+def require(condition: object, message: str) -> None:
+    """Fail with context even when Python assertions are disabled."""
+    if not condition:
+        pytest.fail(message)
 
 
 @dataclass(frozen=True)
@@ -55,17 +65,17 @@ def decode_bits(text: str) -> tuple[float, ...]:
     if text == "-":
         return ()
     words = text.split(",")
-    assert all(re.fullmatch("[0-9a-f]{16}", word) for word in words), "invalid hex word"
+    require(all(re.fullmatch("[0-9a-f]{16}", word) for word in words), "invalid hex word")
     return tuple(struct.unpack(">d", bytes.fromhex(word))[0] for word in words)
 
 
 def decode_line(line: str) -> ReplayCase:
     """Decode one R line for replay and the later thread tests."""
     columns = line.split("\t")
-    assert len(columns) == 8, "R column count"
+    require(len(columns) == COLUMNS, "R column count")
     tag, precision, function, label, arguments, output, status, field = columns
-    assert tag == "R", "expected R record"
-    assert precision in {"f64", "f32"}, "unknown precision"
+    require(tag == "R", "expected R record")
+    require(precision in {"f64", "f32"}, "unknown precision")
     decode_bits(output)
     return ReplayCase(
         precision,
@@ -81,16 +91,16 @@ def decode_line(line: str) -> ReplayCase:
 def read_results() -> tuple[list[ReplayCase], int]:
     """Read the gate artifact, requiring exactly one terminal END record."""
     path = os.environ.get(RESULTS_ENV)
-    assert path, f"{RESULTS_ENV} must name the native fixture_results.tsv"
+    require(bool(path), f"{RESULTS_ENV} must name the native fixture_results.tsv")
     cases = []
     end = None
     for line in Path(path).read_text(encoding="utf-8").splitlines():
-        assert end is None, "data after END"
+        require(end is None, "data after END")
         if line.startswith("END "):
             end = int(line.removeprefix("END "))
         else:
             cases.append(decode_line(line))
-    assert end is not None, "missing END"
+    require(end is not None, "missing END")
     return cases, end
 
 
@@ -98,12 +108,12 @@ def call_arguments(case: ReplayCase) -> list[object]:
     """Group flattened native scalars into the public Python argument layout."""
     name = tuple(FUNCTIONS)[case.function]
     _, integers, widths = FUNCTIONS[name]
-    assert len(case.arguments) == sum(widths), f"{case.label}: argument count"
+    require(len(case.arguments) == sum(widths), f"{case.label}: argument count")
     scalars = iter(int(v) if i in integers else v for i, v in enumerate(case.arguments))
     arguments: list[object] = []
     for width in widths:
         values = tuple(next(scalars) for _ in range(width))
-        if width == 3:
+        if width == PLATE_WIDTH:
             value = plates.Plate(*values)
         elif width == 1:
             value = values[0]
@@ -115,11 +125,12 @@ def call_arguments(case: ReplayCase) -> list[object]:
 
 def compare_call(case: ReplayCase) -> str | None:
     """Return a difference for one package call, or None for identical results."""
-    assert 0 <= case.function < len(FUNCTIONS), "unknown function number"
+    require(0 <= case.function < len(FUNCTIONS), "unknown function number")
     name = tuple(FUNCTIONS)[case.function]
     source_name = case.label.split("/", 1)[0]
-    assert source_name == name or (source_name == "plate" and case.function == 0), (
-        f"{case.label}: function number/name mismatch"
+    require(
+        source_name == name or (source_name == "plate" and case.function == 0),
+        f"{case.label}: function number/name mismatch",
     )
     function = FUNCTIONS[name][0]
     if case.precision == "f32":
@@ -152,21 +163,25 @@ def test_fixture_rows_replay(fixture_results: tuple[list[ReplayCase], int]) -> N
         difference = compare_call(case)
         if difference is not None:
             differences += 1
-            if len(samples) < 10:
+            if len(samples) < MAX_DIFFERENCES:
                 samples.append(difference)
-    assert differences == 0, f"{differences} fixture differences (first ten):\n" + "\n".join(samples)
+    require(
+        differences == 0,
+        f"{differences} fixture differences (first ten):\n" + "\n".join(samples),
+    )
 
 
 def test_every_function_covered(fixture_results: tuple[list[ReplayCase], int]) -> None:
     """Given the file, when counted, then END and both function catalogs agree."""
     cases, end = fixture_results
-    assert len(cases) == end, f"R count {len(cases)} != END {end}"
-    assert cases, "no R records"
+    require(len(cases) == end, f"R count {len(cases)} != END {end}")
+    require(bool(cases), "no R records")
     for precision in ("f64", "f32"):
         rows = [case for case in cases if case.precision == precision]
-        assert {case.function for case in rows} == set(range(len(FUNCTIONS))), (
-            f"{precision}: missing or unknown function number"
+        require(
+            {case.function for case in rows} == set(range(len(FUNCTIONS))),
+            f"{precision}: missing or unknown function number",
         )
         names = {case.label.split("/", 1)[0] for case in rows}
         names.discard("plate")  # Plate fixtures use circular_uniform in the native runner.
-        assert names == set(FUNCTIONS), f"{precision}: missing or unknown function table entry"
+        require(names == set(FUNCTIONS), f"{precision}: missing or unknown function table entry")
