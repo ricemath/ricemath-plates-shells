@@ -37,7 +37,8 @@ sub function_names {
 sub number {
     my ($hex) = @_;
     croak 'Invalid hexadecimal f64 word' if $hex !~ /\A[0-9a-f]{16}\z/xms;
-    return unpack 'd<', pack 'Q<', hex $hex;
+    my $word = unpack 'Q>', pack 'H*', $hex;
+    return unpack 'd<', pack 'Q<', $word;
 }
 
 sub bits {
@@ -85,6 +86,13 @@ sub read_results {
     croak 'RICEMATH_PLATES_SHELLS_RESULTS must name the native fixture_results.tsv'
         if !defined $path || !length $path;
     open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
+    my @counts = replay_stream( $handle, $visit );
+    close $handle or croak "Cannot close $path: $OS_ERROR";
+    return @counts;
+}
+
+sub replay_stream {
+    my ( $handle, $visit ) = @_;
     my $count = 0;
     my $end;
     while ( my $line = <$handle> ) {
@@ -97,7 +105,6 @@ sub read_results {
         $visit->( decode_line($line) );
         $count++;
     }
-    close $handle or croak "Cannot close $path: $OS_ERROR";
     croak 'Missing END' if !defined $end;
     return ( $count, $end );
 }
