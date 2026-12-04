@@ -18,31 +18,22 @@ func CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, erro
 	}
 	s := (a - r) * (a + r)
 	qd := q / plate.D
-	var v [4]T
+	nu := plate.Nu
+	three, sixteen := fromF64[T](3), fromF64[T](16)
 	if edge == EdgeClamped {
-		v = circularClamped(plate.Nu, a, q, r, s, qd)
-	} else {
-		v = circularSimple(plate.Nu, a, q, r, s, qd)
+		return [5]T{
+			qd * s / fromF64[T](64) * s,
+			-(qd * r / sixteen * s),
+			q * (T((three+nu)*s) - T(2*a*a)) / sixteen,
+			q * (T((1+T(three*nu))*s) - T(2*nu*a*a)) / sixteen,
+			-(q * r / 2),
+		}, nil
 	}
-	return [5]T{v[0], v[1], v[2], v[3], -(q * r / 2)}, nil
-}
-
-func circularClamped[T Float](nu, a, q, r, s, qd T) [4]T {
-	three, sixteen := fromF64[T](3), fromF64[T](16)
-	return [4]T{
-		qd * s / fromF64[T](64) * s,
-		-(qd * r / sixteen * s),
-		q * (T((three+nu)*s) - T(2*a*a)) / sixteen,
-		q * (T((1+T(three*nu))*s) - T(2*nu*a*a)) / sixteen,
-	}
-}
-
-func circularSimple[T Float](nu, a, q, r, s, qd T) [4]T {
-	three, sixteen := fromF64[T](3), fromF64[T](16)
-	return [4]T{
+	return [5]T{
 		qd * s / fromF64[T](64) * (fromF64[T](4)*a*a/(1+nu) + s),
 		-(qd * r / sixteen * (2*a*a/(1+nu) + s)),
 		q * ((three + nu) * s) / sixteen,
 		q * (T(2*(1-nu)*a*a) + T((1+T(three*nu))*s)) / sixteen,
-	}
+		-(q * r / 2),
+	}, nil
 }
