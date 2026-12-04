@@ -53,13 +53,11 @@ Math::RiceMath::PlatesShells - Thin plate and shell mechanics through the C libr
 
 =head1 DESCRIPTION
 
-Thin plate and shell mechanics, with consistent units and angles in radians.
-A plate is a hash reference with e, h, nu. Edge is 0 (simply supported) or 1
-(clamped). Loads is an array reference [m0, q0]. Results are hash references:
-circular and annular calls return w, slope, mr, mt, shear; cylinder_edge returns
-w, slope, mx, qx; dome and roof calls return n_meridian, n_hoop.
-Unsuffixed functions use double precision; _f32 variants use single precision.
-Functions are exported only on request.
+Use consistent units and radians. Plate is C<{e, h, nu}>; edge is 0 (simply
+supported) or 1 (clamped); loads is C<[m0, q0]>. Results are hash references:
+circular/annular: w, slope, mr, mt, shear; cylinder: w, slope, mx, qx;
+dome/roof: n_meridian, n_hoop. Unsuffixed calls use double; _f32 uses float.
+All exports are optional.
 
 =head1 FUNCTIONS
 
@@ -101,12 +99,10 @@ C<conical_roof_weight(g, alpha, s)>.
 
 =head1 ERRORS
 
-Nonzero C statuses throw L<Math::RiceMath::PlatesShells::Error> subclasses:
-InvalidInput, NullPointer, Panic or UnknownError. Each has status, kind,
-kind_name, field, reason and position accessors and optional numeric details.
-Each call owns its result and error detail. Missing library paths throw
-LibraryNotFound. Set RICEMATH_PLATES_SHELLS_LIB to override the repository
-release library. An incorrect argument count raises a Perl usage error.
+Nonzero statuses throw L<Math::RiceMath::PlatesShells::Error> subclasses
+InvalidInput, NullPointer, Panic or UnknownError with C detail accessors.
+Missing libraries throw LibraryNotFound. RICEMATH_PLATES_SHELLS_LIB overrides
+the repository release library. Wrong argument counts raise Perl usage errors.
 
 =head1 LICENSE
 
