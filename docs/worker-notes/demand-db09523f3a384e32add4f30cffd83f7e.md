@@ -5,3 +5,5 @@ The merged head already contains all four Go files; the CodeGraph index is empty
 Compared all Rust tests with the existing Go ports. Added typed dome endpoint checks and stronger simultaneous-invalid-input coverage; focused race tests are running.
 Focused race tests pass, including all 636 fixture rows per type and the new endpoint/order checks. The four Go files total 360 lines; the full gate is progressing through repository-wide checks.
 The gate passed Rust tests, docs, microcontroller build, and Go build/vet/formatting, then staticcheck could not write its external cache. Retrying with XDG_CACHE_HOME redirected to a writable temporary directory.
+With writable caches, golangci-lint found four assignOp errors in Levy accumulators. Changed them to += while retaining explicit T casts to preserve rounding; rerunning focused tests and gate.
+Levy accumulator lint fix preserves all focused race-test results. Repository gate is rerunning with writable caches; source and tests remain within 360 lines.
