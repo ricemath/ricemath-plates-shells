@@ -21,7 +21,7 @@ func ExampleCircularUniform() {
 	// docs:end
 
 	// Output:
-	// pending
+	// CircularUniform [w slope mr mt qr]: [0.02096191406 -0 4640.625 4640.625 -0]
 }
 
 func ExampleAnnularUniform() {
@@ -35,7 +35,7 @@ func ExampleAnnularUniform() {
 	}
 	fmt.Printf("AnnularUniform [w slope mr mt qr]: %.10g\n", v)
 	// Output:
-	// pending
+	// AnnularUniform [w slope mr mt qr]: [0.02100131112 -0.0009936768632 6.245004514e-13 9274.31739 -0]
 }
 
 func ExampleCircularPoint() {
@@ -49,7 +49,7 @@ func ExampleCircularPoint() {
 	}
 	fmt.Printf("CircularPoint [w slope mr mt qr]: %.10g\n", v)
 	// Output:
-	// pending
+	// CircularPoint [w slope mr mt qr]: [0.007385784078 -1.131601417e-07 14292.24418 14849.28648 -1061032954]
 }
 
 func ExampleSphericalDomeWeight() {
@@ -59,7 +59,7 @@ func ExampleSphericalDomeWeight() {
 	}
 	fmt.Printf("SphericalDomeWeight [meridian hoop]: %.10g\n", v)
 	// Output:
-	// pending
+	// SphericalDomeWeight [meridian hoop]: [-8750 -8750]
 }
 
 func Example_errors() {
@@ -78,5 +78,7 @@ func Example_errors() {
 	// docs:end
 
 	// Output:
-	// pending
+	// Invalid input: true
+	// Argument: e; reason: must be finite and greater than 0
+	// Error: invalid input e: must be finite and greater than 0
 }
