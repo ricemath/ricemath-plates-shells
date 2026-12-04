@@ -113,3 +113,52 @@ test("only the repository-file guard can skip a step", () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b/);
   assert.equal((gate.match(/rustup target list/g) ?? []).length, 1);
 });
+
+function runReleaseCheck(changes = {}) {
+  const match = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\npython3 -I <<'PY'\n([\s\S]*?)\nPY/);
+  assert.ok(match, "gate must contain the isolated release-file check");
+  const dir = mkdtempSync(join(tmpdir(), "plates-release-"));
+  try {
+    for (const file of ["CITATION.cff", ".zenodo.json"]) {
+      writeFileSync(join(dir, file), changes[file] ?? readFileSync(join(root, file), "utf8"));
+    }
+    return spawnSync("python3", ["-I", "-c", match[1]], {
+      cwd: dir, encoding: "utf8", timeout: 5000,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("real release files pass with empty owner fields", () => {
+  const result = runReleaseCheck();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, changes] of [
+  ["CITATION doi", { "CITATION.cff": () => readFileSync(join(root, "CITATION.cff"), "utf8") + '\ndoi: "filled"\n' }],
+  ["Zenodo doi", { ".zenodo.json": () => JSON.stringify({ ...JSON.parse(readFileSync(join(root, ".zenodo.json"), "utf8")), doi: "filled" }) }],
+]) {
+  test(`release files reject filled ${name}`, () => {
+    const result = runReleaseCheck(Object.fromEntries(
+      Object.entries(changes).map(([file, contents]) => [file, contents()])));
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test("CI runs the setup, prerequisite tests and gate on push and pull request", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+  const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
+  assert.equal(actions.length, 4);
+  for (const action of actions) {
+    assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
+  }
+});
