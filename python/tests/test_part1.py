@@ -89,9 +89,11 @@ def test_public_stub_and_version() -> None:
         match node:
             case ast.ImportFrom(names=aliases):
                 definitions.update({alias.asname or alias.name: node for alias in aliases})
-            case ast.Assign(targets=[ast.Name(id=target)], value=ast.Name(id=source)):
+            case ast.Assign(targets=[ast.Name(id=target)], value=ast.Name(id=source)) if (
+                target.endswith("_f32")
+            ):
                 definitions[target] = definitions[source]
-    for name in vars(plates)["__all__]:
+    for name in vars(plates)["__all__"]:
         verify(name in definitions, expected=True)
         if inspect.isfunction(getattr(plates, name)):
             params = list(inspect.signature(getattr(plates, name)).parameters)
