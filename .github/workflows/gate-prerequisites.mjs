@@ -105,3 +105,11 @@ for (const [name, workflow] of [
     assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
   });
 }
+
+
+test("only the repository-file guard can skip a step", () => {
+  assert.deepEqual(gate.split("\n").filter(line => line.includes("SKIPPED")),
+    ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b/);
+  assert.equal((gate.match(/rustup target list/g) ?? []).length, 1);
+});
