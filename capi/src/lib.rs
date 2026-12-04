@@ -35,51 +35,37 @@ pub const RM_PLATESSHELLS_DETAIL_FOUND_VALUE: u32 = 16;
 /// The error detail that the caller owns. A function writes the whole struct once.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
 pub struct RmPlatesshellsErrorDetail {
-    /// The return code of the call.
-    pub code: i32,
-    /// The `RM_PLATESSHELLS_DETAIL_*` bits of the number fields that are set.
-    pub set: u32,
-    /// A count that the core expected.
-    pub expected: u64,
-    /// A count that the core found.
-    pub found: u64,
-    /// An index.
-    pub index: u64,
-    /// A value that the core expected.
-    pub expected_value: f64,
-    /// A value that the core found.
-    pub found_value: f64,
-    /// The name of the faulty argument, 0 terminated.
-    pub field: [c_char; 32],
-    /// A short text, 0 terminated.
-    pub reason: [c_char; 128],
+    #[doc = "The return code of the call."] pub code: i32,
+    #[doc = "The `RM_PLATESSHELLS_DETAIL_*` bits of the number fields that are set."] pub set: u32,
+    #[doc = "A count that the core expected."] pub expected: u64,
+    #[doc = "A count that the core found."] pub found: u64,
+    #[doc = "An index."] pub index: u64,
+    #[doc = "A value that the core expected."] pub expected_value: f64,
+    #[doc = "A value that the core found."] pub found_value: f64,
+    #[doc = "The name of the faulty argument, 0 terminated."] pub field: [c_char; 32],
+    #[doc = "A short text, 0 terminated."] pub reason: [c_char; 128],
 }
 /// A plate for the C functions: the Young modulus, the thickness and the Poisson ratio.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
 pub struct RmPlatesshellsPlate<T> {
-    /// Young modulus.
-    pub e: T,
-    /// Thickness.
-    pub h: T,
-    /// Poisson ratio.
-    pub nu: T,
+    #[doc = "Young modulus."] pub e: T,
+    #[doc = "Thickness."] pub h: T,
+    #[doc = "Poisson ratio."] pub nu: T,
 }
 /// The five results of a solid round plate load.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
 pub struct RmPlatesshellsResult5<T> {
-    /// Deflection.
-    pub w: T,
-    /// Slope.
-    pub slope: T,
-    /// Radial bending moment.
-    pub mr: T,
-    /// Tangential bending moment.
-    pub mt: T,
-    /// Shear force.
-    pub shear: T,
+    #[doc = "Deflection."] pub w: T,
+    #[doc = "Slope."] pub slope: T,
+    #[doc = "Radial bending moment."] pub mr: T,
+    #[doc = "Tangential bending moment."] pub mt: T,
+    #[doc = "Shear force."] pub shear: T,
 }
 /// A fault: the code and the texts of the detail.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -88,16 +74,10 @@ pub struct Fault {
     field: &'static str,
     reason: &'static str,
 }
+#[rustfmt::skip]
 const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
+    code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0,
+    field: [0; 32], reason: [0; 128],
 };
 fn code_at(kind: i32, position: Option<usize>) -> i32 {
     let at = position.and_then(|p| i32::try_from(p).ok());
@@ -425,34 +405,15 @@ mod tests {
             }
         };
     }
-    tests_for!(
-        f64_fns,
-        f64,
-        rm_platesshells_circular_uniform,
-        "../../tests/fixtures/cases.tsv"
-    );
-    tests_for!(
-        f32_fns,
-        f32,
-        rm_platesshells_circular_uniform_f32,
-        "../../tests/fixtures/cases_f32.tsv"
-    );
+    tests_for!(f64_fns, f64, rm_platesshells_circular_uniform, "../../tests/fixtures/cases.tsv");
+    tests_for!(f32_fns, f32, rm_platesshells_circular_uniform_f32, "../../tests/fixtures/cases_f32.tsv");
     #[test]
     fn layouts() {
         type D = RmPlatesshellsErrorDetail;
         assert_eq!(size_of::<D>(), 208);
-        let o = [
-            offset_of!(D, code),
-            offset_of!(D, set),
-            offset_of!(D, expected),
-            offset_of!(D, found),
-        ];
+        let o = [offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected), offset_of!(D, found)];
         assert_eq!(o, [0, 4, 8, 16]);
-        let o = [
-            offset_of!(D, index),
-            offset_of!(D, expected_value),
-            offset_of!(D, found_value),
-        ];
+        let o = [offset_of!(D, index), offset_of!(D, expected_value), offset_of!(D, found_value)];
         assert_eq!(o, [24, 32, 40]);
         assert_eq!([offset_of!(D, field), offset_of!(D, reason)], [48, 80]);
         assert_eq!(size_of::<RmPlatesshellsResult5<f64>>(), 40);
@@ -463,21 +424,12 @@ mod tests {
     fn fixed_functions_and_texts() {
         assert_eq!(rm_platesshells_error_kind(2 + 256 * 6), 2);
         // SAFETY: the functions return pointers to static 0 terminated texts.
-        let name = |k| {
-            unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) }
-                .to_str()
-                .unwrap()
-        };
+        let name = |k| unsafe { CStr::from_ptr(rm_platesshells_error_kind_name(k)) }.to_str().unwrap();
         assert_eq!((name(1), name(77)), ("invalid_input", "unknown"));
         // SAFETY: the function returns a pointer to a static 0 terminated text.
         let v = unsafe { CStr::from_ptr(rm_platesshells_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_plates_shells::VERSION);
-        let field = "é".repeat(40).leak();
-        let long = Fault {
-            code: 1,
-            field,
-            reason: "r",
-        };
+        let long = Fault { code: 1, field: "é".repeat(40).leak(), reason: "r" };
         assert_eq!(text(&long.detail().field).len(), 30);
     }
 }
