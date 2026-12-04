@@ -1,0 +1,2 @@
+- Plan: write tools/gen_capi.py (stdlib only) that parses capi/src/lib.rs and writes the C99 header; add 4 gate steps.
+- Then run the three one-time failure tries, restore, run the gate, commit.
