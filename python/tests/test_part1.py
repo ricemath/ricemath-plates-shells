@@ -39,7 +39,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
         if label.split("/")[0] != name:
             continue
         scalars = [struct.unpack(">d", bytes.fromhex(v))[0] for v in arguments.split(",")]
-        values: list[object] = scalars.copy()
+        values: list[object] = list[object](scalars)
         params = list(inspect.signature(function).parameters)
         if params[0] == "plate":
             values[:3] = [plates.Plate(*scalars[:3])]
@@ -61,15 +61,10 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 (code, field, detail.reason.decode(), (code >> 8) - 1 if code >> 8 else None),
             )
             verify((error.kind, error.kind_name), (1, "invalid_input"))
-            verify(native.restype, ct.c_int32)
+            verify((native.restype, detail.set), (ct.c_int32, 0))
             verify(
                 (error.expected, error.found, error.index, error.expected_value, error.found_value),
-                tuple(
-                    getattr(detail, key) if detail.set & (1 << i) else None
-                    for i, key in enumerate(
-                        ("expected", "found", "index", "expected_value", "found_value"),
-                    )
-                ),
+                (None,) * 5,
             )
             invalid += 1
         else:
@@ -91,16 +86,12 @@ def test_public_stub_and_version() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for node in stub.body:
-        if isinstance(node, ast.ImportFrom):
-            definitions.update({alias.asname or alias.name: node for alias in node.names})
-        if (
-            isinstance(node, ast.Assign)
-            and isinstance(node.targets[0], ast.Name)
-            and node.targets[0].id.endswith("_f32")
-            and isinstance(node.value, ast.Name)
-        ):
-            definitions[node.targets[0].id] = definitions[node.value.id]
-    for name in plates.__all__:
+        match node:
+            case ast.ImportFrom(names=aliases):
+                definitions.update({alias.asname or alias.name: node for alias in aliases})
+            case ast.Assign(targets=[ast.Name(id=target)], value=ast.Name(id=source)):
+                definitions[target] = definitions[source]
+    for name in vars(plates)["__all__]:
         verify(name in definitions, expected=True)
         if inspect.isfunction(getattr(plates, name)):
             params = list(inspect.signature(getattr(plates, name)).parameters)
