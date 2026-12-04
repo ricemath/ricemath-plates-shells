@@ -11,6 +11,7 @@ use FFI::Platypus::Record;
 use Math::RiceMath::PlatesShells::Error;
 my $prefix = __PACKAGE__;
 my $ffi;
+END { undef $ffi; }
 
 sub library {
     return $ffi if $ffi;
