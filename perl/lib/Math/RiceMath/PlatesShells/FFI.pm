@@ -35,9 +35,11 @@ sub binding {
     my $plate  = $prefix . ( $single ? '::Plate32' : '::Plate64' );
     my $result = $prefix . '::Result' . $shape . ( $single ? 'f32' : 'f64' );
     my @types  = map {
-              $_ eq 'plate' ? "record($plate)*"
-            : $_ eq 'edge'  ? 'sint32'
-            : $_ eq 'loads' ? "$real\[2\]"
+              $_ eq 'plate'                         ? "record($plate)*"
+            : $_ eq 'edge'                          ? 'sint32'
+            : $_ eq 'terms'                         ? 'uint32'
+            : $_ eq 'patch'                         ? "$real\[4\]"
+            : $_ =~ /\A(?:loads|size|at|load)\z/xms ? "$real\[2\]"
             : $real
     } @{$names};
     my $function = library()
@@ -53,9 +55,10 @@ sub binding {
         my $status = $function->call( @args, $out, $detail );
         croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         my @fields
-            = $shape == 5 ? qw(w slope mr mt shear)
-            : $shape == 4 ? qw(w slope mx qx)
-            :               qw(n_meridian n_hoop);
+            = $shape eq '5'       ? qw(w slope mr mt shear)
+            : $shape eq '4'       ? qw(w slope mx qx)
+            : $shape eq 'Moments' ? qw(w mx my mxy)
+            :                       qw(n_meridian n_hoop);
         return { map { $_ => $out->$_() } @fields };
     };
 }
@@ -84,6 +87,14 @@ record_layout_1(qw(double w double slope double mx double qx));
 package Math::RiceMath::PlatesShells::FFI::Result4f32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float w float slope float mx float qx));
+
+package Math::RiceMath::PlatesShells::FFI::ResultMomentsf64;
+use FFI::Platypus::Record;
+record_layout_1(qw(double w double mx double my double mxy));
+
+package Math::RiceMath::PlatesShells::FFI::ResultMomentsf32;
+use FFI::Platypus::Record;
+record_layout_1(qw(float w float mx float my float mxy));
 
 package Math::RiceMath::PlatesShells::FFI::Result2f64;
 use FFI::Platypus::Record;

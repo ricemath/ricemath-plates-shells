@@ -27,11 +27,11 @@ sub native_args {
     my ( $name, @args ) = @_;
     return @args if $name =~ /pressure\z/xms;
     my @plate = splice @args, 0, 3;
-    my @size = splice @args, 0, 2;
+    my @size  = splice @args, 0, 2;
     unshift @args, { e => $plate[0], h => $plate[1], nu => $plate[2] }, \@size;
     if ( $name eq 'navier_patch' || $name eq 'navier_point' ) {
         my $length = $name eq 'navier_patch' ? 4 : 2;
-        my @load = splice @args, 3, $length;
+        my @load   = splice @args, 3, $length;
         splice @args, 3, 0, \@load;
     }
     my @at = splice @args, -3, 2;
@@ -71,7 +71,7 @@ sub replay {
         $errors{$key}++;
         return;
     }
-    my $out = $sub->(@args);
+    my $out    = $sub->(@args);
     my @fields = $name =~ /pressure\z/xms ? qw(n_meridian n_hoop) : qw(w mx my mxy);
     is( [ sort keys %{$out} ], [ sort @fields ], "$key fields" );
     my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;

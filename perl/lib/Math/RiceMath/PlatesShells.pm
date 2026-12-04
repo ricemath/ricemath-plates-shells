@@ -18,6 +18,20 @@ my @functions = (
     [ spherical_dome_weight => 'rm_platesshells_spherical_dome_weight', [qw(g radius phi)],   2 ],
     [ spherical_dome_snow   => 'rm_platesshells_spherical_dome_snow',   [qw(s radius phi)],   2 ],
     [ conical_roof_weight   => 'rm_platesshells_conical_roof_weight',   [qw(g alpha s)],      2 ],
+    [   levy_simply_supported => 'rm_platesshells_levy_simply_supported',
+        [qw(plate size q at terms)], 'Moments'
+    ],
+    [ levy_clamped => 'rm_platesshells_levy_clamped', [qw(plate size q at terms)],     'Moments' ],
+    [ sphere_pressure    => 'rm_platesshells_sphere_pressure',    [qw(p radius)],      2 ],
+    [ cylinder_pressure  => 'rm_platesshells_cylinder_pressure',  [qw(p radius)],      2 ],
+    [ cone_pressure      => 'rm_platesshells_cone_pressure',      [qw(p alpha r0)],    2 ],
+    [ ellipsoid_pressure => 'rm_platesshells_ellipsoid_pressure', [qw(p a b phi)],     2 ],
+    [ torus_pressure     => 'rm_platesshells_torus_pressure',     [qw(p a r0 phi)],    2 ],
+    [ navier_uniform => 'rm_platesshells_navier_uniform', [qw(plate size q at terms)], 'Moments' ],
+    [   navier_patch => 'rm_platesshells_navier_patch',
+        [qw(plate size q patch at terms)], 'Moments'
+    ],
+    [ navier_point => 'rm_platesshells_navier_point', [qw(plate size p load at terms)], 'Moments' ],
 );
 
 for my $row (@functions) {
@@ -56,7 +70,10 @@ Math::RiceMath::PlatesShells - Thin plate and shell mechanics through the C libr
 Use consistent units and radians. Plate is C<{e, h, nu}>; edge is 0 (simply
 supported) or 1 (clamped); loads is C<[m0, q0]>. Results are hash references:
 circular/annular: w, slope, mr, mt, shear; cylinder: w, slope, mx, qx;
-dome/roof: n_meridian, n_hoop. Unsuffixed calls use double; _f32 uses float.
+dome/roof/membrane: n_meridian, n_hoop; rectangular plates: w, mx, my, mxy.
+Size, at and load are C<[x, y]> pairs; patch is C<[xi, eta, u, v]>
+(centre and side lengths). Levy uses y in C<[-b/2, b/2]>; Navier uses
+y in C<[0, b]>. Terms is a positive unsigned 32-bit integer. Unsuffixed calls use double; _f32 uses float.
 All exports are optional.
 
 =head1 FUNCTIONS
@@ -96,6 +113,46 @@ C<spherical_dome_snow(s, radius, phi)>.
 =head2 conical_roof_weight, conical_roof_weight_f32
 
 C<conical_roof_weight(g, alpha, s)>.
+
+=head2 levy_simply_supported, levy_simply_supported_f32
+
+C<levy_simply_supported(plate, size, q, at, terms)>.
+
+=head2 levy_clamped, levy_clamped_f32
+
+C<levy_clamped(plate, size, q, at, terms)>.
+
+=head2 sphere_pressure, sphere_pressure_f32
+
+C<sphere_pressure(p, radius)>.
+
+=head2 cylinder_pressure, cylinder_pressure_f32
+
+C<cylinder_pressure(p, radius)>.
+
+=head2 cone_pressure, cone_pressure_f32
+
+C<cone_pressure(p, alpha, r0)>.
+
+=head2 ellipsoid_pressure, ellipsoid_pressure_f32
+
+C<ellipsoid_pressure(p, a, b, phi)>.
+
+=head2 torus_pressure, torus_pressure_f32
+
+C<torus_pressure(p, a, r0, phi)>.
+
+=head2 navier_uniform, navier_uniform_f32
+
+C<navier_uniform(plate, size, q, at, terms)>.
+
+=head2 navier_patch, navier_patch_f32
+
+C<navier_patch(plate, size, q, patch, at, terms)>.
+
+=head2 navier_point, navier_point_f32
+
+C<navier_point(plate, size, p, load, at, terms)>.
 
 =head1 ERRORS
 

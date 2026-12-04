@@ -113,7 +113,7 @@ open my $pod, '<', "$Bin/../lib/Math/RiceMath/PlatesShells.pm" or croak $OS_ERRO
 local $INPUT_RECORD_SEPARATOR = undef;
 my $text = <$pod>;
 close $pod or croak $OS_ERROR;
-is( scalar @Math::RiceMath::PlatesShells::EXPORT_OK, 18, 'All precision variants exported' );
+is( scalar @Math::RiceMath::PlatesShells::EXPORT_OK, 38, 'All precision variants exported' );
 for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
     like( $text, qr/^=head2 [^\n]* \b\Q$name\E\b/xms, "$name has POD" );
 }
