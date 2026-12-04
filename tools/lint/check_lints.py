@@ -183,6 +183,32 @@ def check_r2(root: pathlib.Path) -> list[str]:
     return faults
 
 
+def rust_expects(text: str) -> tuple[list[str], int]:
+    """Count direct and conditional expect lint names and require their reasons."""
+    faults = []
+    count = 0
+    for attribute in ATTRIBUTE.finditer(text):
+        for match in EXPECT.finditer(attribute.group(1)):
+            body = match.group(1)
+            if not re.search(r'\breason\s*=\s*"', body):
+                faults.append("an expect( attribute without reason")
+            lints = re.split(r"\breason\s*=", body)[0]
+            count += len([x for x in re.split(r"[,\s]+", lints)
+                          if re.fullmatch(r"[a-z_:]+", x)])
+    return faults, count
+
+
+def python_comments(text: str) -> list[str]:
+    """Reject noqa comments while accepting the same text inside strings."""
+    tokens = tokenize.generate_tokens(io.StringIO(text).readline)
+    try:
+        if any(t.type == tokenize.COMMENT and NOQA.search(t.string) for t in tokens):
+            return ["a noqa comment"]
+    except (tokenize.TokenError, IndentationError) as error:
+        return [f"cannot tokenize Python: {error}"]
+    return []
+
+
 def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     """R3 faults, and the exceptions per file of R4."""
     faults: list[str] = []
@@ -194,21 +220,10 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
         if path.suffix == ".rs":
             if ALLOW.search(text):
                 faults.append(f"{rel}: an allow( lint attribute (use #[expect(lint, reason)])")
-            for attribute in ATTRIBUTE.finditer(text):
-                for m in EXPECT.finditer(attribute.group(1)):
-                    body = m.group(1)
-                    if not re.search(r'\breason\s*=\s*"', body):
-                        faults.append(f"{rel}: an expect( attribute without reason")
-                    lints = re.split(r"\breason\s*=", body)[0]
-                    n += len([x for x in re.split(r"[,\s]+", lints)
-                              if re.fullmatch(r"[a-z_:]+", x)])
+            errors, n = rust_expects(text)
+            faults += [f"{rel}: {error}" for error in errors]
         if path.suffix == ".py":
-            tokens = tokenize.generate_tokens(io.StringIO(text).readline)
-            try:
-                if any(t.type == tokenize.COMMENT and NOQA.search(t.string) for t in tokens):
-                    faults.append(f"{rel}: a noqa comment")
-            except (tokenize.TokenError, IndentationError) as error:
-                faults.append(f"{rel}: cannot tokenize Python: {error}")
+            faults += [f"{rel}: {error}" for error in python_comments(text)]
         if path.suffix != ".py":
             n += len(MARKERS.findall(text))
         if n:
@@ -246,13 +261,12 @@ def check_r5(root: pathlib.Path) -> list[str]:
     run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
                          check=False)
-    if run.returncode != 0:
-        return [f"ruff: check failed ({run.returncode}): {run.stderr.strip()[:200]}"]
     try:
+        run.check_returncode()
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout)}
-    except ValueError:
-        return [f"ruff: no json output: {run.stderr.strip()[:200]}"]
+    except (ValueError, subprocess.CalledProcessError):
+        return [f"ruff: check failed or invalid json output: {run.stderr.strip()[:200]}"]
     if found != listed:
         return [(f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
                  f"{sorted(listed - found)}, missing {sorted(found - listed)}")]
