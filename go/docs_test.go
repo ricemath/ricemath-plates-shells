@@ -10,18 +10,16 @@ import (
 	"testing"
 )
 
-func readDocsFile(t *testing.T, name string) string {
-	t.Helper()
-	data, err := os.ReadFile(name)
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	docBytes, err := os.ReadFile("../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return string(data)
-}
-
-func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
-	source := readDocsFile(t, "example_test.go")
+	sourceBytes, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, source := string(docBytes), string(sourceBytes)
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)\s*// docs:end\n\s*// Output:\n((?:\s*//[^\n]*\n)+)`)
 	examples := marked.FindAllStringSubmatch(source, -1)
 	if len(examples) != 2 {
@@ -65,7 +63,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	docBytes, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(docBytes)
 	file, err := parser.ParseFile(token.NewFileSet(), "navier_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
