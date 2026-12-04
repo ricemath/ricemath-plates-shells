@@ -1,0 +1,9 @@
+.perlcriticrc
+.perltidyrc
+MANIFEST
+Makefile.PL
+lib/Math/RiceMath/PlatesShells.pm
+lib/Math/RiceMath/PlatesShells/Error.pm
+lib/Math/RiceMath/PlatesShells/FFI.pm
+t/00-dist.t
+t/02-part2.t
