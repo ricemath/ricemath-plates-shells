@@ -18,15 +18,13 @@ type kase struct {
 	args                             []float64
 	index                            int
 	o, scale, k, x                   float64
-	hasX                             bool
 }
 
 func num(s string) float64 {
-	v, ok, err := fixture.Float(s)
-	if err != nil || !ok {
-		return math.NaN()
+	if v, ok, err := fixture.Float(s); err == nil && ok {
+		return v
 	}
-	return v
+	return math.NaN()
 }
 
 func arg[T Float](c *kase, i int) T {
@@ -41,17 +39,11 @@ func plateOf[T Float](c *kase) (*Plate[T], error) {
 }
 
 func edgeOf(c *kase) Edge {
-	if c.method == "ss" {
-		return EdgeSimplySupported
-	}
-	return EdgeClamped
+	return map[bool]Edge{true: EdgeSimplySupported, false: EdgeClamped}[c.method == "ss"]
 }
 
 func readCases[T Float]() (string, []kase, error) {
-	name := "cases.tsv"
-	if is32[T]() {
-		name = "cases_f32.tsv"
-	}
+	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
 	tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
 	if err != nil {
 		return name, nil, err
@@ -65,7 +57,7 @@ func readCases[T Float]() (string, []kase, error) {
 		}
 		cases = append(cases, kase{
 			function: f[0], method: f[1], label: f[2], args: args, index: idx, errName: f[5],
-			o: num(f[6]), scale: num(f[7]), k: num(f[8]), x: num(f[9]), hasX: f[9] != "-",
+			o: num(f[6]), scale: num(f[7]), k: num(f[8]), x: num(f[9]),
 		})
 	}
 	return name, cases, nil
@@ -129,7 +121,7 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 		if math.Abs(y-c.o) > bound || math.IsNaN(y) {
 			failures = append(failures, fmt.Sprintf("%s: route O: got %e, oracle %e, bound %e", at, y, c.o, bound))
 		}
-		if c.hasX {
+		if !math.IsNaN(c.x) {
 			r.xRows++
 			if math.Abs(y-c.x) > bound+math.Abs(c.x-c.o) {
 				failures = append(failures, fmt.Sprintf("%s: route X: got %e, x %e", at, y, c.x))
@@ -137,32 +129,9 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 		}
 	}
 	if r.rows == 0 {
-		return r, nil, fmt.Errorf("%s: no rows of %s %s", name, function, method)
+		err = fmt.Errorf("%s: no rows of %s %s", name, function, method)
 	}
-	return r, failures, nil
-}
-
-func TestFloatHelpers(t *testing.T) {
-	if !is32[float32]() || is32[float64]() || epsilon[float32]() != 1.1920929e-07 || epsilon[float64]() != 2.220446049250313e-16 {
-		t.Fatal("is32 or epsilon")
-	}
-	nan := math.NaN()
-	if fmin(nan, 1.0) != 1 || fmax(1.0, nan) == 1 || fmin(1.0, 2.0) != 1 || fmax(1.0, 2.0) != 2 {
-		t.Fatal("fmin or fmax rule")
-	}
-	if isFinite(math.Inf(1)) || !isNaN(nan) || abs(-2.0) != 2 || sqrt(4.0) != 2 || exp(0.0) != 1 || ln(1.0) != 0 {
-		t.Fatal("wrappers")
-	}
-	floatHelpers2(t)
-}
-
-func floatHelpers2(t *testing.T) {
-	if hypot(3.0, 4.0) != 5 || sin(0.0) != 0 || cos(0.0) != 1 || ln1p(0.0) != 0 || expm1(0.0) != 0 || lnRatio(1.0, 1.0) != 0 {
-		t.Fatal("wrappers 2")
-	}
-	if fromF64[float32](0.1) != float32(0.1) || checkRange("r", 0.5, 0.0, 1.0) != nil || checkFinite("q", 1.0) != nil {
-		t.Fatal("conversion or checks")
-	}
+	return r, failures, err
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {

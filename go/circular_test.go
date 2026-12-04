@@ -15,11 +15,11 @@ func uniformRow[T Float](c *kase) ([]T, error) {
 }
 
 func TestCircularUniformRowsF64AndF32(t *testing.T) {
-	for _, method := range []string{"ss", "clamped"} {
-		a := replay(t, "circular_uniform", method, uniformRow[float64])
-		b := replay(t, "circular_uniform", method, uniformRow[float32])
+	for _, m := range []string{"ss", "clamped"} {
+		a := replay(t, "circular_uniform", m, uniformRow[float64])
+		b := replay(t, "circular_uniform", m, uniformRow[float32])
 		if a.rows != 230 || a.errorRows != 5 || b.rows != 230 || b.errorRows != 5 {
-			t.Fatalf("%s counts %+v %+v", method, a, b)
+			t.Fatalf("%s counts %+v %+v", m, a, b)
 		}
 	}
 }
@@ -29,11 +29,11 @@ func TestCircularUniformCentreDeflectionRatioAndEdgeConditions(t *testing.T) {
 		p, _ := NewPlate(2.0e11, 0.01, nu)
 		s, _ := CircularUniform(p, EdgeSimplySupported, 0.4, 5e3, 0)
 		c, _ := CircularUniform(p, EdgeClamped, 0.4, 5e3, 0)
+		se, _ := CircularUniform(p, EdgeSimplySupported, 0.4, 5e3, 0.4)
+		ce, _ := CircularUniform(p, EdgeClamped, 0.4, 5e3, 0.4)
 		if math.Abs(s[0]/c[0]-(5+nu)/(1+nu)) > 1e-14 {
 			t.Fatalf("ratio nu=%v", nu)
 		}
-		se, _ := CircularUniform(p, EdgeSimplySupported, 0.4, 5e3, 0.4)
-		ce, _ := CircularUniform(p, EdgeClamped, 0.4, 5e3, 0.4)
 		for _, v := range []float64{se[0], se[2], ce[0], ce[1]} {
 			if math.Abs(v) > 1e-300 {
 				t.Fatalf("edge value %v", v)
@@ -46,7 +46,7 @@ func TestCircularUniformShearFromStatics(t *testing.T) {
 	p, _ := NewPlate[float32](70e9, 0.003, 0.33)
 	for _, r := range []float32{0.05, 0.2, 0.3} {
 		v, _ := CircularUniform(p, EdgeClamped, 0.3, 1200, r)
-		total := float64(2 * math.Pi * float64(r) * float64(v[4]))
+		total := 2 * math.Pi * float64(r) * float64(v[4])
 		if math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3 {
 			t.Fatalf("shear r=%v: %v", r, total)
 		}
