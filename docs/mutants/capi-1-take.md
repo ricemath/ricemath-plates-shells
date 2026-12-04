@@ -25,3 +25,7 @@ deletion and `capi/src/lib.rs:151:49`, deletion of the detail's `code` field.
 An initial focused run missed the latter; asserting the literal error return
 code also equals `detail.code` caught it on rerun. It is not equivalent: the
 mutation leaves a zero detail code for a nonzero error return.
+
+The final full run again tested 33 mutants: 21 caught, 11 unviable, one
+`fill` timeout, and no MISSED mutants. Its exit status is 3 because the timeout
+remains; production code was deliberately left unchanged as this row requires.
