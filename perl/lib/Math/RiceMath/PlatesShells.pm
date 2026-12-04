@@ -8,8 +8,6 @@ use Exporter qw(import);
 
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my %calls;
-END { %calls = (); }
 my @functions = (
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
     [ annular_uniform    => 'rm_platesshells_annular_uniform',    [qw(plate edge a b q r)],   5 ],
@@ -31,9 +29,9 @@ for my $row (@functions) {
         no strict 'refs';
         *{$public} = sub {
             require Math::RiceMath::PlatesShells::FFI;
-            $calls{$public} //= Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
+            my $call = Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
                 $args, $shape, $single );
-            return $calls{$public}->(@_);
+            return $call->(@_);
         };
         push @EXPORT_OK, $name . $suffix;
     }
@@ -65,57 +63,39 @@ Functions are exported only on request.
 
 =head1 FUNCTIONS
 
-=head2 circular_uniform
-
-=head2 circular_uniform_f32
+=head2 circular_uniform, circular_uniform_f32
 
 C<circular_uniform(plate, edge, a, q, r)>.
 
-=head2 annular_uniform
-
-=head2 annular_uniform_f32
+=head2 annular_uniform, annular_uniform_f32
 
 C<annular_uniform(plate, edge, a, b, q, r)>.
 
-=head2 annular_inner_load
-
-=head2 annular_inner_load_f32
+=head2 annular_inner_load, annular_inner_load_f32
 
 C<annular_inner_load(plate, edge, a, b, p, r)>.
 
-=head2 circular_point
-
-=head2 circular_point_f32
+=head2 circular_point, circular_point_f32
 
 C<circular_point(plate, edge, a, p, r)>.
 
-=head2 circular_patch
-
-=head2 circular_patch_f32
+=head2 circular_patch, circular_patch_f32
 
 C<circular_patch(plate, edge, a, q, c, r)>.
 
-=head2 cylinder_edge
-
-=head2 cylinder_edge_f32
+=head2 cylinder_edge, cylinder_edge_f32
 
 C<cylinder_edge(plate, radius, loads, x)>.
 
-=head2 spherical_dome_weight
-
-=head2 spherical_dome_weight_f32
+=head2 spherical_dome_weight, spherical_dome_weight_f32
 
 C<spherical_dome_weight(g, radius, phi)>.
 
-=head2 spherical_dome_snow
-
-=head2 spherical_dome_snow_f32
+=head2 spherical_dome_snow, spherical_dome_snow_f32
 
 C<spherical_dome_snow(s, radius, phi)>.
 
-=head2 conical_roof_weight
-
-=head2 conical_roof_weight_f32
+=head2 conical_roof_weight, conical_roof_weight_f32
 
 C<conical_roof_weight(g, alpha, s)>.
 

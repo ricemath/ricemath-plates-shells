@@ -16,13 +16,10 @@ sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
     my $kind   = $status & 255;
-    my %fields = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $kinds[$kind] // 'unknown',
-        field     => $detail->field,
-        reason    => $detail->reason,
-        position  => ( $status >> 8 ) - 1
+    my %fields;
+    @fields{qw(status kind kind_name field reason position)} = (
+        $status,        $kind, $kinds[$kind] // 'unknown',
+        $detail->field, $detail->reason, ( $status >> 8 ) - 1
     );
     for my $name (qw(field reason)) {
         $fields{$name} =~ s/\x00.*\z//xms;
