@@ -30,7 +30,7 @@ is( $count, $end, 'R count equals END' );
 ok( $count > 0, 'Stream contains R records' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
-        [ sort Replay::function_names() ],
+        [ sort( Replay::function_names() ) ],
         "$precision covers every function"
     );
 }
