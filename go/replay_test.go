@@ -153,6 +153,10 @@ func TestFloatHelpers(t *testing.T) {
 	if isFinite(math.Inf(1)) || !isNaN(nan) || abs(-2.0) != 2 || sqrt(4.0) != 2 || exp(0.0) != 1 || ln(1.0) != 0 {
 		t.Fatal("wrappers")
 	}
+	floatHelpers2(t)
+}
+
+func floatHelpers2(t *testing.T) {
 	if hypot(3.0, 4.0) != 5 || sin(0.0) != 0 || cos(0.0) != 1 || ln1p(0.0) != 0 || expm1(0.0) != 0 || lnRatio(1.0, 1.0) != 0 {
 		t.Fatal("wrappers 2")
 	}

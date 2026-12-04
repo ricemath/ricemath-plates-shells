@@ -18,12 +18,12 @@ func NewPlate[T Float](e, h, nu T) (*Plate[T], error) {
 	if err := checkPositive("h", h); err != nil {
 		return nil, err
 	}
-	if !(isFinite(nu) && nu > -1 && nu <= 0.5) {
+	if !isFinite(nu) || nu <= -1 || nu > 0.5 {
 		return nil, &InvalidInputError{Name: "nu", Reason: "must be finite and in (-1, 0.5]"}
 	}
 	twelve := fromF64[T](12)
 	d := e * h * h * h / (twelve * ((1 - nu) * (1 + nu)))
-	if !(isFinite(d) && d > 0) {
+	if !isFinite(d) || d <= 0 {
 		return nil, &InvalidInputError{Name: "h", Reason: "the rigidity is not finite and > 0 in the type"}
 	}
 	return &Plate[T]{E: e, H: h, Nu: nu, D: d}, nil
@@ -33,9 +33,9 @@ func NewPlate[T Float](e, h, nu T) (*Plate[T], error) {
 type Edge int
 
 const (
-	// EdgeSimplySupported: no deflection and no bending moment at the edge.
+	// EdgeSimplySupported has no deflection and no bending moment at the edge.
 	EdgeSimplySupported Edge = iota
-	// EdgeClamped: no deflection and no slope at the edge.
+	// EdgeClamped has no deflection and no slope at the edge.
 	EdgeClamped
 )
 
