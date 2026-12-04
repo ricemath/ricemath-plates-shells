@@ -11,14 +11,10 @@ package platesshells
 // It gives InvalidInputError "a" when a is not finite and > 0, "q" when q is not finite, "r"
 // when r is not finite or not in [0, a].
 func CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, error) {
-	if err := checkPositive("a", a); err != nil {
-		return [5]T{}, err
-	}
-	if err := checkFinite("q", q); err != nil {
-		return [5]T{}, err
-	}
-	if err := checkRange("r", r, 0, a); err != nil {
-		return [5]T{}, err
+	for _, err := range []error{checkPositive("a", a), checkFinite("q", q), checkRange("r", r, 0, a)} {
+		if err != nil {
+			return [5]T{}, err
+		}
 	}
 	s := (a - r) * (a + r)
 	qd := q / plate.D

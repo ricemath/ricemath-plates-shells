@@ -40,26 +40,22 @@ func wantName(t *testing.T, err error, name string) {
 
 func TestPlateRigidityAndChecks(t *testing.T) {
 	p, err := NewPlate(12.0, 1.0, 0.0)
-	if err != nil || math.Float64bits(p.D) != math.Float64bits(1) {
+	if err != nil || p.D != 1 {
 		t.Fatalf("d %v %v", p, err)
 	}
 	q, err := NewPlate[float32](16, 1, 0.5)
 	if err != nil || math.Abs(float64(q.D)-16.0/9) > 1e-6 {
 		t.Fatalf("d32 %v %v", q, err)
 	}
-	_, err = NewPlate(0.0, 1.0, 0.3)
-	wantName(t, err, "e")
-	_, err = NewPlate(1.0, math.NaN(), 0.3)
-	wantName(t, err, "h")
-	_, err = NewPlate[float32](1, 1, -1)
-	wantName(t, err, "nu")
-	_, err = NewPlate(1.0, 1.0, 0.500001)
-	wantName(t, err, "nu")
+	for _, c := range []struct {
+		e, h, nu float64
+		name     string
+	}{{0, 1, 0.3, "e"}, {1, math.NaN(), 0.3, "h"}, {1, 1, -1, "nu"}, {1, 1, 0.500001, "nu"}} {
+		_, err = NewPlate(c.e, c.h, c.nu)
+		wantName(t, err, c.name)
+	}
 	_, err = NewPlate[float32](1e30, 1e4, 0.3)
 	wantName(t, err, "h")
-}
-
-func TestEdgeString(t *testing.T) {
 	if EdgeSimplySupported.String() != "SimplySupported" || EdgeClamped.String() != "Clamped" || Edge(9).String() != "Edge(unknown)" {
 		t.Fatal("Edge.String")
 	}

@@ -51,14 +51,6 @@ func expm1[T Float](x T) T    { return T(math.Expm1(float64(x))) }
 func sin[T Float](x T) T      { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T      { return T(math.Cos(float64(x))) }
 
-// lnRatio is ln(x / y) for x, y > 0: ln1p((x - y) / y) when y / 2 <= x <= 2 y, else ln(x / y).
-func lnRatio[T Float](x, y T) T {
-	if y/2 <= x && x <= 2*y {
-		return ln1p((x - y) / y)
-	}
-	return ln(x / y)
-}
-
 func checkFinite[T Float](name string, v T) error {
 	if isFinite(v) {
 		return nil
