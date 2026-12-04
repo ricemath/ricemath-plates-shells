@@ -29,15 +29,33 @@ def load() -> ct.CDLL:
 class ErrorDetail(ct.Structure):
     """Caller-owned C error detail, with native alignment."""
 
-    _fields_ = [
-        ("code", ct.c_int32),
-        ("set", ct.c_uint32),
-        *[(name, ct.c_uint64) for name in ("expected", "found", "index")],
-        ("expected_value", ct.c_double),
-        ("found_value", ct.c_double),
-        ("field", ct.c_char * 32),
-        ("reason", ct.c_char * 128),
-    ]
+    _fields_ = list(
+        zip(
+            (
+                "code",
+                "set",
+                "expected",
+                "found",
+                "index",
+                "expected_value",
+                "found_value",
+                "field",
+                "reason",
+            ),
+            (
+                ct.c_int32,
+                ct.c_uint32,
+                ct.c_uint64,
+                ct.c_uint64,
+                ct.c_uint64,
+                ct.c_double,
+                ct.c_double,
+                ct.c_char * 32,
+                ct.c_char * 128,
+            ),
+            strict=True,
+        )
+    )
 
 
 FIELDS = {
@@ -79,40 +97,38 @@ CALLS = (
     ("navier_patch", "plate size q patch at terms", "outm"),
     ("navier_point", "plate size p load at terms", "outm"),
 )
-LIB = load()
-KINDS, PROTOTYPES = {}, {}
+PROTOTYPES = {}
 for _name, _params, _out in CALLS:
     for _precision, _scalar in enumerate((ct.c_double, ct.c_float)):
-        _full = _name + ("_f32" if _precision else "")
         _types = {
             "plate": ct.POINTER(RESULTS["plate"][_precision]),
             "edge": ct.c_int32,
             "terms": ct.c_uint32,
             **dict.fromkeys(("loads", "size", "at", "load", "patch"), ct.POINTER(_scalar)),
         }
-        KINDS[_full] = [_types.get(p, _scalar) for p in _params.split()]
-        _function = getattr(LIB, "rm_platesshells_" + _full)
-        _function.argtypes = [
-            *KINDS[_full],
-            ct.POINTER(RESULTS[_out][_precision]),
-            ct.POINTER(ErrorDetail),
-        ]
-        _function.restype = ct.c_int32
-        PROTOTYPES[_full] = (_function.argtypes, _function.restype)
-for _name, _args, _return in (
-    ("error_kind", [ct.c_int32], ct.c_int32),
-    ("error_kind_name", [ct.c_int32], ct.c_char_p),
-    ("version", [], ct.c_char_p),
-):
-    _function = getattr(LIB, "rm_platesshells_" + _name)
+        _args = [_types.get(p, _scalar) for p in _params.split()]
+        _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
+        PROTOTYPES["rm_platesshells_" + _name + ("_f32" if _precision else "")] = (
+            _args,
+            ct.c_int32,
+        )
+PROTOTYPES.update(
+    {
+        "rm_platesshells_error_kind": ([ct.c_int32], ct.c_int32),
+        "rm_platesshells_error_kind_name": ([ct.c_int32], ct.c_char_p),
+        "rm_platesshells_version": ([], ct.c_char_p),
+    }
+)
+LIB = load()
+for _name, (_args, _return) in PROTOTYPES.items():
+    _function = getattr(LIB, _name)
     _function.argtypes, _function.restype = _args, _return
-    PROTOTYPES[_name] = (_args, _return)
 
 
 def arguments(name: str, values: tuple) -> list:
     """Convert Python values into owned scalar, plate and array arguments."""
     result = []
-    for kind, value in zip(KINDS[name], values, strict=True):
+    for kind, value in zip(PROTOTYPES["rm_platesshells_" + name][0][:-2], values, strict=True):
         if hasattr(value, "e"):
             converted = ct.byref(kind._type_(value.e, value.h, value.nu))
         elif isinstance(value, (tuple, list)):

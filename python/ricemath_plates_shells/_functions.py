@@ -19,7 +19,9 @@ TYPES = {
         namespace={"__module__": __package__},
     )
     for key, name in zip(
-        ("plate", "out5", "out4", "out2"), ("Plate", "Result5", "Result4", "Result2"), strict=True,
+        ("plate", "out5", "out4", "out2"),
+        ("Plate", "Result5", "Result4", "Result2"),
+        strict=True,
     )
 }
 
@@ -53,3 +55,16 @@ FUNCTIONS = {
     for name, params, out in _native.CALLS[:9]
     for suffix in ("", "_f32")
 }
+EXPORTS = (
+    list(FUNCTIONS)
+    + [value.__name__ for value in TYPES.values()]
+    + [
+        "Edge",
+        "LibraryNotFoundError",
+        "PlatesShellsError",
+        "InvalidInputError",
+        "NullPointerError",
+        "PanicError",
+        "UnknownError",
+    ]
+)
