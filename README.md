@@ -4,6 +4,8 @@ Rust functions for the deflection, slope, bending moment and shear force of thin
 plate theory: circular and annular plates, Navier and Levy series for rectangular plates) and for the
 membrane forces and edge bending of thin shells of revolution, for `f32` and `f64`.
 
+A pure Go port of every function is in `go/` (package `platesshells`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 Status: release 0.1 is ready for the owner to publish. Nothing is on crates.io yet.
 
 ## What you can compute
