@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
 	"github.com/ricemath/ricemath-plates-shells-rust/go/internal/fixture"
 )
 
@@ -19,29 +18,24 @@ type kase struct {
 	index                            int
 	o, scale, k, x                   float64
 }
-
 func num(s string) float64 {
 	if v, ok, err := fixture.Float(s); err == nil && ok {
 		return v
 	}
 	return math.NaN()
 }
-
 func arg[T Float](c *kase, i int) T {
 	if i >= len(c.args) {
 		return T(math.NaN())
 	}
 	return T(c.args[i])
 }
-
 func plateOf[T Float](c *kase) (*Plate[T], error) {
 	return NewPlate(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
 }
-
 func edgeOf(c *kase) Edge {
 	return map[bool]Edge{true: EdgeSimplySupported, false: EdgeClamped}[c.method == "ss"]
 }
-
 func readCases[T Float]() (string, []kase, error) {
 	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
 	tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
@@ -65,7 +59,6 @@ type report struct {
 	rows, errorRows, xRows int
 	worst                  float64
 }
-
 func errorMatches(want string, got error) bool {
 	name, ok := strings.CutPrefix(want, "InvalidInput:")
 	var e *InvalidInputError
@@ -85,7 +78,6 @@ func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, 
 	t.Logf("%s %s: rows %d error rows %d x rows %d worst %.3f", function, method, r.rows, r.errorRows, r.xRows, r.worst)
 	return r
 }
-
 func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r report, failures []string, err error) {
 	name, cases, err := readCases[T]()
 	if err != nil {
