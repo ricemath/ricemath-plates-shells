@@ -131,14 +131,17 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	_, failures, err := replayRows("circular_uniform", "ss", func(c *kase) ([]float64, error) {
-		v, err := uniformRow[float64](c)
-		for i := range v {
-			v[i] *= 1 + 1e-6
+	for _, delta := range []float64{1e-6, math.Ldexp(1, -40)} {
+		_, failures, err := replayRows("circular_uniform", "ss", func(c *kase) ([]float64, error) {
+			v, err := uniformRow[float64](c)
+			for i := range v {
+				v[i] *= 1 + delta
+			}
+			return v, err
+		})
+		if err != nil || len(failures) == 0 {
+			t.Fatalf("replay accepted wrong values: %v", err)
 		}
-		return v, err
-	})
-	if err != nil || len(failures) == 0 {
-		t.Fatalf("replay accepted wrong values: %v", err)
+		t.Logf("perturbation %g rejected with %d failed checks", delta, len(failures))
 	}
 }
