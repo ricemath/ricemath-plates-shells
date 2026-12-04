@@ -99,12 +99,11 @@ def arguments(name: str, values: tuple) -> list:
     """Convert Python values into owned scalar, plate and array arguments."""
     result = []
     for kind, value in zip(PROTOTYPES["rm_platesshells_" + name][0][:-2], values, strict=True):
+        converted = value
         if hasattr(value, "e"):
             converted = ct.byref(kind._type_(value.e, value.h, value.nu))
         elif isinstance(value, (tuple, list)):
             first, second = value
             converted = (kind._type_ * 2)(first, second)
-        else:
-            converted = value
         result.append(converted)
     return result
