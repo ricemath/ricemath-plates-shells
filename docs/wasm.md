@@ -11,8 +11,6 @@
 
 `wasm/` is a plain C ABI over the Rust core, with no formulas or binding framework. It is not published. Build with: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm`. The target must be installed. The intended import list is `[]`; this session could not inspect imports or measure size because that target was unavailable.
 
-## Module ABI
-
 ## Tests and proof of equal bits
 
 `tools/gate.sh` builds the release module when Node and `wasm32-unknown-unknown`
@@ -42,7 +40,7 @@ and result bit (including NaN and signed zero), checks the final count and
 coverage of every function in both precisions, then compares three named
 members with `call`. It prints at most 20 differences and fails on any difference.
 
-## Module ABI details
+## Module ABI
 
 All names below have prefix `rm_platesshells_wasm_`. Addresses are unsigned byte offsets in exported `memory`; integer arguments and returns are 32 bits.
 
