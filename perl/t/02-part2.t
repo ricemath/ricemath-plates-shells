@@ -40,7 +40,7 @@ while (my $line = <$rows>) {
     ok($sub, "$key is available");
     next if !$sub;
     if ($status) {
-        my $error = dies { $sub->(@args) };
+        my $error = dies(sub { $sub->(@args) });
         isa_ok($error, ['Math::RiceMath::PlatesShells::Error::InvalidInput']);
         is([$error->status, $error->kind, $error->kind_name, $error->field, $error->position],
             [$status, 1, 'invalid_input', $field, int($status / 256) - 1], "$key detail");
