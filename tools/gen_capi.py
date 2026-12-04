@@ -11,15 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "capi" / "src" / "lib.rs"
 HEADER_NAME = "capi/include/ricemath_platesshells.h"
 HEADER = ROOT / HEADER_NAME
-SCALARS = {
-    "i32": "int32_t",
-    "u32": "uint32_t",
-    "i64": "int64_t",
-    "u64": "uint64_t",
-    "usize": "size_t",
-    "f64": "double",
-    "c_char": "char",
-}
+SCALARS = {"i32": "int32_t", "u32": "uint32_t", "i64": "int64_t", "u64": "uint64_t"}
+SCALARS |= {"usize": "size_t", "f64": "double", "c_char": "char"}
 FLOATS = {"f64": ("double", ""), "f32": ("float", "_f32")}
 DEFINE_TYPES = {"i32": "", "u32": "u"}
 DETAIL = "RmPlatesshellsErrorDetail"
