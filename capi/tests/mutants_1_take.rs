@@ -68,8 +68,8 @@ macro_rules! edge_test {
                     shear: -17.0,
                 };
                 let mut out = sentinel;
-                // SAFETY: input is readable; out and detail are writable, disjoint structs.
                 let code =
+                    // SAFETY: input is readable; out and detail are writable, disjoint structs.
                     unsafe { ffi::$call(&input, edge, 1.0, 2.0, 0.0, &mut out, &mut detail) };
                 assert_eq!(code, 513);
                 assert_eq!(ffi::rm_platesshells_error_kind(code), 1);
