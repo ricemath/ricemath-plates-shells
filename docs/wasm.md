@@ -4,12 +4,42 @@
 
 | Part | Status |
 |---|---|
-| 1: workspace member, numbered calls, module ABI | Implemented; native tests pass |
+| 1: workspace member, numbered calls, module ABI | done |
 | 2: JavaScript wrapper | done |
-| 3: gate types check and fixture replay | Implemented |
-| 4: wrapper guide and example | Pending |
+| 3: gate types check and fixture replay | done |
+| 4: wrapper guide and example | done |
 
-`wasm/` is a plain C ABI over the Rust core, with no formulas or binding framework. It is not published. Build with: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm`. The target must be installed. The intended import list is `[]`; this session could not inspect imports or measure size because that target was unavailable.
+`wasm/` is a plain C ABI over the Rust core, with no formulas or binding framework.
+The JavaScript wrapper provides named calls in both precisions.
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module with the already installed target:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm
+```
+
+The output is
+`target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm`.
+No binding generator or package installation is needed.
+
+## Rules
+
+- Use one instance per thread or worker. Each instance owns its argument, result
+  and error buffers; calls on that instance must be sequential.
+- The module import list is empty (`[]`); no WASI or JavaScript imports are needed.
+  The wrapper has no imports or network access; the Node example uses the standard
+  library to read the module bytes.
+- `f32` rounds floating inputs to f32 in the module and widens the computed f32
+  results to JavaScript numbers. Integer arguments retain their integer checks.
+- The argument buffer limit is 16,777,216 f64 values. Larger lists fail with
+  `BAD_CALL`; each function also requires its exact argument count.
+- A panic traps as a `WebAssembly.RuntimeError`; it cannot be recovered as a
+  `PlatesShellsError` status.
+- The JavaScript package is private (`private: true`) and the Rust package has
+  `publish = false`. Neither package is published.
 
 ## Tests and proof of equal bits
 
@@ -139,6 +169,11 @@ An unknown function name throws `BAD_CALL` (100), with code `bad_call` and an em
 input, before any module export is called. Other validation is performed by Rust.
 The raw exports share the instance's buffers; use wrapper calls sequentially.
 
+## Use from Node
+
+Use Node 22 and run from the repository root. Read the built module as bytes,
+then pass them to `load`:
+
 ```js
 import { readFile } from 'node:fs/promises';
 import { load, PlatesShellsError } from './wasm/js/plates-shells.js';
@@ -198,4 +233,28 @@ assert.deepEqual(declared.sort(), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
 console.log('PASS: core outputs, errors, declaration parity');
 JS
+```
+
+## Example
+
+[example.mjs](../wasm/js/example.mjs) calls circular, Navier, dome, membrane and
+cylinder-edge members, including an f32 call and an invalid radius with all four
+error fields. Every printed number comes from the module. Run it from the
+repository root after building:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm
+```
+
+The gate runs this example and compares its output exactly with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+
+```text
+circular: w=0.0005078124999999999 mr=203.12499999999997
+navier: w=0.002112423945066211 mx=478.91137973195174
+dome: meridian=-5325.99748366425 hoop=-3449.828135239478
+sphere_f32: meridian=100000 hoop=100000
+cylinder_edge: w=-0.00006609735583716728 mx=100
+error: status=513 code=invalid_input input=radius reason=must be finite and greater than 0
 ```

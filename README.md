@@ -139,4 +139,10 @@ The C99 library in `capi/` has 41 exported functions: 19 numeric functions in bo
 precisions and three error/version helpers. It is not published; see
 [docs/c-api.md](docs/c-api.md) for build, linking and calling instructions.
 
+## JavaScript and WebAssembly
+
+The private JavaScript wrapper in `wasm/js/` calls the WebAssembly module in both
+precisions from Node or a browser. Neither package is published; see
+[docs/wasm.md](docs/wasm.md) for build instructions, calling rules and the checked example.
+
 Licence: MIT OR Apache-2.0.
