@@ -20,8 +20,7 @@ func NewPlate[T Float](e, h, nu T) (*Plate[T], error) {
 	if !isFinite(nu) || nu <= -1 || nu > 0.5 {
 		return nil, &InvalidInputError{Name: "nu", Reason: "must be finite and in (-1, 0.5]"}
 	}
-	twelve := fromF64[T](12)
-	d := e * h * h * h / (twelve * ((1 - nu) * (1 + nu)))
+	d := e * h * h * h / (fromF64[T](12) * ((1 - nu) * (1 + nu)))
 	if !isFinite(d) || d <= 0 {
 		return nil, &InvalidInputError{Name: "h", Reason: "the rigidity is not finite and > 0 in the type"}
 	}

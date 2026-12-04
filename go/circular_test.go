@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 )
-
 func uniformRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
 	if err != nil {
@@ -46,8 +45,7 @@ func TestCircularUniformShearFromStatics(t *testing.T) {
 	p, _ := NewPlate[float32](70e9, 0.003, 0.33)
 	for _, r := range []float32{0.05, 0.2, 0.3} {
 		v, _ := CircularUniform(p, EdgeClamped, 0.3, 1200, r)
-		total := 2 * math.Pi * float64(r) * float64(v[4])
-		if math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3 {
+		if total := 2 * math.Pi * float64(r) * float64(v[4]); math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3 {
 			t.Fatalf("shear r=%v: %v", r, total)
 		}
 	}
