@@ -30,13 +30,22 @@ is( $count, $end, 'R count equals END' );
 ok( $count > 0, 'Stream contains R records' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} // {} } ],
-        [ sort Replay::function_names() ], "$precision covers every function" );
+        [ sort Replay::function_names() ],
+        "$precision covers every function"
+    );
 }
 
 # Given an unset variable, when results are requested, then the error names it.
 {
     local $ENV{RICEMATH_PLATES_SHELLS_RESULTS} = undef;
-    like( dies( sub { Replay::read_results( sub { return } ) } ),
-        qr/RICEMATH_PLATES_SHELLS_RESULTS/xms, 'Missing results variable is fatal' );
+    like(
+        dies(
+            sub {
+                Replay::read_results( sub {return} );
+            }
+        ),
+        qr/RICEMATH_PLATES_SHELLS_RESULTS/xms,
+        'Missing results variable is fatal'
+    );
 }
 done_testing();
