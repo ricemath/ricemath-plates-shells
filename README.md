@@ -147,4 +147,9 @@ The private JavaScript wrapper in `wasm/js/` calls the WebAssembly module in bot
 precisions from Node or a browser. Neither package is published; see
 [docs/wasm.md](docs/wasm.md) for build instructions, calling rules and the checked example.
 
+## Python
+
+The package `ricemath_plates_shells` in `python/` calls the C library through `ctypes`. It is not
+published; see [docs/python.md](docs/python.md) for setup, the API, threads and the checked example.
+
 Licence: MIT OR Apache-2.0.

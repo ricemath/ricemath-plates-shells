@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `python/`: ctypes package over the C library, fixture replay, thread test and a documented example checked by pytest (not published).
+
 - `wasm/`: WebAssembly module, private JavaScript wrapper, type checks, fixture replay and a documented Node example checked by the gate.
 
 - `capi/`: C99 library with 41 exported functions, error details, replay and thread tests, and a documented example checked with static and shared linking.
