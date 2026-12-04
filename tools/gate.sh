@@ -64,4 +64,44 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+have_go() { if command -v go >/dev/null 2>&1; then return 0; fi; echo "SKIPPED: go is not installed; $1"; return 1; }
+
+if have_go "build and vet of go/"; then
+  step "Go: build, vet, standard library only (go/)"
+  test ! -e go/go.sum
+  ! grep -q '^require' go/go.mod
+  (cd go && go build ./... && go vet ./...)
+fi
+if have_go "gofumpt and goimports of go/"; then
+  step "Go: gofumpt -l and goimports -l print nothing"
+  for tool in gofumpt goimports; do
+    if ! command -v "$tool" >/dev/null 2>&1; then echo "SKIPPED: $tool is not installed"; continue; fi
+    out=$("$tool" -l go)
+    if [ -n "$out" ]; then echo "$tool -l lists:"; echo "$out"; exit 1; fi
+  done
+fi
+if have_go "staticcheck and golangci-lint of go/"; then
+  step "Go: staticcheck and golangci-lint"
+  if command -v staticcheck >/dev/null 2>&1; then (cd go && staticcheck ./...); else echo "SKIPPED: staticcheck is not installed"; fi
+  if command -v golangci-lint >/dev/null 2>&1; then (cd go && golangci-lint run ./...); else echo "SKIPPED: golangci-lint is not installed"; fi
+fi
+if have_go "tests of go/"; then
+  step "Go: tests with the race detector, benchmarks once"
+  if command -v cc >/dev/null 2>&1; then
+    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  else
+    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+  fi
+fi
+if have_go "cross builds of go/"; then
+  step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+  done
+  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
 printf '\nGATE GREEN\n'
