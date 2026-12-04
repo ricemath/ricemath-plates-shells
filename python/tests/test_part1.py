@@ -16,17 +16,7 @@ import ricemath_plates_shells as plates
 from ricemath_plates_shells import _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = [
-    "circular_uniform",
-    "annular_uniform",
-    "annular_inner_load",
-    "circular_point",
-    "circular_patch",
-    "cylinder_edge",
-    "spherical_dome_weight",
-    "spherical_dome_snow",
-    "conical_roof_weight",
-]
+NAMES = tuple(row[0] for row in _native.CALLS[:9])
 
 
 def verify(actual: object, expected: object) -> None:
@@ -62,11 +52,8 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
             detail = _native.ErrorDetail()
             native_args = _native.arguments(name + suffix, values)
             result = getattr(_native.LIB, "rm_platesshells_" + name + suffix).argtypes[-2]._type_()
-            code = getattr(_native.LIB, "rm_platesshells_" + name + suffix)(
-                *native_args,
-                ct.byref(result),
-                ct.byref(detail),
-            )
+            native = getattr(_native.LIB, "rm_platesshells_" + name + suffix)
+            code = native(*native_args, ct.byref(result), ct.byref(detail))
             error = caught.value
             verify(
                 (error.status, error.name, error.reason, error.position),
@@ -95,7 +82,9 @@ def test_public_stub_and_version() -> None:
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for node in stub.body:
-        if isinstance(node, ast.Assign):
+        if isinstance(node, ast.ImportFrom):
+            definitions.update({alias.asname or alias.name: node for alias in node.names})
+        if isinstance(node, ast.Assign) and node.targets[0].id.endswith("_f32"):
             definitions[node.targets[0].id] = definitions[node.value.id]
     for name in plates.__all__:
         verify(name in definitions, expected=True)
