@@ -6,6 +6,24 @@ import (
 	"testing"
 )
 
+func TestPlateFloatHelpers(t *testing.T) {
+	testFloatHelpers[float64](t)
+	testFloatHelpers[float32](t)
+}
+
+func testFloatHelpers[T Float](t *testing.T) {
+	t.Helper()
+	nan := fromF64[T](math.NaN())
+	for _, pair := range [][2]T{{abs(T(-2)), 2}, {sqrt(T(4)), 2}, {ln(T(1)), 0}, {ln_1p(T(0)), 0}, {hypot(T(3), T(4)), 5}, {exp(T(0)), 1}, {exp_m1(T(0)), 0}, {sin(T(0)), 0}, {cos(T(0)), 1}, {lnRatio(T(1), T(1)), 0}, {lnRatio(T(8), T(1)), ln(T(8))}, {fmin(nan, T(2)), 2}, {fmax(nan, T(2)), 2}} {
+		if pair[0] != pair[1] {
+			t.Fatalf("float helper: %v", pair)
+		}
+	}
+	if !isNaN(fmin(T(2), nan)) || !isNaN(fmax(T(2), nan)) || fmin(T(1), T(2)) != 1 || fmax(T(2), T(1)) != 2 {
+		t.Fatal("min/max must preserve Rust comparison and NaN rules")
+	}
+}
+
 func plateRow[T Float](c *kase) ([]T, error) {
 	p, err := plateOf[T](c)
 	if err != nil {
