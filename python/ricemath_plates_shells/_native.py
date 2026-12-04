@@ -23,7 +23,7 @@ def load() -> ct.CDLL:
     if not path.is_file():
         message = f"Library not found: RICEMATH_PLATES_SHELLS_LIB={explicit!r}; default={default}"
         raise LibraryNotFoundError(message)
-    return ct.CDLL(str(path))
+    return ct.CDLL(str(path.resolve()))
 
 
 class ErrorDetail(ct.Structure):
