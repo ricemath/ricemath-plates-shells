@@ -34,10 +34,8 @@ func TestCircularUniformCentreDeflectionRatioAndEdgeConditions(t *testing.T) {
 		if math.Abs(s[0]/c[0]-(5+nu)/(1+nu)) > 1e-14 {
 			t.Fatalf("ratio nu=%v", nu)
 		}
-		for _, v := range []float64{se[0], se[2], ce[0], ce[1]} {
-			if math.Abs(v) > 1e-300 {
-				t.Fatalf("edge value %v", v)
-			}
+		if se[0] != 0 || se[2] != 0 || ce[0] != 0 || ce[1] != 0 {
+			t.Fatalf("edge values %v %v", se, ce)
 		}
 	}
 }

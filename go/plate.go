@@ -3,9 +3,7 @@ package platesshells
 // Plate is a thin isotropic plate: Young's modulus E (pressure unit), thickness H (length),
 // Poisson's ratio Nu (dimensionless, in (-1, 0.5]) and the flexural rigidity
 // D = E H^3 / (12 (1 - Nu^2)). Make it with NewPlate.
-type Plate[T Float] struct {
-	E, H, Nu, D T
-}
+type Plate[T Float] struct{ E, H, Nu, D T }
 
 // NewPlate makes the plate of Young's modulus e, thickness h and Poisson's ratio nu.
 // d = ((e h) h) h / (12 ((1 - nu) (1 + nu))) in this operation order.
