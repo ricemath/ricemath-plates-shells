@@ -6,29 +6,31 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    [circular_uniform => 'rm_platesshells_circular_uniform', [qw(plate edge a q r)], 5],
-    [annular_uniform => 'rm_platesshells_annular_uniform', [qw(plate edge a b q r)], 5],
-    [annular_inner_load => 'rm_platesshells_annular_inner_load', [qw(plate edge a b p r)], 5],
-    [circular_point => 'rm_platesshells_circular_point', [qw(plate edge a p r)], 5],
-    [circular_patch => 'rm_platesshells_circular_patch', [qw(plate edge a q c r)], 5],
-    [cylinder_edge => 'rm_platesshells_cylinder_edge', [qw(plate radius loads x)], 4],
-    [spherical_dome_weight => 'rm_platesshells_spherical_dome_weight', [qw(g radius phi)], 2],
-    [spherical_dome_snow => 'rm_platesshells_spherical_dome_snow', [qw(s radius phi)], 2],
-    [conical_roof_weight => 'rm_platesshells_conical_roof_weight', [qw(g alpha s)], 2],
+    [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
+    [ annular_uniform    => 'rm_platesshells_annular_uniform',    [qw(plate edge a b q r)],   5 ],
+    [ annular_inner_load => 'rm_platesshells_annular_inner_load', [qw(plate edge a b p r)],   5 ],
+    [ circular_point     => 'rm_platesshells_circular_point',     [qw(plate edge a p r)],     5 ],
+    [ circular_patch     => 'rm_platesshells_circular_patch',     [qw(plate edge a q c r)],   5 ],
+    [ cylinder_edge      => 'rm_platesshells_cylinder_edge',      [qw(plate radius loads x)], 4 ],
+    [ spherical_dome_weight => 'rm_platesshells_spherical_dome_weight', [qw(g radius phi)],   2 ],
+    [ spherical_dome_snow   => 'rm_platesshells_spherical_dome_snow',   [qw(s radius phi)],   2 ],
+    [ conical_roof_weight   => 'rm_platesshells_conical_roof_weight',   [qw(g alpha s)],      2 ],
 );
+
 for my $row (@functions) {
-    for my $single (0, 1) {
-        my ($name, $c_name, $args, $shape) = @{$row};
+    for my $single ( 0, 1 ) {
+        my ( $name, $c_name, $args, $shape ) = @{$row};
         my $suffix = $single ? '_f32' : q{};
         my $call;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install names from the fixed API table.
         no strict 'refs';
-        *{$name . $suffix} = sub {
+        *{ $name . $suffix } = sub {
             require Math::RiceMath::PlatesShells::FFI;
-            $call //= Math::RiceMath::PlatesShells::FFI::binding($c_name . $suffix, $args, $shape, $single);
+            $call //= Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
+                $args, $shape, $single );
             return $call->(@_);
         };
         push @EXPORT_OK, $name . $suffix;
