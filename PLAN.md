@@ -123,6 +123,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | CYLINDER-EDGE-BENDING | `cylinder_edge`: `cylinder_edge` | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | C-LIBRARY-1 to -7 | C library (41 exports), header, error details, replay and thread tests, C API document and checked example | RELEASE-0-1-DRY-RUN |
+| WASM-1 to -4 | WebAssembly module, private JavaScript wrapper, types check, fixture replay and checked Node example | C-LIBRARY-1 to -7 |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 
 Each function row edits only its own module file and spec file and creates its own test file (disjoint
