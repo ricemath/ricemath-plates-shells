@@ -554,15 +554,15 @@ mod tests {
         (conical_roof_weight, rm_platesshells_conical_roof_weight, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
         (levy_simply_supported, rm_platesshells_levy_simply_supported, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (levy_clamped, rm_platesshells_levy_clamped, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (navier_uniform, rm_platesshells_navier_uniform, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (navier_patch, rm_platesshells_navier_patch, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(terms)]),
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(&terms)]),
         (navier_point, rm_platesshells_navier_point, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(terms)]),
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(&terms)]),
         (sphere_pressure, rm_platesshells_sphere_pressure, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::sphere_pressure(p, radius), [p, radius]),
         (cylinder_pressure, rm_platesshells_cylinder_pressure, RmPlatesshellsResult2,
@@ -592,15 +592,15 @@ mod tests {
         (conical_roof_weight, rm_platesshells_conical_roof_weight_f32, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 3, ["g", "alpha", "s"], [g, alpha, s], |_| ricemath_plates_shells::conical_roof_weight(g, alpha, s), [g, alpha, s]),
         (levy_simply_supported, rm_platesshells_levy_simply_supported_f32, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_simply_supported(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (levy_clamped, rm_platesshells_levy_clamped_f32, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::levy_clamped(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (navier_uniform, rm_platesshells_navier_uniform_f32, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(terms)]),
+            [w, mx, my, mxy], 5, ["e,h,nu", "size", "q", "at", "terms"], [e, h, nu, a, b, q, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_uniform(&plate, [a, b], q, [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[x, y], count(&terms)]),
         (navier_patch, rm_platesshells_navier_patch_f32, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(terms)]),
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "q", "patch", "at", "terms"], [e, h, nu, a, b, q, xi, eta, u, v, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_patch(&plate, [a, b], q, [xi, eta, u, v], [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], q, &[xi, eta, u, v], &[x, y], count(&terms)]),
         (navier_point, rm_platesshells_navier_point_f32, RmPlatesshellsResultMoments,
-            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(terms)]),
+            [w, mx, my, mxy], 6, ["e,h,nu", "size", "p", "load", "at", "terms"], [e, h, nu, a, b, p, xi, eta, x, y, terms], |_| Plate::new(e, h, nu).and_then(|plate| ricemath_plates_shells::navier_point(&plate, [a, b], p, [xi, eta], [x, y], count(&terms))), [&RmPlatesshellsPlate { e, h, nu }, &[a, b], p, &[xi, eta], &[x, y], count(&terms)]),
         (sphere_pressure, rm_platesshells_sphere_pressure_f32, RmPlatesshellsResult2,
             [n_meridian, n_hoop], 2, ["p", "radius"], [p, radius], |_| ricemath_plates_shells::sphere_pressure(p, radius), [p, radius]),
         (cylinder_pressure, rm_platesshells_cylinder_pressure_f32, RmPlatesshellsResult2,
@@ -651,7 +651,7 @@ mod tests {
     pointer_tests!(null_cylinder_f64, f64, rm_platesshells_cylinder_edge);
     pointer_tests!(null_cylinder_f32, f32, rm_platesshells_cylinder_edge_f32);
     /// A fixture count as `u32`.
-    fn count(v: impl ToString) -> u32 { v.to_string().parse().unwrap() }
+    fn count(v: &impl ToString) -> u32 { v.to_string().parse().unwrap() }
     // Given repr(C) mirrors, when queried, then every field has its C offset.
     #[test]
     fn added_layouts() {
@@ -659,9 +659,9 @@ mod tests {
             ($t:ty, $width:literal) => {{
                 type R2 = RmPlatesshellsResult2<$t>;
                 type R4 = RmPlatesshellsResult4<$t>;
+                type M = RmPlatesshellsResultMoments<$t>;
                 assert_eq!(size_of::<R2>(), 2 * $width);
                 assert_eq!([offset_of!(R2, n_meridian), offset_of!(R2, n_hoop)], [0, $width]);
-                type M = RmPlatesshellsResultMoments<$t>;
                 assert_eq!(size_of::<M>(), 4 * $width);
                 assert_eq!([offset_of!(M, w), offset_of!(M, mx), offset_of!(M, my), offset_of!(M, mxy)],
                     [0, $width, 2 * $width, 3 * $width]);
