@@ -4,7 +4,6 @@ import (
 	"math"
 	"os"
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -102,7 +101,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ident := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	for _, m := range regexp.MustCompile(`(?s)pub use\s+[A-Za-z_][A-Za-z_0-9]*::([^;]+);`).FindAllStringSubmatch(string(data), -1) {
 		for _, name := range ident.FindAllString(m[1], -1) {
-			if !strings.Contains("|Error|Float|Edge|Plate|", "|"+name+"|") {
+			if name != "Error" && name != "Float" && name != "Edge" && name != "Plate" {
 				exports[name] = true
 			}
 		}
