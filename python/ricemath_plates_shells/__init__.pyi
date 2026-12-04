@@ -59,3 +59,95 @@ cylinder_edge_f32 = cylinder_edge
 spherical_dome_weight_f32 = spherical_dome_weight
 spherical_dome_snow_f32 = spherical_dome_snow
 conical_roof_weight_f32 = conical_roof_weight
+
+@dataclass(frozen=True)
+class RectangularResult:
+    w: _F
+    mx: _F
+    my: _F
+    mxy: _F
+
+def levy_simply_supported(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_simply_supported_f32(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_clamped(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_clamped_f32(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def sphere_pressure(p: _F, radius: _F) -> Result2: ...
+def sphere_pressure_f32(p: _F, radius: _F) -> Result2: ...
+def cylinder_pressure(p: _F, radius: _F) -> Result2: ...
+def cylinder_pressure_f32(p: _F, radius: _F) -> Result2: ...
+def cone_pressure(p: _F, alpha: _F, r0: _F) -> Result2: ...
+def cone_pressure_f32(p: _F, alpha: _F, r0: _F) -> Result2: ...
+def ellipsoid_pressure(p: _F, a: _F, b: _F, phi: _F) -> Result2: ...
+def ellipsoid_pressure_f32(p: _F, a: _F, b: _F, phi: _F) -> Result2: ...
+def torus_pressure(p: _F, a: _F, r0: _F, phi: _F) -> Result2: ...
+def torus_pressure_f32(p: _F, a: _F, r0: _F, phi: _F) -> Result2: ...
+def navier_uniform(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def navier_uniform_f32(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def navier_patch(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    patch: tuple[_F, _F, _F, _F],
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def navier_patch_f32(
+    plate: Plate,
+    size: tuple[_F, _F],
+    q: _F,
+    patch: tuple[_F, _F, _F, _F],
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def navier_point(
+    plate: Plate,
+    size: tuple[_F, _F],
+    p: _F,
+    load: tuple[_F, _F],
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def navier_point_f32(
+    plate: Plate,
+    size: tuple[_F, _F],
+    p: _F,
+    load: tuple[_F, _F],
+    at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...

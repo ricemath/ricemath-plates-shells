@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Plate and shell mechanics over the native C library; units are caller-defined."""
+"""Plate, Levy, Navier and shell membrane mechanics; units are caller-defined."""
 
 from . import _errors, _functions, _native
 from ._functions import exports as __all__
