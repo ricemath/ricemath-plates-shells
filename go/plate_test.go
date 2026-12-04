@@ -1,15 +1,9 @@
 package platesshells
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
-
-func TestPlateFloatHelpers(t *testing.T) {
-	testFloatHelpers[float64](t)
-	testFloatHelpers[float32](t)
-}
 
 func testFloatHelpers[T Float](t *testing.T) {
 	t.Helper()
@@ -29,6 +23,8 @@ func plateRow[T Float](c *kase) ([]T, error) {
 }
 
 func TestPlateRowsF64AndF32(t *testing.T) {
+	testFloatHelpers[float64](t)
+	testFloatHelpers[float32](t)
 	a := replay(t, "plate", "-", plateRow[float64])
 	b := replay(t, "plate", "-", plateRow[float32])
 	check(t, a.rows == 13 && a.errorRows == 6 && b.rows == 13 && b.errorRows == 6, "counts %+v %+v", a, b)
@@ -42,8 +38,7 @@ func TestPlateRigidityScalesWithTheCubeOfTheThickness(t *testing.T) {
 
 func wantName(t *testing.T, err error, name string) {
 	t.Helper()
-	var e *InvalidInputError
-	check(t, errors.As(err, &e) && e.Name == name, "want input %q, got %v", name, err)
+	check(t, errorMatches("InvalidInput:"+name, err), "want input %q, got %v", name, err)
 }
 
 func TestPlateRigidityAndChecks(t *testing.T) {

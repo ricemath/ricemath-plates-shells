@@ -41,24 +41,6 @@ func edgeOf(c *kase) Edge {
 	return map[bool]Edge{true: EdgeSimplySupported, false: EdgeClamped}[c.method == "ss"]
 }
 
-func readCases[T Float]() (string, []kase, error) {
-	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
-	tab, err := fixture.Read("../tests/fixtures/" + name)
-	if err != nil {
-		return name, nil, err
-	}
-	var cases []kase
-	for _, f := range tab.Rows {
-		args, err := fixture.Floats(f[3], ",")
-		idx, err2 := strconv.Atoi(f[4])
-		if err != nil || err2 != nil {
-			return name, nil, fmt.Errorf("%s: bad row %v", name, f)
-		}
-		cases = append(cases, kase{f[0], f[1], f[2], f[5], args, idx, num(f[6]), num(f[7]), num(f[8]), num(f[9])})
-	}
-	return name, cases, nil
-}
-
 // report is what a replay did, as Report of tests/common/mod.rs.
 type report struct {
 	rows, errorRows, xRows int
@@ -86,13 +68,19 @@ func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, 
 }
 
 func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r report, failures []string, err error) {
-	name, cases, err := readCases[T]()
+	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
+	tab, err := fixture.Read("../tests/fixtures/" + name)
 	if err != nil {
 		return r, nil, err
 	}
 	eps := float64(epsilon[T]())
-	for i := range cases {
-		c := &cases[i]
+	for _, fields := range tab.Rows {
+		args, parseErr := fixture.Floats(fields[3], ",")
+		idx, indexErr := strconv.Atoi(fields[4])
+		if parseErr != nil || indexErr != nil {
+			return r, failures, fmt.Errorf("%s: bad row %v", name, fields)
+		}
+		c := &kase{fields[0], fields[1], fields[2], fields[5], args, idx, num(fields[6]), num(fields[7]), num(fields[8]), num(fields[9])}
 		if c.function != function || c.method != method {
 			continue
 		}
