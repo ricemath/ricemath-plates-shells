@@ -3,3 +3,5 @@ I will reproduce the reported refurb lint failure and correct relevant Python co
 I will verify focused Python tests, formatting and the project gate, preserving the existing branch and fixtures.
 The launcher owns commits; this session will leave reviewable changes on disk.
 The merged checkout already contains all ten bindings, stubs and parametrized core-bit/error tests; I am running refurb, strict Ruff and the complete Python test directory to identify the post-check failure.
+Strict Ruff and formatting passed; all 40 Python tests passed in 2.18 seconds. Refurb 2.3.1 with Mypy 2.4.1 exited successfully with no findings, so the reported structured-report ValueError has not reproduced in the repository checker. The full gate is running.
+Refurb with all rules enabled also passed for directory discovery. Passing __init__.py and __init__.pyi together explicitly reproduces a Mypy duplicate-module diagnostic; this is a checker invocation issue, not a source lint. Preserve both required package files and use `refurb --enable-all python` for discovery.
