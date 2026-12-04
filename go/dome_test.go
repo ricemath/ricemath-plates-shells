@@ -6,16 +6,24 @@ import (
 	"testing"
 )
 
-func domeRows[T Float](t *testing.T) {
-	for i, f := range []func(T, T, T) ([2]T, error){SphericalDomeWeight[T], SphericalDomeSnow[T], ConicalRoofWeight[T]} {
-		name := []string{"spherical_dome_weight", "spherical_dome_snow", "conical_roof_weight"}[i]
-		r := replay(t, name, "-", func(c *kase) ([]T, error) { v, e := f(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2)); return v[:], e })
-		check(t, r.rows == []int{52, 44, 52}[i] && r.errorRows == 4, "counts: %+v", r)
-	}
+func domeRows[T Float](t *testing.T, name string, count int, f func(T, T, T) ([2]T, error)) {
+	r := replay(t, name, "-", func(c *kase) ([]T, error) {
+		v, err := f(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
+		return v[:], err
+	})
+	check(t, r.rows == count && r.errorRows == 4, "counts: %+v", r)
 }
-func TestSphericalDomeWeightSphericalDomeSnowConicalRoofWeightRows(t *testing.T) {
-	domeRows[float64](t)
-	domeRows[float32](t)
+func TestSphericalDomeWeightRowsF64AndF32(t *testing.T) {
+	domeRows(t, "spherical_dome_weight", 52, SphericalDomeWeight[float64])
+	domeRows(t, "spherical_dome_weight", 52, SphericalDomeWeight[float32])
+}
+func TestSphericalDomeSnowRowsF64AndF32(t *testing.T) {
+	domeRows(t, "spherical_dome_snow", 44, SphericalDomeSnow[float64])
+	domeRows(t, "spherical_dome_snow", 44, SphericalDomeSnow[float32])
+}
+func TestConicalRoofWeightRowsF64AndF32(t *testing.T) {
+	domeRows(t, "conical_roof_weight", 52, ConicalRoofWeight[float64])
+	domeRows(t, "conical_roof_weight", 52, ConicalRoofWeight[float32])
 }
 func TestSphericalDomeWeightCapVerticalEquilibrium(t *testing.T) {
 	for _, phi := range []float64{0.2, 1, 2} {
