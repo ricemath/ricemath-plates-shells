@@ -13,3 +13,4 @@ All 40 focused Node tests pass, including real metadata and both DOI rejection c
 Expanded focused coverage to 54 passing tests. The full gate passed Rust and lint checks but staticcheck could not write its external cache; rerunning with XDG_CACHE_HOME inside target/.
 Scope review confirms only the requested release/workflow/gate paths plus this required notes file changed; CITATION.cff is byte-for-byte preserved and no root validation report exists. The cache-adjusted gate is running.
 The cache-adjusted gate passed all Rust tests, documentation and embedded-target checks and reached Go linters. No further implementation changes are needed; waiting for the remaining language checks.
+Go staticcheck and golangci-lint pass with the local cache (zero issues); the race-detector tests are running.
