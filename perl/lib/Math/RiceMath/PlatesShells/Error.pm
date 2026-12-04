@@ -57,11 +57,9 @@ Math::RiceMath::PlatesShells::Error - Structured C library failures
 
 =head1 DESCRIPTION
 
-Errors stringify to a message. Accessors are status, kind, kind_name, field,
-reason, position, expected, found, index, expected_value and found_value.
-Numeric details absent from the C presence mask return undef. Positions start
-at zero; -1 means unknown. C kinds map to Ok, InvalidInput, NullPointer, Panic
-and UnknownError subclasses. LibraryNotFound reports library search paths.
-C<throw> raises an instance from named fields.
+Accessors: status, kind, kind_name, field, reason, position, expected, found,
+index, expected_value, found_value. Unmarked numeric fields return undef.
+Positions start at zero; -1 means unknown. Errors stringify to a message.
+C<throw> raises an instance from named fields. C kinds have matching subclasses.
 
 =cut
