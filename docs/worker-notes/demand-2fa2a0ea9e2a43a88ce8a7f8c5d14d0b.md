@@ -17,3 +17,4 @@ Go staticcheck and golangci-lint pass with the local cache (zero issues); the ra
 Go race tests pass; the gate is building the cross-platform Go targets before the C, WebAssembly, Python and Perl stages.
 Cross-platform Go compilation is still running without errors; keeping the final implementation unchanged while the full gate completes.
 Go cross builds, C smoke tests (702 checks), WebAssembly replay (11130 rows), and all 45 Python tests passed. Perl checks are the final stage.
+Completed: all 54 focused Node tests pass; the full gate exits 0 with final line GATE GREEN using XDG_CACHE_HOME under target/. CI installation commands were not executed locally because this run is offline. Final scope and whitespace checks pass.
