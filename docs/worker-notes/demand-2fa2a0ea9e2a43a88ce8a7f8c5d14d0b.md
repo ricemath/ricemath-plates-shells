@@ -16,3 +16,4 @@ The cache-adjusted gate passed all Rust tests, documentation and embedded-target
 Go staticcheck and golangci-lint pass with the local cache (zero issues); the race-detector tests are running.
 Go race tests pass; the gate is building the cross-platform Go targets before the C, WebAssembly, Python and Perl stages.
 Cross-platform Go compilation is still running without errors; keeping the final implementation unchanged while the full gate completes.
+Go cross builds, C smoke tests (702 checks), WebAssembly replay (11130 rows), and all 45 Python tests passed. Perl checks are the final stage.
