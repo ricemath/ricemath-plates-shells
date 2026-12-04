@@ -50,9 +50,12 @@ static void detail_layout(void)
 }
 
 #define ERROR(call, code, field, reason) do { \
+    unsigned char saved[sizeof out]; \
+    (void)memcpy(saved, &out, sizeof out); \
     (void)memset(&detail, 0x5a, sizeof detail); \
     CHECK((call) == (code)); \
     detail_check(&detail, code, field, reason); \
+    CHECK(memcmp(saved, &out, sizeof out) == 0); \
 } while (0)
 
 /* Given either float ABI, when called, then these same checks hold.
@@ -91,6 +94,7 @@ static void layouts##S(void) \
 static void circular##S(void) \
 { \
     const RmPlatesshellsPlate##S plate = {12, 1, 0}; \
+    const RmPlatesshellsPlate##S bad_plate = {0, 1, 0}; \
     RmPlatesshellsResult5##S out = {0}; \
     RmPlatesshellsErrorDetail detail; \
     (void)memset(&detail, 0x5a, sizeof detail); \
@@ -101,6 +105,10 @@ static void circular##S(void) \
     CHECK(out.w == 0 && out.slope == 0 && out.mr == (T)-2812.5 && out.mt == 0 && out.shear == -7500); \
     CHECK(rm_platesshells_circular_point##S(&plate, 1, (T)0.001, -250, (T)0.001, &out, NULL) == 0); \
     CHECK(out.w == 0 && out.slope == 0 && out.mt == 0); \
+    ERROR(rm_platesshells_circular_uniform##S(&bad_plate, 0, 1, 1, 0, &out, &detail), \
+          257, "e", "must be finite and greater than 0"); \
+    ERROR(rm_platesshells_circular_patch##S(&plate, 0, 0, 1, 1, 0, &out, &detail), \
+          769, "a", "must be finite and greater than 0"); \
     ERROR(rm_platesshells_circular_uniform##S(&plate, 0, 0, 1, 0, &out, &detail), \
           769, "a", "must be finite and greater than 0"); \
     ERROR(rm_platesshells_circular_point##S(&plate, 1, 0, 1, 0, &out, &detail), \
@@ -115,6 +123,8 @@ static void annular##S(void) \
     CHECK(out.shear == 0); \
     CHECK(rm_platesshells_annular_inner_load##S(&plate, 1, (T)1.5, (T)0.015, 10000, (T)1.5, &out, NULL) == 0); \
     CHECK(out.w == 0 && out.slope == 0 && out.mt == 0); \
+    ERROR(rm_platesshells_annular_inner_load##S(&plate, 0, 0, 1, 1, 1, &out, &detail), \
+          769, "a", "must be finite and greater than 0"); \
     ERROR(rm_platesshells_annular_uniform##S(&plate, 0, 0, 1, 1, 1, &out, &detail), \
           769, "a", "must be finite and greater than 0"); \
 } \
@@ -140,6 +150,12 @@ static void rectangles##S(void) \
     CHECK(out.mxy == 0); \
     CHECK(rm_platesshells_levy_simply_supported##S(&simple, long_size, 10000, centre, 401, &out, NULL) == 0); \
     CHECK(out.mxy == 0); \
+    ERROR(rm_platesshells_navier_patch##S(&plate, size, (T)NAN, patch, at, 1, &out, &detail), \
+          769, "q", "must be finite"); \
+    ERROR(rm_platesshells_navier_point##S(&plate, size, (T)NAN, load, at, 1, &out, &detail), \
+          769, "p", "must be finite"); \
+    ERROR(rm_platesshells_levy_simply_supported##S(&plate, size, (T)NAN, at, 1, &out, &detail), \
+          769, "q", "must be finite"); \
     ERROR(rm_platesshells_navier_uniform##S(&plate, size, (T)NAN, at, 1, &out, &detail), \
           769, "q", "must be finite"); \
     ERROR(rm_platesshells_levy_clamped##S(&plate, size, (T)NAN, at, 1, &out, &detail), \
@@ -159,6 +175,14 @@ static void membranes##S(void) \
     CHECK(out.n_meridian == 400000 && out.n_hoop == 400000); \
     CHECK(rm_platesshells_torus_pressure##S(200000, 1, 3, 0, &out, NULL) == 0); \
     CHECK(out.n_meridian == 200000 && out.n_hoop == 100000); \
+    ERROR(rm_platesshells_cylinder_pressure##S(1, 0, &out, &detail), \
+          513, "radius", "must be finite and greater than 0"); \
+    ERROR(rm_platesshells_cone_pressure##S((T)NAN, 0, 2, &out, &detail), \
+          257, "p", "must be finite"); \
+    ERROR(rm_platesshells_ellipsoid_pressure##S((T)NAN, 2, 1, 0, &out, &detail), \
+          257, "p", "must be finite"); \
+    ERROR(rm_platesshells_torus_pressure##S((T)NAN, 1, 3, 0, &out, &detail), \
+          257, "p", "must be finite"); \
     ERROR(rm_platesshells_sphere_pressure##S(1, 0, &out, &detail), \
           513, "radius", "must be finite and greater than 0"); \
 } \
@@ -172,6 +196,10 @@ static void domes##S(void) \
     CHECK(out.n_meridian == -8750 && out.n_hoop == -8750); \
     CHECK(rm_platesshells_conical_roof_weight##S(3500, 0, 0, &out, NULL) == 0); \
     CHECK(out.n_meridian == 0 && out.n_hoop == 0); \
+    ERROR(rm_platesshells_spherical_dome_snow##S(1, 0, 0, &out, &detail), \
+          513, "radius", "must be finite and greater than 0"); \
+    ERROR(rm_platesshells_conical_roof_weight##S((T)NAN, 0, 0, &out, &detail), \
+          257, "g", "must be finite"); \
     ERROR(rm_platesshells_spherical_dome_weight##S(1, 0, 0, &out, &detail), \
           513, "radius", "must be finite and greater than 0"); \
 } \
