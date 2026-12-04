@@ -34,9 +34,9 @@ sub binding {
     my $real = $single ? 'float' : 'double';
     my $plate = $prefix . ($single ? '::Plate32' : '::Plate64');
     my $result = $prefix . '::Result' . $shape . ($single ? 'f32' : 'f64');
-    my @types = map { $_ eq 'plate' ? "record($plate)" : $_ eq 'edge' ? 'sint32'
+    my @types = map { $_ eq 'plate' ? "record($plate)*" : $_ eq 'edge' ? 'sint32'
         : $_ eq 'loads' ? "$real\[2\]" : $real } @{$names};
-    my $function = library()->function($name, [@types, "record($result)", "record(${prefix}::Detail)"], 'sint32');
+    my $function = library()->function($name, [@types, "record($result)*", "record(${prefix}::Detail)*"], 'sint32');
     return sub {
         my @args = @_;
         croak 'Wrong argument count' if @args != @{$names};
