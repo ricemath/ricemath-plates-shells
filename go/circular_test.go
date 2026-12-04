@@ -18,7 +18,7 @@ func TestCircularUniformRowsF64AndF32(t *testing.T) {
 	for _, m := range []string{"ss", "clamped"} {
 		a := replay(t, "circular_uniform", m, uniformRow[float64])
 		b := replay(t, "circular_uniform", m, uniformRow[float32])
-		check(t, !(a.rows != 230 || a.errorRows != 5 || b.rows != 230 || b.errorRows != 5), "%s counts %+v %+v", m, a, b)
+		check(t, a.rows == 230 && a.errorRows == 5 && b.rows == 230 && b.errorRows == 5, "%s counts %+v %+v", m, a, b)
 	}
 }
 
@@ -38,7 +38,8 @@ func TestCircularUniformShearFromStatics(t *testing.T) {
 	p, _ := NewPlate[float32](70e9, 0.003, 0.33)
 	for _, r := range []float32{0.05, 0.2, 0.3} {
 		v, _ := CircularUniform(p, EdgeClamped, 0.3, 1200, r)
-		check(t, !(total := 2 * math.Pi * float64(r) * float64(v[4]); math.Abs(total+1200*math.Pi*float64(r)*float64(r)) > 1e-3), "shear r=%v: %v", r, total)
+		total := 2 * math.Pi * float64(r) * float64(v[4])
+		check(t, math.Abs(total+1200*math.Pi*float64(r)*float64(r)) <= 1e-3, "shear r=%v: %v", r, total)
 	}
 }
 
