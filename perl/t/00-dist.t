@@ -4,12 +4,13 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use Cwd qw(abs_path);
-use English qw(-no_match_vars);
+use Carp       qw(croak);
+use Cwd        qw(abs_path);
+use English    qw(-no_match_vars);
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+
 # Load at runtime so syntax checks also work without the optional test dependency.
 require Test2::V0;
 Test2::V0->import();
@@ -28,8 +29,7 @@ sub read_text {
 my @manifest = split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             if ( -f $File::Find::name ) {
                 push @files, File::Spec->abs2rel( $File::Find::name, $dist );
