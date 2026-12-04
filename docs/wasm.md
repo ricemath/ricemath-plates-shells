@@ -6,10 +6,39 @@
 |---|---|
 | 1: workspace member, numbered calls, module ABI | Implemented; native tests pass |
 | 2: JavaScript wrapper | done |
-| 3: gate types check and fixture replay | Pending |
+| 3: gate types check and fixture replay | Implemented |
 | 4: wrapper guide and example | Pending |
 
 `wasm/` is a plain C ABI over the Rust core, with no formulas or binding framework. It is not published. Build with: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-plates-shells-wasm`. The target must be installed. The intended import list is `[]`; this session could not inspect imports or measure size because that target was unavailable.
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module when Node and `wasm32-unknown-unknown`
+are installed. Otherwise this step prints `SKIPPED:`. Its Node scripts use only
+the standard library, with no package installation.
+
+`wasm/tests/check-types.mjs` compares JavaScript value exports with the module's
+runtime exports and declarations, then compares `Functions` with both precision
+objects. It checks that the package is private and has no dependencies.
+
+`wasm/examples/fixture_results.rs` embeds both generated fixture files. It calls
+the native numbered dispatcher once per row and checks the expected success or
+error field. The 13 `plate` rows per precision use `circular_uniform` with
+`edge,a,q,r = 0,1,1,0`, since the ABI has no standalone plate constructor.
+Their output tests the constructed plate through bending, rather than exposing D.
+Other edge arguments come from the fixture's method column.
+
+The native output has eight tab-separated columns: `R`, precision, function
+number, original function/method/case/index, comma-separated argument bits,
+comma-separated result bits (or `-`), status, and detail field (or `-`). Bits
+are 16 lowercase hex digits of f64, including widened f32 values. A final
+`END <count>` records all 11,130 rows, including repeated component rows.
+The file is written to `target/wasm/fixture_results.tsv` for reuse by other replays.
+
+`wasm/tests/replay.mjs` rejects module imports, compares every status, field,
+and result bit (including NaN and signed zero), checks the final count and
+coverage of every function in both precisions, then compares three named
+members with `call`. It prints at most 20 differences and fails on any difference.
 
 ## Module ABI
 
