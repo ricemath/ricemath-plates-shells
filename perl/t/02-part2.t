@@ -8,6 +8,37 @@ use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::PlatesShells;
+require Math::RiceMath::PlatesShells::FFI;
+
+# Given a missing override, when loading, then report the selected and default paths.
+{
+    local $ENV{RICEMATH_PLATES_SHELLS_LIB} = "$Bin/no-library";
+    my $error = dies( sub { Math::RiceMath::PlatesShells::FFI::library() } );
+    isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::LibraryNotFound'] );
+    like( "$error", qr/no-library .* target\/release/xms, 'Both library paths reported' );
+}
+
+# Given presence bits, when decoding, then expose only marked numeric details.
+my @numeric = qw(expected found index expected_value found_value);
+for my $kind ( 0 .. 4 ) {
+    my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new(
+        {   code           => 256 + $kind,
+            set            => 31,
+            expected       => 2,
+            found          => 3,
+            index          => 4,
+            expected_value => 5,
+            found_value    => 6
+        }
+    );
+    my $error   = Math::RiceMath::PlatesShells::Error->from_detail($detail);
+    my @classes = qw(Ok InvalidInput NullPointer Panic UnknownError);
+    isa_ok( $error, [ 'Math::RiceMath::PlatesShells::Error::' . $classes[$kind] ] );
+    is( [ map { $error->$_() } @numeric ], [ 2 .. 6 ], 'Marked numeric fields preserved' );
+    $detail->set(0);
+    $error = Math::RiceMath::PlatesShells::Error->from_detail($detail);
+    is( [ map { $error->$_() } @numeric ], [ (undef) x 5 ], 'Unmarked numeric fields omitted' );
+}
 my @names = qw(circular_uniform annular_uniform annular_inner_load circular_point circular_patch
     cylinder_edge spherical_dome_weight spherical_dome_snow conical_roof_weight);
 my %wanted = map { $_ => 1 } @names;
