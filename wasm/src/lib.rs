@@ -18,16 +18,10 @@ pub enum Fault {
     /// A core error with its C detail.
     Core(capi::Fault),
 }
+#[rustfmt::skip]
 const ZERO: RmPlatesshellsErrorDetail = RmPlatesshellsErrorDetail {
-    code: 0,
-    set: 0,
-    expected: 0,
-    found: 0,
-    index: 0,
-    expected_value: 0.0,
-    found_value: 0.0,
-    field: [0; 32],
-    reason: [0; 128],
+    code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+    found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
 impl Fault {
     fn detail(&self) -> RmPlatesshellsErrorDetail {
@@ -47,27 +41,17 @@ impl Fault {
     }
 }
 struct Input<'a>(core::slice::Iter<'a, f64>);
+#[rustfmt::skip]
 impl Input<'_> {
-    fn scalar<T: Float>(&mut self) -> T {
-        T::from_f64(self.raw())
-    }
-    fn raw(&mut self) -> f64 {
-        self.0.next().copied().unwrap_or(f64::NAN)
-    }
+    fn scalar<T: Float>(&mut self) -> T { T::from_f64(self.raw()) }
+    fn raw(&mut self) -> f64 { self.0.next().copied().unwrap_or(f64::NAN) }
     fn count(&mut self) -> Result<u32, Fault> {
-        self.raw()
-            .to_string()
-            .parse()
-            .map_err(|_| Fault::BadCall("count must be a u32 integer"))
+        self.raw().to_string().parse().map_err(|_| Fault::BadCall("count must be a u32 integer"))
     }
     fn edge(&mut self) -> Result<Edge, Error> {
         match self.raw() {
-            0.0 => Ok(Edge::SimplySupported),
-            1.0 => Ok(Edge::Clamped),
-            _ => Err(Error::InvalidInput {
-                name: "edge",
-                reason: "must be 0 or 1",
-            }),
+            0.0 => Ok(Edge::SimplySupported), 1.0 => Ok(Edge::Clamped),
+            _ => Err(Error::InvalidInput { name: "edge", reason: "must be 0 or 1" }),
         }
     }
 }
@@ -141,11 +125,8 @@ dispatch! {
     17: navier_patch(plate: plate, size: pair, q: scalar, patch: quad, at: pair, terms: count),
     18: navier_point(plate: plate, size: pair, p: scalar, load: pair, at: pair, terms: count),
 }
-struct State {
-    args: Vec<f64>,
-    out: Vec<f64>,
-    detail: RmPlatesshellsErrorDetail,
-}
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: RmPlatesshellsErrorDetail }
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: ZERO }) };
 }
@@ -162,16 +143,12 @@ fn run<T: Float>(function: u32) -> i32 {
 }
 /// Resizes and zeroes the f64 input buffer; returns its address, or zero above the limit.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_platesshells_wasm_args(count: u32) -> u32 {
     STATE.with_borrow_mut(|s| {
-        s.args.clear();
-        s.out.clear();
-        s.detail = ZERO;
+        s.args.clear(); s.out.clear(); s.detail = ZERO;
         if let Ok(n) = usize::try_from(count) {
-            if n <= LIMIT {
-                s.args.resize(n, 0.0);
-                return address(s.args.as_ptr());
-            }
+            if n <= LIMIT { s.args.resize(n, 0.0); return address(s.args.as_ptr()); }
         }
         s.detail = Fault::BadCall("too many arguments").detail();
         0
