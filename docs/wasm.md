@@ -133,3 +133,40 @@ To check declaration member parity, load the module as above, read the declarati
 with `readFileSync`, and compare the names matched by
 `/interface Functions \{([\s\S]*?)\n\}/` and `/^  (\w+)\(/gm` against
 `Object.keys(m.f64)`. The list includes `call` and all 19 named members.
+
+This Node assertion check covers the two named calls, errors, and declaration parity
+against a built module (each check completes in under a minute):
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {load, PlatesShellsError, STATUS} from './wasm/js/plates-shells.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm'));
+for (const [precision, member, name] of [
+  ['f64', 'spherePressure', 'sphere_pressure'],
+  ['f32', 'cylinderPressure', 'cylinder_pressure'],
+]) {
+  const result = m[precision][member](2, 3);
+  assert.ok(Object.isFrozen(result));
+  const e = m.exports, prefix = 'rm_platesshells_wasm_';
+  const pointer = e[prefix + 'args'](2) >>> 0;
+  new Float64Array(e.memory.buffer, pointer, 2).set([2, 3]);
+  assert.equal(e[prefix + (precision === 'f64' ? 'call' : 'call_f32')](m.functionNames.indexOf(name)), 0);
+  const output = e[prefix + 'result_ptr']() >>> 0;
+  const count = e[prefix + 'result_len']();
+  assert.deepEqual(Object.values(result), [...new Float64Array(e.memory.buffer, output, count)]);
+  console.log(member, result);
+}
+assert.throws(() => m.f64.spherePressure(2, -3), e =>
+  e instanceof PlatesShellsError && e.status === 513 && e.code === 'invalid_input' && e.input === 'radius' && e.reason.length > 0);
+assert.throws(() => m.f64.call('unknown', []), e =>
+  e instanceof PlatesShellsError && e.status === STATUS.BAD_CALL && e.code === 'bad_call');
+const text = readFileSync('wasm/js/plates-shells.d.ts', 'utf8');
+const body = text.match(/interface Functions \{([\s\S]*?)\n\}/)[1];
+const declared = [...body.matchAll(/^  (\w+)\(/gm)].map(m => m[1]);
+assert.deepEqual(declared.sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+console.log('PASS: core outputs, errors, declaration parity');
+JS
+```
