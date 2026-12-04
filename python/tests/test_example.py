@@ -17,7 +17,8 @@ BLOCK = r"<!-- expected output of {} -->\s*```text\n(.*?)```"
 
 def block(document: str, marker: str) -> str:
     """Return the text block after a marker of a document."""
-    found = re.search(BLOCK.format(re.escape(marker)), (ROOT / document).read_text("utf-8"), re.DOTALL)
+    text = (ROOT / document).read_text("utf-8")
+    found = re.search(BLOCK.format(re.escape(marker)), text, re.DOTALL)
     require(found is not None, f"{document}: no block for {marker}")
     return found.group(1) if found else ""
 
@@ -25,7 +26,8 @@ def block(document: str, marker: str) -> str:
 def test_example_output_matches_documents() -> None:
     """Given the example, when run, then output equals the python and C blocks."""
     environment = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
-    run = subprocess.run(        [sys.executable, str(ROOT / "python/examples/example.py")],
+    run = subprocess.run(
+        [sys.executable, "python/examples/example.py"],
         capture_output=True,
         check=False,
         cwd=ROOT,
