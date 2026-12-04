@@ -348,17 +348,14 @@ pub extern "C" fn rm_platesshells_version() -> *const c_char {
     VERSION_Z.as_ptr().cast::<c_char>()
 }
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr::{null, null_mut};
     use std::ffi::CStr;
     fn text(s: &[c_char]) -> String {
-        let b: Vec<u8> = s
-            .iter()
-            .take_while(|c| **c != 0)
-            .map(|c| c.to_ne_bytes()[0])
-            .collect();
+        let b: Vec<u8> = s.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
         String::from_utf8(b).unwrap()
     }
     /// Edge, six inputs and error name of the first fixture row that is valid or has an error.
@@ -372,11 +369,7 @@ mod tests {
                 continue;
             }
             let args = c[3].split(',').map(|v| v.parse::<T>().unwrap()).collect();
-            return (
-                i32::from(c[1] == "clamped"),
-                args,
-                c[5].replace("InvalidInput:", ""),
-            );
+            return (i32::from(c[1] == "clamped"), args, c[5].replace("InvalidInput:", ""));
         }
         panic!("no row");
     }
@@ -385,24 +378,9 @@ mod tests {
             mod $m {
                 use super::*;
                 type R = RmPlatesshellsResult5<$t>;
-                const NAN: R = R {
-                    w: 9.0,
-                    slope: 9.0,
-                    mr: 9.0,
-                    mt: 9.0,
-                    shear: 9.0,
-                };
-                fn call(
-                    edge: i32,
-                    v: &[$t],
-                    out: *mut R,
-                    d: *mut RmPlatesshellsErrorDetail,
-                ) -> i32 {
-                    let p = RmPlatesshellsPlate {
-                        e: v[0],
-                        h: v[1],
-                        nu: v[2],
-                    };
+                const NAN: R = R { w: 9.0, slope: 9.0, mr: 9.0, mt: 9.0, shear: 9.0 };
+                fn call(edge: i32, v: &[$t], out: *mut R, d: *mut RmPlatesshellsErrorDetail) -> i32 {
+                    let p = RmPlatesshellsPlate { e: v[0], h: v[1], nu: v[2] };
                     // SAFETY: the pointers are valid or null, as the function allows.
                     unsafe { $f(&raw const p, edge, v[3], v[4], v[5], out, d) }
                 }
@@ -410,31 +388,18 @@ mod tests {
                 fn bits_of_the_core() {
                     let (edge, v, _) = fixture::<$t>(include_str!($file), false);
                     let plate = Plate::new(v[0], v[1], v[2]).unwrap();
-                    let e = if edge == 1 {
-                        Edge::Clamped
-                    } else {
-                        Edge::SimplySupported
-                    };
+                    let e = if edge == 1 { Edge::Clamped } else { Edge::SimplySupported };
                     let core = circular_uniform(&plate, e, v[3], v[4], v[5]).unwrap();
                     let (mut out, mut d) = (NAN, ZERO);
                     assert_eq!(call(edge, &v, &raw mut out, &raw mut d), 0);
                     let got = [out.w, out.slope, out.mr, out.mt, out.shear];
-                    assert!(
-                        got.iter()
-                            .zip(core)
-                            .all(|(g, c)| g.to_bits() == c.to_bits())
-                    );
+                    assert!(got.iter().zip(core).all(|(g, c)| g.to_bits() == c.to_bits()));
                     assert_eq!(d, ZERO);
                 }
                 #[test]
                 fn error_code_field_reason_and_no_output() {
                     let (edge, v, name) = fixture::<$t>(include_str!($file), true);
-                    let pos = match name.as_str() {
-                        "e" | "h" | "nu" => 0,
-                        "a" => 2,
-                        "q" => 3,
-                        _ => 4,
-                    };
+                    let pos = match name.as_str() { "e" | "h" | "nu" => 0, "a" => 2, "q" => 3, _ => 4 };
                     let (mut out, mut d) = (NAN, ZERO);
                     let code = call(edge, &v, &raw mut out, &raw mut d);
                     assert_eq!(code, 1 + 256 * (pos + 1));
