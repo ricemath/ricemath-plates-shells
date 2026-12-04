@@ -1,3 +1,4 @@
 - Plan: write tools/gen_capi.py (stdlib only) that parses capi/src/lib.rs and writes the C99 header; add 4 gate steps.
 - Then run the three one-time failure tries, restore, run the gate, commit.
 - 2026-12-04T03:42:59Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: capi/include/ricemath_platesshells.h, docs/worker-notes/demand-1e73bc662b2b4ee8afe406b72cd86c35.md, tools/gate.sh, tools/gen_capi.py.
+- 2026-12-04T03:44:00Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: capi/include/ricemath_platesshells.h, docs/worker-notes/demand-1e73bc662b2b4ee8afe406b72cd86c35.md, tools/gate.sh, tools/gen_capi.py.
