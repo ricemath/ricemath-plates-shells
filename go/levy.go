@@ -67,10 +67,10 @@ func levy[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32, edge 
 		wfac := qm2 / (plate.D * (lam * lam))
 		yh, y1, y2 := levyShape(t, s, edge)
 		sx, cx := sin(lam*x), cos(lam*x)
-		v[0] = v[0] + T(wfac*yh*sx)
-		v[1] = v[1] + T(qm2*(yh-T(plate.Nu*y2))*sx)
-		v[2] = v[2] + T(qm2*(T(plate.Nu*yh)-y2)*sx)
-		v[3] = v[3] + T(-((1 - plate.Nu) * qm2 * sg * y1 * cx))
+		v[0] += T(wfac * yh * sx)
+		v[1] += T(qm2 * (yh - T(plate.Nu*y2)) * sx)
+		v[2] += T(qm2 * (T(plate.Nu*yh) - y2) * sx)
+		v[3] += T(-((1 - plate.Nu) * qm2 * sg * y1 * cx))
 	}
 	return v, nil
 }
