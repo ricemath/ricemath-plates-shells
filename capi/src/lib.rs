@@ -101,9 +101,11 @@ fn fill<const N: usize>(dst: &mut [c_char; N], text: &str) {
 impl Fault {
     /// The detail of this fault: texts cut at a character boundary to 31 and 127 bytes.
     #[must_use]
+    #[rustfmt::skip]
     pub fn detail(&self) -> RmPlatesshellsErrorDetail {
         let mut d = RmPlatesshellsErrorDetail { code: self.code, ..ZERO };
-        (fill(&mut d.field, self.field), fill(&mut d.reason, self.reason));
+        fill(&mut d.field, self.field);
+        fill(&mut d.reason, self.reason);
         d
     }
 }
@@ -133,10 +135,8 @@ unsafe fn put<T>(out: *mut RmPlatesshellsResult5<T>, [w, slope, mr, mt, shear]: 
     unsafe { out.write(RmPlatesshellsResult5 { w, slope, mr, mt, shear }) };
 }
 /// Reads one input into the core value.
-trait Take {
-    type Core;
-    fn take(self) -> Result<Self::Core, Error>;
-}
+#[rustfmt::skip]
+trait Take { type Core; fn take(self) -> Result<Self::Core, Error>; }
 #[rustfmt::skip]
 macro_rules! take_scalar {
     ($($t:ty),*) => {$(impl Take for $t { type Core = $t; fn take(self) -> Result<$t, Error> { Ok(self) } })*};
@@ -251,15 +251,9 @@ pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
 /// The name of a kind as a static 0 terminated text; `unknown` for another value.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind_name(code: i32) -> *const c_char {
-    match code & 255 {
-        RM_PLATESSHELLS_OK => c"ok",
-        RM_PLATESSHELLS_INVALID_INPUT => c"invalid_input",
-        RM_PLATESSHELLS_NULL_POINTER => c"null_pointer",
-        RM_PLATESSHELLS_PANIC => c"panic",
-        RM_PLATESSHELLS_UNKNOWN_ERROR => c"unknown_error",
-        _ => c"unknown",
-    }
-    .as_ptr()
+    let names = [c"ok", c"invalid_input", c"null_pointer", c"panic", c"unknown_error"];
+    let name = usize::try_from(code & 255).ok().and_then(|k| names.get(k));
+    name.unwrap_or(&c"unknown").as_ptr()
 }
 static VERSION_Z: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 /// The version of the library as a static 0 terminated text.
