@@ -1,9 +1,6 @@
 """Generate capi/include/ricemath_platesshells.h from capi/src/lib.rs.
 
-Usage: python3 -I tools/gen_capi.py [--check]
-
-The generator reads the lib.rs text up to the test module. It fails and names the item when it
-cannot read an item; it never skips one. With --check it writes nothing.
+Usage: python3 -I tools/gen_capi.py [--check]. It fails and names an item it cannot read.
 """
 
 import re
@@ -67,10 +64,8 @@ def ctype(rust: str, flt: str, structs: dict[str, bool], item: str) -> str:
     base = pointer.group(2) if pointer else text
     array = re.fullmatch(r"\[(\w+); \d+\]", base)
     generic = re.fullmatch(r"(\w+)<(\w+)>", base)
-    if array:
-        base = array.group(1)
-    if generic:
-        base = generic.group(1)
+    if array or generic:
+        base = (array or generic).group(1)
     if base in FLOATS:
         result = FLOATS[base][0]
     elif base == "T":
@@ -224,12 +219,11 @@ def build() -> str:
     kinds = {name: generic for name, generic, _, _ in structs}
     items = read_defines(text) + struct_lines(structs)
     items += read_exports(text, read_abi(text), kinds) + read_fixed(text, kinds)
-    seen: set[str] = set()
-    for name, _ in items:
-        if name in seen:
+    names = [name for name, _ in items]
+    for name in sorted(set(names)):
+        if names.count(name) > 1:
             message = f"two items have the name {name}"
             raise GenError(message)
-        seen.add(name)
     lines = [*INTRO, *RULES] + [body for _, body in items] + OUTRO
     return "\n".join(lines) + "\n"
 
@@ -244,13 +238,14 @@ def main(argv: list[str]) -> int:
     except GenError as error:
         sys.stderr.write(f"gen_capi: {error}\n")
         return 1
+    data = text.encode("utf-8")
     if argv:
-        if not HEADER.is_file() or HEADER.read_bytes() != text.encode("utf-8"):
+        current = HEADER.is_file() and HEADER.read_bytes() == data
+        if not current:
             sys.stderr.write(f"not current: {HEADER_NAME}\n")
-            return 1
-        return 0
+        return 0 if current else 1
     HEADER.parent.mkdir(parents=True, exist_ok=True)
-    HEADER.write_bytes(text.encode("utf-8"))
+    HEADER.write_bytes(data)
     return 0
 
 
