@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Typed values and calls exposed by the ctypes package."""
 
 from dataclasses import dataclass
 from enum import IntEnum
@@ -57,36 +56,58 @@ class Result2:
     n_hoop: float
 
 def circular_uniform(plate: Plate, edge: Edge | int, a: float, q: float, r: float) -> Result5: ...
-def circular_uniform_f32(
-    plate: Plate, edge: Edge | int, a: float, q: float, r: float
-) -> Result5: ...
+
+circular_uniform_f32 = circular_uniform
+
 def annular_uniform(
-    plate: Plate, edge: Edge | int, a: float, b: float, q: float, r: float
+    plate: Plate,
+    edge: Edge | int,
+    a: float,
+    b: float,
+    q: float,
+    r: float,
 ) -> Result5: ...
-def annular_uniform_f32(
-    plate: Plate, edge: Edge | int, a: float, b: float, q: float, r: float
-) -> Result5: ...
+
+annular_uniform_f32 = annular_uniform
+
 def annular_inner_load(
-    plate: Plate, edge: Edge | int, a: float, b: float, p: float, r: float
+    plate: Plate,
+    edge: Edge | int,
+    a: float,
+    b: float,
+    p: float,
+    r: float,
 ) -> Result5: ...
-def annular_inner_load_f32(
-    plate: Plate, edge: Edge | int, a: float, b: float, p: float, r: float
-) -> Result5: ...
+
+annular_inner_load_f32 = annular_inner_load
+
 def circular_point(plate: Plate, edge: Edge | int, a: float, p: float, r: float) -> Result5: ...
-def circular_point_f32(plate: Plate, edge: Edge | int, a: float, p: float, r: float) -> Result5: ...
+
+circular_point_f32 = circular_point
+
 def circular_patch(
-    plate: Plate, edge: Edge | int, a: float, q: float, c: float, r: float
+    plate: Plate,
+    edge: Edge | int,
+    a: float,
+    q: float,
+    c: float,
+    r: float,
 ) -> Result5: ...
-def circular_patch_f32(
-    plate: Plate, edge: Edge | int, a: float, q: float, c: float, r: float
-) -> Result5: ...
+
+circular_patch_f32 = circular_patch
+
 def cylinder_edge(plate: Plate, radius: float, loads: tuple[float, float], x: float) -> Result4: ...
-def cylinder_edge_f32(
-    plate: Plate, radius: float, loads: tuple[float, float], x: float
-) -> Result4: ...
+
+cylinder_edge_f32 = cylinder_edge
+
 def spherical_dome_weight(g: float, radius: float, phi: float) -> Result2: ...
-def spherical_dome_weight_f32(g: float, radius: float, phi: float) -> Result2: ...
+
+spherical_dome_weight_f32 = spherical_dome_weight
+
 def spherical_dome_snow(s: float, radius: float, phi: float) -> Result2: ...
-def spherical_dome_snow_f32(s: float, radius: float, phi: float) -> Result2: ...
+
+spherical_dome_snow_f32 = spherical_dome_snow
+
 def conical_roof_weight(g: float, alpha: float, s: float) -> Result2: ...
-def conical_roof_weight_f32(g: float, alpha: float, s: float) -> Result2: ...
+
+conical_roof_weight_f32 = conical_roof_weight
