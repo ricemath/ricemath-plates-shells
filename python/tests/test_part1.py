@@ -39,7 +39,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
         if label.split("/")[0] != name:
             continue
         scalars = [struct.unpack(">d", bytes.fromhex(v))[0] for v in arguments.split(",")]
-        values: list[object] = list(scalars)
+        values: list[object] = scalars.copy()
         params = list(inspect.signature(function).parameters)
         if params[0] == "plate":
             values[:3] = [plates.Plate(*scalars[:3])]
@@ -67,7 +67,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
                 tuple(
                     getattr(detail, key) if detail.set & (1 << i) else None
                     for i, key in enumerate(
-                        ("expected", "found", "index", "expected_value", "found_value")
+                        ("expected", "found", "index", "expected_value", "found_value"),
                     )
                 ),
             )
@@ -119,7 +119,7 @@ def test_missing_library() -> None:
     missing = str(ROOT / "target/no-such-library")
     process = subprocess.run(
         [sys.executable, "-c", "import ricemath_plates_shells"],
-        env={**os.environ, "RICEMATH_PLATES_SHELLS_LIB": missing},
+        env=os.environ | {"RICEMATH_PLATES_SHELLS_LIB": missing},
         capture_output=True,
         check=False,
         text=True,
