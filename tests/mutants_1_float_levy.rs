@@ -7,17 +7,19 @@ use ricemath_plates_shells::{Error, Float, levy::levy_clamped};
 
 #[test]
 fn ln_ratio_retains_one_ulp_increment_at_nonunit_scale() {
-    // The next float above 3 differs by 2 * epsilon. Thus its ratio to 3
-    // is exactly 1 + 2 * epsilon / 3 before rounding the division.
-    // log1p evaluates this exact mathematical reference without that rounding.
-    let next_f64 = f64::from_bits(3.0_f64.to_bits() + 1);
-    let next_f32 = f32::from_bits(3.0_f32.to_bits() + 1);
+    // Scaling 3 by a power of two preserves the exact relative increment
+    // 2 * epsilon / 3 of its next float. At these scales, y + 2 rounds to y,
+    // so the mutated upper bound rejects even this adjacent input.
+    let scale_f64 = 3.0 * 2.0_f64.powi(60);
+    let scale_f32 = 3.0 * 2.0_f32.powi(30);
+    let next_f64 = f64::from_bits(scale_f64.to_bits() + 1);
+    let next_f32 = f32::from_bits(scale_f32.to_bits() + 1);
     assert_eq!(
-        next_f64.ln_ratio(3.0).to_bits(),
+        next_f64.ln_ratio(scale_f64).to_bits(),
         libm::log1p(2.0 * f64::EPSILON / 3.0).to_bits()
     );
     assert_eq!(
-        next_f32.ln_ratio(3.0).to_bits(),
+        next_f32.ln_ratio(scale_f32).to_bits(),
         libm::log1pf(2.0 * f32::EPSILON / 3.0).to_bits()
     );
 }
