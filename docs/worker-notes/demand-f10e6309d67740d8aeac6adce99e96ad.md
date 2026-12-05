@@ -12,3 +12,4 @@ Final Clippy check passed after all edits; no failures from the ongoing gate. Th
 No_std compilation completed successfully; continuing to wait for the remaining gate tests and cross-platform builds.
 All no_std tests, fixture replays and doctests passed. Gate now checks documentation and target builds; no code changes remain.
 Gate stopped at staticcheck because its default cache is on a read-only filesystem; Rust/no_std/docs/microcontroller checks passed. Rerunning unchanged gate with XDG_CACHE_HOME inside target/.
+Gate retry uses only a writable target-local cache; source and gate configuration remain unchanged. Waiting for the downstream checks.
