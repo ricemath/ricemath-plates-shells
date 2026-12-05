@@ -15,3 +15,4 @@ Gate stopped at staticcheck because its default cache is on a read-only filesyst
 Gate retry uses only a writable target-local cache; source and gate configuration remain unchanged. Waiting for the downstream checks.
 Retry remains green through lint and fixture checks; target-local cache workaround requires no repository configuration change. Continuing gate.
 Retry passed Rust workspace/no_std tests, docs and microcontroller build; Go analysis now runs with the writable cache. No source edits since final review.
+Go staticcheck and golangci-lint passed with zero issues after cache redirection; gate is running race tests and remaining language/platform checks.
