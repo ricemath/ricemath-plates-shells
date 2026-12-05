@@ -58,3 +58,25 @@ with patch.object(checker.shutil, "which", return_value="ruff"), patch.object(ch
     faults = checker.check_r5(root)
 assert faults, faults`);
 });
+
+test("Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match", () => {
+  check(`folder = root / "tools" / "lint"
+folder.mkdir(parents=True)
+(folder / "ruff-baseline.toml").write_text('extend = "ruff.toml"\\n[lint.extend-per-file-ignores]\\n')
+(root / "tools" / "sample.py").write_text("pass\\n")
+with patch.object(checker.shutil, "which", return_value="/opt/bin/ruff"), patch.object(checker.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "[]", "")) as run:
+    assert checker.check_r5(root) == []
+args, kwargs = run.call_args
+assert args[0] == ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "--exit-zero", "--no-respect-gitignore", "--config", 'include=["*.py"]', "--exclude", ".git,target,node_modules", "tools", "tests"], args
+assert kwargs == dict(cwd=root, capture_output=True, text=True, check=False), kwargs`);
+});
+
+test("Given unavailable Ruff, when checked, then no process starts", () => {
+  check(`folder = root / "tools" / "lint"
+folder.mkdir(parents=True)
+(folder / "ruff-baseline.toml").write_text('extend = "ruff.toml"\\n[lint.extend-per-file-ignores]\\n')
+(root / "tools" / "sample.py").write_text("pass\\n")
+with patch.object(checker.shutil, "which", return_value=None), patch.object(checker.subprocess, "run") as run:
+    assert checker.check_r5(root) == []
+    run.assert_not_called()`);
+});

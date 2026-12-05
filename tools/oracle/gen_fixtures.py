@@ -79,9 +79,10 @@ class Writer:
                 msg = f"routes O and S differ: {ov} {sv} (relative {d:.3e})"
                 raise ValueError(msg)
 
-    def add(self, key: tuple, args: list[float], o: mp.mpf, scale: mp.mpf, mirror: float,
+    def add(self, key: tuple, args: list[float], result: tuple[mp.mpf, mp.mpf, float],
             x: float | None = None) -> None:
-        """Add one value row: key = (function, method, case, index)."""
+        """Add one value row: key = (function, method, case, index), result = (O, scale, mirror)."""
+        o, scale, mirror = result
         function, method, case, index = key
         of = float(o)
         if not math.isfinite(of):
@@ -113,7 +114,7 @@ class Writer:
         function, method, case = key
         vals, scs = res
         for j, (v, sc) in enumerate(zip(vals, scs, strict=True)):
-            self.add((function, method, case, j), args, v, sc, mirror[j],
+            self.add((function, method, case, j), args, (v, sc, mirror[j]),
                      None if x is None else float(x[j]))
 
     def error_row(self, key: tuple, args: list[float], error: str) -> None:
@@ -165,11 +166,11 @@ def gen_circular_uniform(w: Writer) -> None:
                 for fr in [0.0, 0.3, 0.7, 1 - 2.0**-20, 1.0]:
                     args = [*mat, w.r(a0), w.r(q0), w.r(fr * w.r(a0))]
                     a, q, r = mpl(args[3:])
-                    res = fo.circular_uniform(d, nu, edge, a, q, r)
+                    res = fo.circular_uniform(d, nu, edge, (a, q, r))
                     if r > 0:
-                        w.note_s(res[0], fo.circular_s(d, nu, edge, a, "uniform", q, None, r),
+                        w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "uniform", q, None, r)),
                                  res[1], 1e-30)
-                    mv = w.m.circular_uniform(dm, nm, edge, *args[3:])
+                    mv = w.m.circular_uniform(dm, nm, edge, tuple(args[3:]))
                     w.add_all(("circular_uniform", edge, f"u{n}"), args, res, mv)
                     n += 1
         base = [*MATS[0], 1.5, 1e4]
@@ -189,36 +190,41 @@ def gen_circular_load(w: Writer) -> None:
                 for fr in [1e-6, 0.3, 0.7, 1 - 2.0**-20, 1.0]:
                     args = [*mat, w.r(a0), w.r(p0), w.r(fr * w.r(a0))]
                     a, p, r = mpl(args[3:])
-                    res = fo.circular_point(d, nu, edge, a, p, r)
-                    w.note_s(res[0], fo.circular_s(d, nu, edge, a, "point", p, None, r), res[1],
+                    res = fo.circular_point(d, nu, edge, (a, p, r))
+                    w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "point", p, None, r)), res[1],
                              1e-30)
                     w.add_all(("circular_point", edge, f"c{n}"), args, res,
-                              w.m.circular_point(dm, nm, edge, *args[3:]))
+                              w.m.circular_point(dm, nm, edge, tuple(args[3:])))
                     n += 1
         base = [*MATS[0], 1.5, 1e4]
         for args, name in [([*base, 0.0], "r"), ([*base, 1.6], "r"), ([*base[:3], -1.0, 1e4, 0.5],
                                                                      "a"), ([*base[:4], NAN, 0.5],
                                                                             "p")]:
             w.error_row(("circular_point", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
-        n = 0
-        for mat, d, nu, dm, nm in mats(w):
-            for a0, q0 in [(1.5, 1e4), (1e-3, -250.0)]:
-                for cf in [0.1, 0.5, 1.0]:
-                    for fr in [0.0, 0.05, 0.5, 0.7, 1 - 2.0**-20, 1.0]:
-                        ar = w.r(a0)
-                        args = [*mat, ar, w.r(q0), w.r(cf * ar), w.r(fr * ar)]
-                        a, q, c, r = mpl(args[3:])
-                        res = fo.circular_patch(d, nu, edge, a, q, c, r)
-                        if r > 0:
-                            w.note_s(res[0], fo.circular_s(d, nu, edge, a, "patch", q, c, r),
-                                     res[1], 1e-30)
-                        w.add_all(("circular_patch", edge, f"c{n}"), args, res,
-                                  w.m.circular_patch(dm, nm, edge, *args[3:]))
-                        n += 1
-        base = [*MATS[0], 1.5, 1e4]
-        for args, name in [([*base, 0.0, 0.5], "c"), ([*base, 1.6, 0.5], "c"),
-                           ([*base, 0.5, 1.6], "r"), ([*base, 0.5, -0.1], "r")]:
-            w.error_row(("circular_patch", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
+        gen_circular_patch(w, edge)
+
+
+def gen_circular_patch(w: Writer, edge: str) -> None:
+    """Rows of circular_patch (methods ss and clamped)."""
+    n = 0
+    for mat, d, nu, dm, nm in mats(w):
+        for a0, q0 in [(1.5, 1e4), (1e-3, -250.0)]:
+            for cf in [0.1, 0.5, 1.0]:
+                for fr in [0.0, 0.05, 0.5, 0.7, 1 - 2.0**-20, 1.0]:
+                    ar = w.r(a0)
+                    args = [*mat, ar, w.r(q0), w.r(cf * ar), w.r(fr * ar)]
+                    a, q, c, r = mpl(args[3:])
+                    res = fo.circular_patch(d, nu, edge, (a, q, c, r))
+                    if r > 0:
+                        w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "patch", q, c, r)),
+                                 res[1], 1e-30)
+                    w.add_all(("circular_patch", edge, f"c{n}"), args, res,
+                              w.m.circular_patch(dm, nm, edge, tuple(args[3:])))
+                    n += 1
+    base = [*MATS[0], 1.5, 1e4]
+    for args, name in [([*base, 0.0, 0.5], "c"), ([*base, 1.6, 0.5], "c"),
+                       ([*base, 0.5, 1.6], "r"), ([*base, 0.5, -0.1], "r")]:
+        w.error_row(("circular_patch", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
 
 
 def gen_annular(w: Writer) -> None:
@@ -234,11 +240,11 @@ def gen_annular(w: Writer) -> None:
                         for rr in [br, w.r(0.5 * (br + ar)), w.r((1 - 2.0**-20) * ar), ar]:
                             args = [*mat, ar, br, w.r(f0), rr]
                             a, b, fv, r = mpl(args[3:])
-                            res = fo.annular(d, nu, edge, a, b, load, fv, r)
-                            w.note_s(res[0], fo.annular_s(d, nu, edge, a, b, load, fv, r), res[1],
+                            res = fo.annular(d, nu, edge, (a, b, load, fv, r))
+                            w.note_s(res[0], fo.annular_s(d, nu, edge, (a, b, load, fv, r)), res[1],
                                      1e-28)
                             w.add_all((fname, edge, f"a{n}"), args, res,
-                                      w.m.annular(dm, nm, edge, ar, br, load, args[5], rr))
+                                      w.m.annular(dm, nm, edge, (ar, br, load, args[5], rr)))
                             n += 1
             base = [*MATS[0], 1.5]
             for args, name in [([*base, 1.5, 1e4, 1.5], "b"), ([*base, 0.0, 1e4, 1.0], "b"),
@@ -250,9 +256,9 @@ def gen_annular(w: Writer) -> None:
 # ---- rectangular plates --------------------------------------------------------------------
 
 
-def navier_x(kind: str, d: float, nu: float, size: list, fv: float, extra: list, at: list,
-             terms: int) -> list:
+def navier_x(kind: str, d: float, nu: float, case: tuple[list, float, list, list, int]) -> list:
     """Return route X of a Navier row: the partial sum in numpy float64 (vectorized)."""
+    size, fv, extra, at, terms = case
     a, b = size
     m = np.arange(1, terms + 1, dtype=np.float64)[:, None]
     n = np.arange(1, terms + 1, dtype=np.float64)[None, :]
@@ -293,13 +299,13 @@ def gen_navier(w: Writer) -> None:
                                                      zip(ex, [*size, *size], strict=False)]
                         f0 = w.r(1e4 if kind != "point" else 5e3)
                         args = [*mt, *size, f0, *exr, *at, float(terms)]
-                        res = fo.navier(kind, d, nu, mpl(size), fo.mpf(f0), mpl(exr), mpl(at),
-                                        terms)
+                        res = fo.navier(kind, d, nu, (mpl(size), fo.mpf(f0), mpl(exr), mpl(at),
+                                        terms))
                         if w.f64():
-                            w.note_s(res[0], fo.navier_s(kind, d, nu, mpl(size), fo.mpf(f0),
-                                                         mpl(exr), mpl(at), terms), res[1], 1e-45)
-                        mv = w.m.navier(kind, dm, nm, size, f0, exr, at, terms)
-                        xv = navier_x(kind, float(d), float(nu), size, f0, exr, at, terms)
+                            w.note_s(res[0], fo.navier_s(kind, d, nu, (mpl(size), fo.mpf(f0),
+                                                         mpl(exr), mpl(at), terms)), res[1], 1e-45)
+                        mv = w.m.navier(kind, dm, nm, (size, f0, exr, at, terms))
+                        xv = navier_x(kind, float(d), float(nu), (size, f0, exr, at, terms))
                         w.add_all((fname, "-", f"n{n}"), args, res, mv, xv)
                         n += 1
         base = [*MATS[0], 2.0, 3.0, 1e4]
@@ -327,11 +333,11 @@ def gen_levy(w: Writer) -> None:
                     at = [w.r(fx * size[0]), w.r(fy * size[1])]
                     q0 = w.r(1e4)
                     args = [*mt, *size, q0, *at, float(terms)]
-                    res = fo.levy(edge, d, nu, mpl(size), fo.mpf(q0), mpl(at), terms)
+                    res = fo.levy(edge, d, nu, (mpl(size), fo.mpf(q0), mpl(at), terms))
                     if w.f64() and terms <= 41:
-                        s, _ = fo.levy(edge, d, nu, mpl(size), fo.mpf(q0), mpl(at), terms, "S")
+                        s, _ = fo.levy(edge, d, nu, (mpl(size), fo.mpf(q0), mpl(at), terms), "S")
                         w.note_s(res[0], s, res[1], 1e-30)
-                    mv = w.m.levy(edge, dm, nm, size, q0, at, terms)
+                    mv = w.m.levy(edge, dm, nm, (size, q0, at, terms))
                     w.add_all((fname, "-", f"l{n}"), args, res, mv)
                     n += 1
         base = [*MATS[0], 2.0, 3.0, 1e4]
@@ -429,11 +435,11 @@ def gen_cylinder(w: Writer) -> None:
                 for bx in [0.0, 0.1, 1.0, math.pi / 4, 5.0, 40.0]:
                     args = [*mt, rr, w.r(m0), w.r(q0), w.r(bx / be)]
                     rm, m0m, q0m, xm = mpl(args[3:])
-                    res = fo.cylinder_edge(d, nu, hm, rm, m0m, q0m, xm)
+                    res = fo.cylinder_edge(d, nu, (hm, rm, m0m, q0m, xm))
                     if w.f64():
-                        w.note_s(res[0], fo.cylinder_edge_s(d, nu, hm, rm, m0m, q0m, xm), res[1],
+                        w.note_s(res[0], fo.cylinder_edge_s(d, nu, (hm, rm, m0m, q0m, xm)), res[1],
                                  1e-30)
-                    mv = w.m.cylinder_edge(dm, nm, w.dtype(mt[1]), *args[3:])
+                    mv = w.m.cylinder_edge(dm, nm, (w.dtype(mt[1]), *args[3:]))
                     w.add_all(("cylinder_edge", "-", f"e{n}"), args, res, mv)
                     n += 1
     base = [*MATS[0]]
