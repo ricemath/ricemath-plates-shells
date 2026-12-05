@@ -5,8 +5,9 @@ Previously uncaught: 2; killed by this row: 1; equivalent: 1.
 | `src/levy.rs:219:46`, `levy` (originally line 189) | `* sg` to `/ sg` in the twist accumulation | `sg` is exactly `+1` or `-1`, so multiplication and division by it give the same floating-point value and sign, including signed zero and infinity, with NaN remaining NaN. |
 
 The Float mutant at `src/float.rs:103:56` changes the upper branch bound
-from `Self::TWO * y` to `Self::TWO + y`. With `y = 3` and the next
-representable value above 3, this incorrectly selects the quotient logarithm.
+from `Self::TWO * y` to `Self::TWO + y`. With `y = 3 * 2^60` for `f64` or `3 * 2^30` for `f32` and the next
+representable value above it, `y + 2` rounds to `y`, incorrectly selecting
+the quotient logarithm.
 The quotient rounds before the logarithm, losing relative accuracy.
 
 `tests/mutants_1_float_levy.rs::ln_ratio_retains_one_ulp_increment_at_nonunit_scale`
