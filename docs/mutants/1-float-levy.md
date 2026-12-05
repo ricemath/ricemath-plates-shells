@@ -1,0 +1,18 @@
+Previously uncaught: 2; killed by this row: 1; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `src/levy.rs:219:46`, `levy` (originally line 189) | `* sg` to `/ sg` in the twist accumulation | `sg` is exactly `+1` or `-1`, so multiplication and division by it give the same floating-point value and sign, including signed zero and infinity, with NaN remaining NaN. |
+
+The Float mutant at `src/float.rs:103:56` changes the upper branch bound
+from `Self::TWO * y` to `Self::TWO + y`. With `y = 3` and the next
+representable value above 3, this incorrectly selects the quotient logarithm.
+The quotient rounds before the logarithm, losing relative accuracy.
+
+`tests/mutants_1_float_levy.rs::ln_ratio_retains_one_ulp_increment_at_nonunit_scale`
+checks result bits for both `f32` and `f64`. Its reference follows from the exact
+ratio `1 + 2 * epsilon / 3`, evaluated through `libm::log1p` or `libm::log1pf`.
+The test does not reproduce the branch or subtract the two inputs.
+
+`tests/mutants_1_float_levy.rs::levy_clamped_fixture_replay` also replays the
+existing generated clamped Levy fixtures for both types.
