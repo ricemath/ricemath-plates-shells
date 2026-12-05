@@ -79,10 +79,10 @@ class Writer:
                 msg = f"routes O and S differ: {ov} {sv} (relative {d:.3e})"
                 raise ValueError(msg)
 
-    def add(self, key: tuple, args: list[float], case: tuple[mp.mpf, mp.mpf, float],
+    def add(self, key: tuple, args: list[float], result: tuple[mp.mpf, mp.mpf, float],
             x: float | None = None) -> None:
-        """Add one value row: key = (function, method, case, index)."""
-        o, scale, mirror = case
+        """Add one value row: key = (function, method, case, index), result = (O, scale, mirror)."""
+        o, scale, mirror = result
         function, method, case, index = key
         of = float(o)
         if not math.isfinite(of):
@@ -170,7 +170,7 @@ def gen_circular_uniform(w: Writer) -> None:
                     if r > 0:
                         w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "uniform", q, None, r)),
                                  res[1], 1e-30)
-                    mv = w.m.circular_uniform(dm, nm, edge, args[3:])
+                    mv = w.m.circular_uniform(dm, nm, edge, tuple(args[3:]))
                     w.add_all(("circular_uniform", edge, f"u{n}"), args, res, mv)
                     n += 1
         base = [*MATS[0], 1.5, 1e4]
@@ -194,7 +194,7 @@ def gen_circular_load(w: Writer) -> None:
                     w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "point", p, None, r)), res[1],
                              1e-30)
                     w.add_all(("circular_point", edge, f"c{n}"), args, res,
-                              w.m.circular_point(dm, nm, edge, args[3:]))
+                              w.m.circular_point(dm, nm, edge, tuple(args[3:])))
                     n += 1
         base = [*MATS[0], 1.5, 1e4]
         for args, name in [([*base, 0.0], "r"), ([*base, 1.6], "r"), ([*base[:3], -1.0, 1e4, 0.5],
@@ -219,7 +219,7 @@ def gen_circular_patch(w: Writer, edge: str) -> None:
                         w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "patch", q, c, r)),
                                  res[1], 1e-30)
                     w.add_all(("circular_patch", edge, f"c{n}"), args, res,
-                              w.m.circular_patch(dm, nm, edge, args[3:]))
+                              w.m.circular_patch(dm, nm, edge, tuple(args[3:])))
                     n += 1
     base = [*MATS[0], 1.5, 1e4]
     for args, name in [([*base, 0.0, 0.5], "c"), ([*base, 1.6, 0.5], "c"),
