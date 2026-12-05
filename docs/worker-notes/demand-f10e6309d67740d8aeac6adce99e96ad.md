@@ -17,3 +17,4 @@ Retry remains green through lint and fixture checks; target-local cache workarou
 Retry passed Rust workspace/no_std tests, docs and microcontroller build; Go analysis now runs with the writable cache. No source edits since final review.
 Go staticcheck and golangci-lint passed with zero issues after cache redirection; gate is running race tests and remaining language/platform checks.
 Go race tests passed; gate continues through platform cross builds and remaining C/WebAssembly/Python/Perl checks.
+All cross builds and C header/symbol/smoke/example checks passed (702 C checks); gate is building WebAssembly for native bit comparison.
