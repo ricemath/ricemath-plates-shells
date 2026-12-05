@@ -109,7 +109,34 @@ pub trait Float:
 }
 
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = match exponent {
+        // Preserve the sign and the leading payload bits, and quiet a NaN.
+        2047 => 0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 },
+        1151.. => 0x7f80_0000,
+        // Normal binary32: rebias the exponent and round 52 fraction bits to 23.
+        897..=1150 => ((exponent - 896) << 23) + round_shift_even(fraction, 29),
+        // Subnormal binary32: include the implicit leading bit before rounding.
+        873..=896 => round_shift_even(
+            fraction | (1 << 52),
+            u32::try_from(926 - exponent).unwrap_or(53),
+        ),
+        _ => 0,
+    };
+    // The constructed representation occupies exactly the low four bytes.
+    let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
+    f32::from_bits(u32::from_be_bytes([a, b, c, d]))
+}
+
+// The conversion calls this only with 29 <= shift <= 53.
+fn round_shift_even(value: u64, shift: u32) -> u64 {
+    let retained = value >> shift;
+    let remainder = value & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    retained + u64::from(remainder > halfway || (remainder == halfway && retained & 1 != 0))
 }
 
 fn f64_to_f64(v: f64) -> f64 {
