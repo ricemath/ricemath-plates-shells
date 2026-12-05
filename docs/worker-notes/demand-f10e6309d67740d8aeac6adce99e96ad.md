@@ -10,3 +10,5 @@ Final code review confirms only integer bit rounding replaces the cast; no publi
 All workspace Rust tests, C-binding fixture replays, WebAssembly unit tests and doctests passed. Gate proceeds to no_std tests and platform/binding checks.
 Final Clippy check passed after all edits; no failures from the ongoing gate. The no_std build/test portion is compiling.
 No_std compilation completed successfully; continuing to wait for the remaining gate tests and cross-platform builds.
+All no_std tests, fixture replays and doctests passed. Gate now checks documentation and target builds; no code changes remain.
+Gate stopped at staticcheck because its default cache is on a read-only filesystem; Rust/no_std/docs/microcontroller checks passed. Rerunning unchanged gate with XDG_CACHE_HOME inside target/.
