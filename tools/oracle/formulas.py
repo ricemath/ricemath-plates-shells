@@ -43,9 +43,9 @@ def plate(e: mp.mpf, h: mp.mpf, nu: mp.mpf) -> tuple[list, list]:
 # ---- solid circular plate, uniform load (seed) ---------------------------------------------
 
 
-def circular_uniform(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, q: mp.mpf,
-                     r: mp.mpf) -> tuple[list, list]:
+def circular_uniform(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, mp.mpf, mp.mpf]) -> tuple[list, list]:
     """Return w, slope, Mr, Mt, Qr of a solid circular plate under a uniform load."""
+    a, q, r = case
     s = (a - r) * (a + r)
     qd = q / d
     if edge == "clamped":
@@ -79,9 +79,9 @@ def lnr(r: mp.mpf, a: mp.mpf) -> mp.mpf:
 # ---- solid circular plate, central point load and central patch ----------------------------
 
 
-def circular_point(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, p: mp.mpf,
-                   r: mp.mpf) -> tuple[list, list]:
+def circular_point(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, mp.mpf, mp.mpf]) -> tuple[list, list]:
     """Return w, slope, Mr, Mt, Qr of a solid circular plate under a central point load."""
+    a, p, r = case
     rho = r / a
     lg = lnr(r, a)
     k = p * a * a / (16 * mp.pi * d)
@@ -113,9 +113,9 @@ def patch_k1(nu: mp.mpf, edge: str, g: mp.mpf) -> mp.mpf:
     return ((1 - nu) * g**4 + 4 * g * g * ((1 + nu) * lg - 1)) / (1 + nu)
 
 
-def circular_patch(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, q: mp.mpf, c: mp.mpf,
-                   r: mp.mpf) -> tuple[list, list]:
+def circular_patch(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf]) -> tuple[list, list]:
     """Return w, slope, Mr, Mt, Qr of a solid circular plate, uniform load on r <= c."""
+    a, q, c, r = case
     rho, g = r / a, c / a
     k1 = patch_k1(nu, edge, g)
     kk = q * a**3 / (16 * d)
@@ -155,9 +155,9 @@ def circular_patch(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, q: mp.mpf, c: mp
 # ---- annular plate, inner edge free --------------------------------------------------------
 
 
-def annular(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, b: mp.mpf, load: str, f: mp.mpf,
-            r: mp.mpf) -> tuple[list, list]:
+def annular(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, mp.mpf, str, mp.mpf, mp.mpf]) -> tuple[list, list]:
     """Return w, slope, Mr, Mt, Qr of an annular plate (route O: the slope form, 2 by 2)."""
+    a, b, load, f, r = case
     rho, be = r / a, b / a
     lg, lb = mp.log(rho), mp.log(be)
     if load == "uniform":
@@ -271,9 +271,9 @@ def zero(_x: mp.mpf) -> mp.mpf:
     return mp.mpf(0)
 
 
-def circular_s(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, load: str, f: mp.mpf,
-               c: mp.mpf | None, r: mp.mpf) -> list[mp.mpf]:
+def circular_s(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, str, mp.mpf, mp.mpf | None, mp.mpf]) -> list[mp.mpf]:
     """Return route S of a solid circular plate (uniform, point or patch load)."""
+    a, load, f, c, r = case
     def unif(x: mp.mpf) -> mp.mpf:
         return f * x**4 / (64 * d)
 
@@ -292,9 +292,9 @@ def circular_s(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, load: str, f: mp.mpf
     return axi_s(d, nu, regs, conds, r)
 
 
-def annular_s(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, b: mp.mpf, load: str, f: mp.mpf,
-              r: mp.mpf) -> list[mp.mpf]:
+def annular_s(d: mp.mpf, nu: mp.mpf, edge: str, case: tuple[mp.mpf, mp.mpf, str, mp.mpf, mp.mpf]) -> list[mp.mpf]:
     """Return route S of an annular plate with a free inner edge."""
+    a, b, load, f, r = case
     if load == "uniform":
         def part(x: mp.mpf) -> mp.mpf:
             return f * x**4 / (64 * d)
@@ -311,9 +311,9 @@ def annular_s(d: mp.mpf, nu: mp.mpf, edge: str, a: mp.mpf, b: mp.mpf, load: str,
 # ---- Navier double series ------------------------------------------------------------------
 
 
-def navier_terms(kind: str, d: mp.mpf, nu: mp.mpf, size: list, f: mp.mpf, extra: list,
-                 at: list, terms: int, order: str = "mn") -> tuple[list, list]:
+def navier_terms(kind: str, d: mp.mpf, nu: mp.mpf, case: tuple[list, mp.mpf, list, list, int], order: str = "mn") -> tuple[list, list]:
     """Return the partial sums w, Mx, My, Mxy and the sums of the absolute terms."""
+    size, f, extra, at, terms = case
     a, b = size
     x, y = at
     pi = mp.pi
@@ -357,10 +357,10 @@ def navier_terms(kind: str, d: mp.mpf, nu: mp.mpf, size: list, f: mp.mpf, extra:
     return [mp.fsum(t) for t in acc], [mp.fsum(t) for t in mag]
 
 
-def navier(kind: str, d: mp.mpf, nu: mp.mpf, size: list, f: mp.mpf, extra: list, at: list,
-           terms: int) -> tuple[list, list]:
+def navier(kind: str, d: mp.mpf, nu: mp.mpf, case: tuple[list, mp.mpf, list, list, int]) -> tuple[list, list]:
     """Return route O of a Navier row."""
-    vals, scs = navier_terms(kind, d, nu, size, f, extra, at, terms)
+    size, f, extra, at, terms = case
+    vals, scs = navier_terms(kind, d, nu, (size, f, extra, at, terms))
     glob = [abs(f) * size[0] ** 4 / d, abs(f) * size[0] ** 2, abs(f) * size[0] ** 2,
             abs(f) * size[0] ** 2]
     if kind == "point":
@@ -368,11 +368,11 @@ def navier(kind: str, d: mp.mpf, nu: mp.mpf, size: list, f: mp.mpf, extra: list,
     return vals, fill(scs, glob)
 
 
-def navier_s(kind: str, d: mp.mpf, nu: mp.mpf, size: list, f: mp.mpf, extra: list, at: list,
-             terms: int) -> list:
+def navier_s(kind: str, d: mp.mpf, nu: mp.mpf, case: tuple[list, mp.mpf, list, list, int]) -> list:
     """Return route S of a Navier row: the other order at 80 digits with sinpi and cospi."""
+    size, f, extra, at, terms = case
     with mp.workdps(80):
-        vals, _ = navier_terms(kind, d, nu, size, f, extra, at, terms, "nm")
+        vals, _ = navier_terms(kind, d, nu, (size, f, extra, at, terms), "nm")
     return vals
 
 
@@ -387,12 +387,13 @@ def levy_ab(edge: str, t: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return -(mp.sinh(t) + t * mp.cosh(t)) / den, mp.sinh(t) / den
 
 
-def levy(edge: str, d: mp.mpf, nu: mp.mpf, size: list, q: mp.mpf, at: list, terms: int,
+def levy(edge: str, d: mp.mpf, nu: mp.mpf, case: tuple[list, mp.mpf, list, int],
          route: str = "O") -> tuple[list, list]:
     """Return the partial sums w, Mx, My, Mxy of a Levy row and the sums of absolute terms.
 
     Route S: A and B from mpmath.lu_solve of the edge conditions, derivatives by mpmath.diff.
     """
+    size, q, at, terms = case
     a, b = size
     x, y = at
     acc = [[], [], [], []]
@@ -555,9 +556,9 @@ def cyl_beta(nu: mp.mpf, rad: mp.mpf, h: mp.mpf) -> mp.mpf:
     return mp.root(3 * (1 - nu) * (1 + nu) / (rad * rad * h * h), 4)
 
 
-def cylinder_edge(d: mp.mpf, nu: mp.mpf, h: mp.mpf, rad: mp.mpf, m0: mp.mpf, q0: mp.mpf,
-                  x: mp.mpf) -> tuple[list, list]:
+def cylinder_edge(d: mp.mpf, nu: mp.mpf, case: tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf]) -> tuple[list, list]:
     """Return w, slope, Mx, Qx of a long cylinder with the edge moment m0 and shear q0."""
+    h, rad, m0, q0, x = case
     be = cyl_beta(nu, rad, h)
     e = mp.exp(-be * x)
     f1, f2 = e * mp.cos(be * x), e * mp.sin(be * x)
@@ -574,9 +575,9 @@ def cylinder_edge(d: mp.mpf, nu: mp.mpf, h: mp.mpf, rad: mp.mpf, m0: mp.mpf, q0:
     return vals, fill(scs, glob)
 
 
-def cylinder_edge_s(d: mp.mpf, nu: mp.mpf, h: mp.mpf, rad: mp.mpf, m0: mp.mpf, q0: mp.mpf,
-                    x: mp.mpf) -> list[mp.mpf]:
+def cylinder_edge_s(d: mp.mpf, nu: mp.mpf, case: tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf, mp.mpf]) -> list[mp.mpf]:
     """Return route S: the decaying basis with constants from mpmath.lu_solve, mpmath.diff."""
+    h, rad, m0, q0, x = case
     be = cyl_beta(nu, rad, h)
     fs = [lambda u: mp.exp(-be * u) * mp.cos(be * u), lambda u: mp.exp(-be * u) * mp.sin(be * u)]
     mat = mp.matrix([[-d * mp.diff(f, 0, k) for f in fs] for k in (2, 3)])
