@@ -261,7 +261,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
     # Keep executable and arguments fixed; mirror files() exclusions in the directory scan.
     run = subprocess.run(["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
                           "--output-format", "json", "--exit-zero", "--no-respect-gitignore",
-                          '--config', 'include=["*.py"]', "--exclude", ".git,target,node_modules",
+                          "--config", 'include=["*.py"]', "--exclude", ".git,target,node_modules",
                           "tools", "tests"], cwd=root, capture_output=True, text=True, check=False)
     try:
         run.check_returncode()
