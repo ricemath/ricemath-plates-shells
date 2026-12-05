@@ -17,3 +17,13 @@ The test does not reproduce the branch or subtract the two inputs.
 
 `tests/mutants_1_float_levy.rs::levy_clamped_fixture_replay` also replays the
 existing generated clamped Levy fixtures for both types.
+
+Validation with cargo-mutants 27.1.0, using
+`CARGO_NET_OFFLINE=true cargo mutants -p ricemath-plates-shells -f src/float.rs -f src/levy.rs --no-shuffle -j 4 -o target/mutants-float-levy`:
+
+- Before: 226 tested, 198 caught, 2 missed, 26 unviable, no timeouts.
+- After: 226 tested, 199 caught, 1 missed, 26 unviable, no timeouts.
+- The sole remaining `MISSED` is the equivalent Levy mutation in the table.
+- A focused run of the Float mutation also reports it caught.
+- Both new tests pass in standard and no-default-features builds; the focused
+  test file finishes in under one second.
