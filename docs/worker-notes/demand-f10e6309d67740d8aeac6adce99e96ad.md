@@ -18,3 +18,5 @@ Retry passed Rust workspace/no_std tests, docs and microcontroller build; Go ana
 Go staticcheck and golangci-lint passed with zero issues after cache redirection; gate is running race tests and remaining language/platform checks.
 Go race tests passed; gate continues through platform cross builds and remaining C/WebAssembly/Python/Perl checks.
 All cross builds and C header/symbol/smoke/example checks passed (702 C checks); gate is building WebAssembly for native bit comparison.
+WebAssembly replay matched all 11,130 rows bit for bit with native output; all 45 Python tests passed. Waiting for Perl and final gate steps.
+COMPLETE: unchanged project gate ended GATE GREEN with target-local XDG_CACHE_HOME; Perl passed 742 tests. Removed the cast exception and sole baseline entry, preserved public API and fixtures, and verified conversion boundaries plus 1,000,000 native-cast samples.
