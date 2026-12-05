@@ -183,12 +183,6 @@ def gen_circular_uniform(w: Writer) -> None:
 
 def gen_circular_load(w: Writer) -> None:
     """Rows of circular_point and circular_patch (methods ss and clamped)."""
-    gen_circular_point(w)
-    gen_circular_patch(w)
-
-
-def gen_circular_point(w: Writer) -> None:
-    """Rows of circular_point (methods ss and clamped)."""
     for edge in EDGES:
         n = 0
         for mat, d, nu, dm, nm in mats(w):
@@ -207,30 +201,30 @@ def gen_circular_point(w: Writer) -> None:
                                                                      "a"), ([*base[:4], NAN, 0.5],
                                                                             "p")]:
             w.error_row(("circular_point", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
+        gen_circular_patch(w, edge)
 
 
-def gen_circular_patch(w: Writer) -> None:
+def gen_circular_patch(w: Writer, edge: str) -> None:
     """Rows of circular_patch (methods ss and clamped)."""
-    for edge in EDGES:
-        n = 0
-        for mat, d, nu, dm, nm in mats(w):
-            for a0, q0 in [(1.5, 1e4), (1e-3, -250.0)]:
-                for cf in [0.1, 0.5, 1.0]:
-                    for fr in [0.0, 0.05, 0.5, 0.7, 1 - 2.0**-20, 1.0]:
-                        ar = w.r(a0)
-                        args = [*mat, ar, w.r(q0), w.r(cf * ar), w.r(fr * ar)]
-                        a, q, c, r = mpl(args[3:])
-                        res = fo.circular_patch(d, nu, edge, (a, q, c, r))
-                        if r > 0:
-                            w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "patch", q, c, r)),
-                                     res[1], 1e-30)
-                        w.add_all(("circular_patch", edge, f"c{n}"), args, res,
-                                  w.m.circular_patch(dm, nm, edge, args[3:]))
-                        n += 1
-        base = [*MATS[0], 1.5, 1e4]
-        for args, name in [([*base, 0.0, 0.5], "c"), ([*base, 1.6, 0.5], "c"),
-                           ([*base, 0.5, 1.6], "r"), ([*base, 0.5, -0.1], "r")]:
-            w.error_row(("circular_patch", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
+    n = 0
+    for mat, d, nu, dm, nm in mats(w):
+        for a0, q0 in [(1.5, 1e4), (1e-3, -250.0)]:
+            for cf in [0.1, 0.5, 1.0]:
+                for fr in [0.0, 0.05, 0.5, 0.7, 1 - 2.0**-20, 1.0]:
+                    ar = w.r(a0)
+                    args = [*mat, ar, w.r(q0), w.r(cf * ar), w.r(fr * ar)]
+                    a, q, c, r = mpl(args[3:])
+                    res = fo.circular_patch(d, nu, edge, (a, q, c, r))
+                    if r > 0:
+                        w.note_s(res[0], fo.circular_s(d, nu, edge, (a, "patch", q, c, r)),
+                                 res[1], 1e-30)
+                    w.add_all(("circular_patch", edge, f"c{n}"), args, res,
+                              w.m.circular_patch(dm, nm, edge, args[3:]))
+                    n += 1
+    base = [*MATS[0], 1.5, 1e4]
+    for args, name in [([*base, 0.0, 0.5], "c"), ([*base, 1.6, 0.5], "c"),
+                       ([*base, 0.5, 1.6], "r"), ([*base, 0.5, -0.1], "r")]:
+        w.error_row(("circular_patch", edge, f"bad_{name}"), args, f"InvalidInput:{name}")
 
 
 def gen_annular(w: Writer) -> None:

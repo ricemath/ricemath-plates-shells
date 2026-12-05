@@ -35,7 +35,8 @@ class Mirror:
 
     # ---- circular plates -------------------------------------------------------------------
 
-    def circular_uniform(self, d: np.floating, nu: np.floating, edge: str, case: tuple[float, float, float]) -> list:
+    def circular_uniform(self, d: np.floating, nu: np.floating, edge: str,
+            case: tuple[float, float, float]) -> list:
         """Return w, slope, Mr, Mt, Qr by the method of src/circular.rs."""
         a, q, r = case
         f = self.f
@@ -55,7 +56,8 @@ class Mirror:
             mt = q * (two * (one - nu) * a * a + (one + f(3) * nu) * s) / f(16)
         return [w, sl, mr, mt, -(q * r / two)]
 
-    def circular_point(self, d: np.floating, nu: np.floating, edge: str, case: tuple[float, float, float]) -> list:
+    def circular_point(self, d: np.floating, nu: np.floating, edge: str,
+            case: tuple[float, float, float]) -> list:
         """Return w, slope, Mr, Mt, Qr of the central point load (stub of circular_load)."""
         a, p, r = case
         f = self.f
@@ -76,7 +78,8 @@ class Mirror:
                     -(m4 * (one + nu) * lg), m4 * ((one - nu) - (one + nu) * lg)]
         return [*vals, -(p / (f(2) * pi)) / r]
 
-    def circular_patch(self, d: np.floating, nu: np.floating, edge: str, case: tuple[float, float, float, float]) -> list:
+    def circular_patch(self, d: np.floating, nu: np.floating, edge: str,
+            case: tuple[float, float, float, float]) -> list:
         """Return w, slope, Mr, Mt, Qr of the central patch load (stub of circular_load)."""
         a, q, c, r = case
         f = self.f
@@ -117,7 +120,8 @@ class Mirror:
             qr = -(q * c * (c / r)) / two
         return [w, ph, mr, mt, qr]
 
-    def annular(self, d: np.floating, nu: np.floating, edge: str, case: tuple[float, float, str, float, float]) -> list:
+    def annular(self, d: np.floating, nu: np.floating, edge: str,
+            case: tuple[float, float, str, float, float]) -> list:
         """Return w, slope, Mr, Mt, Qr of an annular plate (stub of src/annular.rs)."""
         a, b, load, fv, r = case
         f = self.f
@@ -166,7 +170,8 @@ class Mirror:
 
     # ---- rectangular plates ----------------------------------------------------------------
 
-    def navier(self, kind: str, d: np.floating, nu: np.floating, case: tuple[list, float, list, list, int]) -> list:
+    def navier(self, kind: str, d: np.floating, nu: np.floating,
+            case: tuple[list, float, list, list, int]) -> list:
         """Return the partial sums w, Mx, My, Mxy (stub of src/navier.rs)."""
         size, fv, extra, at, terms = case
         f = self.f
@@ -203,7 +208,8 @@ class Mirror:
                 acc[3] += -(g * (one - nu) * (am * bn) * cxy)
         return acc
 
-    def levy(self, edge: str, d: np.floating, nu: np.floating, case: tuple[list, float, list, int]) -> list:
+    def levy(self, edge: str, d: np.floating, nu: np.floating,
+            case: tuple[list, float, list, int]) -> list:
         """Return the partial sums w, Mx, My, Mxy (stub of src/levy.rs)."""
         size, q, at, terms = case
         f = self.f
@@ -287,7 +293,8 @@ class Mirror:
         c, sa = np.cos(x), np.sin(x)
         return [-(gv * y / c / two), -(gv * y * (sa * sa) / c)]
 
-    def cylinder_edge(self, d: np.floating, nu: np.floating, case: tuple[np.floating, float, float, float, float]) -> list:
+    def cylinder_edge(self, d: np.floating, nu: np.floating,
+            case: tuple[np.floating, float, float, float, float]) -> list:
         """Return w, slope, Mx, Qx (stub of src/cylinder_edge.rs)."""
         h, rad, m0, q0, x = case
         f = self.f
