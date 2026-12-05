@@ -22,3 +22,4 @@ Verification continues: total_mutants=163, caught=138, missed=0, timeout=0, unvi
 Verification continues: total_mutants=194, caught=168, missed=0, timeout=0, unviable=26; waiting for mutation sweep and gate results.
 Verification continues: total_mutants=223, caught=197, missed=0, timeout=0, unviable=26; waiting for mutation sweep and gate results.
 Final mutation sweep: 226 tested, 199 caught, 1 equivalent survivor, 26 unviable, 0 timeouts. Initial gate stopped at read-only staticcheck cache; rerunning with writable cache under target.
+Mutation verification is complete; final gate continues with writable caches under target.
