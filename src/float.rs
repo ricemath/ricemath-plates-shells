@@ -120,10 +120,7 @@ fn f64_to_f32(v: f64) -> f32 {
         // Normal binary32: rebias the exponent and round 52 fraction bits to 23.
         897..=1150 => ((exponent - 896) << 23) + round_shift_even(fraction, 29),
         // Subnormal binary32: include the implicit leading bit before rounding.
-        873..=896 => round_shift_even(
-            fraction | (1 << 52),
-            u32::try_from(926 - exponent).unwrap_or(53),
-        ),
+        873..=896 => round_shift_even(fraction | (1 << 52), 926 - exponent),
         _ => 0,
     };
     // The constructed representation occupies exactly the low four bytes.
@@ -132,7 +129,7 @@ fn f64_to_f32(v: f64) -> f32 {
 }
 
 // The conversion calls this only with 29 <= shift <= 53.
-fn round_shift_even(value: u64, shift: u32) -> u64 {
+fn round_shift_even(value: u64, shift: u64) -> u64 {
     let retained = value >> shift;
     let remainder = value & ((1 << shift) - 1);
     let halfway = 1 << (shift - 1);
