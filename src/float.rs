@@ -113,6 +113,7 @@ fn f64_to_f32(v: f64) -> f32 {
     let sign = (bits >> 32) & 0x8000_0000;
     let exponent = (bits >> 52) & 0x7ff;
     let fraction = bits & 0x000f_ffff_ffff_ffff;
+    // Binary64 uses bias 1023; binary32 normal exponents run from -126 to 127.
     let magnitude = match exponent {
         // Preserve the sign and the leading payload bits, and quiet a NaN.
         2047 => 0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 },
@@ -307,7 +308,7 @@ mod tests {
                 expected.to_bits()
             );
         }
-        assert!(<f32 as Float>::from_f64(f64::NAN).is_nan());
+        assert!(Float::is_nan(<f32 as Float>::from_f64(f64::NAN)));
         assert_eq!(
             <f32 as Float>::from_u32(16_777_217).to_bits(),
             16_777_216.0_f32.to_bits()
