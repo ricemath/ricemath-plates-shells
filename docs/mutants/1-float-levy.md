@@ -27,3 +27,6 @@ Validation with cargo-mutants 27.1.0, using
 - A focused run of the Float mutation also reports it caught.
 - Both new tests pass in standard and no-default-features builds; the focused
   test file finishes in under one second.
+- `tools/gate.sh` exits 0 with final line `GATE GREEN`, with
+  `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` directed under `target/gate-cache`
+  because the default staticcheck cache is read-only.
