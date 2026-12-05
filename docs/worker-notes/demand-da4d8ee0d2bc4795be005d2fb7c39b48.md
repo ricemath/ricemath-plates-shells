@@ -7,3 +7,4 @@ Mutation run started; CodeGraph has no indexed Rust symbols, so named source fil
 Added a bitwise log-ratio regression using the exact increment above 3, plus Levy fixture replay.
 Focused tests pass (2 tests, 0.29 s total). Levy survivor is division by a sign of exactly plus or minus one; documented as equivalent.
 Focused clippy passed with warnings denied; checking the single Float mutation against the new test while the original full sweep continues.
+Formatting and focused clippy passed. Full gate started; initial mutation sweep and targeted Float check are still running.
