@@ -4,3 +4,4 @@ I will shrink the lint baseline and run focused checks followed by tools/gate.sh
 Confirmed the sole baseline entry is the intentional narrowing cast; removed its exception first to reproduce the Clippy failure, then will implement explicit nearest-even bit conversion.
 Reproduced cast_possible_truncation without the exception; replaced the cast with nearest-even integer rounding and removed the sole baseline entry. Running focused and native-cast differential checks.
 Focused float tests passed; boundary cases and 1,000,000 native-cast differential samples matched bit for bit. Full project gate is running; public signatures and fixtures are untouched.
+Clippy and lint checker pass with zero exceptions. Enhanced the existing conversion test with signed zero, nearest-even ties, underflow, normal/subnormal transition, overflow, infinity and NaN cases.

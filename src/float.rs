@@ -281,6 +281,33 @@ mod tests {
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1).to_bits(), 0.1_f32.to_bits());
+        let smallest = f64::from(f32::from_bits(1));
+        let half_ulp = f64::from(f32::EPSILON) * 0.5;
+        let largest = f64::from(f32::MAX);
+        let overflow_half_ulp = (largest - f64::from(f32::from_bits(0x7f7f_fffe))) * 0.5;
+        for (input, expected) in [
+            (0.0, 0.0_f32),
+            (-0.0, -0.0),
+            (f64::INFINITY, f32::INFINITY),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY),
+            (smallest * 0.5, 0.0),
+            (-smallest * 0.5, -0.0),
+            (smallest * 1.5, f32::from_bits(2)),
+            (
+                f64::from(f32::MIN_POSITIVE) - smallest * 0.5,
+                f32::MIN_POSITIVE,
+            ),
+            (1.0 + half_ulp, 1.0),
+            (1.0 + 3.0 * half_ulp, f32::from_bits(1.0_f32.to_bits() + 2)),
+            (largest, f32::MAX),
+            (largest + overflow_half_ulp, f32::INFINITY),
+        ] {
+            assert_eq!(
+                <f32 as Float>::from_f64(input).to_bits(),
+                expected.to_bits()
+            );
+        }
+        assert!(<f32 as Float>::from_f64(f64::NAN).is_nan());
         assert_eq!(
             <f32 as Float>::from_u32(16_777_217).to_bits(),
             16_777_216.0_f32.to_bits()
