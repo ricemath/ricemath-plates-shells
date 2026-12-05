@@ -258,7 +258,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
+    run = subprocess.run([sys.executable, "-m", "ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
                           "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
                          check=False)
     try:
