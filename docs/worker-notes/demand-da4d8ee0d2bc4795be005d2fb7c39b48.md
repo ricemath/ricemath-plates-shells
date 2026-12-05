@@ -13,3 +13,4 @@ Verification continues: total_mutants=117, caught=98, missed=1, timeout=0, unvia
 Verification continues: total_mutants=150, caught=126, missed=1, timeout=0, unviable=23; waiting for mutation sweep and gate results.
 Verification continues: total_mutants=177, caught=150, missed=1, timeout=0, unviable=26; waiting for mutation sweep and gate results.
 Verification continues: total_mutants=203, caught=176, missed=1, timeout=0, unviable=26; waiting for mutation sweep and gate results.
+Verification continues: total_mutants=2, caught=1, missed=0, timeout=0, unviable=1; waiting for mutation sweep and gate results.
