@@ -4,3 +4,4 @@ I will verify each mutation fails, restore production code, and run the project 
 Only the authorized tests and mutation report will change, plus this required work record.
 
 Mutation run started; CodeGraph has no indexed Rust symbols, so named source files were read directly.
+Added a bitwise log-ratio regression using the exact increment above 3, plus Levy fixture replay.
