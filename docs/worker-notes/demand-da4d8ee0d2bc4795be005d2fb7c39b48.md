@@ -11,3 +11,4 @@ Formatting and focused clippy passed. Full gate started; initial mutation sweep 
 The targeted mutation survived: y=3 stayed inside both branch bounds. Scaled the adjacent pair by exact powers of two so y+2 rounds to y; rerunning the focused check.
 Verification continues: total_mutants=117, caught=98, missed=1, timeout=0, unviable=18; waiting for mutation sweep and gate results.
 Verification continues: total_mutants=150, caught=126, missed=1, timeout=0, unviable=23; waiting for mutation sweep and gate results.
+Verification continues: total_mutants=177, caught=150, missed=1, timeout=0, unviable=26; waiting for mutation sweep and gate results.
