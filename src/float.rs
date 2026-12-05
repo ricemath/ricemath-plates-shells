@@ -108,10 +108,6 @@ pub trait Float:
     }
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
 fn f64_to_f32(v: f64) -> f32 {
     v as f32
 }
