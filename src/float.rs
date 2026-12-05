@@ -108,12 +108,33 @@ pub trait Float:
     }
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    // Binary64 uses bias 1023; binary32 normal exponents run from -126 to 127.
+    let magnitude = match exponent {
+        // Preserve the sign and the leading payload bits, and quiet a NaN.
+        2047 => 0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 },
+        1151.. => 0x7f80_0000,
+        // Normal binary32: rebias the exponent and round 52 fraction bits to 23.
+        897..=1150 => ((exponent - 896) << 23) + round_shift_even(fraction, 29),
+        // Subnormal binary32: include the implicit leading bit before rounding.
+        873..=896 => round_shift_even(fraction | (1 << 52), 926 - exponent),
+        _ => 0,
+    };
+    // The constructed representation occupies exactly the low four bytes.
+    let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
+    f32::from_bits(u32::from_be_bytes([a, b, c, d]))
+}
+
+// The conversion calls this only with 29 <= shift <= 53.
+fn round_shift_even(value: u64, shift: u64) -> u64 {
+    let retained = value >> shift;
+    let remainder = value & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    retained + u64::from(remainder > halfway || (remainder == halfway && retained & 1 != 0))
 }
 
 fn f64_to_f64(v: f64) -> f64 {
@@ -261,6 +282,33 @@ mod tests {
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1).to_bits(), 0.1_f32.to_bits());
+        let smallest = f64::from(f32::from_bits(1));
+        let half_ulp = f64::from(f32::EPSILON) * 0.5;
+        let largest = f64::from(f32::MAX);
+        let overflow_half_ulp = (largest - f64::from(f32::from_bits(0x7f7f_fffe))) * 0.5;
+        for (input, expected) in [
+            (0.0, 0.0_f32),
+            (-0.0, -0.0),
+            (f64::INFINITY, f32::INFINITY),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY),
+            (smallest * 0.5, 0.0),
+            (-smallest * 0.5, -0.0),
+            (smallest * 1.5, f32::from_bits(2)),
+            (
+                f64::from(f32::MIN_POSITIVE) - smallest * 0.5,
+                f32::MIN_POSITIVE,
+            ),
+            (1.0 + half_ulp, 1.0),
+            (1.0 + 3.0 * half_ulp, f32::from_bits(1.0_f32.to_bits() + 2)),
+            (largest, f32::MAX),
+            (largest + overflow_half_ulp, f32::INFINITY),
+        ] {
+            assert_eq!(
+                <f32 as Float>::from_f64(input).to_bits(),
+                expected.to_bits()
+            );
+        }
+        assert!(Float::is_nan(<f32 as Float>::from_f64(f64::NAN)));
         assert_eq!(
             <f32 as Float>::from_u32(16_777_217).to_bits(),
             16_777_216.0_f32.to_bits()
