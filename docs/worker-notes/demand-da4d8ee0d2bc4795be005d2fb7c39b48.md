@@ -10,3 +10,4 @@ Focused clippy passed with warnings denied; checking the single Float mutation a
 Formatting and focused clippy passed. Full gate started; initial mutation sweep and targeted Float check are still running.
 The targeted mutation survived: y=3 stayed inside both branch bounds. Scaled the adjacent pair by exact powers of two so y+2 rounds to y; rerunning the focused check.
 Verification continues: total_mutants=117, caught=98, missed=1, timeout=0, unviable=18; waiting for mutation sweep and gate results.
+Verification continues: total_mutants=150, caught=126, missed=1, timeout=0, unviable=23; waiting for mutation sweep and gate results.
