@@ -9,3 +9,4 @@ Focused tests pass (2 tests, 0.29 s total). Levy survivor is division by a sign 
 Focused clippy passed with warnings denied; checking the single Float mutation against the new test while the original full sweep continues.
 Formatting and focused clippy passed. Full gate started; initial mutation sweep and targeted Float check are still running.
 The targeted mutation survived: y=3 stayed inside both branch bounds. Scaled the adjacent pair by exact powers of two so y+2 rounds to y; rerunning the focused check.
+Verification continues: total_mutants=117, caught=98, missed=1, timeout=0, unviable=18; waiting for mutation sweep and gate results.
