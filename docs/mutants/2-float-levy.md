@@ -33,7 +33,7 @@ Validation with cargo-mutants 27.1.0:
   timeouts; all four misses are in the equivalence table above.
 - The unmutated focused test file passed all three tests in 0.50 seconds;
   the gate also passed them in standard and no-default-features modes.
-- `tools/gate.sh` exited 0 with the final line `GATE GREEN`; writable cache
+- Both runs of `tools/gate.sh` exited 0 with the final line `GATE GREEN`; writable cache
   directories were selected through environment variables under `target/`.
 - The requested second full sweep was started, with test optimization selected
   through environment variables, but has not completed within this session;
