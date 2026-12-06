@@ -160,7 +160,7 @@ def fixture_keys(name: str) -> set:
     keys = set()
     for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
         f = line.split("\t")
-        if not line.startswith("#") and len(f) == 10:
+        if not line.startswith("#") and len(f) == 10 and f[0] != "function":
             keys.add((f[0], f[1], tuple(float(v) for v in f[3].split(",") if v)))
     return keys
 
