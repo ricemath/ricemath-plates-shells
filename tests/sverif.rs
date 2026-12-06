@@ -459,7 +459,7 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
                     (sum[1] - fine[1]).abs() / fine[1].abs(),
                 ];
                 assert!(errors[0] < errors[1]);
-                if at[0] == 0.5 {
+                if at[0] > 0.4 {
                     assert!(
                         errors[0] < previous[0] && errors[1] < previous[1],
                         "{b} {terms} {errors:?} {previous:?}"
@@ -704,7 +704,7 @@ fn plate_functions_obey_length_dimensions() {
 
 // Independent boundary-value solve at 60 decimal digits. Decimal is in Python's standard
 // library, so this check needs no oracle packages at gate time and writes no fixture.
-const ANNULAR_DECIMAL: &str = r#"
+const ANNULAR_DECIMAL: &str = r"
 import decimal
 import sys
 D = decimal.Decimal
@@ -767,7 +767,7 @@ for line in sys.stdin:
     eps = D(2)**(-52 if cells[0] == 'f64' else -23)
     assert abs(o[index]-D(cells[5])) <= eps*scale, cells
     print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7]]))
-"#;
+";
 
 #[test]
 fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
@@ -785,8 +785,11 @@ fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
     let input: String = include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .filter(|l| l.contains("\tannular_uniform\t"))
-        .map(|l| format!("{l}\n"))
-        .collect();
+        .fold(String::new(), |mut text, line| {
+            text.push_str(line);
+            text.push('\n');
+            text
+        });
     let mut stdin = child.stdin.take().unwrap();
     let output = std::thread::scope(|scope| {
         let writer = scope.spawn(move || stdin.write_all(input.as_bytes()).unwrap());
@@ -824,4 +827,51 @@ fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
         rows += 1;
     }
     assert_eq!(rows, 240);
+}
+
+#[test]
+fn square_centre_matches_independent_many_term_decimal_sum() {
+    // D4.12: compute the 2001-term oracle at 60 digits; no tabulated constant.
+    // At the centre sin(m*pi/2) is exactly +/-1, so the oracle needs no trig library.
+    let script = r"
+from decimal import Decimal as D, getcontext
+getcontext().prec = 60
+
+def atan_inverse(n):
+    x = D(1)/n
+    power, total = x, x
+    for k in range(1, 120):
+        power *= -x*x
+        total += power/(2*k+1)
+    return total
+
+pi = 16*atan_inverse(5)-4*atan_inverse(239)
+d = D(12)/(12*(1-D.from_float(0.3)**2))
+terms = [(D(m), D(m*m), (-1)**((m-1)//2)) for m in range(1, 2002, 2)]
+total = D(0)
+for i, (m, mm, sm) in enumerate(terms):
+    for j in range(i+1):
+        n, nn, sn = terms[j]
+        total += D(sm*sn*(1 if i == j else 2))/(m*n*(mm+nn)**2)
+print(16*3*total/(pi**6*d))
+";
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let reference: f64 = String::from_utf8(output.stdout)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let actual = navier_uniform(&p, [1.0, 1.0], 3.0, [0.5, 0.5], 2001).unwrap()[0];
+    // Accumulation of 1,002,001 terms: n*eps bounds worst-case sequential rounding.
+    close(
+        actual,
+        reference,
+        reference.abs(),
+        1_002_001.0 * f64::EPSILON,
+    );
 }
