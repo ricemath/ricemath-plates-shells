@@ -235,6 +235,12 @@ fn terms_zero_and_navier_levy_ranges() {
 
 /// Valid inputs and public argument names, flattened only for the test dispatcher.
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
+    let mut cases = plate_input_cases();
+    cases.extend(shell_input_cases());
+    cases
+}
+
+fn plate_input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
     vec![
         ("plate", vec![12.0, 1.0, 0.3], vec!["e", "h", "nu"]),
         (
@@ -927,4 +933,26 @@ fn ellipsoid_hoop_force_crosses_zero() {
     let high = ellipsoid_pressure(1.0, critical + 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
     assert!(low[1] > 0.0 && high[1] < 0.0);
     assert!(low.iter().chain(high.iter()).all(|v| v.is_finite()));
+}
+
+#[test]
+fn small_positive_plate_dimensions_are_accepted() {
+    // Given the positive side of each size/radius lower bound with compatible geometry,
+    // when the plate is scaled down, then all functions still accept it.
+    for (function, mut args, names) in input_cases() {
+        if names.contains(&"e") && function != "plate" {
+            for (i, name) in names.iter().enumerate().skip(3) {
+                if matches!(
+                    *name,
+                    "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch" | "radius" | "x"
+                ) {
+                    args[i] /= 65_536.0;
+                }
+            }
+            for edge in [Edge::SimplySupported, Edge::Clamped] {
+                assert!(call::<f64>(function, edge, &args).is_ok(), "{function}");
+                assert!(call::<f32>(function, edge, &args).is_ok(), "{function}");
+            }
+        }
+    }
 }
