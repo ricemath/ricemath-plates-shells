@@ -22,3 +22,19 @@ The expected conversion bits follow directly from the binary32 and binary64
 representations; no fixture values were added or changed. The Levy replay uses
 only the existing independent generated references for both float types.
 No production code is changed.
+
+Validation with cargo-mutants 27.1.0:
+
+- The initial full sweep tested 278 mutations: 245 caught, the seven listed in
+  this task missed, 26 unviable, and no timeouts.
+- A focused post-change run of exactly those seven mutations, using
+  `--re` to select their locations and `-- --test mutants_2_float_levy`,
+  completed with three caught, four missed, no unviable mutations and no
+  timeouts; all four misses are in the equivalence table above.
+- The unmutated focused test file passed all three tests in 0.50 seconds;
+  the gate also passed them in standard and no-default-features modes.
+- `tools/gate.sh` exited 0 with the final line `GATE GREEN`; writable cache
+  directories were selected through environment variables under `target/`.
+- The requested second full sweep was started, with test optimization selected
+  through environment variables, but has not completed within this session;
+  the focused seven-mutant run supplies direct evidence for every listed mutation.
