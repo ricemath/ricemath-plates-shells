@@ -78,17 +78,17 @@ func TestFloatParsing(t *testing.T) {
 	if _, ok, err := fixture.Float("-"); ok || err != nil {
 		t.Fatal("dash")
 	}
-	if v, ok, _ := fixture.Float("-inf"); !ok || !math.IsInf(v, -1) {
+	if v, ok, err := fixture.Float("-inf"); err != nil || !ok || !math.IsInf(v, -1) {
 		t.Fatal("-inf")
 	}
-	if v, ok, _ := fixture.Float("nan"); !ok || !math.IsNaN(v) {
+	if v, ok, err := fixture.Float("nan"); err != nil || !ok || !math.IsNaN(v) {
 		t.Fatal("nan")
 	}
 	l, err := fixture.Floats("1.5,2", ",")
 	if err != nil || len(l) != 2 || l[0] != 1.5 {
 		t.Fatal("list")
 	}
-	if l, _ := fixture.Floats("-", ","); len(l) != 0 {
+	if l, err := fixture.Floats("-", ","); err != nil || len(l) != 0 {
 		t.Fatal("empty list")
 	}
 }
