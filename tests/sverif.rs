@@ -245,8 +245,13 @@ fn load_indices(function: &str) -> Vec<usize> {
     match function {
         "circular_uniform" | "circular_point" | "circular_patch" => vec![4],
         "cylinder_edge" => vec![4, 5],
-        "annular_uniform" | "annular_inner_load" | "navier_uniform" | "navier_patch"
-        | "navier_point" | "levy_simply_supported" | "levy_clamped" => vec![5],
+        "annular_uniform"
+        | "annular_inner_load"
+        | "navier_uniform"
+        | "navier_patch"
+        | "navier_point"
+        | "levy_simply_supported"
+        | "levy_clamped" => vec![5],
         _ => vec![0],
     }
 }
@@ -263,7 +268,11 @@ fn load_properties<T: Float>(ty: &str) {
         }
         functions.insert(f[1]);
         let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
-        let edge = if f[2] == "ss" { Edge::SimplySupported } else { Edge::Clamped };
+        let edge = if f[2] == "ss" {
+            Edge::SimplySupported
+        } else {
+            Edge::Clamped
+        };
         let original = call::<T>(f[1], edge, &args).unwrap();
         let mut doubled = args.clone();
         let mut zero = args.clone();
@@ -275,12 +284,20 @@ fn load_properties<T: Float>(ty: &str) {
         let none = call::<T>(f[1], edge, &zero).unwrap();
         for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
             // Powers of two commute with the linear operations, including cancellation.
-            close(b.to_f64(), 2.0 * a.to_f64(), a.to_f64().abs(), 16.0 * T::EPSILON.to_f64());
+            close(
+                b.to_f64(),
+                2.0 * a.to_f64(),
+                a.to_f64().abs(),
+                16.0 * T::EPSILON.to_f64(),
+            );
             assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f[1]);
         }
         // D4.2: positive transverse loads give nonnegative deflection.
-        if f[1].starts_with("circular_") || f[1].starts_with("annular_")
-            || f[1].starts_with("navier_") || f[1].starts_with("levy_") {
+        if f[1].starts_with("circular_")
+            || f[1].starts_with("annular_")
+            || f[1].starts_with("navier_")
+            || f[1].starts_with("levy_")
+        {
             let load = args[load_indices(f[1])[0]];
             assert!(original[0].to_f64() * load >= 0.0, "{} {args:?}", f[1]);
         }
@@ -301,7 +318,12 @@ fn circular_centre_ratio_edges_and_shear() {
         let p = Plate::new(12.0, 1.0, nu).unwrap();
         let ss = circular_uniform(&p, Edge::SimplySupported, 2.0, 3.0, 0.0).unwrap();
         let cl = circular_uniform(&p, Edge::Clamped, 2.0, 3.0, 0.0).unwrap();
-        close(ss[0] / cl[0], (5.0 + nu) / (1.0 + nu), 8.0, 32.0 * f64::EPSILON);
+        close(
+            ss[0] / cl[0],
+            (5.0 + nu) / (1.0 + nu),
+            8.0,
+            32.0 * f64::EPSILON,
+        );
         for edge in [Edge::SimplySupported, Edge::Clamped] {
             for rim in [
                 circular_uniform(&p, edge, 2.0, 3.0, 2.0).unwrap(),
@@ -317,8 +339,12 @@ fn circular_centre_ratio_edges_and_shear() {
             }
             for r in [0.0, 0.4, 1.3, 2.0] {
                 let qr = circular_uniform(&p, edge, 2.0, 3.0, r).unwrap()[4];
-                close(2.0 * core::f64::consts::PI * r * qr,
-                    -3.0 * core::f64::consts::PI * r * r, 40.0, 16.0 * f64::EPSILON);
+                close(
+                    2.0 * core::f64::consts::PI * r * qr,
+                    -3.0 * core::f64::consts::PI * r * r,
+                    40.0,
+                    16.0 * f64::EPSILON,
+                );
             }
         }
     }
@@ -335,7 +361,12 @@ fn annular_free_edge_and_small_hole_limit() {
             close(uniform[2], 0.0, 3.0, 256.0 * f64::EPSILON);
             close(inner[2], 0.0, 3.0, 256.0 * f64::EPSILON);
             close(uniform[4], 0.0, 3.0, 16.0 * f64::EPSILON);
-            close(inner[4], -3.0 / (2.0 * core::f64::consts::PI * b), 3.0 / b, 32.0 * f64::EPSILON);
+            close(
+                inner[4],
+                -3.0 / (2.0 * core::f64::consts::PI * b),
+                3.0 / b,
+                32.0 * f64::EPSILON,
+            );
         }
         let solid = circular_uniform(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = f64::INFINITY;
@@ -382,10 +413,16 @@ fn navier_symmetry_full_patch_and_point_edge_moments() {
             let a = navier_uniform(&p, [2.0, 2.0], 3.0, [0.6, 0.8], terms).unwrap();
             let t = navier_uniform(&p, [2.0, 2.0], 3.0, [0.8, 0.6], terms).unwrap();
             let r = navier_uniform(&p, [2.0, 2.0], 3.0, [1.4, 0.8], terms).unwrap();
-            let patch = navier_patch(&p, [2.0, 2.0], 3.0, [1.0, 1.0, 2.0, 2.0], [0.6, 0.8], terms).unwrap();
+            let patch =
+                navier_patch(&p, [2.0, 2.0], 3.0, [1.0, 1.0, 2.0, 2.0], [0.6, 0.8], terms).unwrap();
             for i in 0..4 {
                 close(a[i], patch[i], 12.0, 128.0 * f64::EPSILON);
-                close(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0 * f64::EPSILON);
+                close(
+                    a[i],
+                    if i == 3 { -r[i] } else { r[i] },
+                    12.0,
+                    128.0 * f64::EPSILON,
+                );
             }
             for (i, j) in [(0, 0), (1, 2), (2, 1), (3, 3)] {
                 close(a[i], t[j], 12.0, 128.0 * f64::EPSILON);
@@ -408,7 +445,8 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
     let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     for b in [1.0, 2.0] {
         for at in [[0.5, b / 2.0], [0.3, 0.4 * b]] {
-            let reference = levy_simply_supported(&p, [1.0, b], 3.0, [at[0], at[1] - b / 2.0], 2001).unwrap();
+            let reference =
+                levy_simply_supported(&p, [1.0, b], 3.0, [at[0], at[1] - b / 2.0], 2001).unwrap();
             let fine = navier_uniform(&p, [1.0, b], 3.0, at, 2001).unwrap();
             close(fine[0], reference[0], reference[0].abs(), 1e-6);
             // Moment convergence is slower: here the 2001-term tail is below 1e-6.
@@ -416,11 +454,16 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
             let mut previous = [f64::INFINITY; 2];
             for terms in [5, 10, 20, 40] {
                 let sum = navier_uniform(&p, [1.0, b], 3.0, at, terms).unwrap();
-                let errors = [(sum[0] - fine[0]).abs() / fine[0].abs(),
-                    (sum[1] - fine[1]).abs() / fine[1].abs()];
+                let errors = [
+                    (sum[0] - fine[0]).abs() / fine[0].abs(),
+                    (sum[1] - fine[1]).abs() / fine[1].abs(),
+                ];
                 assert!(errors[0] < errors[1]);
                 if at[0] == 0.5 {
-                    assert!(errors[0] < previous[0] && errors[1] < previous[1], "{b} {terms} {errors:?} {previous:?}");
+                    assert!(
+                        errors[0] < previous[0] && errors[1] < previous[1],
+                        "{b} {terms} {errors:?} {previous:?}"
+                    );
                 }
                 previous = errors;
             }
@@ -437,13 +480,28 @@ fn levy_reflection_edges_strip_and_centre_partial_sums() {
         let a = solve(&p, [1.0, 2.0], 3.0, [0.3, 0.4], 41).unwrap();
         let b = solve(&p, [1.0, 2.0], 3.0, [0.3, -0.4], 41).unwrap();
         for i in 0..4 {
-            close(a[i], if i == 3 { -b[i] } else { b[i] }, 3.0, 64.0 * f64::EPSILON);
+            close(
+                a[i],
+                if i == 3 { -b[i] } else { b[i] },
+                3.0,
+                64.0 * f64::EPSILON,
+            );
         }
         for y in [-1.0, 1.0] {
-            close(solve(&p, [1.0, 2.0], 3.0, [0.3, y], 41).unwrap()[0], 0.0, 3.0 / p.d, 128.0 * f64::EPSILON);
+            close(
+                solve(&p, [1.0, 2.0], 3.0, [0.3, y], 41).unwrap()[0],
+                0.0,
+                3.0 / p.d,
+                128.0 * f64::EPSILON,
+            );
         }
         let strip = 5.0 * 3.0 / (384.0 * p.d);
-        close(solve(&p, [1.0, 20.0], 3.0, [0.5, 0.0], 201).unwrap()[0], strip, strip, 1e-6);
+        close(
+            solve(&p, [1.0, 20.0], 3.0, [0.5, 0.0], 201).unwrap()[0],
+            strip,
+            strip,
+            1e-6,
+        );
         let limit = solve(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 201).unwrap()[0];
         let (mut lower, mut upper) = (0.0, f64::INFINITY);
         for terms in [3, 7, 11, 15] {
@@ -470,18 +528,36 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
             let r1 = a * a * b * b / g.powi(3);
             let r2 = r / phi.sin();
             let n = ellipsoid_pressure(pressure, a, b, phi).unwrap();
-            close(n[0] / r1 + n[1] / r2, pressure, pressure, 64.0 * f64::EPSILON);
-            close(2.0 * pi * r * n[0] * phi.sin(), pressure * pi * r * r,
-                pressure * pi * r * r, 64.0 * f64::EPSILON);
+            close(
+                n[0] / r1 + n[1] / r2,
+                pressure,
+                pressure,
+                64.0 * f64::EPSILON,
+            );
+            close(
+                2.0 * pi * r * n[0] * phi.sin(),
+                pressure * pi * r * r,
+                pressure * pi * r * r,
+                64.0 * f64::EPSILON,
+            );
         }
     }
     for phi in [0.3_f64, 0.8, 1.3] {
         let (a, r0) = (1.0, 3.0);
         let r = r0 + a * phi.sin();
         let n = torus_pressure(pressure, a, r0, phi).unwrap();
-        close(n[0] / a + n[1] * phi.sin() / r, pressure, pressure, 64.0 * f64::EPSILON);
-        close(2.0 * pi * r * n[0] * phi.sin(), pressure * pi * (r - r0) * (r + r0),
-            pressure * pi * r * r, 64.0 * f64::EPSILON);
+        close(
+            n[0] / a + n[1] * phi.sin() / r,
+            pressure,
+            pressure,
+            64.0 * f64::EPSILON,
+        );
+        close(
+            2.0 * pi * r * n[0] * phi.sin(),
+            pressure * pi * (r - r0) * (r + r0),
+            pressure * pi * r * r,
+            64.0 * f64::EPSILON,
+        );
     }
 }
 
@@ -492,13 +568,22 @@ fn dome_cap_weight_snow_and_roof_distance() {
     for phi in [0.1_f64, 0.7, 1.4, 2.8] {
         let n = spherical_dome_weight(g, radius, phi).unwrap();
         let area = 2.0 * core::f64::consts::PI * radius * radius * (1.0 - phi.cos());
-        close(2.0 * core::f64::consts::PI * radius * phi.sin().powi(2) * n[0],
-            -g * area, g * area, 128.0 * f64::EPSILON);
+        close(
+            2.0 * core::f64::consts::PI * radius * phi.sin().powi(2) * n[0],
+            -g * area,
+            g * area,
+            128.0 * f64::EPSILON,
+        );
     }
     for phi in [0.0_f64, 0.7, core::f64::consts::FRAC_PI_2] {
         let snow = spherical_dome_snow(g, radius, phi).unwrap();
         close(snow[0], -g * radius / 2.0, g * radius, 32.0 * f64::EPSILON);
-        close(snow[1], -g * radius * (2.0 * phi).cos() / 2.0, g * radius, 32.0 * f64::EPSILON);
+        close(
+            snow[1],
+            -g * radius * (2.0 * phi).cos() / 2.0,
+            g * radius,
+            32.0 * f64::EPSILON,
+        );
     }
     let zero = conical_roof_weight(g, 0.4, 0.0).unwrap();
     assert!(zero.iter().all(|v| *v == 0.0));
@@ -514,7 +599,9 @@ fn cylinder_edge_boundary_decay_and_superposition() {
     // D4.26--D4.28: boundary resultants, periodic exponential envelope, two-load sum.
     let p = Plate::new(12.0, 0.2, 0.3).unwrap();
     let radius = 2.0;
-    let beta = (3.0 * (1.0 - p.nu * p.nu) / (radius * radius * p.h * p.h)).sqrt().sqrt();
+    let beta = (3.0 * (1.0 - p.nu * p.nu) / (radius * radius * p.h * p.h))
+        .sqrt()
+        .sqrt();
     let period = 2.0 * core::f64::consts::PI / beta;
     let decay = (-2.0 * core::f64::consts::PI).exp();
     for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
@@ -528,7 +615,12 @@ fn cylinder_edge_boundary_decay_and_superposition() {
             let shear = cylinder_edge(&p, radius, [0.0, loads[1]], x).unwrap();
             for i in 0..4 {
                 close(next[i], decay * base[i], decay * base[i].abs(), 1e-11);
-                close(base[i], moment[i] + shear[i], moment[i].abs() + shear[i].abs(), 128.0 * f64::EPSILON);
+                close(
+                    base[i],
+                    moment[i] + shear[i],
+                    moment[i].abs() + shear[i].abs(),
+                    128.0 * f64::EPSILON,
+                );
             }
         }
     }
@@ -540,18 +632,32 @@ fn scaled_geometry(function: &str, args: &[f64], s: f64) -> Vec<f64> {
     match function {
         "circular_uniform" | "circular_point" | "circular_patch" => {
             a[3] *= s;
-            for v in &mut a[5..] { *v *= s; }
-            if function == "circular_point" { a[4] *= s * s; }
+            for v in &mut a[5..] {
+                *v *= s;
+            }
+            if function == "circular_point" {
+                a[4] *= s * s;
+            }
         }
         "annular_uniform" | "annular_inner_load" => {
-            for i in [3, 4, 6] { a[i] *= s; }
-            if function == "annular_inner_load" { a[5] *= s * s; }
+            for i in [3, 4, 6] {
+                a[i] *= s;
+            }
+            if function == "annular_inner_load" {
+                a[5] *= s * s;
+            }
         }
         _ => {
-            for i in [3, 4] { a[i] *= s; }
+            for i in [3, 4] {
+                a[i] *= s;
+            }
             let end = a.len() - 1;
-            for v in &mut a[6..end] { *v *= s; }
-            if function == "navier_point" { a[5] *= s * s; }
+            for v in &mut a[6..end] {
+                *v *= s;
+            }
+            if function == "navier_point" {
+                a[5] *= s * s;
+            }
         }
     }
     a
@@ -562,19 +668,160 @@ fn plate_functions_obey_length_dimensions() {
     // D4.29: geometrically similar plates, unchanged pressure and E, lengths doubled:
     // w -> 2w, slope unchanged, M -> 4M, Q -> 2Q. Total point forces scale by 4.
     let mut functions = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines().filter(|l| l.starts_with("f64")) {
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| l.starts_with("f64"))
+    {
         let f: Vec<_> = line.split('\t').collect();
-        if f[4] != "0" || !(f[1].starts_with("circular_") || f[1].starts_with("annular_")
-            || f[1].starts_with("navier_") || f[1].starts_with("levy_")) { continue; }
+        if f[4] != "0"
+            || !(f[1].starts_with("circular_")
+                || f[1].starts_with("annular_")
+                || f[1].starts_with("navier_")
+                || f[1].starts_with("levy_"))
+        {
+            continue;
+        }
         functions.insert(f[1]);
         let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
-        let edge = if f[2] == "ss" { Edge::SimplySupported } else { Edge::Clamped };
+        let edge = if f[2] == "ss" {
+            Edge::SimplySupported
+        } else {
+            Edge::Clamped
+        };
         let base = call::<f64>(f[1], edge, &args).unwrap();
         let scaled = call::<f64>(f[1], edge, &scaled_geometry(f[1], &args, 2.0)).unwrap();
-        let factors: &[f64] = if base.len() == 5 { &[2.0, 1.0, 4.0, 4.0, 2.0] } else { &[2.0, 4.0, 4.0, 4.0] };
+        let factors: &[f64] = if base.len() == 5 {
+            &[2.0, 1.0, 4.0, 4.0, 2.0]
+        } else {
+            &[2.0, 4.0, 4.0, 4.0]
+        };
         for ((a, b), factor) in base.iter().zip(&scaled).zip(factors) {
             close(*b, factor * a, (factor * a).abs(), 128.0 * f64::EPSILON);
         }
     }
     assert_eq!(functions.len(), 10);
+}
+
+// Independent boundary-value solve at 60 decimal digits. Decimal is in Python's standard
+// library, so this check needs no oracle packages at gate time and writes no fixture.
+const ANNULAR_DECIMAL: &str = r#"
+import decimal
+import sys
+D = decimal.Decimal
+decimal.getcontext().prec = 60
+
+def solve(matrix, rhs):
+    rows = [list(row) + [value] for row, value in zip(matrix, rhs)]
+    n = len(rows)
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda i: abs(rows[i][col]))
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        divisor = rows[col][col]
+        rows[col] = [x / divisor for x in rows[col]]
+        for i in range(n):
+            if i != col:
+                factor = rows[i][col]
+                rows[i] = [x - factor*y for x, y in zip(rows[i], rows[col])]
+    return [row[-1] for row in rows]
+
+def ops(r, d, nu):
+    # Derivatives of 1, r^2, ln(r), r^2 ln(r), r^4.
+    log = r.ln()
+    w = [D(1), r*r, log, r*r*log, r**4]
+    slope = [D(0), 2*r, 1/r, r*(2*log+1), 4*r**3]
+    second = [D(0), D(2), -1/r**2, 2*log+3, 12*r*r]
+    third = [D(0), D(0), 2/r**3, 2/r, 24*r]
+    mr = [-d*(v + nu*u/r) for u, v in zip(slope, second)]
+    mt = [-d*(u/r + nu*v) for u, v in zip(slope, second)]
+    qr = [-d*(t + v/r - u/r**2) for u, v, t in zip(slope, second, third)]
+    return [w, slope, mr, mt, qr]
+
+for line in sys.stdin:
+    cells = line.rstrip().split('\t')
+    if len(cells) != 9 or cells[1] != 'annular_uniform':
+        continue
+    e, h, nu, a, b, q, r = [D.from_float(float(v)) for v in cells[3].split(',')]
+    d = e*h**3 / (12*(1-nu*nu))
+    outer, inner = ops(a, d, nu), ops(b, d, nu)
+    conditions = [inner[2], inner[4], outer[0], outer[1 if cells[2] == 'clamped' else 2]]
+    particular = q/(64*d)
+    constants = solve([v[:4] for v in conditions], [-v[4]*particular for v in conditions])
+    result = [sum(v*c for v, c in zip(row, constants)) + row[4]*particular for row in ops(r, d, nu)]
+    # Route O is the integrated slope, a separate two-constant solution in rho.
+    beta, rho = b/a, r/a
+    rhs = [-(3+nu)*beta**2 + 4*beta**2*((1+nu)*beta.ln()+1),
+           -D(1) if cells[2] == 'clamped' else -(3+nu)+4*beta**2]
+    matrix = [[1+nu, -(1-nu)/beta**2],
+              [D(1), D(1)] if cells[2] == 'clamped' else [1+nu, -(1-nu)]]
+    c1, c2 = solve(matrix, rhs)
+    log, om = rho.ln(), 1-rho*rho
+    k = q*a**3/(16*d)
+    o = [-a*k*((1-rho**4)/4 + beta**2*om + 2*beta**2*rho**2*log + c1*om/2 - c2*log),
+         k*(rho**3 - 4*beta**2*rho*log + c1*rho + c2/rho),
+         -q*a*a/16*((3+nu)*rho**2 - 4*beta**2*((1+nu)*log+1) + (1+nu)*c1 - (1-nu)*c2/rho**2),
+         -q*a*a/16*((1+3*nu)*rho**2 - 4*beta**2*((1+nu)*log+nu) + (1+nu)*c1 + (1-nu)*c2/rho**2),
+         -q*a*(rho*rho-beta*beta)/(2*rho)]
+    index = int(cells[4])
+    scale = D(cells[6])
+    assert abs(o[index]-result[index]) <= D('1e-25')*scale, cells
+    eps = D(2)**(-52 if cells[0] == 'f64' else -23)
+    assert abs(o[index]-D(cells[5])) <= eps*scale, cells
+    print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7]]))
+"#;
+
+#[test]
+fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
+    // Given every fresh annular uniform case in both types, when independently solved
+    // from the biharmonic basis, then O/S agree to 1e-25 and Rust meets the row bound
+    // against S (D2.5, D2.21). The oracle process never calls the crate.
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("python3")
+        .args(["-I", "-c", ANNULAR_DECIMAL])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let input: String = include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|l| l.contains("\tannular_uniform\t"))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let mut stdin = child.stdin.take().unwrap();
+    let output = std::thread::scope(|scope| {
+        let writer = scope.spawn(move || stdin.write_all(input.as_bytes()).unwrap());
+        let output = child.wait_with_output().unwrap();
+        writer.join().unwrap();
+        output
+    });
+    assert!(output.status.success(), "decimal boundary solve failed");
+    let text = String::from_utf8(output.stdout).unwrap();
+    let mut rows = 0;
+    for line in text.lines() {
+        let cells: Vec<_> = line.split('\t').collect();
+        let args: Vec<f64> = cells[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let edge = if cells[2] == "ss" {
+            Edge::SimplySupported
+        } else {
+            Edge::Clamped
+        };
+        let index: usize = cells[4].parse().unwrap();
+        let (value, eps) = if cells[0] == "f64" {
+            (
+                call::<f64>(cells[1], edge, &args).unwrap()[index],
+                f64::EPSILON,
+            )
+        } else {
+            (
+                f64::from(call::<f32>(cells[1], edge, &args).unwrap()[index]),
+                f64::from(f32::EPSILON),
+            )
+        };
+        let reference = cells[5].parse().unwrap();
+        let scale: f64 = cells[6].parse().unwrap();
+        let k: f64 = cells[7].parse().unwrap();
+        close(value, reference, scale, k * eps);
+        rows += 1;
+    }
+    assert_eq!(rows, 240);
 }
