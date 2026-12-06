@@ -878,3 +878,53 @@ fn cylinder_far_field_decays_without_nan() {
             .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE)
     );
 }
+
+#[test]
+fn plate_rigidity_underflow_is_rejected() {
+    // D3.5: Given positive finite e and h, when D rounds to zero,
+    // then Plate::new returns InvalidInput naming h.
+    assert_eq!(
+        name_of(Plate::new(1.0_f32, f32::MIN_POSITIVE, 0.0).unwrap_err()),
+        "h"
+    );
+    assert_eq!(
+        name_of(Plate::new(1.0_f64, f64::MIN_POSITIVE, 0.0).unwrap_err()),
+        "h"
+    );
+}
+
+fn circular_near_edge<T: Float>() {
+    // D3.12: Given r = (1 - 2^-20) a, when evaluated,
+    // then w agrees with the factored form and reaches zero at the edge.
+    let p = Plate::new(T::from_f64(12.0), T::ONE, T::ZERO).unwrap();
+    let radius = 1.0 - 1.0 / 1_048_576.0;
+    let s = (1.0 - radius) * (1.0 + radius);
+    for edge in [Edge::SimplySupported, Edge::Clamped] {
+        let values = circular_uniform(&p, edge, T::ONE, T::ONE, T::from_f64(radius)).unwrap();
+        let expected = if edge == Edge::Clamped {
+            s * s / 64.0
+        } else {
+            s * (4.0 + s) / 64.0
+        };
+        assert!((values[0].to_f64() - expected).abs() <= 64.0 * T::EPSILON.to_f64() * expected);
+        let at_edge = circular_uniform(&p, edge, T::ONE, T::ONE, T::ONE).unwrap();
+        assert_eq!(at_edge[0].to_f64().to_bits(), 0.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn circular_factored_edge_limit_for_both_types() {
+    circular_near_edge::<f64>();
+    circular_near_edge::<f32>();
+}
+
+#[test]
+fn ellipsoid_hoop_force_crosses_zero() {
+    // D3.20: Given phi = pi/2 and b = 1, when a crosses sqrt(2),
+    // then the hoop force changes sign and remains finite.
+    let critical = 2.0_f64.sqrt();
+    let low = ellipsoid_pressure(1.0, critical - 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    let high = ellipsoid_pressure(1.0, critical + 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    assert!(low[1] > 0.0 && high[1] < 0.0);
+    assert!(low.iter().chain(high.iter()).all(|v| v.is_finite()));
+}
