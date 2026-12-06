@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: membrane_stress
+module: membrane
+status: proposed
+row: none yet
+items: [membrane_stress]
+signatures: |
+  pub fn membrane_stress<T: Float>(n: [T; 2], h: T) -> Result<[T; 2], Error>
+summary: "membrane forces per length [n_meridian, n_hoop] to stresses, by the wall thickness"
+fixture: none yet (the generator row adds cases.tsv membrane_stress)
+formula: "sigma = N / h for each component"
+range_note: "n finite; h finite and > 0"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of N / h with the inputs rounded to the type"
+    test: tests/membrane_stress.rs
+  - route: X
+    what: "none"
+    test: tests/membrane_stress.rs
+  - route: P
+    what: "the input errors; the stress of sphere_pressure(p, R) with h equals p R / (2 h)"
+    test: tests/membrane_stress.rs
+types: [f32, f64]

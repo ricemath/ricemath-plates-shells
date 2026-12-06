@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: circular_inverse
+module: circular_load
+status: proposed
+row: none yet
+items: [circular_uniform_inverse]
+signatures: |
+  pub fn circular_uniform_inverse<T: Float>(plate: &Plate<T>, edge: Edge, a: T, w_centre: T) -> Result<T, Error>
+summary: "the uniform load q that gives the stated centre deflection of a solid circular plate"
+fixture: none yet (the generator row adds cases.tsv circular_uniform_inverse)
+formula: "w is linear in q: q = w_centre / w1, w1 = the centre deflection of circular_uniform for q = 1 (closed form of the circular_uniform spec at r = 0)"
+range_note: "a > 0; w_centre finite; the result must be finite in the type"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the same ratio with the closed form of the centre deflection"
+    test: tests/circular_inverse.rs
+  - route: X
+    what: "none"
+    test: tests/circular_inverse.rs
+  - route: P
+    what: "the input errors; round trip: circular_uniform at r = 0 with the result gives w_centre within a few eps; w_centre = 0 gives 0"
+    test: tests/circular_inverse.rs
+types: [f32, f64]

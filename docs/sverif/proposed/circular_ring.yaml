@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: circular_ring
+module: circular_ring
+status: proposed
+row: none yet
+items: [circular_ring]
+signatures: |
+  pub fn circular_ring<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p_line: T, c: T, r: T) -> Result<[T; 5], Error>
+summary: "a solid circular plate under a line load p_line on the ring of radius c: w, slope, Mr, Mt, Qr"
+fixture: none yet (the generator row adds cases.tsv circular_ring ss and clamped)
+formula: "biharmonic general solution (basis 1, rho^2, ln rho, rho^2 ln rho) on each side of rho = c; constants from the edge condition, the centre regularity and the continuity of w, slope, Mr and the jump of Qr by 2 pi c p_line (the row writes the closed form; no book table is copied)"
+range_note: "a > 0; p_line finite; c in (0, a); r in [0, a]"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S as in the circular specs: lu_solve of the conditions and mpmath.diff)"
+    test: tests/circular_ring.rs
+  - route: X
+    what: "none"
+    test: tests/circular_ring.rs
+  - route: P
+    what: "the input errors; c -> a with a clamped edge gives zero deflection; statics: Qr is 0 inside the ring and the ring load resultant over 2 pi r outside it (sign by the D4 convention)"
+    test: tests/circular_ring.rs
+types: [f32, f64]

@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: circular_profile
+module: circular
+status: proposed
+row: none yet
+items: [circular_uniform_profile]
+signatures: |
+  pub fn circular_uniform_profile<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, out: &mut [[T; 5]]) -> Result<(), Error>
+summary: "circular_uniform at out.len() radii r_i = a i / (n - 1), i = 0 .. n - 1, written into the caller's slice (no allocation)"
+fixture: none yet (the generator row adds cases.tsv circular_uniform_profile)
+formula: "out[i] = circular_uniform(plate, edge, a, q, r_i), with r_i = a i / (n - 1) and r_(n-1) = a exactly"
+range_note: "as circular_uniform; out.len() >= 2; the slice is written only on success"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of circular_uniform at each r_i (same oracle as the circular spec)"
+    test: tests/circular_profile.rs
+  - route: X
+    what: "none"
+    test: tests/circular_profile.rs
+  - route: P
+    what: "the input errors; each entry equals the single call bit for bit; the last entry is at r = a; an empty or one-entry slice is an error"
+    test: tests/circular_profile.rs
+types: [f32, f64]
