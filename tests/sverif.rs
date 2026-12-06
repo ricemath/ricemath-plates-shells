@@ -11,8 +11,8 @@ fn call<T: Float>(f: &str, edge: Edge, a: &[f64]) -> R<T> {
     let pl = || Plate::new(v(0), v(1), v(2));
     let n = a.len();
     let terms = a[n - 1] as u32;
-    let at = [v(n - 3), v(n - 2)];
-    let sz = [v(3), v(4)];
+    let at = || [v(n - 3), v(n - 2)];
+    let sz = || [v(3), v(4)];
     Ok(match f {
         "plate" => { let p = pl()?; vec![p.d] }
         "circular_uniform" => circular_uniform(&pl()?, edge, v(3), v(4), v(5))?.to_vec(),
@@ -20,11 +20,11 @@ fn call<T: Float>(f: &str, edge: Edge, a: &[f64]) -> R<T> {
         "circular_patch" => circular_patch(&pl()?, edge, v(3), v(4), v(5), v(6))?.to_vec(),
         "annular_uniform" => annular_uniform(&pl()?, edge, v(3), v(4), v(5), v(6))?.to_vec(),
         "annular_inner_load" => annular_inner_load(&pl()?, edge, v(3), v(4), v(5), v(6))?.to_vec(),
-        "navier_uniform" => navier_uniform(&pl()?, sz, v(5), at, terms)?.to_vec(),
-        "navier_patch" => navier_patch(&pl()?, sz, v(5), [v(6), v(7), v(8), v(9)], at, terms)?.to_vec(),
-        "navier_point" => navier_point(&pl()?, sz, v(5), [v(6), v(7)], at, terms)?.to_vec(),
-        "levy_simply_supported" => levy_simply_supported(&pl()?, sz, v(5), at, terms)?.to_vec(),
-        "levy_clamped" => levy_clamped(&pl()?, sz, v(5), at, terms)?.to_vec(),
+        "navier_uniform" => navier_uniform(&pl()?, sz(), v(5), at(), terms)?.to_vec(),
+        "navier_patch" => navier_patch(&pl()?, sz(), v(5), [v(6), v(7), v(8), v(9)], at(), terms)?.to_vec(),
+        "navier_point" => navier_point(&pl()?, sz(), v(5), [v(6), v(7)], at(), terms)?.to_vec(),
+        "levy_simply_supported" => levy_simply_supported(&pl()?, sz(), v(5), at(), terms)?.to_vec(),
+        "levy_clamped" => levy_clamped(&pl()?, sz(), v(5), at(), terms)?.to_vec(),
         "sphere_pressure" => sphere_pressure(v(0), v(1))?.to_vec(),
         "cylinder_pressure" => cylinder_pressure(v(0), v(1))?.to_vec(),
         "cone_pressure" => cone_pressure(v(0), v(1), v(2))?.to_vec(),
