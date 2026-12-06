@@ -44,7 +44,7 @@ func TestLevySimplySupportedLevyClampedProperties(t *testing.T) {
 			b[3] = -b[3]
 			check(t, ea == nil && eb == nil && a == b, "reflection: %v %v", a, b)
 		})
-		t.Run("long_plate_centre_approaches_strip_deflection", func(t *testing.T) {
+		t.Run("long_plate_center_approaches_strip_deflection", func(t *testing.T) {
 			v, err := f(p, [2]float64{1, 20}, 1, [2]float64{0.5, 0}, 201)
 			check(t, err == nil && math.Abs(v[0]/(5/(384*p.D))-1) <= 1e-6, "strip: %v %v", v, err)
 		})

@@ -31,8 +31,14 @@ func TestPlateRowsF64AndF32(t *testing.T) {
 }
 
 func TestPlateRigidityScalesWithTheCubeOfTheThickness(t *testing.T) {
-	p1, _ := NewPlate(70e9, 0.002, 0.33)
-	p2, _ := NewPlate(70e9, 0.004, 0.33)
+	p1, err := NewPlate(70e9, 0.002, 0.33)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p2, err := NewPlate(70e9, 0.004, 0.33)
+	if err != nil {
+		t.Fatal(err)
+	}
 	check(t, !(math.Abs(p2.D/p1.D-8) > 1e-14), "ratio")
 }
 
