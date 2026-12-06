@@ -109,7 +109,9 @@ export async function load(source) {
     };
     /** @type {Functions} */
     const result = {call};
-    for (const [member, name] of members) result[member] = (...args) => call(name, args);
+    for (const [member, name] of members) {
+      result[member] = /** @param {...number} args */ (...args) => call(name, args);
+    }
     return Object.freeze(result);
   };
   return {version, exports, functionNames, f64: functions('call'), f32: functions('call_f32')};
