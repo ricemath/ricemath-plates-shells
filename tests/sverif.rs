@@ -455,3 +455,124 @@ fn levy_reflection_edges_strip_and_centre_partial_sums() {
     let cl = levy_clamped(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0];
     assert!(0.0 < cl && cl < ss);
 }
+
+#[test]
+fn shells_satisfy_laplace_and_cap_equilibrium() {
+    // D4.20--D4.21: radii from meridian geometry, pressure resultant from projected area.
+    let pi = core::f64::consts::PI;
+    let pressure = 3.0;
+    for (a, b) in [(2.0_f64, 1.0_f64), (1.0, 2.0)] {
+        for phi in [0.3_f64, 0.8, 1.3] {
+            let g = ((a * phi.sin()).powi(2) + (b * phi.cos()).powi(2)).sqrt();
+            let r = a * a * phi.sin() / g;
+            let r1 = a * a * b * b / g.powi(3);
+            let r2 = r / phi.sin();
+            let n = ellipsoid_pressure(pressure, a, b, phi).unwrap();
+            close(n[0] / r1 + n[1] / r2, pressure, pressure, 64.0 * f64::EPSILON);
+            close(2.0 * pi * r * n[0] * phi.sin(), pressure * pi * r * r,
+                pressure * pi * r * r, 64.0 * f64::EPSILON);
+        }
+    }
+    for phi in [0.3_f64, 0.8, 1.3] {
+        let (a, r0) = (1.0, 3.0);
+        let r = r0 + a * phi.sin();
+        let n = torus_pressure(pressure, a, r0, phi).unwrap();
+        close(n[0] / a + n[1] * phi.sin() / r, pressure, pressure, 64.0 * f64::EPSILON);
+        close(2.0 * pi * r * n[0] * phi.sin(), pressure * pi * (r - r0) * (r + r0),
+            pressure * pi * r * r, 64.0 * f64::EPSILON);
+    }
+}
+
+#[test]
+fn dome_cap_weight_snow_and_roof_distance() {
+    // D4.23--D4.25: gravity balances cap area; snow has constant meridian force.
+    let (g, radius) = (3.0, 2.0);
+    for phi in [0.1_f64, 0.7, 1.4, 2.8] {
+        let n = spherical_dome_weight(g, radius, phi).unwrap();
+        let area = 2.0 * core::f64::consts::PI * radius * radius * (1.0 - phi.cos());
+        close(2.0 * core::f64::consts::PI * radius * phi.sin().powi(2) * n[0],
+            -g * area, g * area, 128.0 * f64::EPSILON);
+    }
+    for phi in [0.0_f64, 0.7, core::f64::consts::FRAC_PI_2] {
+        let snow = spherical_dome_snow(g, radius, phi).unwrap();
+        close(snow[0], -g * radius / 2.0, g * radius, 32.0 * f64::EPSILON);
+        close(snow[1], -g * radius * (2.0 * phi).cos() / 2.0, g * radius, 32.0 * f64::EPSILON);
+    }
+    let zero = conical_roof_weight(g, 0.4, 0.0).unwrap();
+    assert!(zero.iter().all(|v| *v == 0.0));
+    let a = conical_roof_weight(g, 0.4, 0.7).unwrap();
+    let b = conical_roof_weight(g, 0.4, 1.4).unwrap();
+    for i in 0..2 {
+        close(b[i], 2.0 * a[i], a[i].abs(), 32.0 * f64::EPSILON);
+    }
+}
+
+#[test]
+fn cylinder_edge_boundary_decay_and_superposition() {
+    // D4.26--D4.28: boundary resultants, periodic exponential envelope, two-load sum.
+    let p = Plate::new(12.0, 0.2, 0.3).unwrap();
+    let radius = 2.0;
+    let beta = (3.0 * (1.0 - p.nu * p.nu) / (radius * radius * p.h * p.h)).sqrt().sqrt();
+    let period = 2.0 * core::f64::consts::PI / beta;
+    let decay = (-2.0 * core::f64::consts::PI).exp();
+    for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
+        let edge = cylinder_edge(&p, radius, loads, 0.0).unwrap();
+        close(edge[2], loads[0], 5.0, 32.0 * f64::EPSILON);
+        close(edge[3], loads[1], 5.0, 32.0 * f64::EPSILON);
+        for x in [0.1, 0.3, 0.9] {
+            let base = cylinder_edge(&p, radius, loads, x).unwrap();
+            let next = cylinder_edge(&p, radius, loads, x + period).unwrap();
+            let moment = cylinder_edge(&p, radius, [loads[0], 0.0], x).unwrap();
+            let shear = cylinder_edge(&p, radius, [0.0, loads[1]], x).unwrap();
+            for i in 0..4 {
+                close(next[i], decay * base[i], decay * base[i].abs(), 1e-11);
+                close(base[i], moment[i] + shear[i], moment[i].abs() + shear[i].abs(), 128.0 * f64::EPSILON);
+            }
+        }
+    }
+}
+
+fn scaled_geometry(function: &str, args: &[f64], s: f64) -> Vec<f64> {
+    let mut a = args.to_vec();
+    a[1] *= s; // h; E and nu unchanged, hence D scales as s^3.
+    match function {
+        "circular_uniform" | "circular_point" | "circular_patch" => {
+            a[3] *= s;
+            for v in &mut a[5..] { *v *= s; }
+            if function == "circular_point" { a[4] *= s * s; }
+        }
+        "annular_uniform" | "annular_inner_load" => {
+            for i in [3, 4, 6] { a[i] *= s; }
+            if function == "annular_inner_load" { a[5] *= s * s; }
+        }
+        _ => {
+            for i in [3, 4] { a[i] *= s; }
+            let end = a.len() - 1;
+            for v in &mut a[6..end] { *v *= s; }
+            if function == "navier_point" { a[5] *= s * s; }
+        }
+    }
+    a
+}
+
+#[test]
+fn plate_functions_obey_length_dimensions() {
+    // D4.29: geometrically similar plates, unchanged pressure and E, lengths doubled:
+    // w -> 2w, slope unchanged, M -> 4M, Q -> 2Q. Total point forces scale by 4.
+    let mut functions = std::collections::BTreeSet::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines().filter(|l| l.starts_with("f64")) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[4] != "0" || !(f[1].starts_with("circular_") || f[1].starts_with("annular_")
+            || f[1].starts_with("navier_") || f[1].starts_with("levy_")) { continue; }
+        functions.insert(f[1]);
+        let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let edge = if f[2] == "ss" { Edge::SimplySupported } else { Edge::Clamped };
+        let base = call::<f64>(f[1], edge, &args).unwrap();
+        let scaled = call::<f64>(f[1], edge, &scaled_geometry(f[1], &args, 2.0)).unwrap();
+        let factors: &[f64] = if base.len() == 5 { &[2.0, 1.0, 4.0, 4.0, 2.0] } else { &[2.0, 4.0, 4.0, 4.0] };
+        for ((a, b), factor) in base.iter().zip(&scaled).zip(factors) {
+            close(*b, factor * a, (factor * a).abs(), 128.0 * f64::EPSILON);
+        }
+    }
+    assert_eq!(functions.len(), 10);
+}
