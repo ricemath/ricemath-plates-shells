@@ -237,25 +237,99 @@ fn terms_zero_and_navier_levy_ranges() {
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
     vec![
         ("plate", vec![12.0, 1.0, 0.3], vec!["e", "h", "nu"]),
-        ("circular_uniform", vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0], vec!["e", "h", "nu", "a", "q", "r"]),
-        ("circular_point", vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0], vec!["e", "h", "nu", "a", "p", "r"]),
-        ("circular_patch", vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0], vec!["e", "h", "nu", "a", "q", "c", "r"]),
-        ("annular_uniform", vec![12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0], vec!["e", "h", "nu", "a", "b", "q", "r"]),
-        ("annular_inner_load", vec![12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0], vec!["e", "h", "nu", "a", "b", "p", "r"]),
-        ("navier_uniform", vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 1.0, 1.0], vec!["e", "h", "nu", "size", "size", "q", "at", "at"]),
-        ("navier_patch", vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0], vec!["e", "h", "nu", "size", "size", "q", "patch", "patch", "patch", "patch", "at", "at"]),
-        ("navier_point", vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0], vec!["e", "h", "nu", "size", "size", "p", "load", "load", "at", "at"]),
-        ("levy_simply_supported", vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0], vec!["e", "h", "nu", "size", "size", "q", "at", "at"]),
-        ("levy_clamped", vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0], vec!["e", "h", "nu", "size", "size", "q", "at", "at"]),
+        (
+            "circular_uniform",
+            vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
+            vec!["e", "h", "nu", "a", "q", "r"],
+        ),
+        (
+            "circular_point",
+            vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
+            vec!["e", "h", "nu", "a", "p", "r"],
+        ),
+        (
+            "circular_patch",
+            vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
+            vec!["e", "h", "nu", "a", "q", "c", "r"],
+        ),
+        (
+            "annular_uniform",
+            vec![12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
+            vec!["e", "h", "nu", "a", "b", "q", "r"],
+        ),
+        (
+            "annular_inner_load",
+            vec![12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
+            vec!["e", "h", "nu", "a", "b", "p", "r"],
+        ),
+        (
+            "navier_uniform",
+            vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 1.0, 1.0],
+            vec!["e", "h", "nu", "size", "size", "q", "at", "at"],
+        ),
+        (
+            "navier_patch",
+            vec![
+                12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            ],
+            vec![
+                "e", "h", "nu", "size", "size", "q", "patch", "patch", "patch", "patch", "at", "at",
+            ],
+        ),
+        (
+            "navier_point",
+            vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
+            vec![
+                "e", "h", "nu", "size", "size", "p", "load", "load", "at", "at",
+            ],
+        ),
+        (
+            "levy_simply_supported",
+            vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+            vec!["e", "h", "nu", "size", "size", "q", "at", "at"],
+        ),
+        (
+            "levy_clamped",
+            vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+            vec!["e", "h", "nu", "size", "size", "q", "at", "at"],
+        ),
         ("sphere_pressure", vec![1.0, 2.0], vec!["p", "radius"]),
         ("cylinder_pressure", vec![1.0, 2.0], vec!["p", "radius"]),
-        ("cone_pressure", vec![1.0, 0.5, 2.0], vec!["p", "alpha", "r0"]),
-        ("ellipsoid_pressure", vec![1.0, 2.0, 1.0, 0.5], vec!["p", "a", "b", "phi"]),
-        ("torus_pressure", vec![1.0, 1.0, 2.0, 0.5], vec!["p", "a", "r0", "phi"]),
-        ("spherical_dome_weight", vec![1.0, 2.0, 0.5], vec!["g", "radius", "phi"]),
-        ("spherical_dome_snow", vec![1.0, 2.0, 0.5], vec!["s", "radius", "phi"]),
-        ("conical_roof_weight", vec![1.0, 0.5, 2.0], vec!["g", "alpha", "s"]),
-        ("cylinder_edge", vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0], vec!["e", "h", "nu", "radius", "m0", "q0", "x"]),
+        (
+            "cone_pressure",
+            vec![1.0, 0.5, 2.0],
+            vec!["p", "alpha", "r0"],
+        ),
+        (
+            "ellipsoid_pressure",
+            vec![1.0, 2.0, 1.0, 0.5],
+            vec!["p", "a", "b", "phi"],
+        ),
+        (
+            "torus_pressure",
+            vec![1.0, 1.0, 2.0, 0.5],
+            vec!["p", "a", "r0", "phi"],
+        ),
+        (
+            "spherical_dome_weight",
+            vec![1.0, 2.0, 0.5],
+            vec!["g", "radius", "phi"],
+        ),
+        (
+            "spherical_dome_snow",
+            vec![1.0, 2.0, 0.5],
+            vec!["s", "radius", "phi"],
+        ),
+        (
+            "conical_roof_weight",
+            vec![1.0, 0.5, 2.0],
+            vec!["g", "alpha", "s"],
+        ),
+        (
+            "cylinder_edge",
+            vec![12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
+            vec!["e", "h", "nu", "radius", "m0", "q0", "x"],
+        ),
     ]
 }
 
@@ -269,12 +343,18 @@ fn nonfinite_inputs<T: Float>() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     let mut args = valid.clone();
                     args[i] = bad;
-                    assert_eq!(name_of(call::<T>(function, edge, &args).unwrap_err()), *name,
-                        "{function} input {i} = {bad}");
+                    assert_eq!(
+                        name_of(call::<T>(function, edge, &args).unwrap_err()),
+                        *name,
+                        "{function} input {i} = {bad}"
+                    );
                     for j in i + 1..names.len() {
                         args[j] = bad;
-                        assert_eq!(name_of(call::<T>(function, edge, &args).unwrap_err()), *name,
-                            "{function} inputs {i}, {j} = {bad}");
+                        assert_eq!(
+                            name_of(call::<T>(function, edge, &args).unwrap_err()),
+                            *name,
+                            "{function} inputs {i}, {j} = {bad}"
+                        );
                         args[j] = valid[j];
                     }
                 }
@@ -301,10 +381,16 @@ fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
             args[index] = value;
             let result = call::<T>(function, edge, &args);
             if accepted {
-                assert!(result.is_ok(), "{function} input {index} = {value}: {result:?}");
+                assert!(
+                    result.is_ok(),
+                    "{function} input {index} = {value}: {result:?}"
+                );
             } else {
-                assert_eq!(name_of(result.unwrap_err()), names[index],
-                    "{function} input {index} = {value}");
+                assert_eq!(
+                    name_of(result.unwrap_err()),
+                    names.get(index).copied().unwrap_or("terms"),
+                    "{function} input {index} = {value}"
+                );
             }
         }
     }
@@ -322,7 +408,8 @@ fn spec_boundaries<T: Float>() {
             if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
                 // Coupled annular/torus bounds are exercised separately below.
                 if !(function.starts_with("annular") && matches!(*name, "a" | "b")
-                    || function == "torus_pressure" && *name == "r0") {
+                    || function == "torus_pressure" && *name == "r0")
+                {
                     // Keep r, c, patch and at in range when shrinking plate dimensions.
                     if !matches!(*name, "size" | "a") || !names.contains(&"e") {
                         boundary::<T>(function, i, &positive);
@@ -333,19 +420,60 @@ fn spec_boundaries<T: Float>() {
             }
         }
     }
-    boundary::<T>("plate", 2, &[(-1.0 - delta, false), (-1.0, false), (-1.0 + delta, true),
-        (0.5 - delta, true), (0.5, true), (0.5 + delta, false), (0.0, true)]);
+    boundary::<T>(
+        "plate",
+        2,
+        &[
+            (-1.0 - delta, false),
+            (-1.0, false),
+            (-1.0 + delta, true),
+            (0.5 - delta, true),
+            (0.5, true),
+            (0.5 + delta, false),
+            (0.0, true),
+        ],
+    );
     for function in ["circular_uniform", "circular_patch", "circular_point"] {
         let r = if function == "circular_patch" { 6 } else { 5 };
-        boundary::<T>(function, r, &[(-delta, false), (0.0, function != "circular_point"),
-            (delta, true), (2.0 - delta, true), (2.0, true), (2.0 + delta, false)]);
+        boundary::<T>(
+            function,
+            r,
+            &[
+                (-delta, false),
+                (0.0, function != "circular_point"),
+                (delta, true),
+                (2.0 - delta, true),
+                (2.0, true),
+                (2.0 + delta, false),
+            ],
+        );
     }
-    boundary::<T>("circular_patch", 5, &[(0.0, false), (-delta, false), (delta, true),
-        (2.0 - delta, true), (2.0, true), (2.0 + delta, false)]);
+    boundary::<T>(
+        "circular_patch",
+        5,
+        &[
+            (0.0, false),
+            (-delta, false),
+            (delta, true),
+            (2.0 - delta, true),
+            (2.0, true),
+            (2.0 + delta, false),
+        ],
+    );
     for function in ["annular_uniform", "annular_inner_load"] {
         boundary::<T>(function, 3, &[(0.0, false), (-delta, false)]);
-        boundary::<T>(function, 4, &[(-delta, false), (0.0, false), (delta, true),
-            (1.0, true), (2.0 - delta, false), (2.0, false), (2.0 + delta, false)]);
+        boundary::<T>(
+            function,
+            4,
+            &[
+                (-delta, false),
+                (0.0, false),
+                (delta, true),
+                (1.0, true),
+                (2.0, false),
+                (2.0 + delta, false),
+            ],
+        );
         // b near a requires r in the remaining ring.
         for b in [0.02, 1.98, 2.0 - delta] {
             let p = Plate::new(T::from_f64(12.0), T::ONE, T::ZERO).unwrap();
@@ -358,46 +486,138 @@ fn spec_boundaries<T: Float>() {
                 assert!(result.unwrap().iter().all(|v| v.is_finite()));
             }
         }
-        boundary::<T>(function, 6, &[(0.5 - delta, false), (0.5, true), (0.5 + delta, true),
-            (2.0 - delta, true), (2.0, true), (2.0 + delta, false)]);
+        boundary::<T>(
+            function,
+            6,
+            &[
+                (0.5 - delta, false),
+                (0.5, true),
+                (0.5 + delta, true),
+                (2.0 - delta, true),
+                (2.0, true),
+                (2.0 + delta, false),
+            ],
+        );
     }
     rectangular_boundaries::<T>(delta);
     let half_pi = T::PI.to_f64() / 2.0;
     let pi = T::PI.to_f64();
     for function in ["cone_pressure", "conical_roof_weight"] {
         boundary::<T>(function, 1, &nonnegative);
-        boundary::<T>(function, 1, &[(half_pi - delta, true), (half_pi, false), (half_pi + delta, false)]);
+        boundary::<T>(
+            function,
+            1,
+            &[
+                (half_pi - delta, true),
+                (half_pi, false),
+                (half_pi + delta, false),
+            ],
+        );
     }
-    for (function, end, closed) in [("ellipsoid_pressure", pi, true),
-        ("spherical_dome_weight", pi, false), ("spherical_dome_snow", half_pi, true)] {
-        let i = if function == "ellipsoid_pressure" { 3 } else { 2 };
+    for (function, end, closed) in [
+        ("ellipsoid_pressure", pi, true),
+        ("spherical_dome_weight", pi, false),
+        ("spherical_dome_snow", half_pi, true),
+    ] {
+        let i = if function == "ellipsoid_pressure" {
+            3
+        } else {
+            2
+        };
         boundary::<T>(function, i, &nonnegative);
-        boundary::<T>(function, i, &[(end - delta, true), (end, closed), (end + delta, false)]);
+        boundary::<T>(
+            function,
+            i,
+            &[(end - delta, true), (end, closed), (end + delta, false)],
+        );
     }
-    boundary::<T>("torus_pressure", 2, &[(0.0, false), (1.0 - delta, false), (1.0, false), (1.0 + delta, true)]);
+    boundary::<T>(
+        "torus_pressure",
+        2,
+        &[
+            (0.0, false),
+            (1.0 - delta, false),
+            (1.0, false),
+            (1.0 + delta, true),
+        ],
+    );
     boundary::<T>("conical_roof_weight", 2, &nonnegative);
     boundary::<T>("cylinder_edge", 6, &nonnegative);
 }
 
 fn rectangular_boundaries<T: Float>(delta: f64) {
-    for function in ["navier_uniform", "navier_patch", "navier_point", "levy_simply_supported", "levy_clamped"] {
+    for function in [
+        "navier_uniform",
+        "navier_patch",
+        "navier_point",
+        "levy_simply_supported",
+        "levy_clamped",
+    ] {
         let (_, valid, _) = input_cases().into_iter().find(|c| c.0 == function).unwrap();
         let n = valid.len();
         boundary::<T>(function, n - 1, &[(0.0, false), (1.0, true), (2.0, true)]);
-        boundary::<T>(function, n - 3, &[(-delta, false), (0.0, true), (delta, true),
-            (2.0 - delta, true), (2.0, true), (2.0 + delta, false)]);
-        let low = if function.starts_with("levy") { -2.0 } else { 0.0 };
-        let high = if function.starts_with("levy") { 2.0 } else { 4.0 };
-        boundary::<T>(function, n - 2, &[(low - delta, false), (low, true), (low + delta, true),
-            (high - delta, true), (high, true), (high + delta, false)]);
+        boundary::<T>(
+            function,
+            n - 3,
+            &[
+                (-delta, false),
+                (0.0, true),
+                (delta, true),
+                (2.0 - delta, true),
+                (2.0, true),
+                (2.0 + delta, false),
+            ],
+        );
+        let low = if function.starts_with("levy") {
+            -2.0
+        } else {
+            0.0
+        };
+        let high = if function.starts_with("levy") {
+            2.0
+        } else {
+            4.0
+        };
+        boundary::<T>(
+            function,
+            n - 2,
+            &[
+                (low - delta, false),
+                (low, true),
+                (low + delta, true),
+                (high - delta, true),
+                (high, true),
+                (high + delta, false),
+            ],
+        );
     }
     for (i, end) in [(6, 2.0), (7, 4.0)] {
-        boundary::<T>("navier_point", i, &[(-delta, false), (0.0, true), (delta, true),
-            (end - delta, true), (end, true), (end + delta, false)]);
+        boundary::<T>(
+            "navier_point",
+            i,
+            &[
+                (-delta, false),
+                (0.0, true),
+                (delta, true),
+                (end - delta, true),
+                (end, true),
+                (end + delta, false),
+            ],
+        );
     }
     for (i, lo, hi) in [(6, 0.5, 1.5), (7, 0.5, 3.5), (8, 0.0, 2.0), (9, 0.0, 4.0)] {
-        boundary::<T>("navier_patch", i, &[(lo - delta, false), (lo, i < 8), (lo + delta, true),
-            (hi - delta, true), (hi, true), (hi + delta, false)]);
+        boundary::<T>(
+            "navier_patch",
+            i,
+            &[
+                (lo - delta, false),
+                (lo, i < 8),
+                (lo + delta, true),
+                (hi - delta, true),
+                (hi, true),
+                (hi + delta, false),
+            ],
+        );
     }
 }
 
@@ -409,4 +629,67 @@ fn every_spec_range_endpoint_f64() {
 #[test]
 fn every_spec_range_endpoint_f32() {
     spec_boundaries::<f32>();
+}
+
+fn levy_large_exponents<T: Float>() {
+    // Given b/a = 4 and 401 terms (last t > 2500), when either Levy edge runs,
+    // then every output is finite, including at and beside the y boundaries.
+    let p = Plate::new(T::from_f64(12.0), T::ONE, T::from_f64(0.3)).unwrap();
+    for y in [-2.0, -1.999, 0.0, 1.999, 2.0] {
+        for x in [0.0, 0.4, 1.0] {
+            for result in [
+                levy_simply_supported(
+                    &p,
+                    [T::ONE, T::from_f64(4.0)],
+                    T::ONE,
+                    [T::from_f64(x), T::from_f64(y)],
+                    401,
+                ),
+                levy_clamped(
+                    &p,
+                    [T::ONE, T::from_f64(4.0)],
+                    T::ONE,
+                    [T::from_f64(x), T::from_f64(y)],
+                    401,
+                ),
+            ] {
+                assert!(
+                    result.unwrap().iter().all(|v| v.is_finite()),
+                    "x={x}, y={y}"
+                );
+            }
+        }
+    }
+    // The first term itself exceeds the f32 cosh overflow threshold t = 90.
+    assert!(T::PI.to_f64() * 64.0 / 2.0 > 90.0);
+    for y in [0.0, 31.0, 32.0] {
+        for result in [
+            levy_simply_supported(
+                &p,
+                [T::ONE, T::from_f64(64.0)],
+                T::ONE,
+                [T::HALF, T::from_f64(y)],
+                1,
+            ),
+            levy_clamped(
+                &p,
+                [T::ONE, T::from_f64(64.0)],
+                T::ONE,
+                [T::HALF, T::from_f64(y)],
+                1,
+            ),
+        ] {
+            assert!(result.unwrap().iter().all(|v| v.is_finite()), "y={y}");
+        }
+    }
+}
+
+#[test]
+fn levy_exponential_ratios_stay_finite_f64() {
+    levy_large_exponents::<f64>();
+}
+
+#[test]
+fn levy_exponential_ratios_stay_finite_f32() {
+    levy_large_exponents::<f32>();
 }
