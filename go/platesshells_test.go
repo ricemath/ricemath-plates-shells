@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"testing"
 
 	"github.com/ricemath/ricemath-plates-shells-rust/go/internal/fixture"
@@ -59,7 +60,7 @@ func TestReaderFixtures(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"function", "method", "case", "args", "index", "error", "o", "scale", "k", "x"}
-	if fmt.Sprint(tab.Columns) != fmt.Sprint(want) {
+	if !slices.Equal(tab.Columns, want) {
 		t.Fatalf("columns %v", tab.Columns)
 	}
 }
