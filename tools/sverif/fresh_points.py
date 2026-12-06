@@ -15,8 +15,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
+import mpmath as mp
+import numpy as np
 
 gf = importlib.import_module("gen_fixtures")
 fo = gf.fo
@@ -25,10 +25,12 @@ NEAR = 1 - 2.0**-10  # near the upper range end, and not the 2^-20 of the fixtur
 
 
 def mpl(v: list) -> list:
+    """Return the values as mpmath numbers."""
     return [fo.mpf(a) for a in v]
 
 
 def mat(w: gf.Writer, e: float, h: float, nu: float) -> tuple:
+    """Return the material as (inputs, D, nu, mirror D, nu in the type)."""
     er, hr, nr = w.r(e), w.r(h), w.r(nu)
     d, _ = fo.plate(fo.mpf(er), fo.mpf(hr), fo.mpf(nr))
     return [er, hr, nr], d[0], fo.mpf(nr), w.m.plate(er, hr, nr), w.dtype(nr)
@@ -37,8 +39,8 @@ def mat(w: gf.Writer, e: float, h: float, nu: float) -> tuple:
 def points(w: gf.Writer) -> None:
     """Add the rows of every function: at least 3 fresh points each."""
     mats = [mat(w, 100e9, 0.01, 0.25), mat(w, 3.0, 0.5, 0.0), mat(w, 7e6, 0.2, 0.49)]
-    for i, (mt, d, nu, dm, nm) in enumerate(mats):
-        args = list(mt)
+    for i, m in enumerate(mats):
+        args = list(m[0])
         w.add_all(("plate", "-", f"f{i}"), args, fo.plate(*mpl(args)), [w.m.plate(*args)])
     for edge in gf.EDGES:
         n = 0
@@ -77,6 +79,7 @@ def points(w: gf.Writer) -> None:
 
 
 def navier_levy(w: gf.Writer) -> None:
+    """Add the rows of the Navier and Levy functions."""
     mt, d, nu, dm, nm = mat(w, 70e9, 0.05, 0.33)
     for kind, extras in [("uniform", [None]), ("patch", [(0.45, 0.4, 0.25, 0.15)]),
                          ("point", [(0.35, 0.55)])]:
@@ -113,6 +116,7 @@ def navier_levy(w: gf.Writer) -> None:
 
 
 def shells(w: gf.Writer) -> None:
+    """Add the rows of the membrane, dome and cylinder functions."""
     root2 = math.sqrt(2)
     geos = {
         "sphere_pressure": [[0.7], [3e-2], [250.0]],
@@ -157,6 +161,7 @@ def shells(w: gf.Writer) -> None:
 
 
 def fixture_keys(name: str) -> set:
+    """Return (function, method, args) of every row of a fixture file."""
     keys = set()
     for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
         f = line.split("\t")
@@ -166,6 +171,7 @@ def fixture_keys(name: str) -> set:
 
 
 def main() -> None:
+    """Write the tsv file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--date", default="2026-12-06")
@@ -174,7 +180,8 @@ def main() -> None:
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
     lines = []
-    for tname, dtype, fix in [("f64", np.float64, "cases.tsv"), ("f32", np.float32, "cases_f32.tsv")]:
+    kinds = [("f64", np.float64, "cases.tsv"), ("f32", np.float32, "cases_f32.tsv")]
+    for tname, dtype, fix in kinds:
         w = gf.Writer(dtype)
         points(w)
         navier_levy(w)
@@ -185,7 +192,8 @@ def main() -> None:
             if key in known:
                 continue
             o = f"{float(row[6]):.17g}"
-            lines.append("\t".join([tname, row[0], row[1], row[3], row[4], o, row[7], row[8], row[9]]))
+            cells = [tname, row[0], row[1], row[3], row[4], o, row[7], row[8], row[9]]
+            lines.append("\t".join(cells))
     head = (f"# generator: tools/sverif/fresh_points.py {opt.date} mpmath {mp.__version__} "
             f"upstream numpy {np.__version__} (route X, Navier only)")
     cols = "type\tfunction\tmethod\targs\tindex\to\tscale\tk\tx"
