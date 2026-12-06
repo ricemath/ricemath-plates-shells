@@ -15,8 +15,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import mpmath as mp
-import numpy as np
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
 
 gf = importlib.import_module("gen_fixtures")
 fo = gf.fo
