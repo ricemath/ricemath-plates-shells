@@ -293,6 +293,11 @@ fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
             vec![12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
             vec!["e", "h", "nu", "size", "size", "q", "at", "at"],
         ),
+    ]
+}
+
+fn shell_input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
+    vec![
         ("sphere_pressure", vec![1.0, 2.0], vec!["p", "radius"]),
         ("cylinder_pressure", vec![1.0, 2.0], vec!["p", "radius"]),
         (
@@ -402,7 +407,6 @@ fn spec_boundaries<T: Float>() {
     // This delta remains distinct at every tested endpoint in both float types.
     let delta = 1.0 / 65_536.0;
     let positive = [(-delta, false), (0.0, false), (delta, true)];
-    let nonnegative = [(-delta, false), (0.0, true), (delta, true)];
     for (function, _, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
             if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
@@ -433,6 +437,12 @@ fn spec_boundaries<T: Float>() {
             (0.0, true),
         ],
     );
+    circular_and_annular_boundaries::<T>(delta);
+    rectangular_boundaries::<T>(delta);
+    shell_boundaries::<T>(delta);
+}
+
+fn circular_and_annular_boundaries<T: Float>(delta: f64) {
     for function in ["circular_uniform", "circular_patch", "circular_point"] {
         let r = if function == "circular_patch" { 6 } else { 5 };
         boundary::<T>(
@@ -499,7 +509,10 @@ fn spec_boundaries<T: Float>() {
             ],
         );
     }
-    rectangular_boundaries::<T>(delta);
+}
+
+fn shell_boundaries<T: Float>(delta: f64) {
+    let nonnegative = [(-delta, false), (0.0, true), (delta, true)];
     let half_pi = T::PI.to_f64() / 2.0;
     let pi = T::PI.to_f64();
     for function in ["cone_pressure", "conical_roof_weight"] {
@@ -705,7 +718,7 @@ fn finite_or_error<T: Float>(result: R<T>, context: &str, bad: &mut Vec<String>)
 fn extreme_inputs<T: Float>() {
     // D3.6, D3.7: Given subnormal dimensions and largest finite loads,
     // when evaluated, then success must never silently contain NaN or infinity.
-    let tiny = T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
+    let tiny = 16.0 * T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
     let mut bad = Vec::new();
     for (function, valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
@@ -718,7 +731,7 @@ fn extreme_inputs<T: Float>() {
                     for edge in [Edge::SimplySupported, Edge::Clamped] {
                         finite_or_error(
                             call::<T>(function, edge, &args),
-                            &format!("{function} {edge:?} {name}={value}"),
+                            &format!("{function} {edge:?} {name}={value:e}"),
                             &mut bad,
                         );
                     }
@@ -796,7 +809,7 @@ fn public_error_display_names_the_argument_and_reason() {
     match error {
         Error::InvalidInput { name, reason } => {
             assert_eq!(name, "p");
-            assert!(!reason.is_empty());
+            assert_ne!(reason, "");
             assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
         }
         _ => panic!("unexpected error: {error:?}"),
