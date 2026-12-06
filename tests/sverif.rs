@@ -693,3 +693,175 @@ fn levy_exponential_ratios_stay_finite_f64() {
 fn levy_exponential_ratios_stay_finite_f32() {
     levy_large_exponents::<f32>();
 }
+
+fn finite_or_error<T: Float>(result: R<T>, context: &str, bad: &mut Vec<String>) {
+    if let Ok(values) = result {
+        if !values.iter().all(|v| v.is_finite()) {
+            bad.push(format!("{context}: {values:?}"));
+        }
+    }
+}
+
+fn extreme_inputs<T: Float>() {
+    // D3.6, D3.7: Given subnormal dimensions and largest finite loads,
+    // when evaluated, then success must never silently contain NaN or infinity.
+    let tiny = T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
+    let mut bad = Vec::new();
+    for (function, valid, names) in input_cases() {
+        for (i, name) in names.iter().enumerate() {
+            if matches!(*name, "q" | "p" | "g" | "m0" | "q0")
+                || function == "spherical_dome_snow" && *name == "s"
+            {
+                for value in [T::MAX.to_f64(), -T::MAX.to_f64()] {
+                    let mut args = valid.clone();
+                    args[i] = value;
+                    for edge in [Edge::SimplySupported, Edge::Clamped] {
+                        finite_or_error(
+                            call::<T>(function, edge, &args),
+                            &format!("{function} {edge:?} {name}={value}"),
+                            &mut bad,
+                        );
+                    }
+                }
+            }
+            if matches!(*name, "radius" | "a" | "b" | "r0" | "size") {
+                let mut args = valid.clone();
+                args[i] = tiny;
+                // Scale the whole geometry so coupled range checks do not mask arithmetic.
+                if names.contains(&"e") {
+                    for (j, other) in names.iter().enumerate().skip(3) {
+                        if matches!(
+                            *other,
+                            "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch"
+                        ) {
+                            args[j] *= tiny;
+                        }
+                    }
+                    args[i] = valid[i] * tiny;
+                }
+                finite_or_error(
+                    call::<T>(function, Edge::Clamped, &args),
+                    &format!("{function} subnormal {name}"),
+                    &mut bad,
+                );
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "silent nonfinite outputs:\n{}",
+        bad.join("\n")
+    );
+}
+
+#[test]
+fn extreme_loads_and_subnormal_dimensions_f64() {
+    extreme_inputs::<f64>();
+}
+
+#[test]
+fn extreme_loads_and_subnormal_dimensions_f32() {
+    extreme_inputs::<f32>();
+}
+
+#[test]
+fn circular_overflow_is_an_error_in_the_affected_type() {
+    // D3.8, D3.28: Given finite arguments whose derived scale overflows,
+    // when circular_uniform runs, then it returns an error in that type.
+    let single = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
+    let double = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+    for edge in [Edge::SimplySupported, Edge::Clamped] {
+        let wider = circular_uniform(&double, edge, 1e10, 1.0, 0.0).unwrap();
+        assert!(wider.iter().all(|v| v.is_finite()));
+        assert!(
+            circular_uniform(&single, edge, 1e10, 1.0, 0.0).is_err(),
+            "f32 q a^4 / D overflow must be rejected: {edge:?}"
+        );
+        assert!(
+            circular_uniform(&single, edge, 1e20, 1.0, 0.0).is_err(),
+            "f32 a^2 overflow must be rejected: {edge:?}"
+        );
+        assert!(
+            circular_uniform(&double, edge, 1e160, 1.0, 0.0).is_err(),
+            "f64 a^2 overflow must be rejected: {edge:?}"
+        );
+    }
+}
+
+#[test]
+fn public_error_display_names_the_argument_and_reason() {
+    // D3.29, D3.30: Given a public input error, when formatted,
+    // then Display includes the same argument and reason as InvalidInput.
+    let error = sphere_pressure(f64::NAN, 1.0).unwrap_err();
+    match error {
+        Error::InvalidInput { name, reason } => {
+            assert_eq!(name, "p");
+            assert!(!reason.is_empty());
+            assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
+        }
+        _ => panic!("unexpected error: {error:?}"),
+    }
+}
+
+#[test]
+fn edge_selection_changes_each_axisymmetric_solution() {
+    // D3.25: Given an interior evaluation point, when the edge changes,
+    // then each circular and annular function gives a different deflection.
+    for (function, args, _) in input_cases() {
+        if function.starts_with("circular") || function.starts_with("annular") {
+            let ss = call::<f64>(function, Edge::SimplySupported, &args).unwrap();
+            let cl = call::<f64>(function, Edge::Clamped, &args).unwrap();
+            assert!((ss[0] - cl[0]).abs() > 1e-8, "{function}: {ss:?} {cl:?}");
+        }
+    }
+}
+
+fn logarithm_switches<T: Float>() {
+    // D3.27: Given neighbouring radii around r/a = 1/2 (and a/r = 2),
+    // when patch and annular functions run, then their outputs remain continuous.
+    for (function, mut args, _) in input_cases() {
+        if function == "circular_patch" || function.starts_with("annular") {
+            let last = args.len() - 1;
+            let delta = T::EPSILON.to_f64();
+            for edge in [Edge::SimplySupported, Edge::Clamped] {
+                args[last] = 1.0;
+                let centre = call::<T>(function, edge, &args).unwrap();
+                for radius in [1.0 - delta, 1.0 + delta] {
+                    args[last] = radius;
+                    let beside = call::<T>(function, edge, &args).unwrap();
+                    for (a, b) in centre.iter().zip(beside) {
+                        let scale = a.to_f64().abs().max(1.0);
+                        assert!(
+                            (a.to_f64() - b.to_f64()).abs() <= 64.0 * delta * scale,
+                            "{function} {edge:?}: {a:?}, {b:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn logarithm_switches_are_continuous_for_both_types() {
+    logarithm_switches::<f64>();
+    logarithm_switches::<f32>();
+}
+
+#[test]
+fn cylinder_far_field_decays_without_nan() {
+    // D3.24: Given beta*x > 700, when evaluated, then the result is tiny and finite.
+    let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+    let beta = (p.e * p.h / (4.0 * p.d)).sqrt().sqrt();
+    for factor in [701.0, 1000.0] {
+        let values = cylinder_edge(&p, 1.0, [1.0, 1.0], factor / beta).unwrap();
+        assert!(values.iter().all(|v| v.is_finite() && v.abs() < 1e-300));
+    }
+    let p = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
+    let values = cylinder_edge(&p, 1.0, [1.0, 1.0], 1000.0).unwrap();
+    assert!(
+        values
+            .iter()
+            .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE)
+    );
+}
