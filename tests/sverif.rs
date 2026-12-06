@@ -1,5 +1,5 @@
-//! SVERIF 2: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and the checks of
-//! docs/sverif/dod.md that had no test. Route O bound: `k * eps * scale`, the columns of the row.
+//! SVERIF 2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and the checks of
+//! `docs/sverif/dod.md` that had no test. Route O bound: `k * eps * scale`, the columns of the row.
 mod common;
 
 use ricemath_plates_shells::*;
@@ -10,7 +10,7 @@ fn call<T: Float>(f: &str, edge: Edge, a: &[f64]) -> R<T> {
     let v = |i: usize| T::from_f64(a[i]);
     let pl = || Plate::new(v(0), v(1), v(2));
     let n = a.len();
-    let terms = a[n - 1] as u32;
+    let terms = format!("{}", a[n - 1]).parse().unwrap_or(0);
     let at = || [v(n - 3), v(n - 2)];
     let sz = || [v(3), v(4)];
     Ok(match f {
@@ -83,7 +83,7 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
             }
         };
         let bound = k * eps * sc;
-        if !((y - o).abs() <= bound) {
+        if y.is_nan() || (y - o).abs() > bound {
             bad.push(format!(
                 "{} {} {:?} i{idx}: got {y:e} oracle {o:e} bound {bound:e}",
                 f[1], f[2], a
