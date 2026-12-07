@@ -181,7 +181,7 @@ def test_fallback_to_ctypes(tmp_path: Path) -> None:
             None,
             "pyrmplatesshells._errors",
             "pyrmplatesshells._errors",
-        ]
+        ],
     )
 
 
