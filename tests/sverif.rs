@@ -936,19 +936,7 @@ fn width(token: &str) -> usize {
     }
 }
 
-/// Tokens of a parameter list with the index of their first argument.
-fn layout(params: &str) -> Vec<(&str, usize)> {
-    let mut i = 0;
-    params
-        .split(' ')
-        .map(|t| {
-            i += width(t);
-            (t, i - width(t))
-        })
-        .collect()
-}
-
-/// One distinct fresh call: its `calls.tsv` line (precision, function, edge, argument bits) and the
+/// One distinct fresh call: its `calls.tsv` line (precision, function, edge, arguments) and the
 /// Rust result bits (16 hex digits per f64, 8 per f32).
 struct BindingCase {
     line: String,
@@ -989,11 +977,8 @@ fn binding_cases() -> Vec<BindingCase> {
         } else {
             rust_bits::<f64>(f[1], edge, &a)
         };
-        let hex: Vec<String> = a.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
-        out.push(BindingCase {
-            line: format!("{}\t{}\t{}\t{}", f[0], f[1], i32::from(!ss), hex.join(",")),
-            bits,
-        });
+        let line = format!("{}\t{}\t{}\t{}", f[0], f[1], i32::from(!ss), f[3]);
+        out.push(BindingCase { line, bits });
     }
     let names: std::collections::BTreeSet<_> =
         out.iter().map(|c| c.line.split('\t').nth(1)).collect();
@@ -1017,20 +1002,20 @@ fn binding_dir(name: &str) -> std::path::PathBuf {
 
 fn run(cmd: &mut std::process::Command) -> String {
     let o = cmd.output().unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
-    assert!(
-        o.status.success(),
-        "{cmd:?} failed:\n{}{}",
+    let (out, err) = (
         String::from_utf8_lossy(&o.stdout),
-        String::from_utf8_lossy(&o.stderr)
+        String::from_utf8_lossy(&o.stderr),
     );
-    String::from_utf8(o.stdout).unwrap()
+    assert!(o.status.success(), "{cmd:?} failed:\n{out}{err}");
+    out.into_owned()
 }
 
 fn cargo_build(args: &[&str]) {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let build = ["build", "--offline", "--locked", "-j", "2"];
     run(std::process::Command::new(cargo)
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args(["build", "--offline", "--locked", "-j", "2"])
+        .args(build)
         .args(args));
 }
 
@@ -1051,11 +1036,7 @@ fn bits_value(hex: &str) -> Option<f64> {
 /// within `factor * eps * scale` of them.
 fn matches_rust(line: &str, rust: &[String], factor: f64) -> bool {
     let got: Vec<&str> = line.split(',').collect();
-    let eps = if rust[0].len() == 8 {
-        f64::from(f32::EPSILON)
-    } else {
-        f64::EPSILON
-    };
+    let eps = [f64::EPSILON, f64::from(f32::EPSILON)][usize::from(rust[0].len() == 8)];
     let scale = rust
         .iter()
         .filter_map(|r| bits_value(r))
@@ -1112,8 +1093,11 @@ fn c_runner() -> String {
     for (name, params, result) in BINDING_CALLS {
         for (suffix, ty) in [("", "double"), ("_f32", "float")] {
             let (mut decl, mut args) = (String::new(), Vec::new());
-            for (k, (t, i)) in layout(params).into_iter().enumerate() {
+            let mut i = 0;
+            for (k, t) in params.split(' ').enumerate() {
                 let n = width(t);
+                i += n;
+                let i = i - n;
                 let elems: Vec<String> = (i..i + n).map(|j| format!("({ty})a[{j}]")).collect();
                 let elems = elems.join(", ");
                 match t {
@@ -1154,7 +1138,7 @@ int main(int argc, char **argv) {
   while (fgets(line, sizeof line, f)) {
     char *p = strtok(line, "\t"); int is32 = !strcmp(p, "f32"), n = 0;
     char *fn = strtok(NULL, "\t"); int edge = atoi(strtok(NULL, "\t")); char *rest = strtok(NULL, "\n");
-    double a[16]; uint64_t u; while (rest && *rest) { char *e; u = strtoull(rest, &e, 16); memcpy(a + n++, &u, 8); rest = *e == ',' ? e + 1 : e; }
+    double a[16]; uint64_t u; while (rest && *rest) { char *e; a[n++] = strtod(rest, &e); rest = *e == ',' ? e + 1 : e; }
     int32_t rc = -1; int count = 0; const void *res = NULL; RmPlatesshellsErrorDetail det;
     @CASES@
     if (rc != 0 || !res) { printf("error %d\n", (int)rc); continue; }
@@ -1200,7 +1184,7 @@ TOKENS = {name: params.split() for name, params, _ in _native.CALLS}
 WIDTH = {"plate": 3, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4, "edge": 0}
 for line in open(sys.argv[1]):
     precision, name, edge, hexes = line.rstrip("\n").split("\t")
-    a = [struct.unpack(">d", bytes.fromhex(h))[0] for h in hexes.split(",")]
+    a = [float(h) for h in hexes.split(",")]
     values, i = [], 0
     for t in TOKENS[name]:
         n = WIDTH.get(t, 1)
@@ -1232,12 +1216,11 @@ import {pathToFileURL} from 'node:url';
 const [, , glue, wasm, calls] = process.argv;
 const m = await (await import(pathToFileURL(glue).href)).load(readFileSync(wasm));
 const view = new DataView(new ArrayBuffer(8));
-const number = h => { view.setBigUint64(0, BigInt(`0x${h}`)); return view.getFloat64(0); };
 const bits = (v, f32) => f32 ? (view.setFloat32(0, v), view.getUint32(0).toString(16).padStart(8, '0'))
   : (view.setFloat64(0, v), view.getBigUint64(0).toString(16).padStart(16, '0'));
 console.log(readFileSync(calls, 'utf8').trimEnd().split('\n').map(line => {
   const [precision, name, edge, hexes] = line.split('\t');
-  const args = hexes.split(',').map(number);
+  const args = hexes.split(',').map(Number);
   if (name.startsWith('circular_') || name.startsWith('annular_')) args.splice(3, 0, Number(edge));
   return Object.values(m[precision].call(name, args)).map(v => bits(v, precision === 'f32')).join(',');
 }).join('\n'));
@@ -1272,8 +1255,11 @@ fn go_runner() -> String {
     let mut cases = String::new();
     for (name, params, _) in BINDING_CALLS {
         let (mut pre, mut args) = (String::new(), Vec::new());
-        for (t, i) in layout(params) {
+        let mut i = 0;
+        for t in params.split(' ') {
             let n = width(t);
+            i += n;
+            let i = i - n;
             let elems: Vec<String> = (i..i + n).map(|j| format!("v({j})")).collect();
             let elems = elems.join(", ");
             match t {
@@ -1328,7 +1314,7 @@ func main() {
 	for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		p := strings.Split(l, "\t")
 		var a []float64
-		for _, h := range strings.Split(p[3], ",") { u, _ := strconv.ParseUint(h, 16, 64); a = append(a, math.Float64frombits(u)) }
+		for _, h := range strings.Split(p[3], ",") { x, _ := strconv.ParseFloat(h, 64); a = append(a, x) }
 		edge := ps.EdgeSimplySupported
 		if p[2] == "1" { edge = ps.EdgeClamped }
 		if p[0] == "f32" { fmt.Println(run[float32](p[1], edge, a, true)) } else { fmt.Println(run[float64](p[1], edge, a, false)) }
