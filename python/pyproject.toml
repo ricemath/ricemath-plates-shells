@@ -1,16 +1,17 @@
 [build-system]
-# setuptools 77 is the first release that reads the SPDX string in project.license (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module of pyo3/ (abi3) and packs it with the ctypes layer.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmplatesshells"
 version = "0.1.0"
-description = "Thin plate and shell mechanics over the ricemath-plates-shells C library (ctypes)."
+description = "Thin plate and shell mechanics over ricemath-plates-shells (pyo3 module and ctypes layer)."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+# The pyo3 module is abi3 for Python 3.11 and later (feature abi3-py311 of pyo3/Cargo.toml).
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -28,9 +29,15 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
 
-[tool.setuptools]
-packages = ["pyrmplatesshells"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmplatesshells = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmplatesshells._native_pyo3"
+python-source = "."
+python-packages = ["pyrmplatesshells"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+# The ctypes layer loads the C library of capi/ from pyrmplatesshells/_lib/. The build copies
+# it there first (tools/gate.sh and .github/workflows/wheels.yml); python/.gitignore ignores it.
+include = [{ path = "pyrmplatesshells/_lib/*", format = "wheel" }]
+exclude = ["pyrmplatesshells/__pycache__/**"]

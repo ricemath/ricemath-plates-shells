@@ -1,0 +1,2 @@
+# The C library that a wheel build copies in for the ctypes layer.
+/pyrmplatesshells/_lib/
