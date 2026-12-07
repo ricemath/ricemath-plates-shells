@@ -12,6 +12,7 @@ from ricemath_plates_shells import _errors, _native
 @pytest.mark.parametrize(
     ("kind", "kind_name", "error_class"),
     [
+        (1, "invalid_input", plates.InvalidInputError),
         (2, "null_pointer", plates.NullPointerError),
         (3, "panic", plates.PanicError),
         (4, "unknown_error", plates.UnknownError),
