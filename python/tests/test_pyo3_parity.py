@@ -119,9 +119,9 @@ def test_stubs_match(native: Path) -> None:
     """When mypy.stubtest checks the stubs against the pyo3 module, there is no error."""
     if importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed")
-    command = [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"]
     env = {"PYTHONPATH": str(native), "MYPYPATH": str(native), "PATH": "/usr/bin"}
-    done = subprocess.run(  # noqa: S603  (fixed command, no shell)
-        command, capture_output=True, text=True, cwd=native, env=env, check=False, timeout=55
+    run = {"capture_output": True, "text": True, "cwd": native, "env": env, "timeout": 55}
+    done = subprocess.run(
+        [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"], check=False, **run
     )
     expect(done.returncode == 0, done.stdout + done.stderr)
