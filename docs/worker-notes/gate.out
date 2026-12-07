@@ -1125,4 +1125,54 @@ All checks passed!
     Finished `release` profile [optimized] target(s) in 0.10s
 
 == Python: package tests under pytest (ctypes over the C library, and the pyo3 module)
-.....................
+................................................................         [100%]
+64 passed in 9.25s
+
+== Python: wheel build, install and replay
+Processing ./python
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: pyrmplatesshells
+  Building wheel for pyrmplatesshells (pyproject.toml): started
+  Building wheel for pyrmplatesshells (pyproject.toml): finished with status 'done'
+  Created wheel for pyrmplatesshells: filename=pyrmplatesshells-0.1.0-py3-none-linux_x86_64.whl size=237220 sha256=bdab84876f01fae15602b1730a871d48391de1036623d5a14db5442c5c9c79e3
+  Stored in directory: /tmp/skybuild-worker-demand-619fc13bf686457aba84d96d1df5cea5/pip-ephem-wheel-cache-f33_kold/wheels/02/f3/42/b41f715e063ed3ad35f95047e1b348e025c56c6f10f8eb49b8
+Successfully built pyrmplatesshells
+..                                                                       [100%]
+2 passed in 0.96s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/PlatesShells.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm source OK
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm source OK
+perl/lib/Math/RiceMath/PlatesShells.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
