@@ -258,7 +258,7 @@ fn load_indices(function: &str) -> Vec<usize> {
 
 fn load_properties<T: Float>(ty: &str) {
     // Given each fresh load, when doubled or zeroed, then every component scales (D4.1,
-    // D4.22). Use the row's cancellation scale and bound, not relative error near zero.
+    // D4.22). The relative bound here is stricter than the fixture cancellation bound.
     let text = include_str!("sverif/generated/fresh_points.tsv");
     let mut functions = std::collections::BTreeSet::new();
     for line in text.lines().filter(|l| l.starts_with(ty)) {
