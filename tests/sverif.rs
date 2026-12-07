@@ -262,6 +262,7 @@ fn plate() -> Plate<f64> {
 
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
     let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
+    let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
     let bound = scale * tolerance * eps;
     assert!(actual.is_finite() && expected.is_finite());
     assert!(
@@ -418,10 +419,9 @@ fn levy_centre_partial_sums_and_support_comparison() {
             (lower, upper) = (lo, hi);
         }
     }
-    let centre = |f: fn(&Plate<f64>, [f64; 2], f64, [f64; 2], u32) -> Result<[f64; 4], Error>| {
-        f(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0]
-    };
-    assert!(0.0 < centre(levy_clamped) && centre(levy_clamped) < centre(levy_simply_supported));
+    let ss = levy_simply_supported(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0];
+    let cl = levy_clamped(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0];
+    assert!(0.0 < cl && cl < ss);
 }
 
 #[test]
@@ -512,6 +512,7 @@ fn scaled_geometry(f: &str, args: &[f64], s: f64) -> Vec<f64> {
 // library, so this check needs no oracle packages at gate time and writes no fixture.
 const ANNULAR_DECIMAL: &str = r"
 import decimal
+import pathlib
 import sys
 D = decimal.Decimal
 decimal.getcontext().prec = 60
@@ -544,7 +545,7 @@ def ops(r, d, nu):
 
 print('# independent decimal boundary solve')
 print('type\tfunction\tedge\targs\tindex\toracle\tscale\tk\tx')
-for line in sys.stdin:
+for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
     cells = line.rstrip().split('\t')
     if len(cells) != 9 or cells[1] != 'annular_uniform':
         continue
@@ -606,22 +607,14 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     // Given every fresh annular uniform case in both types, when independently solved
     // from the biharmonic basis, then O/S agree to 1e-25 and Rust meets the row bound
     // against S (D2.5, D2.21). The oracle process never calls the crate.
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-    let mut child = Command::new("python3")
+    let output = std::process::Command::new("python3")
         .args(["-I", "-c", ANNULAR_DECIMAL])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/sverif/generated/fresh_points.tsv"
+        ))
+        .output()
         .unwrap();
-    let input = include_str!("sverif/generated/fresh_points.tsv");
-    let mut stdin = child.stdin.take().unwrap();
-    let output = std::thread::scope(|scope| {
-        let writer = scope.spawn(move || stdin.write_all(input.as_bytes()).unwrap());
-        let output = child.wait_with_output().unwrap();
-        writer.join().unwrap();
-        output
-    });
     assert!(output.status.success(), "decimal boundary solve failed");
     let text = String::from_utf8(output.stdout).unwrap();
     assert_eq!(replay_text::<f64>("f64", &text), (121, 0));
