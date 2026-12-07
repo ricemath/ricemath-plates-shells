@@ -69,7 +69,11 @@ class BdistWheelPy3(bdist_wheel):
         return "py3", "none", platform
 
 
+# Build files go to target/, so a build leaves no build/ or egg-info folder in python/.
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
 setup(
+    options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": BdistWheelPy3},
     distclass=PlatformDistribution,
 )

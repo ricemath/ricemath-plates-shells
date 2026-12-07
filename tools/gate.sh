@@ -289,6 +289,44 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmplatesshells-*.whl' | sort)
+  [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmplatesshells wheel, found ${#wheels[@]}"
+  case ${wheels[0]##*/} in
+    *-any.whl) fail "wheel ${wheels[0]} is not a platform wheel" ;;
+    pyrmplatesshells-0.1.0-py3-none-*.whl) ;;
+    *) fail "wheel ${wheels[0]} is not pyrmplatesshells-0.1.0-py3-none-<platform>" ;;
+  esac
+  python3 -I - "${wheels[0]}" <<'PY'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+lib = "pyrmplatesshells/_lib/libricemath_plates_shells_capi.so"
+if lib not in names:
+    sys.exit(f"gate: ERROR: wheel does not hold {lib}")
+for name in ("pyrmplatesshells/py.typed", "pyrmplatesshells/__init__.pyi"):
+    if name not in names:
+        sys.exit(f"gate: ERROR: wheel does not hold {name}")
+PY
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
+  mkdir -p target/wheel-run
+  repo=$PWD
+  (
+    cd target/wheel-run
+    env -u RICEMATH_PLATES_SHELLS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      "$repo/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmplatesshells; sys.exit(0 if "wheel-venv" in pathlib.Path(pyrmplatesshells.__file__).parts else f"gate: ERROR: pyrmplatesshells imported from {pyrmplatesshells.__file__}")'
+    env -u RICEMATH_PLATES_SHELLS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+      RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
+      "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$repo/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
