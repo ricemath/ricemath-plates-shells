@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the maturin build files and the installed wheel, verify that the wheel uses pyo3."""
 
