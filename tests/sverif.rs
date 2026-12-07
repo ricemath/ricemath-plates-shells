@@ -343,7 +343,7 @@ fn spec_boundaries<T: Float>() {
                     continue;
                 }
                 if matches!(*name, "size" | "a") && names.contains(&"e") {
-                    // Compatible geometry for the positive side is scaled in a separate test.
+                    // Compatible geometry for the positive side is scaled below.
                     boundary::<T>(function, i, &[(-1.0 / 65_536.0, false), (0.0, false)]);
                 } else {
                     endpoint::<T>(function, i, 0.0, [false, false, true]);
@@ -386,12 +386,8 @@ fn spec_boundaries<T: Float>() {
         for b in [0.02, 1.98, 2.0 - 1.0 / 65_536.0] {
             for edge in [Edge::SimplySupported, Edge::Clamped] {
                 let args = [12.0, 1.0, 0.0, 2.0, b, 1.0, 2.0];
-                assert!(
-                    call::<T>(function, edge, &args)
-                        .unwrap()
-                        .iter()
-                        .all(|v| v.is_finite())
-                );
+                let values = call::<T>(function, edge, &args).unwrap();
+                assert!(values.iter().all(|v| v.is_finite()));
             }
         }
         endpoint::<T>(function, 6, 0.5, [false, true, true]);
@@ -444,7 +440,6 @@ fn rectangular_boundaries<T: Float>() {
 #[test]
 fn levy_exponential_ratios_stay_finite_for_both_types() {
     // Given b/a = 4 with 401 terms, or first-term t > 90, every output stays finite.
-    assert!(core::f32::consts::PI * 64.0 / 2.0 > 90.0);
     for function in ["levy_simply_supported", "levy_clamped"] {
         for (b, terms, ys) in [
             (4.0, 401.0, vec![-2.0, -1.999, 0.0, 1.999, 2.0]),
