@@ -7,6 +7,7 @@ import importlib.util
 import os
 import re
 import struct
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -131,7 +132,7 @@ def call_arguments(case: ReplayCase) -> list[object]:
     return arguments
 
 
-def load_pyo3() -> ModuleType:
+def load_pyo3(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     """Give the pyo3 module: the installed one, else the built file named by PYO3_ENV."""
     try:
         return importlib.import_module(PYO3_NAME)
@@ -144,6 +145,8 @@ def load_pyo3() -> ModuleType:
     spec = importlib.util.spec_from_file_location(PYO3_NAME, path)
     require(spec is not None and spec.loader is not None, f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
+    # The module looks itself up by name; monkeypatch restores sys.modules after the test.
+    monkeypatch.setitem(sys.modules, PYO3_NAME, module)
     spec.loader.exec_module(module)
     return module
 
@@ -203,11 +206,12 @@ def test_fixture_rows_replay(fixture_results: tuple[list[ReplayCase], int]) -> N
 
 def test_replay_through_pyo3_with_equal_bits(
     fixture_results: tuple[list[ReplayCase], int],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Given the pyo3 module, when every R row replays through it, then f64 and f32 bits match."""
     cases, _ = fixture_results
     require({case.precision for case in cases} == {"f64", "f32"}, "both precisions needed")
-    replay(cases, load_pyo3())
+    replay(cases, load_pyo3(monkeypatch))
 
 
 def test_every_function_covered(fixture_results: tuple[list[ReplayCase], int]) -> None:
