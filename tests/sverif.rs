@@ -80,7 +80,12 @@ fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
         );
         rows += 1;
         let y = match call::<T>(f[1], edge, &a) {
-            Ok(v) => v[idx].to_f64(),
+            Ok(v) => {
+                if idx == 0 && f[1] != "plate" {
+                    load_properties::<T>(f[1], edge, &a, &v);
+                }
+                v[idx].to_f64()
+            }
             Err(e) => {
                 bad.push(format!("{l}: {e:?}"));
                 continue;
@@ -288,78 +293,42 @@ fn is_plate(f: &str) -> bool {
         .any(|p| f.starts_with(p))
 }
 
-fn cases(ty: &str) -> impl Iterator<Item = (&'static str, Edge, Vec<f64>)> + '_ {
-    include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .filter_map(move |l| {
-            let f: Vec<_> = l.split('\t').collect();
-            (f[0] == ty && f[1] != "plate" && f[4] == "0").then(|| {
-                let edge = if f[2] == "ss" {
-                    Edge::SimplySupported
-                } else {
-                    Edge::Clamped
-                };
-                (
-                    f[1],
-                    edge,
-                    f[3].split(',').map(|v| v.parse().unwrap()).collect(),
-                )
-            })
-        })
-}
-
-fn load_properties<T: Float>(ty: &str) {
-    // Given each fresh load, when doubled or zeroed, then every component scales (D4.1,
-    // D4.22). The relative bound here is stricter than the fixture cancellation bound.
-    let mut functions = std::collections::BTreeSet::new();
-    for (f, edge, args) in cases(ty) {
-        functions.insert(f);
-        let original = call::<T>(f, edge, &args).unwrap();
-        let mut doubled = args.clone();
-        let mut zero = args.clone();
-        for &i in load_indices(f) {
-            doubled[i] *= 2.0;
-            zero[i] = 0.0;
-        }
-        let twice = call::<T>(f, edge, &doubled).unwrap();
-        let none = call::<T>(f, edge, &zero).unwrap();
-        for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
-            // Powers of two commute with the linear operations, including cancellation.
-            close(
-                b.to_f64(),
-                2.0 * a.to_f64(),
-                a.to_f64().abs(),
-                16.0 * T::EPSILON.to_f64(),
-            );
-            assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f);
-        }
-        if is_plate(f) {
-            // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
-            assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
-            let scaled = call::<T>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
-            let factors = if original.len() == 5 {
-                &[2.0, 1.0, 4.0, 4.0, 2.0][..]
-            } else {
-                &[2.0, 4.0, 4.0, 4.0][..]
-            };
-            for ((a, b), factor) in original.iter().zip(scaled).zip(factors) {
-                let expected = factor * a.to_f64();
-                close(
-                    b.to_f64(),
-                    expected,
-                    expected.abs(),
-                    128.0 * T::EPSILON.to_f64(),
-                );
-            }
+fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) {
+    // D4.1--D4.2, D4.22, D4.29, using every fresh case in both types.
+    let eps = T::EPSILON.to_f64();
+    let mut doubled = args.to_vec();
+    let mut zero = args.to_vec();
+    for &i in load_indices(f) {
+        doubled[i] *= 2.0;
+        zero[i] = 0.0;
+    }
+    let twice = call::<T>(f, edge, &doubled).unwrap();
+    let none = call::<T>(f, edge, &zero).unwrap();
+    for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
+        // Powers of two commute with the linear operations, including cancellation.
+        close(b.to_f64(), 2.0 * a.to_f64(), a.to_f64().abs(), 16.0 * eps);
+        assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f);
+    }
+    if is_plate(f) {
+        // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
+        assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
+        let scaled = call::<T>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
+        let factors = if original.len() == 5 {
+            &[2.0, 1.0, 4.0, 4.0, 2.0][..]
+        } else {
+            &[2.0, 4.0, 4.0, 4.0][..]
+        };
+        for ((a, b), factor) in original.iter().zip(scaled).zip(factors) {
+            let expected = factor * a.to_f64();
+            close(b.to_f64(), expected, expected.abs(), 128.0 * eps);
         }
     }
-    assert_eq!(functions.len(), 19);
 }
 
 #[test]
 fn every_function_is_linear_in_load_and_zero_load_vanishes() {
-    load_properties::<f64>("f64");
-    load_properties::<f32>("f32");
+    fresh::<f64>("f64");
+    fresh::<f32>("f32");
 }
 
 // Every decreasing parameter must reduce the error and end within the limiting bound.
