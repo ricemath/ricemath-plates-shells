@@ -236,67 +236,77 @@ fn terms_zero_and_navier_levy_ranges() {
 /// Valid inputs and public argument names, flattened only for the test dispatcher.
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
     let mut cases = Vec::new();
-    let mut add = |function, values: &[f64], names: &'static str| {
-        cases.push((
-            function,
-            values.to_vec(),
-            names.split_whitespace().collect(),
-        ));
-    };
-    add("plate", &[12.0, 1.0, 0.3], "e h nu");
-    for (function, load) in [("circular_uniform", "q"), ("circular_point", "p")] {
-        let names = if load == "q" {
-            "e h nu a q r"
-        } else {
-            "e h nu a p r"
+    macro_rules! add {
+        ($f:literal, [$($v:expr),*], $names:literal) => {
+            cases.push(($f, vec![$($v),*], $names.split_whitespace().collect()));
         };
-        add(function, &[12.0, 1.0, 0.3, 2.0, 1.0, 1.0], names);
     }
-    add(
+    add!("plate", [12.0, 1.0, 0.3], "e h nu");
+    add!(
+        "circular_uniform",
+        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
+        "e h nu a q r"
+    );
+    add!(
+        "circular_point",
+        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
+        "e h nu a p r"
+    );
+    add!(
         "circular_patch",
-        &[12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
-        "e h nu a q c r",
+        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
+        "e h nu a q c r"
     );
-    for (function, names) in [
-        ("annular_uniform", "e h nu a b q r"),
-        ("annular_inner_load", "e h nu a b p r"),
-        ("cylinder_edge", "e h nu radius m0 q0 x"),
-    ] {
-        let b = if function == "cylinder_edge" {
-            1.0
-        } else {
-            0.5
-        };
-        add(function, &[12.0, 1.0, 0.3, 2.0, b, 1.0, 1.0], names);
-    }
-    for function in ["navier_uniform", "levy_simply_supported", "levy_clamped"] {
-        add(
-            function,
-            &[12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-            "e h nu size size q at at",
-        );
-    }
-    add(
+    add!(
+        "annular_uniform",
+        [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
+        "e h nu a b q r"
+    );
+    add!(
+        "annular_inner_load",
+        [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
+        "e h nu a b p r"
+    );
+    add!(
+        "cylinder_edge",
+        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
+        "e h nu radius m0 q0 x"
+    );
+    add!(
+        "navier_uniform",
+        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "e h nu size size q at at"
+    );
+    add!(
+        "levy_simply_supported",
+        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "e h nu size size q at at"
+    );
+    add!(
+        "levy_clamped",
+        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "e h nu size size q at at"
+    );
+    add!(
         "navier_patch",
-        &[
-            12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+        [
+            12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0
         ],
-        "e h nu size size q patch patch patch patch at at",
+        "e h nu size size q patch patch patch patch at at"
     );
-    add(
+    add!(
         "navier_point",
-        &[12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
-        "e h nu size size p load load at at",
+        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
+        "e h nu size size p load load at at"
     );
-    for function in ["sphere_pressure", "cylinder_pressure"] {
-        add(function, &[1.0, 2.0], "p radius");
-    }
-    add("cone_pressure", &[1.0, 0.5, 2.0], "p alpha r0");
-    add("ellipsoid_pressure", &[1.0, 2.0, 1.0, 0.5], "p a b phi");
-    add("torus_pressure", &[1.0, 1.0, 2.0, 0.5], "p a r0 phi");
-    add("spherical_dome_weight", &[1.0, 2.0, 0.5], "g radius phi");
-    add("spherical_dome_snow", &[1.0, 2.0, 0.5], "s radius phi");
-    add("conical_roof_weight", &[1.0, 0.5, 2.0], "g alpha s");
+    add!("sphere_pressure", [1.0, 2.0], "p radius");
+    add!("cylinder_pressure", [1.0, 2.0], "p radius");
+    add!("cone_pressure", [1.0, 0.5, 2.0], "p alpha r0");
+    add!("ellipsoid_pressure", [1.0, 2.0, 1.0, 0.5], "p a b phi");
+    add!("torus_pressure", [1.0, 1.0, 2.0, 0.5], "p a r0 phi");
+    add!("spherical_dome_weight", [1.0, 2.0, 0.5], "g radius phi");
+    add!("spherical_dome_snow", [1.0, 2.0, 0.5], "s radius phi");
+    add!("conical_roof_weight", [1.0, 0.5, 2.0], "g alpha s");
     cases
 }
 
@@ -331,12 +341,8 @@ fn nonfinite_inputs<T: Float>() {
 }
 
 #[test]
-fn every_nonfinite_input_and_first_error_f64() {
+fn every_nonfinite_input_and_first_error_for_both_types() {
     nonfinite_inputs::<f64>();
-}
-
-#[test]
-fn every_nonfinite_input_and_first_error_f32() {
     nonfinite_inputs::<f32>();
 }
 
@@ -472,12 +478,8 @@ fn rectangular_boundaries<T: Float>() {
 }
 
 #[test]
-fn every_spec_range_endpoint_f64() {
+fn every_spec_range_endpoint_for_both_types() {
     spec_boundaries::<f64>();
-}
-
-#[test]
-fn every_spec_range_endpoint_f32() {
     spec_boundaries::<f32>();
 }
 
@@ -564,12 +566,8 @@ fn extreme_inputs<T: Float>() {
 }
 
 #[test]
-fn extreme_loads_and_subnormal_dimensions_f64() {
+fn extreme_loads_and_subnormal_dimensions_for_both_types() {
     extreme_inputs::<f64>();
-}
-
-#[test]
-fn extreme_loads_and_subnormal_dimensions_f32() {
     extreme_inputs::<f32>();
 }
 
@@ -580,20 +578,16 @@ fn circular_overflow_is_an_error_in_the_affected_type() {
     let single = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
     let double = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
     for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let wider = circular_uniform(&double, edge, 1e10, 1.0, 0.0).unwrap();
-        assert!(wider.iter().all(|v| v.is_finite()));
         assert!(
-            circular_uniform(&single, edge, 1e10, 1.0, 0.0).is_err(),
-            "f32 q a^4 / D overflow must be rejected: {edge:?}"
+            circular_uniform(&double, edge, 1e10, 1.0, 0.0)
+                .unwrap()
+                .iter()
+                .all(|v| v.is_finite())
         );
-        assert!(
-            circular_uniform(&single, edge, 1e20, 1.0, 0.0).is_err(),
-            "f32 a^2 overflow must be rejected: {edge:?}"
-        );
-        assert!(
-            circular_uniform(&double, edge, 1e160, 1.0, 0.0).is_err(),
-            "f64 a^2 overflow must be rejected: {edge:?}"
-        );
+        for a in [1e10, 1e20] {
+            assert!(circular_uniform(&single, edge, a, 1.0, 0.0).is_err());
+        }
+        assert!(circular_uniform(&double, edge, 1e160, 1.0, 0.0).is_err());
     }
 }
 
