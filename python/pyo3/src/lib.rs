@@ -13,6 +13,8 @@ use pyo3::prelude::*;
 use ricemath_plates_shells::Error;
 use ricemath_plates_shells_capi::error_code;
 
+mod functions;
+
 /// The class source. `_kind` and `_kind_name` are set on this module from Rust before use.
 const CLASSES: &CStr = cr#"
 from types import SimpleNamespace
@@ -103,7 +105,7 @@ fn kind_name(status: i32) -> &'static str {
 
 /// The Python exception of a core error. `params[k]` holds the core error names of parameter
 /// `k`, as in the C library, so the status (and its position) is the C status.
-fn to_pyerr(py: Python<'_>, error: &Error, params: &[&[&str]]) -> PyResult<PyErr> {
+pub(crate) fn to_pyerr(py: Python<'_>, error: &Error, params: &[&[&str]]) -> PyResult<PyErr> {
     // The field and reason of the C library (`fault_of` of the C crate).
     let (field, reason) = match error {
         Error::InvalidInput { name, reason } => (*name, *reason),
@@ -179,5 +181,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("_error_for", classes.getattr("error_for")?)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_invalid_input, m)?)?;
+    functions::register(m)?;
     Ok(())
 }
