@@ -16,7 +16,9 @@ const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricema
 assert.deepEqual(names(body, /^\s+(\w+)\(/gm), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
+const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/m)?.[1], 'package version equals Cargo.toml');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

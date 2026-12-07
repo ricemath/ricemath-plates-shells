@@ -48,13 +48,38 @@ const members = [
   ['navierPoint', 'navier_point', 'e h nu a b p xi eta x y terms', moments],
 ];
 
+/** File name of the module packaged next to this file by wasm/build-npm.sh. */
+const packagedFile = 'plates-shells.wasm';
+
 /**
- * Instantiate bytes or an already compiled module without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: from the file system when this file is a file: URL (Node), else with fetch.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedFile, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: browser bundlers and the type check do not resolve node: modules.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+    const fs = await import(fsName);
+    /** @type {{fileURLToPath: (url: URL) => string}} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new TypeError(`Cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate bytes or an already compiled module without imports. With no argument, load the
+ * module packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports,
  * functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);

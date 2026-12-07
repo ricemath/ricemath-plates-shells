@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/plates-shells",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Plate and shell formulas of ricemath-plates-shells as a WebAssembly module with a JavaScript wrapper.",
   "type": "module",
   "main": "./plates-shells.js",
   "types": "./plates-shells.d.ts",
   "exports": {".": {"types": "./plates-shells.d.ts", "import": "./plates-shells.js"}},
+  "files": [
+    "plates-shells.js",
+    "plates-shells.d.ts",
+    "plates-shells.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {"access": "public"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-plates-shells-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {"node": ">=22"},
   "license": "MIT OR Apache-2.0"
 }
