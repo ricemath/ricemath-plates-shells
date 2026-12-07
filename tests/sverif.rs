@@ -1069,13 +1069,12 @@ fn compare_bindings(binding: &str, output: &str, factor: f64) {
 /// Runs `program args calls.tsv` in the work folder of `binding`; compares its output with Rust.
 fn check(binding: &str, program: &str, args: &[&str], envs: &[(&str, &str)], factor: f64) {
     let dir = binding_dir(binding);
-    let calls = dir.join("calls.tsv");
-    let cmd = std::process::Command::new(program)
-        .current_dir(&dir)
+    let mut cmd = std::process::Command::new(program);
+    cmd.current_dir(&dir)
         .envs(envs.iter().copied())
         .args(args)
-        .arg(calls);
-    compare_bindings(binding, &run(&mut { cmd }), factor);
+        .arg(dir.join("calls.tsv"));
+    compare_bindings(binding, &run(&mut cmd), factor);
 }
 
 /// C source of the runner: reads `calls.tsv`, calls `rm_platesshells_*`, prints the result bits.
