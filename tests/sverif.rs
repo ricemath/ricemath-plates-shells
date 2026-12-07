@@ -496,9 +496,10 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
 fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         if let Ok(values) = call::<T>(function, edge, args) {
-            // Known product gap (needs a source fix, out of scope here): inf may be returned
-            // for the largest loads, so this test only checks that the call returns.
-            assert!(!values.is_empty(), "{function} {edge:?} {args:?}");
+            assert!(
+                values.iter().all(|value| value.is_finite()),
+                "{function} {edge:?} {args:?}: {values:?}"
+            );
         }
     }
 }
@@ -538,8 +539,8 @@ fn extreme_inputs<T: Float>() {
 }
 
 #[test]
-fn circular_overflow_is_an_error_in_the_affected_type() {
-    // D3.8, D3.28: reject derived overflow in the affected float type.
+fn circular_overflow_is_an_error_in_f32() {
+    // D3.8, D3.28: reject overflow in f32 while the f64 solution remains finite.
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         let args = [12.0, 1.0, 0.0, 1e10, 1.0, 0.0];
         assert!(
@@ -549,8 +550,15 @@ fn circular_overflow_is_an_error_in_the_affected_type() {
                 .all(|v| v.is_finite())
         );
         assert!(call::<f32>("circular_uniform", edge, &args).is_err());
-        let overflowing_radius = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
-        assert!(call::<f64>("circular_uniform", edge, &overflowing_radius).is_err());
+    }
+}
+
+#[test]
+fn circular_overflow_is_an_error_in_f64() {
+    // D3.8: a squared radius outside the finite range must return an error.
+    for edge in [Edge::SimplySupported, Edge::Clamped] {
+        let args = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
+        assert!(call::<f64>("circular_uniform", edge, &args).is_err());
     }
 }
 
