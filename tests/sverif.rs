@@ -942,10 +942,10 @@ struct BindingCase {
 }
 
 fn rust_bits<T: Float>(f: &str, edge: Edge, a: &[f64]) -> Vec<String> {
-    let f32 = T::EPSILON.to_f64() > 1e-10;
-    let bits = |v: T| match f32 {
-        true => format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits()),
-        false => format!("{:016x}", v.to_f64().to_bits()),
+    let wide = T::EPSILON.to_f64() < 1e-10;
+    let bits = |v: T| match wide {
+        true => format!("{:016x}", v.to_f64().to_bits()),
+        false => format!("{:08x}", (v.to_f64() as f32).to_bits()),
     };
     call::<T>(f, edge, a)
         .unwrap()
@@ -1010,15 +1010,14 @@ fn run(cmd: &mut std::process::Command) -> String {
 
 fn cargo_build(args: &[&str]) {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
-    let build = ["build", "--offline", "--locked", "-j", "2"];
-    run(std::process::Command::new(cargo)
+    let mut cmd = std::process::Command::new(cargo);
+    run(cmd
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args(build)
+        .args(["build", "--offline", "--locked"])
         .args(args));
 }
 
-/// Go computes with the Go math library, not Rust libm (go/float.go), so its bits may differ. The
-/// bound is `GO_EPS_FACTOR * eps * scale` with the largest Rust component of the call as scale.
+/// Go uses its own math library (go/float.go): allow `GO_EPS_FACTOR * eps * largest Rust component`.
 const GO_EPS_FACTOR: f64 = 4096.0;
 
 fn bits_value(hex: &str) -> Option<f64> {
