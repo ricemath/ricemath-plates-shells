@@ -899,8 +899,7 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
 
-// ---- Fresh points through the C, Python, Wasm and Go bindings (finding F9) ----------------------
-// Each binding computes every distinct fresh call; its result bits must equal the Rust bits.
+// Fresh points (F9): each binding computes every distinct fresh call; its bits must equal Rust.
 
 /// Function, parameter tokens in the order of the argument columns, and the result struct suffix.
 const BINDING_CALLS: [(&str, &str, &str); 19] = [
@@ -938,10 +937,7 @@ fn width(token: &str) -> usize {
 
 /// One distinct fresh call: its `calls.tsv` line (precision, function, edge, arguments) and the
 /// Rust result bits (16 hex digits per f64, 8 per f32).
-struct BindingCase {
-    line: String,
-    bits: Vec<String>,
-}
+type BindingCase = (String, Vec<String>);
 
 fn rust_bits<T: Float>(f: &str, edge: Edge, a: &[f64]) -> Vec<String> {
     let wide = T::EPSILON.to_f64() < 1e-10;
@@ -978,24 +974,23 @@ fn binding_cases() -> Vec<BindingCase> {
             rust_bits::<f64>(f[1], edge, &a)
         };
         let line = format!("{}\t{}\t{}\t{}", f[0], f[1], i32::from(!ss), f[3]);
-        out.push(BindingCase { line, bits });
+        out.push((line, bits));
     }
     let names: std::collections::BTreeSet<_> = out
         .iter()
-        .map(|c| &c.line[4..])
+        .map(|c| &c.0[4..])
         .map(|l| l.split('\t').next())
         .collect();
     assert!(out.len() > 100 && names.len() == 19, "all 19 functions");
     out
 }
 
-/// Work folder under `target/` with the input file `calls.tsv`.
 fn binding_dir(name: &str) -> std::path::PathBuf {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("target/sverif-bindings")
         .join(name);
     std::fs::create_dir_all(&dir).unwrap();
-    let lines: Vec<String> = binding_cases().into_iter().map(|c| c.line).collect();
+    let lines: Vec<String> = binding_cases().into_iter().map(|c| c.0).collect();
     std::fs::write(dir.join("calls.tsv"), lines.join("\n") + "\n").unwrap();
     dir
 }
@@ -1003,7 +998,11 @@ fn binding_dir(name: &str) -> std::path::PathBuf {
 fn run(cmd: &mut std::process::Command) -> String {
     let o = cmd.output().unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
     let out = String::from_utf8_lossy(&o.stdout).into_owned();
-    assert!(o.status.success(), "{cmd:?} failed:\n{out}{}", String::from_utf8_lossy(&o.stderr));
+    assert!(
+        o.status.success(),
+        "{cmd:?} failed:\n{out}{}",
+        String::from_utf8_lossy(&o.stderr)
+    );
     out
 }
 
@@ -1028,8 +1027,7 @@ fn bits_value(hex: &str) -> Option<f64> {
     })
 }
 
-/// True when every hex component of `line` equals the Rust bits, or (with `factor` above 0) is
-/// within `factor * eps * scale` of them.
+/// True when every hex part of `line` equals the Rust bits, or (`factor` > 0) is within `factor * eps * scale`.
 fn matches_rust(line: &str, rust: &[String], factor: f64) -> bool {
     let got: Vec<&str> = line.split(',').collect();
     let eps = [f64::EPSILON, f64::from(f32::EPSILON)][usize::from(rust[0].len() == 8)];
@@ -1045,14 +1043,13 @@ fn matches_rust(line: &str, rust: &[String], factor: f64) -> bool {
         })
 }
 
-/// Compares the output lines of a runner (one line of comma separated hex per call) with Rust.
 fn compare_bindings(binding: &str, output: &str, factor: f64) {
     let cases = binding_cases();
     let lines: Vec<&str> = output.lines().collect();
     assert_eq!(lines.len(), cases.len(), "{binding}: line count");
     let bad: Vec<String> = (cases.iter().zip(&lines))
-        .filter(|(c, l)| !matches_rust(l, &c.bits, factor))
-        .map(|(c, l)| format!("{}: {binding} {l} rust {}", c.line, c.bits.join(",")))
+        .filter(|(c, l)| !matches_rust(l, &c.1, factor))
+        .map(|(c, l)| format!("{}: {binding} {l} rust {}", c.0, c.1.join(",")))
         .collect();
     assert!(
         bad.is_empty(),
@@ -1062,7 +1059,7 @@ fn compare_bindings(binding: &str, output: &str, factor: f64) {
     );
 }
 
-/// Runs `program args calls.tsv` in the work folder of `binding`; compares its output with Rust.
+/// Runs `program args calls.tsv` in the work folder; compares its hex output lines with Rust.
 fn check(binding: &str, program: &str, args: &[&str], envs: &[(&str, &str)], factor: f64) {
     let dir = binding_dir(binding);
     let mut cmd = std::process::Command::new(program);
@@ -1163,8 +1160,7 @@ for line in open(sys.argv[1]):
         values.append(Edge(int(edge)) if t == "edge" else Plate(*a[i:i + 3]) if t == "plate" else
                       int(a[i]) if t == "terms" else tuple(a[i:i + n]) if n > 1 else a[i])
         i += n
-    f32 = precision == "f32"
-    r = getattr(rps, name + ("_f32" if f32 else ""))(*values)
+    f32 = precision == "f32"; r = getattr(rps, name + ("_f32" if f32 else ""))(*values)
     print(",".join(struct.pack(">f" if f32 else ">d", getattr(r, k)).hex() for k in r.__dataclass_fields__))
 "#;
 
@@ -1190,8 +1186,7 @@ import {pathToFileURL} from 'node:url';
 const [, , glue, wasm, calls] = process.argv;
 const m = await (await import(pathToFileURL(glue).href)).load(readFileSync(wasm));
 const view = new DataView(new ArrayBuffer(8));
-const bits = (v, f32) => f32 ? (view.setFloat32(0, v), view.getUint32(0).toString(16).padStart(8, '0'))
-  : (view.setFloat64(0, v), view.getBigUint64(0).toString(16).padStart(16, '0'));
+const bits = (v, f32) => f32 ? (view.setFloat32(0, v), view.getUint32(0).toString(16).padStart(8, '0')) : (view.setFloat64(0, v), view.getBigUint64(0).toString(16).padStart(16, '0'));
 console.log(readFileSync(calls, 'utf8').trimEnd().split('\n').map(line => {
   const [precision, name, edge, hexes] = line.split('\t');
   const args = hexes.split(',').map(Number);
@@ -1242,7 +1237,10 @@ fn go_runner() -> String {
                 _ => args.push(format!("v({i})")),
             }
         }
-        let go_name = name.split('_').map(|w| w[..1].to_uppercase() + &w[1..]).collect::<String>();
+        let go_name = name
+            .split('_')
+            .map(|w| w[..1].to_uppercase() + &w[1..])
+            .collect::<String>();
         writeln!(
             cases,
             "\tcase \"{name}\":\n{pre}\t\tr, err := ps.{go_name}({})\n\t\tif err != nil {{ return \"error \" + err.Error() }}\n\t\treturn join(r[:], f32)",
