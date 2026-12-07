@@ -486,12 +486,10 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
 fn circular_overflow_is_an_error_in_f32() {
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         let args = [12.0, 1.0, 0.0, 3e10, 1.0, 0.0];
-        assert!(
-            call::<f64>("circular_uniform", edge, &args)
-                .unwrap()
-                .iter()
-                .all(|v| v.is_finite())
-        );
+        assert!(call::<f64>("circular_uniform", edge, &args)
+            .unwrap()
+            .iter()
+            .all(|v| v.is_finite()));
         assert!(call::<f32>("circular_uniform", edge, &args).is_err());
         let huge = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
         assert!(call::<f64>("circular_uniform", edge, &huge).is_err());
@@ -980,12 +978,12 @@ fn binding_cases() -> Vec<BindingCase> {
         let line = format!("{}\t{}\t{}\t{}", f[0], f[1], i32::from(!ss), f[3]);
         out.push(BindingCase { line, bits });
     }
-    let names: std::collections::BTreeSet<_> =
-        out.iter().map(|c| c.line.split('\t').nth(1)).collect();
-    assert!(
-        out.len() > 100 && names.len() == 19,
-        "all 19 functions are in the fresh points"
-    );
+    let names: std::collections::BTreeSet<_> = out
+        .iter()
+        .map(|c| &c.line[4..])
+        .map(|l| l.split('\t').next())
+        .collect();
+    assert!(out.len() > 100 && names.len() == 19, "all 19 functions");
     out
 }
 
@@ -1024,12 +1022,12 @@ fn cargo_build(args: &[&str]) {
 const GO_EPS_FACTOR: f64 = 4096.0;
 
 fn bits_value(hex: &str) -> Option<f64> {
-    match hex.len() {
-        8 => u32::from_str_radix(hex, 16)
-            .ok()
-            .map(|u| f64::from(f32::from_bits(u))),
-        _ => u64::from_str_radix(hex, 16).ok().map(f64::from_bits),
-    }
+    let u = u64::from_str_radix(hex, 16).ok()?;
+    Some(if hex.len() == 8 {
+        f64::from(f32::from_bits(u as u32))
+    } else {
+        f64::from_bits(u)
+    })
 }
 
 /// True when every hex component of `line` equals the Rust bits, or (with `factor` above 0) is
@@ -1177,8 +1175,10 @@ fn fresh_points_python_binding_bits_equal_rust() {
     let (dir, root) = (binding_dir("python"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.py"), PYTHON_RUNNER).unwrap();
-    let lib = format!("{root}/target/debug/libricemath_plates_shells_capi.so");
-    let path = format!("{root}/python");
+    let (lib, path) = (
+        format!("{root}/target/debug/libricemath_plates_shells_capi.so"),
+        format!("{root}/python"),
+    );
     let envs = [
         ("PYTHONPATH", &*path),
         ("RICEMATH_PLATES_SHELLS_LIB", &*lib),
