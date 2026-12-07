@@ -62,7 +62,7 @@ def parity(request: pytest.FixtureRequest) -> dict:
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
     if not RESULTS:
-        native = request.getfixturevalue(copy_native.__name__)  # the copy of test_pyo3
+        native = request.getfixturevalue(copy_native.name)  # the copy of test_pyo3
         RESULTS.update(run_python(native, SCRIPT), path=str(native))
     return RESULTS
 
