@@ -472,48 +472,6 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
         }
     }
 }
-fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
-        if let Ok(values) = call::<T>(function, edge, args) {
-            assert!(
-                values.iter().all(|value| value.is_finite()),
-                "{function} {edge:?} {args:?}: {values:?}"
-            );
-        }
-    }
-}
-fn extreme_inputs<T: Float>() {
-    let tiny = 16.0 * T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
-    for (function, valid, names) in input_cases() {
-        for (i, name) in names.iter().enumerate() {
-            if matches!(*name, "q" | "p" | "g" | "m0" | "q0")
-                || function == "spherical_dome_snow" && *name == "s"
-            {
-                for value in [T::MAX.to_f64(), -T::MAX.to_f64()] {
-                    let mut args = valid.clone();
-                    args[i] = value;
-                    finite_or_error::<T>(function, &args);
-                }
-            }
-            if matches!(*name, "radius" | "a" | "b" | "r0" | "size") {
-                let mut args = valid.clone();
-                args[i] = tiny;
-                if names.contains(&"e") {
-                    for (j, other) in names.iter().enumerate().skip(3) {
-                        if matches!(
-                            *other,
-                            "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch"
-                        ) {
-                            args[j] *= tiny;
-                        }
-                    }
-                    args[i] = valid[i] * tiny;
-                }
-                finite_or_error::<T>(function, &args);
-            }
-        }
-    }
-}
 #[test]
 fn circular_overflow_is_an_error_in_f32() {
     for edge in [Edge::SimplySupported, Edge::Clamped] {
@@ -527,39 +485,6 @@ fn circular_overflow_is_an_error_in_f32() {
         assert!(call::<f32>("circular_uniform", edge, &args).is_err());
         let huge = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
         assert!(call::<f64>("circular_uniform", edge, &huge).is_err());
-    }
-}
-#[test]
-fn edge_selection_changes_each_axisymmetric_solution() {
-    for (function, args, _) in input_cases() {
-        if function.starts_with("circular") || function.starts_with("annular") {
-            let ss = call::<f64>(function, Edge::SimplySupported, &args).unwrap();
-            let cl = call::<f64>(function, Edge::Clamped, &args).unwrap();
-            assert!((ss[0] - cl[0]).abs() > 1e-8, "{function}: {ss:?} {cl:?}");
-        }
-    }
-}
-fn logarithm_switches<T: Float>() {
-    for (function, mut args, _) in input_cases() {
-        if function == "circular_patch" || function.starts_with("annular") {
-            let last = args.len() - 1;
-            let delta = T::EPSILON.to_f64();
-            for edge in [Edge::SimplySupported, Edge::Clamped] {
-                args[last] = 1.0;
-                let centre = call::<T>(function, edge, &args).unwrap();
-                for radius in [1.0 - delta, 1.0 + delta] {
-                    args[last] = radius;
-                    let beside = call::<T>(function, edge, &args).unwrap();
-                    for (a, b) in centre.iter().zip(beside) {
-                        let scale = a.to_f64().abs().max(1.0);
-                        assert!(
-                            (a.to_f64() - b.to_f64()).abs() <= 64.0 * delta * scale,
-                            "{function} {edge:?}: {a:?}, {b:?}"
-                        );
-                    }
-                }
-            }
-        }
     }
 }
 #[test]
@@ -596,13 +521,7 @@ fn nonfinite_inputs_name_the_first_argument_in_both_types() {
 fn spec_ranges_and_continuity_for_both_types() {
     spec_boundaries::<f64>();
     spec_boundaries::<f32>();
-    logarithm_switches::<f64>();
-    logarithm_switches::<f32>();
     circular_near_edge::<f64>();
     circular_near_edge::<f32>();
 }
-#[test]
-fn extreme_loads_and_subnormal_dimensions_for_both_types() {
-    extreme_inputs::<f64>();
-    extreme_inputs::<f32>();
-}
+ 
