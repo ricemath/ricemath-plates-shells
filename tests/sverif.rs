@@ -1134,8 +1134,8 @@ func main() {
         run(go)
     }
 
-    /// A test runner with a reduced environment (no HOME and no XDG_CACHE_HOME) makes the
-    /// go command stop, because it derives its build cache and GOPATH from those variables.
+    /// A test runner with a reduced environment (no `HOME` and no `XDG_CACHE_HOME`) makes the
+    /// go command stop, because it derives its build cache and `GOPATH` from those variables.
     /// When the probe environment cannot supply them, point them into the scratch folder.
     fn go_home_defaults(go: &mut Command, removed: &[&str]) {
         let has = |name: &str| {
