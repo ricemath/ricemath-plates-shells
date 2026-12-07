@@ -279,6 +279,17 @@ fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
         conical_roof_weight: [1.0, 0.5, 2.0] => "g alpha s";
     }
 }
+fn invalid_name(error: Error) -> &'static str {
+    match error {
+        Error::InvalidInput { name, reason } => {
+            assert!(!reason.is_empty(), "{name}: missing error reason");
+            assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
+            name
+        }
+        _ => panic!("expected InvalidInput, got {error:?}"),
+    }
+}
+
 fn nonfinite_inputs<T: Float>() {
     // D3.1-D3.3: reject every nonfinite scalar/array entry and name the first bad argument.
     for (function, valid, names) in input_cases() {
@@ -288,7 +299,7 @@ fn nonfinite_inputs<T: Float>() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     let check = |args: &[f64]| {
                         assert_eq!(
-                            name_of(call::<T>(function, edge, args).unwrap_err()),
+                            invalid_name(call::<T>(function, edge, args).unwrap_err()),
                             *name,
                             "{function} input {i}: {args:?}"
                         );
@@ -297,8 +308,10 @@ fn nonfinite_inputs<T: Float>() {
                     args[i] = bad;
                     check(&args);
                     for j in i + 1..names.len() {
-                        args[j] = bad;
-                        check(&args);
+                        for second in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                            args[j] = second;
+                            check(&args);
+                        }
                         args[j] = valid[j];
                     }
                 }
@@ -315,7 +328,7 @@ fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
             let result = call::<T>(function, edge, &args);
             let expected = (!accepted).then(|| names.get(index).copied().unwrap_or("terms"));
             assert_eq!(
-                result.err().map(name_of),
+                result.err().map(invalid_name),
                 expected,
                 "{function} input {index} = {value}"
             );
@@ -385,7 +398,25 @@ fn spec_boundaries<T: Float>() {
     for function in ["annular_uniform", "annular_inner_load"] {
         boundary::<T>(function, 3, &[(0.0, false), (-1.0, false)]);
         endpoint::<T>(function, 4, 0.0, [false, false, true]);
-        boundary::<T>(function, 4, &[(2.0, false), (2.01, false)]);
+        // With r = a, vary each side of the strict b < a boundary independently.
+        for (a, b, accepted) in [
+            (2.0, 2.0 - 1.0 / 65_536.0, true),
+            (2.0, 2.0, false),
+            (2.0, 2.0 + 1.0 / 65_536.0, false),
+            (0.5 - 1.0 / 65_536.0, 0.5, false),
+            (0.5, 0.5, false),
+            (0.5 + 1.0 / 65_536.0, 0.5, true),
+        ] {
+            for edge in [Edge::SimplySupported, Edge::Clamped] {
+                let args = [12.0, 1.0, 0.0, a, b, 1.0, a];
+                let result = call::<T>(function, edge, &args);
+                assert_eq!(
+                    result.err().map(invalid_name),
+                    (!accepted).then_some("b"),
+                    "{function} {edge:?}: {args:?}"
+                );
+            }
+        }
         // Keep the evaluation radius within the ring as the hole approaches a.
         for b in [0.02, 1.98, 2.0 - 1.0 / 65_536.0] {
             for edge in [Edge::SimplySupported, Edge::Clamped] {
