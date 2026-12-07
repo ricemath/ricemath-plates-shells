@@ -36,6 +36,15 @@ pub(crate) fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 
+/// Returns the values, or an error when one is outside the finite range.
+pub(crate) fn finite_result<T: Float, const N: usize>(out: [T; N]) -> Result<[T; N], Error> {
+    if out.iter().all(|v| v.is_finite()) {
+        Ok(out)
+    } else {
+        Err(invalid("result", "the result is outside the finite range"))
+    }
+}
+
 /// Checks that `v` is finite.
 pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() {

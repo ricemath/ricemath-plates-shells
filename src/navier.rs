@@ -52,7 +52,7 @@
 //! destructure the arrays (`let [a, b] = size;`). Use the crate-internal helpers
 //! `crate::error::{invalid, check_finite, check_positive, check_range}`.
 
-use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::error::{Error, check_finite, check_positive, check_range, finite_result, invalid};
 use crate::float::Float;
 use crate::plate::Plate;
 
@@ -259,5 +259,5 @@ fn sum<T: Float>(
             mxy = mxy + (-(g * (T::ONE - nu) * (am * bn) * cxy));
         }
     }
-    Ok([w, mx, my, mxy])
+    finite_result([w, mx, my, mxy])
 }
