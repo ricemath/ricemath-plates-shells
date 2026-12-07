@@ -326,11 +326,11 @@ fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
 /// Exercises the endpoint and a distinct neighbour on each side in both float types.
 fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3]) {
     let delta = 1.0 / 65_536.0;
-    let samples: Vec<_> = [-delta, 0.0, delta]
-        .into_iter()
-        .zip(accepted)
-        .map(|(offset, ok)| (end + offset, ok))
-        .collect();
+    let samples = [
+        (end - delta, accepted[0]),
+        (end, accepted[1]),
+        (end + delta, accepted[2]),
+    ];
     boundary::<T>(function, index, &samples);
 }
 fn positive_dimensions<T: Float>() {
@@ -575,11 +575,10 @@ fn cylinder_far_field_decays_without_nan() {
     }
     let p = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
     let values = cylinder_edge(&p, 1.0, [1.0, 1.0], 1000.0).unwrap();
-    assert!(
-        values
-            .iter()
-            .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE)
-    );
+    let tiny = values
+        .iter()
+        .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE);
+    assert!(tiny);
 }
 fn circular_near_edge<T: Float>() {
     // D3.12: deflection agrees with the factored form near the edge and vanishes at it.
