@@ -241,63 +241,43 @@ fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
             cases.push(($f, vec![$($v),*], $names.split_whitespace().collect()));
         };
     }
+    macro_rules! plate {
+        ($f:ident, [$($v:expr),*], $names:literal) => {
+            cases.push((stringify!($f), vec![12.0, 1.0, 0.3, $($v),*],
+                "e h nu".split_whitespace().chain($names.split_whitespace()).collect()));
+        };
+    }
     add!("plate", [12.0, 1.0, 0.3], "e h nu");
-    add!(
-        "circular_uniform",
-        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
-        "e h nu a q r"
+    plate!(circular_uniform, [2.0, 1.0, 1.0], "a q r");
+    plate!(circular_point, [2.0, 1.0, 1.0], "a p r");
+    plate!(circular_patch, [2.0, 1.0, 1.0, 1.0], "a q c r");
+    plate!(annular_uniform, [2.0, 0.5, 1.0, 1.0], "a b q r");
+    plate!(annular_inner_load, [2.0, 0.5, 1.0, 1.0], "a b p r");
+    plate!(cylinder_edge, [2.0, 1.0, 1.0, 1.0], "radius m0 q0 x");
+    plate!(
+        navier_uniform,
+        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "size size q at at"
     );
-    add!(
-        "circular_point",
-        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0],
-        "e h nu a p r"
+    plate!(
+        levy_simply_supported,
+        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "size size q at at"
     );
-    add!(
-        "circular_patch",
-        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
-        "e h nu a q c r"
+    plate!(
+        levy_clamped,
+        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
+        "size size q at at"
     );
-    add!(
-        "annular_uniform",
-        [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
-        "e h nu a b q r"
+    plate!(
+        navier_patch,
+        [2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+        "size size q patch patch patch patch at at"
     );
-    add!(
-        "annular_inner_load",
-        [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0],
-        "e h nu a b p r"
-    );
-    add!(
-        "cylinder_edge",
-        [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0],
-        "e h nu radius m0 q0 x"
-    );
-    add!(
-        "navier_uniform",
-        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "e h nu size size q at at"
-    );
-    add!(
-        "levy_simply_supported",
-        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "e h nu size size q at at"
-    );
-    add!(
-        "levy_clamped",
-        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "e h nu size size q at at"
-    );
-    add!(
-        "navier_patch",
-        [
-            12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0
-        ],
-        "e h nu size size q patch patch patch patch at at"
-    );
-    add!(
-        "navier_point",
-        [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
-        "e h nu size size p load load at at"
+    plate!(
+        navier_point,
+        [2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
+        "size size p load load at at"
     );
     add!("sphere_pressure", [1.0, 2.0], "p radius");
     add!("cylinder_pressure", [1.0, 2.0], "p radius");
@@ -505,19 +485,20 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
     }
 }
 
-fn finite_or_error<T: Float>(result: R<T>, context: &str, bad: &mut Vec<String>) {
-    if let Ok(values) = result {
-        if !values.iter().all(|v| v.is_finite()) {
-            bad.push(format!("{context}: {values:?}"));
+fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
+    for edge in [Edge::SimplySupported, Edge::Clamped] {
+        if let Ok(values) = call::<T>(function, edge, args) {
+            assert!(
+                values.iter().all(|v| v.is_finite()),
+                "{function} {edge:?} {args:?}: {values:?}"
+            );
         }
     }
 }
 
 fn extreme_inputs<T: Float>() {
-    // D3.6, D3.7: Given subnormal dimensions and largest finite loads,
-    // when evaluated, then success must never silently contain NaN or infinity.
+    // D3.6, D3.7: subnormal dimensions and largest finite loads cannot silently yield NaN/inf.
     let tiny = 16.0 * T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
-    let mut bad = Vec::new();
     for (function, valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
             if matches!(*name, "q" | "p" | "g" | "m0" | "q0")
@@ -526,19 +507,13 @@ fn extreme_inputs<T: Float>() {
                 for value in [T::MAX.to_f64(), -T::MAX.to_f64()] {
                     let mut args = valid.clone();
                     args[i] = value;
-                    for edge in [Edge::SimplySupported, Edge::Clamped] {
-                        finite_or_error(
-                            call::<T>(function, edge, &args),
-                            &format!("{function} {edge:?} {name}={value:e}"),
-                            &mut bad,
-                        );
-                    }
+                    finite_or_error::<T>(function, &args);
                 }
             }
             if matches!(*name, "radius" | "a" | "b" | "r0" | "size") {
                 let mut args = valid.clone();
                 args[i] = tiny;
-                // Scale the whole geometry so coupled range checks do not mask arithmetic.
+                // Scale coupled plate geometry to avoid masking arithmetic with range errors.
                 if names.contains(&"e") {
                     for (j, other) in names.iter().enumerate().skip(3) {
                         if matches!(
@@ -550,19 +525,10 @@ fn extreme_inputs<T: Float>() {
                     }
                     args[i] = valid[i] * tiny;
                 }
-                finite_or_error(
-                    call::<T>(function, Edge::Clamped, &args),
-                    &format!("{function} subnormal {name}"),
-                    &mut bad,
-                );
+                finite_or_error::<T>(function, &args);
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "silent nonfinite outputs:\n{}",
-        bad.join("\n")
-    );
 }
 
 #[test]
