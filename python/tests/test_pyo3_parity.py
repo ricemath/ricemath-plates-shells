@@ -7,8 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from test_pyo3 import NATIVE, ROOT, expect, run_python
-from test_pyo3 import with_native as copy_native
+from test_pyo3 import NATIVE, ROOT, copy_native, expect, run_python
 
 FORMS = 38  # 19 functions, each with an f64 and an f32 form
 MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
@@ -53,18 +52,13 @@ print(json.dumps(out))
 """
 
 
-RESULTS: dict = {}  # the script output, kept so that the script runs once per module
-
-
-@pytest.fixture
-def parity(request: pytest.FixtureRequest) -> dict:
+@pytest.fixture(scope="module")
+def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
     """Run the comparison script once in a fresh interpreter with the built module."""
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
-    if not RESULTS:
-        native = request.getfixturevalue(copy_native.name)  # the copy of test_pyo3
-        RESULTS.update(run_python(native, SCRIPT), path=str(native))
-    return RESULTS
+    native = copy_native(tmp_path_factory.mktemp("parity"))
+    return {**run_python(native, SCRIPT), "path": str(native)}
 
 
 def test_same_public_names(parity: dict) -> None:

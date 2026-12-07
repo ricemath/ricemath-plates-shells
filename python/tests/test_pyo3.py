@@ -41,17 +41,22 @@ def expect(condition: object, message: str = "check failed") -> None:
         pytest.fail(message)
 
 
-@pytest.fixture
-def with_native(tmp_path: Path) -> Path:
-    """Copy the package with the built pyo3 module into a temporary folder."""
+def copy_native(folder: Path) -> Path:
+    """Copy the package with the built pyo3 module into folder and give folder."""
     expect(NATIVE)
     shutil.copytree(
         PACKAGE,
-        tmp_path / "pyrmplatesshells",
+        folder / "pyrmplatesshells",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    shutil.copy(NATIVE, tmp_path / "pyrmplatesshells" / "_native_pyo3.abi3.so")
-    return tmp_path
+    shutil.copy(str(NATIVE), folder / "pyrmplatesshells" / "_native_pyo3.abi3.so")
+    return folder
+
+
+@pytest.fixture
+def with_native(tmp_path: Path) -> Path:
+    """Copy the package with the built pyo3 module into a temporary folder."""
+    return copy_native(tmp_path)
 
 
 def test_pyo3_package_builds_outside_the_workspace() -> None:
