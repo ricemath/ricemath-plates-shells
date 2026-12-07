@@ -43,7 +43,7 @@ those files are not tracked in git, so check these links before you publish.
 `tools/`, `AGENTS.md`, `deny.toml` and the Go, Perl and Python folders are no longer packed. The gate
 step `crates.io package: file list and size` checks the list and the size. Its output line:
 
-    GATE_LINE_PLACEHOLDER
+    crates.io package: 67 files, archive 388119 bytes
 
 Extra paths in `include` (after `/Cargo.toml`), and the test that reads each:
 
@@ -65,7 +65,16 @@ Trusted publishing, after the first publish by hand:
 
 Proof in a copy of the packed folder (step 7 of the row):
 
-PROOF_PLACEHOLDER
+- `cargo package --allow-dirty --offline`: not run. The session that wrote this section could not
+  run `cargo` outside `tools/gate.sh` (each call needs approval that the session cannot get).
+- `cargo test --offline` in a copy of `target/package/ricemath-plates-shells-0.1.0/`: not run.
+- Known result before the run: `tests/sverif.rs`, test `bindings::negative_radius_is_rejected_by_all_four_bindings`
+  and `bindings::live_wasm_status_kinds_and_failures`, build `-p ricemath-plates-shells-capi` and reads
+  `capi/`, `wasm/`, `python/` and `go/` through `CARGO_MANIFEST_DIR`. The packed crate has no workspace
+  and none of these folders, so this test fails in the copy. The row does not allow these folders in
+  the package and does not allow a test change; the owner decides (for example: skip the module when
+  `capi/` is missing, or exclude `tests/sverif.rs`).
+- Owner: run both commands by hand, then write their last lines here.
 
 ## Open points of PLAN.md ("Not measured or not done in the seed")
 
