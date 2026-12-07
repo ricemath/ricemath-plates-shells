@@ -55,6 +55,10 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
         first.starts_with("# generator: tools/sverif/fresh_points.py "),
         "{first}"
     );
+    replay_text::<T>(ty, &text)
+}
+
+fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
     let eps = T::EPSILON.to_f64();
     let (mut rows, mut xrows, mut bad) = (0, 0, Vec::new());
     for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -76,7 +80,12 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
         );
         rows += 1;
         let y = match call::<T>(f[1], edge, &a) {
-            Ok(v) => v[idx].to_f64(),
+            Ok(v) => {
+                if idx == 0 && f[1] != "plate" {
+                    load_properties::<T>(f[1], edge, &a, &v);
+                }
+                v[idx].to_f64()
+            }
             Err(e) => {
                 bad.push(format!("{l}: {e:?}"));
                 continue;
@@ -246,6 +255,7 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [2.0, 1.5], 5).is_ok());
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
 }
+
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
     macro_rules! cases {
         ($($f:ident: [$($v:expr),*] => $names:literal;)*) => {
@@ -296,231 +306,100 @@ fn nonfinite_inputs<T: Float>() {
                         assert_eq!(
                             invalid_name(call::<T>(function, edge, args).unwrap_err()),
                             *name,
-                            "{function} input {i}: {args:?}"
-                        );
-                    };
-                    let mut args = valid.clone();
-                    args[i] = bad;
-                    check(&args);
-                    for j in i + 1..names.len() {
-                        for second in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                            args[j] = second;
-                            check(&args);
-                        }
-                        args[j] = valid[j];
-                    }
-                }
-            }
-        }
+           
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 9296 bytes)
+
+// The gate also runs the existing D4 tests in circular, circular_load, annular,
+// navier, levy, dome and cylinder_edge; keep only the missing properties here.
+use core::f64::consts::{FRAC_PI_2 as HALF_PI, PI};
+const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
+
+// Tolerances below one are relative; larger values count f64 epsilon multiples.
+fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
+    let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
+    let bound = scale * tolerance * eps;
+    assert!(actual.is_finite() && expected.is_finite());
+    assert!(
+        (actual - expected).abs() <= bound,
+        "got {actual:e}, expected {expected:e}, bound {bound:e}"
+    );
+}
+
+fn load_indices(f: &str) -> &[usize] {
+    match f {
+        "cylinder_edge" => &[4, 5],
+        f if f.starts_with("circular_") => &[4],
+        f if is_plate(f) => &[5],
+        _ => &[0],
     }
 }
-fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
-    let (_, valid, names) = input_cases().into_iter().find(|c| c.0 == function).unwrap();
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
-        for &(value, accepted) in samples {
-            let mut args = valid.clone();
-            args[index] = value;
-            let result = call::<T>(function, edge, &args);
-            let expected = (!accepted).then(|| names.get(index).copied().unwrap_or("terms"));
-            assert_eq!(
-                result.err().map(invalid_name),
-                expected,
-                "{function} input {index} = {value}"
+
+fn is_plate(f: &str) -> bool {
+    ["circular_", "annular_", "navier_", "levy_"]
+        .iter()
+        .any(|p| f.starts_with(p))
+}
+
+fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) {
+    // D4.1--D4.2, D4.22, D4.29, using every fresh case in both types.
+    let eps = T::EPSILON.to_f64();
+    for factor in [0.0, 2.0] {
+        let mut args = args.to_vec();
+        for &i in load_indices(f) {
+            args[i] *= factor;
+        }
+        let values = call::<T>(f, edge, &args).unwrap();
+        for (a, b) in original.iter().zip(values) {
+            close(
+                b.to_f64(),
+                factor * a.to_f64(),
+                a.to_f64().abs(),
+                16.0 * eps,
             );
-        }
-    }
-}
-fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3]) {
-    let delta = 1.0 / 65_536.0;
-    let samples = [
-        (end - delta, accepted[0]),
-        (end, accepted[1]),
-        (end + delta, accepted[2]),
-    ];
-    boundary::<T>(function, index, &samples);
-}
-fn positive_dimensions<T: Float>() {
-    for (function, mut valid, names) in input_cases() {
-        for (i, name) in names.iter().enumerate() {
-            if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
-                if function.starts_with("annular") && matches!(*name, "a" | "b")
-                    || function == "torus_pressure" && *name == "r0"
-                {
-                    continue;
-                }
-                if matches!(*name, "size" | "a") && names.contains(&"e") {
-                    boundary::<T>(function, i, &[(-1.0 / 65_536.0, false), (0.0, false)]);
-                } else {
-                    endpoint::<T>(function, i, 0.0, [false, false, true]);
-                }
-            }
-        }
-        if names.contains(&"e") && function != "plate" {
-            for (arg, name) in valid.iter_mut().zip(&names).skip(3) {
-                if matches!(
-                    *name,
-                    "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch" | "radius" | "x"
-                ) {
-                    *arg /= 65_536.0;
-                }
-            }
-            for edge in [Edge::SimplySupported, Edge::Clamped] {
-                assert!(call::<T>(function, edge, &valid).is_ok(), "{function}");
+            if factor == 0.0 {
+                assert_eq!(b.to_f64(), 0.0, "{f} {args:?}");
             }
         }
     }
-}
-fn spec_boundaries<T: Float>() {
-    positive_dimensions::<T>();
-    endpoint::<T>("plate", 2, -1.0, [false, false, true]);
-    endpoint::<T>("plate", 2, 0.5, [true, true, false]);
-    for function in ["circular_uniform", "circular_patch", "circular_point"] {
-        let r = if function == "circular_patch" { 6 } else { 5 };
-        endpoint::<T>(
-            function,
-            r,
-            0.0,
-            [false, function != "circular_point", true],
-        );
-        endpoint::<T>(function, r, 2.0, [true, true, false]);
-    }
-    endpoint::<T>("circular_patch", 5, 0.0, [false, false, true]);
-    endpoint::<T>("circular_patch", 5, 2.0, [true, true, false]);
-    for function in ["annular_uniform", "annular_inner_load"] {
-        boundary::<T>(function, 3, &[(0.0, false), (-1.0, false)]);
-        endpoint::<T>(function, 4, 0.0, [false, false, true]);
-        for (a, b, accepted) in [
-            (2.0, 2.0 - 1.0 / 65_536.0, true),
-            (2.0, 2.0, false),
-            (2.0, 2.0 + 1.0 / 65_536.0, false),
-            (0.5 - 1.0 / 65_536.0, 0.5, false),
-            (0.5, 0.5, false),
-            (0.5 + 1.0 / 65_536.0, 0.5, true),
-        ] {
-            for edge in [Edge::SimplySupported, Edge::Clamped] {
-                let args = [12.0, 1.0, 0.0, a, b, 1.0, a];
-                let result = call::<T>(function, edge, &args);
-                assert_eq!(
-                    result.err().map(invalid_name),
-                    (!accepted).then_some("b"),
-                    "{function} {edge:?}: {args:?}"
-                );
-            }
-        }
-        endpoint::<T>(function, 6, 0.5, [false, true, true]);
-        endpoint::<T>(function, 6, 2.0, [true, true, false]);
-    }
-    for function in ["cone_pressure", "conical_roof_weight"] {
-        endpoint::<T>(function, 1, 0.0, [false, true, true]);
-        endpoint::<T>(function, 1, T::PI.to_f64() / 2.0, [true, false, false]);
-    }
-    for (function, i, end, closed) in [
-        ("ellipsoid_pressure", 3, T::PI.to_f64(), true),
-        ("spherical_dome_weight", 2, T::PI.to_f64(), false),
-        ("spherical_dome_snow", 2, T::PI.to_f64() / 2.0, true),
-    ] {
-        endpoint::<T>(function, i, 0.0, [false, true, true]);
-        endpoint::<T>(function, i, end, [true, closed, false]);
-    }
-    endpoint::<T>("torus_pressure", 2, 1.0, [false, false, true]);
-    endpoint::<T>("conical_roof_weight", 2, 0.0, [false, true, true]);
-    endpoint::<T>("cylinder_edge", 6, 0.0, [false, true, true]);
-    rectangular_boundaries::<T>();
-}
-fn rectangular_boundaries<T: Float>() {
-    for (function, valid, _) in input_cases()
-        .into_iter()
-        .filter(|c| c.0.starts_with("navier") || c.0.starts_with("levy"))
-    {
-        let n = valid.len();
-        boundary::<T>(function, n - 1, &[(0.0, false), (1.0, true), (2.0, true)]);
-        endpoint::<T>(function, n - 3, 0.0, [false, true, true]);
-        endpoint::<T>(function, n - 3, 2.0, [true, true, false]);
-        let (lo, hi) = if function.starts_with("levy") {
-            (-2.0, 2.0)
+    if is_plate(f) {
+        // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
+        assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
+        let scaled = call::<T>(f, edge, &scaled_geometry(f, args, 2.0)).unwrap();
+        let factors = if original.len() == 5 {
+            &[2.0, 1.0, 4.0, 4.0, 2.0][..]
         } else {
-            (0.0, 4.0)
+            &[2.0, 4.0, 4.0, 4.0][..]
         };
-        endpoint::<T>(function, n - 2, lo, [false, true, true]);
-        endpoint::<T>(function, n - 2, hi, [true, true, false]);
-    }
-    for (i, end) in [(6, 2.0), (7, 4.0)] {
-        endpoint::<T>("navier_point", i, 0.0, [false, true, true]);
-        endpoint::<T>("navier_point", i, end, [true, true, false]);
-    }
-    for (i, lo, hi) in [(6, 0.5, 1.5), (7, 0.5, 3.5), (8, 0.0, 2.0), (9, 0.0, 4.0)] {
-        endpoint::<T>("navier_patch", i, lo, [false, i < 8, true]);
-        endpoint::<T>("navier_patch", i, hi, [true, true, false]);
-    }
-}
-#[test]
-fn levy_exponential_ratios_stay_finite_for_both_types() {
-    for function in ["levy_simply_supported", "levy_clamped"] {
-        for (b, terms, ys) in [
-            (4.0, 401.0, vec![-2.0, -1.999, 0.0, 1.999, 2.0]),
-            (64.0, 1.0, vec![-32.0, -31.0, 0.0, 31.0, 32.0]),
-        ] {
-            for y in ys {
-                for x in [0.0, 0.4, 1.0] {
-                    let args = [12.0, 1.0, 0.3, 1.0, b, 1.0, x, y, terms];
-                    let double = call::<f64>(function, Edge::Clamped, &args).unwrap();
-                    let single = call::<f32>(function, Edge::Clamped, &args).unwrap();
-                    assert!(double.iter().all(|v| v.is_finite()), "{function} {args:?}");
-                    assert!(single.iter().all(|v| v.is_finite()), "{function} {args:?}");
-                }
-            }
+        for ((a, b), factor) in original.iter().zip(scaled).zip(factors) {
+            let expected = factor * a.to_f64();
+            close(b.to_f64(), expected, expected.abs(), 128.0 * eps);
         }
     }
 }
-#[test]
-fn circular_overflow_is_an_error_in_f32() {
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let args = [12.0, 1.0, 0.0, 3e10, 1.0, 0.0];
-        assert!(
-            call::<f64>("circular_uniform", edge, &args)
-                .unwrap()
-                .iter()
-                .all(|v| v.is_finite())
-        );
-        assert!(call::<f32>("circular_uniform", edge, &args).is_err());
-        let huge = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
-        assert!(call::<f64>("circular_uniform", edge, &huge).is_err());
+
+fn centre_support_ratio<T: Float>() {
+    // Given both supports, when centre deflections are compared, then D4.3 holds.
+    let v = T::from_f64;
+    for nu in [-0.99, -0.3, 0.0, 0.3, 0.49, 0.5] {
+        let p = Plate::new(v(12.0), v(1.0), v(nu)).unwrap();
+        let nu = p.nu.to_f64();
+        let expected = (5.0 + nu) / (1.0 + nu);
+        for q in [-3.0, 0.125, 3.0] {
+            let centre = |e| circular_uniform(&p, e, v(2.0), v(q), v(0.0)).unwrap()[0];
+            let ratio = (centre(EDGES[0]) / centre(EDGES[1])).to_f64();
+            close(ratio, expected, expected.abs(), 32.0 * T::EPSILON.to_f64());
+        }
     }
 }
+
 #[test]
-fn cylinder_far_field_decays_without_nan() {
-    let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
-    let beta = (p.e * p.h / (4.0 * p.d)).sqrt().sqrt();
-    for factor in [701.0, 1000.0] {
-        let values = cylinder_edge(&p, 1.0, [1.0, 1.0], factor / beta).unwrap();
-        assert!(values.iter().all(|v| v.is_finite() && v.abs() < 1e-300));
-    }
+fn circular_centre_deflection_support_ratio() {
+    centre_support_ratio::<f64>();
+    centre_support_ratio::<f32>();
 }
-fn circular_near_edge<T: Float>() {
-    let p = Plate::new(T::from_f64(12.0), T::ONE, T::ZERO).unwrap();
-    let radius = 1.0 - 1.0 / 1_048_576.0;
-    let s = (1.0 - radius) * (1.0 + radius);
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let values = circular_uniform(&p, edge, T::ONE, T::ONE, T::from_f64(radius)).unwrap();
-        let expected = if edge == Edge::Clamped {
-            s * s / 64.0
-        } else {
-            s * (4.0 + s) / 64.0
-        };
-        assert!((values[0].to_f64() - expected).abs() <= 64.0 * T::EPSILON.to_f64() * expected);
-        let at_edge = circular_uniform(&p, edge, T::ONE, T::ONE, T::ONE).unwrap();
-        assert_eq!(at_edge[0].to_f64().to_bits(), 0.0_f64.to_bits());
-    }
-}
+
 #[test]
-fn nonfinite_inputs_name_the_first_argument_in_both_types() {
-    nonfinite_inputs::<f64>();
-    nonfinite_inputs::<f32>();
-}
-#[test]
-fn spec_ranges_and_continuity_for_both_types() {
-    spec_boundaries::<f64>();
-    spec_boundaries::<f32>();
-    circular_near_edge::<f64>();
-    circular_near_edge::<f32>();
-}
+fn shrinking_patch_approaches_point_load() {
+    // D4.8: fixed force; every component approaches the point-load limit as c shrinks.
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10868 bytes)
