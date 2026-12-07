@@ -244,8 +244,7 @@ fn terms_zero_and_navier_levy_ranges() {
 
 // The gate also runs the existing D4 tests in circular, circular_load, annular,
 // navier, levy, dome and cylinder_edge; keep only the missing properties here.
-use core::f64::consts::PI;
-const HALF_PI: f64 = core::f64::consts::FRAC_PI_2;
+use core::f64::consts::{FRAC_PI_2 as HALF_PI, PI};
 const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
 
 // Tolerances below one are relative; larger values count f64 epsilon multiples.
@@ -329,10 +328,6 @@ fn centre_support_ratio<T: Float>() {
 #[test]
 fn circular_centre_deflection_support_ratio() {
     centre_support_ratio::<f64>();
-}
-
-#[test]
-fn circular_centre_deflection_support_ratio_f32() {
     centre_support_ratio::<f32>();
 }
 
@@ -365,12 +360,7 @@ fn navier_symmetry_and_point_edge_moments() {
         let p = Plate::new(12.0, 1.0, nu).unwrap();
         for terms in [6, 25] {
             let sum = |at| navier_uniform(&p, [2.0, 2.0], 3.0, at, terms).unwrap();
-            let (a, t, r, c) = (
-                sum([0.6, 0.8]),
-                sum([0.8, 0.6]),
-                sum([1.4, 0.8]),
-                sum([1.0, 1.0]),
-            );
+            let [a, t, r, c] = [[0.6, 0.8], [0.8, 0.6], [1.4, 0.8], [1.0, 1.0]].map(sum);
             for i in 0..4 {
                 close(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0);
                 close(a[i], t[[0, 2, 1, 3][i]], 12.0, 128.0);
@@ -440,12 +430,8 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
             let g = ((a * phi.sin()).powi(2) + (b * phi.cos()).powi(2)).sqrt();
             let r = a * a * phi.sin() / g;
             let n = ellipsoid_pressure(3.0, a, b, phi).unwrap();
-            close(
-                n[0] * g.powi(3) / (a * a * b * b) + n[1] * phi.sin() / r,
-                3.0,
-                3.0,
-                64.0,
-            );
+            let pressure = n[0] * g.powi(3) / (a * a * b * b) + n[1] * phi.sin() / r;
+            close(pressure, 3.0, 3.0, 64.0);
             let cap_load = 3.0 * PI * r * r;
             close(2.0 * PI * r * n[0] * phi.sin(), cap_load, cap_load, 64.0);
         }
