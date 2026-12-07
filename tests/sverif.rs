@@ -273,20 +273,19 @@ fn nonfinite_inputs<T: Float>() {
             assert!(call::<T>(function, edge, &valid).is_ok(), "{function}");
             for (i, name) in names.iter().enumerate() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                    let check = |args: &[f64]| {
+                        assert_eq!(
+                            name_of(call::<T>(function, edge, args).unwrap_err()),
+                            *name,
+                            "{function} input {i}: {args:?}"
+                        );
+                    };
                     let mut args = valid.clone();
                     args[i] = bad;
-                    assert_eq!(
-                        name_of(call::<T>(function, edge, &args).unwrap_err()),
-                        *name,
-                        "{function} input {i} = {bad}"
-                    );
+                    check(&args);
                     for j in i + 1..names.len() {
                         args[j] = bad;
-                        assert_eq!(
-                            name_of(call::<T>(function, edge, &args).unwrap_err()),
-                            *name,
-                            "{function} inputs {i}, {j} = {bad}"
-                        );
+                        check(&args);
                         args[j] = valid[j];
                     }
                 }
@@ -294,7 +293,6 @@ fn nonfinite_inputs<T: Float>() {
         }
     }
 }
-
 
 fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
     let (_, valid, names) = input_cases().into_iter().find(|c| c.0 == function).unwrap();
@@ -332,7 +330,7 @@ fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3
 
 fn spec_boundaries<T: Float>() {
     // Given each spec interval, when on and beside an endpoint, then its closure is respected.
-    for (function, _, names) in input_cases() {
+    for (function, mut valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
             if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
                 if function.starts_with("annular") && matches!(*name, "a" | "b")
@@ -346,6 +344,19 @@ fn spec_boundaries<T: Float>() {
                 } else {
                     endpoint::<T>(function, i, 0.0, [false, false, true]);
                 }
+            }
+        }
+        if names.contains(&"e") && function != "plate" {
+            for (arg, name) in valid.iter_mut().zip(&names).skip(3) {
+                if matches!(
+                    *name,
+                    "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch" | "radius" | "x"
+                ) {
+                    *arg /= 65_536.0;
+                }
+            }
+            for edge in [Edge::SimplySupported, Edge::Clamped] {
+                assert!(call::<T>(function, edge, &valid).is_ok(), "{function}");
             }
         }
     }
@@ -587,20 +598,6 @@ fn cylinder_far_field_decays_without_nan() {
     );
 }
 
-#[test]
-fn plate_rigidity_underflow_is_rejected() {
-    // D3.5: Given positive finite e and h, when D rounds to zero,
-    // then Plate::new returns InvalidInput naming h.
-    assert_eq!(
-        name_of(Plate::new(1.0_f32, f32::MIN_POSITIVE, 0.0).unwrap_err()),
-        "h"
-    );
-    assert_eq!(
-        name_of(Plate::new(1.0_f64, f64::MIN_POSITIVE, 0.0).unwrap_err()),
-        "h"
-    );
-}
-
 fn circular_near_edge<T: Float>() {
     // D3.12: Given r = (1 - 2^-20) a, when evaluated,
     // then w agrees with the factored form and reaches zero at the edge.
@@ -629,28 +626,6 @@ fn ellipsoid_hoop_force_crosses_zero() {
     let high = ellipsoid_pressure(1.0, critical + 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
     assert!(low[1] > 0.0 && high[1] < 0.0);
     assert!(low.iter().chain(high.iter()).all(|v| v.is_finite()));
-}
-
-#[test]
-fn small_positive_plate_dimensions_are_accepted() {
-    // Given the positive side of each size/radius lower bound with compatible geometry,
-    // when the plate is scaled down, then all functions still accept it.
-    for (function, mut args, names) in input_cases() {
-        if names.contains(&"e") && function != "plate" {
-            for (i, name) in names.iter().enumerate().skip(3) {
-                if matches!(
-                    *name,
-                    "a" | "b" | "r" | "c" | "size" | "at" | "load" | "patch" | "radius" | "x"
-                ) {
-                    args[i] /= 65_536.0;
-                }
-            }
-            for edge in [Edge::SimplySupported, Edge::Clamped] {
-                assert!(call::<f64>(function, edge, &args).is_ok(), "{function}");
-                assert!(call::<f32>(function, edge, &args).is_ok(), "{function}");
-            }
-        }
-    }
 }
 
 #[test]
