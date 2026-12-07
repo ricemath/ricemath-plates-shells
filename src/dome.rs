@@ -38,7 +38,7 @@
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_range}` for the input checks.
 
-use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::error::{Error, check_finite, check_positive, check_range, finite_result, invalid};
 use crate::float::Float;
 
 /// Membrane forces `[n_meridian, n_hoop]` under weight `g` per unit shell area.
@@ -84,7 +84,7 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
     }
     let hc = (phi * T::HALF).cos();
     let c = T::TWO * (hc * hc);
-    Ok([-(g * radius) / c, g * radius * (T::ONE / c - phi.cos())])
+    finite_result([-(g * radius) / c, g * radius * (T::ONE / c - phi.cos())])
 }
 
 /// Membrane forces `[n_meridian, n_hoop]` under snow load `s` per horizontal area.
@@ -122,7 +122,7 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
     check_finite("s", s)?;
     check_positive("radius", radius)?;
     check_range("phi", phi, T::ZERO, T::PI * T::HALF)?;
-    Ok([
+    finite_result([
         -(s * radius) / T::TWO,
         -(s * radius / T::TWO * (T::TWO * phi).cos()),
     ])
@@ -171,5 +171,5 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
     check_range("s", s, T::ZERO, T::MAX)?;
     let c = alpha.cos();
     let sa = alpha.sin();
-    Ok([-(g * s / c / T::TWO), -(g * s * (sa * sa) / c)])
+    finite_result([-(g * s / c / T::TWO), -(g * s * (sa * sa) / c)])
 }

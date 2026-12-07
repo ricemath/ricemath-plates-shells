@@ -46,7 +46,7 @@
 //! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
 //! check_range}` for the input checks.
 
-use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::error::{Error, check_finite, check_positive, check_range, finite_result, invalid};
 use crate::float::Float;
 
 /// Sphere forces `[p * radius / 2, p * radius / 2]`, meridian then hoop.
@@ -78,7 +78,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
     let n = p * radius / T::TWO;
-    Ok([n, n])
+    finite_result([n, n])
 }
 
 /// Closed cylinder forces `[p * radius / 2, p * radius]`, axial then hoop.
@@ -111,7 +111,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
-    Ok([p * radius / T::TWO, p * radius])
+    finite_result([p * radius / T::TWO, p * radius])
 }
 
 /// Cone forces `[p * r0 / cos(alpha) / 2, p * r0 / cos(alpha)]`.
@@ -150,7 +150,7 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
     }
     check_positive("r0", r0)?;
     let c = alpha.cos();
-    Ok([p * r0 / c / T::TWO, p * r0 / c])
+    finite_result([p * r0 / c / T::TWO, p * r0 / c])
 }
 
 /// Ellipsoid forces with equator semi-axis `a`, polar semi-axis `b`, and normal angle `phi`.
@@ -190,7 +190,7 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
     let s = phi.sin();
     let gg = (a * s).hypot(b * phi.cos());
     let r2 = a / gg * a;
-    Ok([
+    finite_result([
         p * r2 / T::TWO,
         p * r2 * (b * b - (a - b) * (a + b) * (s * s)) / (T::TWO * b * b),
     ])
@@ -234,5 +234,5 @@ pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Err
     }
     check_finite("phi", phi)?;
     let r = r0 + a * phi.sin();
-    Ok([p * a * (r + r0) / (T::TWO * r), p * a / T::TWO])
+    finite_result([p * a * (r + r0) / (T::TWO * r), p * a / T::TWO])
 }

@@ -89,7 +89,14 @@ pub fn circular_uniform<T: Float>(
             q * (two * (one - nu) * a * a + (one + three * nu) * s) / sixteen,
         ],
     };
-    Ok([w, slope, mr, mt, -(q * r / two)])
+    let out = [w, slope, mr, mt, -(q * r / two)];
+    if !out.iter().all(|v| v.is_finite()) {
+        return Err(crate::error::invalid(
+            "a",
+            "the result is outside the finite range",
+        ));
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

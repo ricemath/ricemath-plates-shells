@@ -21,7 +21,7 @@
 //! Inputs, checked in this order: `radius` finite and > 0; `m0`, `q0` finite; `x` finite
 //! and >= 0.
 
-use crate::error::{Error, check_finite, check_positive, check_range};
+use crate::error::{Error, check_finite, check_positive, check_range, finite_result};
 use crate::float::Float;
 use crate::plate::Plate;
 
@@ -93,5 +93,5 @@ pub fn cylinder_edge<T: Float>(
     let slope = (two * be * m0 * f1 + q0 * (f1 + f2)) / (two * be * be * d);
     let mx = m0 * (f1 + f2) + q0 / be * f2;
     let qx = q0 * (f1 - f2) - two * be * m0 * f2;
-    Ok([w, slope, mx, qx])
+    finite_result([w, slope, mx, qx])
 }

@@ -41,7 +41,7 @@
 //!
 //! Hard cases in the fixtures: `b / a` = 0.01 and 0.99 (a thin ring), `r` next to `a`.
 
-use crate::error::{Error, check_finite, check_positive, check_range, invalid};
+use crate::error::{Error, check_finite, check_positive, check_range, finite_result, invalid};
 use crate::float::Float;
 use crate::plate::{Edge, Plate};
 
@@ -236,7 +236,7 @@ pub fn annular_uniform<T: Float>(
     r: T,
 ) -> Result<[T; 5], Error> {
     let g = prepare(plate, a, b, q, "q", r)?;
-    Ok(uniform_values(edge, q, plate.d, &g))
+    finite_result(uniform_values(edge, q, plate.d, &g))
 }
 
 /// The deflection, slope, bending moments and shear of an annular plate under a line load of
@@ -295,5 +295,5 @@ pub fn annular_inner_load<T: Float>(
     r: T,
 ) -> Result<[T; 5], Error> {
     let g = prepare(plate, a, b, p, "p", r)?;
-    Ok(inner_values(edge, p, plate.d, &g))
+    finite_result(inner_values(edge, p, plate.d, &g))
 }

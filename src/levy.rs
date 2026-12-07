@@ -54,7 +54,7 @@
 //! destructure the arrays. Use the crate-internal helpers `crate::error::{invalid,
 //! check_finite, check_positive, check_range}`.
 
-use crate::error::{check_finite, check_positive, check_range, invalid};
+use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
 use crate::{Edge, Error, Float, Plate};
 
 /// Levy partial sum for a uniform load with all four edges simply supported.
@@ -218,5 +218,5 @@ fn levy<T: Float>(
         my = my + qm2 * (plate.nu * yh - y2) * sx;
         mxy = mxy + -((one - plate.nu) * qm2 * sg * y1 * cx);
     }
-    Ok([w, mx, my, mxy])
+    finite_result([w, mx, my, mxy])
 }
