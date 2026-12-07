@@ -23,7 +23,12 @@ def run_python(path: Path, code: str) -> dict:
     """Run code in a fresh interpreter with path first on sys.path and give its JSON output."""
     env = {**os.environ, "PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code], capture_output=True, text=True, env=env, check=False, timeout=50
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+        timeout=50,
     )
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
@@ -33,7 +38,9 @@ def run_python(path: Path, code: str) -> dict:
 def with_native(tmp_path: Path) -> Path:
     """A copy of the package with the built pyo3 module in it."""
     assert NATIVE
-    shutil.copytree(PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(
+        PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__")
+    )
     shutil.copy(NATIVE, tmp_path / "pyrmplatesshells" / "_native_pyo3.abi3.so")
     return tmp_path
 
@@ -42,7 +49,11 @@ def test_pyo3_package_builds_outside_the_workspace() -> None:
     """When cargo metadata runs at the root, python/pyo3 is not a workspace member."""
     done = subprocess.run(  # noqa: S603
         ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],  # noqa: S607
-        capture_output=True, text=True, cwd=ROOT, check=True, timeout=50,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        check=True,
+        timeout=50,
     )
     metadata = json.loads(done.stdout)
     members = [p["manifest_path"] for p in metadata["packages"]]
@@ -90,7 +101,13 @@ print(json.dumps(out))
 def test_error_classes_match_the_ctypes_layer(with_native: Path) -> None:
     """When each class is compared, name, bases, fields and status number are equal."""
     out = run_python(with_native, CLASSES)
-    for name in ("PlatesShellsError", "InvalidInputError", "NullPointerError", "PanicError", "UnknownError"):
+    for name in (
+        "PlatesShellsError",
+        "InvalidInputError",
+        "NullPointerError",
+        "PanicError",
+        "UnknownError",
+    ):
         assert out["ctypes" + name] == out["pyo3" + name]
     assert out["ctypes_status"] == out["pyo3_status"]
     assert out["fields"] == out["ctypes_fields"]
@@ -138,8 +155,14 @@ print(json.dumps([getattr(_errors.NATIVE, "__name__", None), p.InvalidInputError
 
 def test_fallback_to_ctypes(tmp_path: Path) -> None:
     """When the pyo3 module is absent, the ctypes layer is in use."""
-    shutil.copytree(PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__", "*.so"))
-    assert run_python(tmp_path, IMPORT) == [None, "pyrmplatesshells._errors", "pyrmplatesshells._errors"]
+    shutil.copytree(
+        PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__", "*.so")
+    )
+    assert run_python(tmp_path, IMPORT) == [
+        None,
+        "pyrmplatesshells._errors",
+        "pyrmplatesshells._errors",
+    ]
 
 
 @needs_native
