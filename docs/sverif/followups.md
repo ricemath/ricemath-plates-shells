@@ -27,3 +27,10 @@ CRITERIA:
 2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
 NOTE ON R3-2: tests for D5.8 and D5.19 are in `tests/sverif.rs`, module `bindings`. A failing live call that returns kind 2, 3 or 4 cannot be made, because the Rust core never returns those kinds; only the module's `status_name` for them is checked live. An owner row is needed if such a call must exist.
+
+NOTE ON R3-3: D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 were rechecked at 2e053e3 and all stay no (F4 to F8); the evidence is in the R3-3 section of `docs/sverif/report.md`. Each fix needs an owner row, because this row may change only the report and this file:
+- F4 (D1.8): an upstream function inventory read from the book, with real locators.
+- F5 (D7.9): a mutation run that covers a sign and a constant change in each of the 19 functions, with zero missed or each miss shown equivalent.
+- F6 (D6.1, D6.3): per-function rustdoc citations (source, locator, read) and a sentence on the type the computation uses, in src/.
+- F7 (D6.9): remove the Python package, C ABI and WebAssembly from PLAN.md Later (not 0.1).
+- F8 (D7.4): state the convergence and property tolerances (tests/validation_report.rs, tests/levy.rs) as separate from the fixture bound, or change those tests.
