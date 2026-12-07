@@ -292,7 +292,7 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run
-python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
