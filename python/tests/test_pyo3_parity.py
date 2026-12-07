@@ -122,6 +122,8 @@ def test_stubs_match(native: Path) -> None:
     env = {"PYTHONPATH": str(native), "MYPYPATH": str(native), "PATH": "/usr/bin"}
     run = {"capture_output": True, "text": True, "cwd": native, "env": env, "timeout": 55}
     done = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"], check=False, **run
+        [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"],
+        check=False,
+        **run,
     )
     expect(done.returncode == 0, done.stdout + done.stderr)
