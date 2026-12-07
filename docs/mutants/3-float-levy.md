@@ -23,3 +23,10 @@ change that breaks one of them is seen:
   sign, at interior points and on the edge `y = b / 2`.
 
 Validation with cargo-mutants 27.1.0 (`-f src/float.rs -f src/levy.rs --no-shuffle -j 4`):
+
+- The full sweep found 278 mutants and passed the unmutated baseline (46 s of tests), but it
+  could not finish in this session and was stopped.
+- A focused run with `--re` on the four listed locations tested 8 mutants: 4 caught and 4
+  missed. The 4 missed are exactly the four rows of the table above; there were no timeouts.
+- `tools/gate.sh` exited 0 with the last line `GATE GREEN`. The two new tests run in under
+  0.01 s.
