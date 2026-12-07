@@ -16,11 +16,11 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D1.1 | yes | all 19 names compile in tests/sverif.rs::call for f64 and f32 and are `pub use` lines of src/lib.rs |
 | D1.2 | SKIPPED | not checked in this row (F1) |
 | D1.3 | yes | tests/sverif.rs calls every function with f32 and f64 |
-| D1.4 | SKIPPED | not checked in this row (F1) |
-| D1.5 | SKIPPED | not checked in this row (F1) |
+| D1.4 | yes | READ `src/plate.rs`: `#[non_exhaustive]` Plate has public e, h, nu, d; `new(e: T, h: T, nu: T)` returns Result<Self, Error>; `#[non_exhaustive]` Edge has SimplySupported and Clamped. |
+| D1.5 | yes | READ `src/error.rs`: `#[non_exhaustive] pub enum Error` has only `InvalidInput { name: &'static str, reason: &'static str }`. |
 | D1.6 | SKIPPED | not checked in this row (F1) |
 | D1.7 | SKIPPED | not checked in this row (F1) |
-| D1.8 | SKIPPED | not checked in this row (F1) |
+| D1.8 | no | F4: READ `PROVENANCE.md` and `docs/sverif/dod.md` Input limits: the book was not read and no upstream function inventory is available. Completeness against that inventory cannot be established; no new book topic was found in this repository review. |
 | D1.9 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` is empty |
 | D1.10 | SKIPPED | not checked in this row (F1) |
 | D1.11 | SKIPPED | not checked in this row (F1) |
@@ -148,7 +148,7 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D7.6 | SKIPPED | not checked in this row (F1) |
 | D7.7 | SKIPPED | not checked in this row (F1) |
 | D7.8 | SKIPPED | not checked in this row (F1) |
-| D7.9 | SKIPPED | not checked in this row (F1) |
+| D7.9 | no | F5: READ `docs/mutants/1-float-levy.md`, `2-float-levy.md`, `capi-1-take.md`: coverage is limited to Float, Levy and the C Take/fill boundary. The latest Float/Levy report has four equivalent MISSED mutations and an unfinished second full sweep; the C report has one timeout. No report demonstrates a sign/constant mutation killed in each of the 19 functions. |
 | D7.10 | yes | gate run at the end of this row |
 | D7.11 | SKIPPED | not checked in this row (F1) |
 | D7.12 | SKIPPED | not checked in this row (F1) |
