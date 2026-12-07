@@ -180,11 +180,11 @@ fn plate_new_edges() {
 fn membrane_ranges() {
     // D3.19, D3.23, D3.24, D4.19
     assert!(cone_pressure(1.0, 0.0, 1.0).is_ok());
-    assert!(cone_pressure(1.0, core::f64::consts::FRAC_PI_2, 1.0).is_err());
+    assert!(cone_pressure(1.0, FRAC_PI_2, 1.0).is_err());
     assert!(
         conical_roof_weight(1.0, 0.5, 0.0).is_ok() && conical_roof_weight(1.0, 0.5, -1.0).is_err()
     );
-    assert!(spherical_dome_snow(1.0, 1.0, core::f64::consts::FRAC_PI_2).is_ok());
+    assert!(spherical_dome_snow(1.0, 1.0, FRAC_PI_2).is_ok());
     assert!(spherical_dome_snow(1.0, 1.0, 1.6).is_err());
     let s = sphere_pressure(3.0, 2.0).unwrap();
     let e = ellipsoid_pressure(3.0, 2.0, 2.0, 0.7).unwrap();
@@ -238,16 +238,22 @@ fn terms_zero_and_navier_levy_ranges() {
 }
 
 use core::f64::consts::{FRAC_PI_2, PI};
-
-fn ulps(actual: f64, expected: f64, scale: f64, k: f64) {
-    close(actual, expected, scale, k * f64::EPSILON);
+const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
+fn plate() -> Plate<f64> {
+    Plate::new(12.0, 1.0, 0.3).unwrap()
 }
 
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
+    let bound = scale
+        * if tolerance >= 1.0 {
+            tolerance * f64::EPSILON
+        } else {
+            tolerance
+        };
     assert!(actual.is_finite() && expected.is_finite());
     assert!(
-        (actual - expected).abs() <= tolerance * scale,
-        "got {actual:e}, expected {expected:e}, scale {scale:e}, tolerance {tolerance:e}"
+        (actual - expected).abs() <= bound,
+        "got {actual:e}, expected {expected:e}, bound {bound:e}"
     );
 }
 
@@ -311,10 +317,24 @@ fn load_properties<T: Float>(ty: &str) {
             );
             assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f);
         }
-        // D4.2: positive transverse loads give nonnegative deflection.
         if is_plate(f) {
-            let load = args[load_indices(f)[0]];
-            assert!(original[0].to_f64() * load >= 0.0, "{} {args:?}", f);
+            // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
+            assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
+            let scaled = call::<T>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
+            let factors = if original.len() == 5 {
+                &[2.0, 1.0, 4.0, 4.0, 2.0][..]
+            } else {
+                &[2.0, 4.0, 4.0, 4.0][..]
+            };
+            for ((a, b), factor) in original.iter().zip(scaled).zip(factors) {
+                let expected = factor * a.to_f64();
+                close(
+                    b.to_f64(),
+                    expected,
+                    expected.abs(),
+                    128.0 * T::EPSILON.to_f64(),
+                );
+            }
         }
     }
     assert_eq!(functions.len(), 19);
@@ -333,8 +353,8 @@ fn circular_centre_ratio_edges_and_shear() {
         let p = Plate::new(12.0, 1.0, nu).unwrap();
         let ss = circular_uniform(&p, Edge::SimplySupported, 2.0, 3.0, 0.0).unwrap();
         let cl = circular_uniform(&p, Edge::Clamped, 2.0, 3.0, 0.0).unwrap();
-        ulps(ss[0] / cl[0], (5.0 + nu) / (1.0 + nu), 8.0, 32.0);
-        for edge in [Edge::SimplySupported, Edge::Clamped] {
+        close(ss[0] / cl[0], (5.0 + nu) / (1.0 + nu), 8.0, 32.0);
+        for edge in EDGES {
             for rim in [
                 circular_uniform(&p, edge, 2.0, 3.0, 2.0).unwrap(),
                 circular_point(&p, edge, 2.0, 3.0, 2.0).unwrap(),
@@ -342,14 +362,14 @@ fn circular_centre_ratio_edges_and_shear() {
                 annular_uniform(&p, edge, 2.0, 0.4, 3.0, 2.0).unwrap(),
                 annular_inner_load(&p, edge, 2.0, 0.4, 3.0, 2.0).unwrap(),
             ] {
-                ulps(rim[0], 0.0, 3.0 * 16.0 / p.d, 64.0);
+                close(rim[0], 0.0, 3.0 * 16.0 / p.d, 64.0);
                 if edge == Edge::Clamped {
-                    ulps(rim[1], 0.0, 3.0 * 8.0 / p.d, 64.0);
+                    close(rim[1], 0.0, 3.0 * 8.0 / p.d, 64.0);
                 }
             }
             for r in [0.0, 0.4, 1.3, 2.0] {
                 let qr = circular_uniform(&p, edge, 2.0, 3.0, r).unwrap()[4];
-                ulps(2.0 * PI * r * qr, -3.0 * PI * r * r, 40.0, 16.0);
+                close(2.0 * PI * r * qr, -3.0 * PI * r * r, 40.0, 16.0);
             }
         }
     }
@@ -358,15 +378,15 @@ fn circular_centre_ratio_edges_and_shear() {
 #[test]
 fn annular_free_edge_and_small_hole_limit() {
     // D4.6--D4.7: the inner edge carries no moment; shear balances the applied load.
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
+    let p = plate();
+    for edge in EDGES {
         for b in [0.01, 0.4, 0.99] {
             let uniform = annular_uniform(&p, edge, 1.0, b, 3.0, b).unwrap();
             let inner = annular_inner_load(&p, edge, 1.0, b, 3.0, b).unwrap();
-            ulps(uniform[2], 0.0, 3.0, 256.0);
-            ulps(inner[2], 0.0, 3.0, 256.0);
-            ulps(uniform[4], 0.0, 3.0, 16.0);
-            ulps(inner[4], -3.0 / (2.0 * PI * b), 3.0 / b, 32.0);
+            close(uniform[2], 0.0, 3.0, 256.0);
+            close(inner[2], 0.0, 3.0, 256.0);
+            close(uniform[4], 0.0, 3.0, 16.0);
+            close(inner[4], -3.0 / (2.0 * PI * b), 3.0 / b, 32.0);
         }
         let solid = circular_uniform(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = f64::INFINITY;
@@ -383,8 +403,8 @@ fn annular_free_edge_and_small_hole_limit() {
 #[test]
 fn shrinking_patch_approaches_point_load() {
     // D4.8: keep total force fixed as the loaded disk shrinks, away from the centre.
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
+    let p = plate();
+    for edge in EDGES {
         let point = circular_point(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = [f64::INFINITY; 4];
         for c in [0.1, 0.01, 0.001] {
@@ -395,7 +415,7 @@ fn shrinking_patch_approaches_point_load() {
                 assert!(error < previous[i]);
                 previous[i] = error;
             }
-            ulps(patch[4], point[4], point[4].abs(), 32.0);
+            close(patch[4], point[4], point[4].abs(), 32.0);
         }
         for i in 0..4 {
             close(previous[i], 0.0, point[i].abs(), 1e-5);
@@ -416,19 +436,19 @@ fn navier_symmetry_full_patch_and_point_edge_moments() {
             let patch =
                 navier_patch(&p, [2.0, 2.0], 3.0, [1.0, 1.0, 2.0, 2.0], [0.6, 0.8], terms).unwrap();
             for i in 0..4 {
-                ulps(a[i], patch[i], 12.0, 128.0);
-                ulps(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0);
+                close(a[i], patch[i], 12.0, 128.0);
+                close(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0);
             }
             for (i, j) in [(0, 0), (1, 2), (2, 1), (3, 3)] {
-                ulps(a[i], t[j], 12.0, 128.0);
+                close(a[i], t[j], 12.0, 128.0);
             }
             let centre = navier_uniform(&p, [2.0, 2.0], 3.0, [1.0, 1.0], terms).unwrap();
-            ulps(centre[1], centre[2], 12.0, 128.0);
+            close(centre[1], centre[2], 12.0, 128.0);
             for v in [0.0, 2.0] {
                 let x = navier_point(&p, [2.0, 2.0], 3.0, [0.7, 0.9], [v, 0.8], terms).unwrap();
                 let y = navier_point(&p, [2.0, 2.0], 3.0, [0.7, 0.9], [0.6, v], terms).unwrap();
-                ulps(x[1], 0.0, 3.0, 256.0);
-                ulps(y[2], 0.0, 3.0, 256.0);
+                close(x[1], 0.0, 3.0, 256.0);
+                close(y[2], 0.0, 3.0, 256.0);
             }
         }
     }
@@ -437,7 +457,7 @@ fn navier_symmetry_full_patch_and_point_edge_moments() {
 #[test]
 fn navier_2001_terms_agrees_with_levy_and_converges() {
     // D4.11, D4.13. Levy's y is measured from the midline, Navier's from an edge.
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = plate();
     for b in [1.0, 2.0] {
         for at in [[0.5, b / 2.0], [0.3, 0.4 * b]] {
             let reference =
@@ -470,15 +490,15 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
 fn levy_reflection_edges_strip_and_centre_partial_sums() {
     // D4.15--D4.18. At the centre sin(m*pi/2) alternates: lower partial
     // sums increase and upper partial sums decrease, bracketing the limit.
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = plate();
     for solve in [levy_simply_supported, levy_clamped] {
         let a = solve(&p, [1.0, 2.0], 3.0, [0.3, 0.4], 41).unwrap();
         let b = solve(&p, [1.0, 2.0], 3.0, [0.3, -0.4], 41).unwrap();
         for i in 0..4 {
-            ulps(a[i], if i == 3 { -b[i] } else { b[i] }, 3.0, 64.0);
+            close(a[i], if i == 3 { -b[i] } else { b[i] }, 3.0, 64.0);
         }
         for y in [-1.0, 1.0] {
-            ulps(
+            close(
                 solve(&p, [1.0, 2.0], 3.0, [0.3, y], 41).unwrap()[0],
                 0.0,
                 3.0 / p.d,
@@ -518,8 +538,8 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
             let r1 = a * a * b * b / g.powi(3);
             let r2 = r / phi.sin();
             let n = ellipsoid_pressure(pressure, a, b, phi).unwrap();
-            ulps(n[0] / r1 + n[1] / r2, pressure, pressure, 64.0);
-            ulps(
+            close(n[0] / r1 + n[1] / r2, pressure, pressure, 64.0);
+            close(
                 2.0 * pi * r * n[0] * phi.sin(),
                 pressure * pi * r * r,
                 pressure * pi * r * r,
@@ -531,8 +551,8 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
         let (a, r0) = (1.0, 3.0);
         let r = r0 + a * phi.sin();
         let n = torus_pressure(pressure, a, r0, phi).unwrap();
-        ulps(n[0] / a + n[1] * phi.sin() / r, pressure, pressure, 64.0);
-        ulps(
+        close(n[0] / a + n[1] * phi.sin() / r, pressure, pressure, 64.0);
+        close(
             2.0 * pi * r * n[0] * phi.sin(),
             pressure * pi * (r - r0) * (r + r0),
             pressure * pi * r * r,
@@ -548,7 +568,7 @@ fn dome_cap_weight_snow_and_roof_distance() {
     for phi in [0.1_f64, 0.7, 1.4, 2.8] {
         let n = spherical_dome_weight(g, radius, phi).unwrap();
         let area = 2.0 * PI * radius * radius * (1.0 - phi.cos());
-        ulps(
+        close(
             2.0 * PI * radius * phi.sin().powi(2) * n[0],
             -g * area,
             g * area,
@@ -557,8 +577,8 @@ fn dome_cap_weight_snow_and_roof_distance() {
     }
     for phi in [0.0_f64, 0.7, FRAC_PI_2] {
         let snow = spherical_dome_snow(g, radius, phi).unwrap();
-        ulps(snow[0], -g * radius / 2.0, g * radius, 32.0);
-        ulps(
+        close(snow[0], -g * radius / 2.0, g * radius, 32.0);
+        close(
             snow[1],
             -g * radius * (2.0 * phi).cos() / 2.0,
             g * radius,
@@ -570,7 +590,7 @@ fn dome_cap_weight_snow_and_roof_distance() {
     let a = conical_roof_weight(g, 0.4, 0.7).unwrap();
     let b = conical_roof_weight(g, 0.4, 1.4).unwrap();
     for i in 0..2 {
-        ulps(b[i], 2.0 * a[i], a[i].abs(), 32.0);
+        close(b[i], 2.0 * a[i], a[i].abs(), 32.0);
     }
 }
 
@@ -586,8 +606,8 @@ fn cylinder_edge_boundary_decay_and_superposition() {
     let decay = (-2.0 * PI).exp();
     for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
         let edge = cylinder_edge(&p, radius, loads, 0.0).unwrap();
-        ulps(edge[2], loads[0], 5.0, 32.0);
-        ulps(edge[3], loads[1], 5.0, 32.0);
+        close(edge[2], loads[0], 5.0, 32.0);
+        close(edge[3], loads[1], 5.0, 32.0);
         for x in [0.1, 0.3, 0.9] {
             let base = cylinder_edge(&p, radius, loads, x).unwrap();
             let next = cylinder_edge(&p, radius, loads, x + period).unwrap();
@@ -595,7 +615,7 @@ fn cylinder_edge_boundary_decay_and_superposition() {
             let shear = cylinder_edge(&p, radius, [0.0, loads[1]], x).unwrap();
             for i in 0..4 {
                 close(next[i], decay * base[i], decay * base[i].abs(), 1e-11);
-                ulps(
+                close(
                     base[i],
                     moment[i] + shear[i],
                     moment[i].abs() + shear[i].abs(),
@@ -621,27 +641,6 @@ fn scaled_geometry(f: &str, args: &[f64], s: f64) -> Vec<f64> {
             }
         })
         .collect()
-}
-
-#[test]
-fn plate_functions_obey_length_dimensions() {
-    // D4.29: geometrically similar plates, unchanged pressure and E, lengths doubled:
-    // w -> 2w, slope unchanged, M -> 4M, Q -> 2Q. Total point forces scale by 4.
-    let mut functions = std::collections::BTreeSet::new();
-    for (f, edge, args) in cases("f64").filter(|(f, _, _)| is_plate(f)) {
-        functions.insert(f);
-        let base = call::<f64>(f, edge, &args).unwrap();
-        let scaled = call::<f64>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
-        let factors: &[f64] = if base.len() == 5 {
-            &[2.0, 1.0, 4.0, 4.0, 2.0]
-        } else {
-            &[2.0, 4.0, 4.0, 4.0]
-        };
-        for ((a, b), factor) in base.iter().zip(&scaled).zip(factors) {
-            ulps(*b, factor * a, (factor * a).abs(), 128.0);
-        }
-    }
-    assert_eq!(functions.len(), 10);
 }
 
 // Independent boundary-value solve at 60 decimal digits. Decimal is in Python's standard
@@ -776,8 +775,8 @@ print(16*3*total/(pi**6*d))
         .trim()
         .parse()
         .unwrap();
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = plate();
     let actual = navier_uniform(&p, [1.0, 1.0], 3.0, [0.5, 0.5], 2001).unwrap()[0];
     // Accumulation of 1,002,001 terms: n*eps bounds worst-case sequential rounding.
-    ulps(actual, reference, reference.abs(), 1_002_001.0);
+    close(actual, reference, reference.abs(), 1_002_001.0);
 }
