@@ -4,21 +4,16 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 
 ## Findings
 
-<<<<<<< HEAD
-- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F4, not counted as passing checks.
+- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F9, not counted as passing checks.
 - F2 (closed): built the C library and ran python/tests/test_status.py: 13 passed, including all four C error kinds, argument positions and copied details. The complete Python and Go binding suites were also run; see the D5 evidence below.
 - F3 (grade B, open): D6.11 fails: tools/oracle/README.md line 16 holds an absolute machine path. No ignored test exists for it (documentation finding).
-- F4 (grade B, open, validation coverage): D5.5, D5.9, D5.13 and D5.17 lack binding comparisons on fresh points; D5.8 lacks live Wasm returns for kinds 2/3/4; D5.19 lacks the complete four-binding negative-radius matrix. A no for these statements means the whole claim is not proved, not that a computed value was wrong. No ignored test was enabled.
-=======
-- F1 (checks completed for D1, D2.5, D2.21, D3, D4, D5.1, D5.12, D6 except D6.11, and D7; open for remaining D5 binding checks): R2-2 replaces every targeted SKIPPED result with evidence or an explicit finding. Existing SVERIF tests remain enabled with 23 passed and 0 ignored; no test was enabled by this row.
-- F2 (partly closed): python/tests/test_status.py now names NullPointerError, PanicError, UnknownError; it was not run here (needs the built C library). Go: TestBindingReplayCoverage exists and `go test ./...` passes.
 - F3 (grade B, open): D6.11 fails: tools/oracle/README.md line 16 holds an absolute machine path. No ignored test exists for it (documentation finding).
 - F4 (D1.8, evidence gap): no upstream book inventory is available, so upstream completeness cannot be established.
 - F5 (D7.9, evidence gap): mutation reports do not cover a sign or constant change in each scope function; equivalent misses and one C timeout are documented, not a zero-missed full-scope result.
 - F6 (D6.1, D6.3, documentation): per-function citations and explicit f32 computation rules are absent.
 - F7 (D6.9, documentation): PLAN.md still calls completed C, Python and Wasm bindings later work.
 - F8 (D7.4, verification statement): fixture bounds are enforced, but the universal tolerance statement also includes convergence/property checks with different bounds.
->>>>>>> 421eaf051793f8aeada4d73b390061240cdf4ffd
+- F9 (grade B, open, validation coverage): D5.5, D5.9, D5.13 and D5.17 lack binding comparisons on fresh points; D5.8 lacks live Wasm returns for kinds 2/3/4; D5.19 lacks the complete four-binding negative-radius matrix. A no for these statements means the whole claim is not proved, not that a computed value was wrong. No ignored test was enabled.
 - No wrong value was found. No finding of grade C, D or F.
 
 ## Statements
@@ -121,7 +116,6 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D4.29 | yes | tests/sverif.rs: fresh_points_f32 and fresh_points_f64 (load_properties), circular_centre_deflection_support_ratio, navier_*, levy_*, shells_*, dome_snow_and_roof_distance, cylinder_*; `cargo test --offline --test sverif` 23 passed, 0 ignored |
 | D4.30 | yes | tests/sverif.rs: fresh_points_f32 and fresh_points_f64 (load_properties), circular_centre_deflection_support_ratio, navier_*, levy_*, shells_*, dome_snow_and_roof_distance, cylinder_*; `cargo test --offline --test sverif` 23 passed, 0 ignored |
 | D5.1 | yes | `grep -c 'rm_platesshells_[a-z_0-9]*(' capi/include/ricemath_platesshells.h` gives 41 |
-<<<<<<< HEAD
 | D5.2 | yes | C smoke command B1: `702 checks`, exit 0; constants 0/1/2/3/4 in the header and capi/src/lib.rs; bad input and null pointers check status, field and reason. |
 | D5.3 | yes | B2: `4 passed; 0 failed; 0 ignored`; both fixture replays compare independently tabulated `1 + 256 * (position + 1)` and Rust error names with the C status/detail. |
 | D5.4 | yes | B2: f64 and f32 each `total=5565 replayed=5552 errors=1058 skipped=13`; the 13 standalone Plate rows have no C entry. C values equal Rust bits; the gate checks Rust against the same fixture bounds. |
@@ -141,36 +135,6 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D5.18 | yes | B1/B2 C=19 x 2 functions (38 operations plus 3 utilities); B3 Wasm=19 x 2 (20 members including call); B6 Go=19 generic operations x 2 types; B8 Python=19 x 2. Result ordering is checked by C offsets/bit replay, Wasm ordered Object.values replay, Go array replay, and Python ordered result-field replay; layouts are listed in B10. |
 | D5.19 | no | B5/B9: C, Python and Wasm reject NaN p, radius=-1 and terms=0 in f64/f32; statuses 257/513/1281, fields p/radius/terms. B6 Go checks NaN and terms=0, but its sphere tests use zero/NaN radius, not the same negative-radius probe. The exact four-binding matrix is incomplete (F4). |
 | D5.20 | yes | B8: `C version = crate version = Python version = 0.1.0`; B1 smoke and B7 test_public_stub_and_version also pass. READ src/lib.rs: VERSION is env!("CARGO_PKG_VERSION"), so the Cargo comparison checks crate VERSION. |
-| D6.1 | SKIPPED | not checked in this row (F1) |
-| D6.2 | SKIPPED | not checked in this row (F1) |
-| D6.3 | SKIPPED | not checked in this row (F1) |
-| D6.4 | SKIPPED | not checked in this row (F1) |
-| D6.5 | SKIPPED | not checked in this row (F1) |
-| D6.6 | SKIPPED | not checked in this row (F1) |
-| D6.7 | SKIPPED | not checked in this row (F1) |
-| D6.8 | SKIPPED | not checked in this row (F1) |
-| D6.9 | SKIPPED | not checked in this row (F1) |
-| D6.10 | SKIPPED | not checked in this row (F1) |
-=======
-| D5.2 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.3 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.4 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.5 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.6 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.7 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.8 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.9 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.10 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.11 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.12 | yes | no `import "C"` in go; `go test ./...` in go/ passes; TestBindingReplayCoverage checks each precision (per-function trace not read line by line) |
-| D5.13 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.14 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.15 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.16 | SKIPPED | python/tests/test_status.py names NullPointerError, PanicError, UnknownError (read); not run here: the module needs the built C library, not found on this machine |
-| D5.17 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.18 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.19 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.20 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
 | D6.1 | no | F6: READ all 20 function rustdoc blocks in src/: units and valid ranges are documented, but no full source/locator/read citation appears in each function doc and no explicit computation-in-the-caller-type sentence is provided. References to spec files and advice to use f64 do not satisfy that statement. Gate cargo doc with RUSTDOCFLAGS=-D warnings passed; that checks rustdoc validity, not these missing statements. |
 | D6.2 | yes | `nice -n 10 cargo test --offline --locked -j 2 --doc`: 21 passed, 0 failed, 0 ignored; one example for each of 19 operations, Plate::new and crate-level usage. Execution 0.04s; compilation plus execution 1.24s. |
 | D6.3 | no | F6: READ the Usage blocks of all 19 operations and Plate::new: they mention f32/f64 or refer to specs, but do not state that the general algorithm computes in the caller's type. For example circular_patch only says the spec lists f32 and f64. No coefficient-based f64-then-round rule is documented per function. |
@@ -181,7 +145,6 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D6.8 | yes | Gate C static/shared examples and Node example exited 0 and matched their documentation output blocks. Go `go test ./...` runs go/example_test.go (doc-marked Example bodies); Python package tests include test_example.py and all 55 tests passed in 10.64s. Direct `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" nice -n 10 python3 python/examples/example.py` exited 0 and printed the five documented lines, ending with the radius invalid_input detail. |
 | D6.9 | no | F7: READ PLAN.md Later (not 0.1): it still lists the Python package, C ABI and WebAssembly as later work, although PLAN rows and README binding sections describe them as implemented. README correctly describes the present C, Go, Python and Wasm bindings as unpublished. This is a planning-document inconsistency, not a numerical finding. |
 | D6.10 | yes | `rg -n "AISC\|ACI\|Eurocode\|ASCE 7\|\bISO\b" .` (tracked source/docs, excluding generated data): only AGENTS.md, PROVENANCE.md and docs/sverif/dod.md mention these names, all in prohibitions. READ hits: no design-code factor, clause, table or limit. This report repeats the search expression as verification evidence only. |
->>>>>>> 421eaf051793f8aeada4d73b390061240cdf4ffd
 | D6.11 | no | tools/oracle/README.md line 16 names an absolute home path (F3); tools/oracle may not change in this row |
 | D6.12 | yes | `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test validation_report`: validation_report_matches_committed_output and navier_and_levy_agree_at_the_centre passed (2 tests, 2.98s). READ tests/validation_report.rs: it replays all 25 planned pairs in both precisions, checks each fixture bound, and compares all 50 lines to docs/validation-report.json; 20 distinct names include Plate::new and all 19 operations. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST |
@@ -199,7 +162,6 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 
 SVERIF: B 2026-12-06 3a4edae
 
-<<<<<<< HEAD
 ## D5 binding check evidence (2026-12-06)
 
 These checks assess the full statements in docs/sverif/dod.md. Fixture agreement does not
@@ -270,7 +232,7 @@ navier_uniform: plate size q at terms
 navier_patch: plate size q patch at terms
 navier_point: plate size p load at terms
 ```
-=======
+
 ## R2-2 check details (2026-12-06)
 
 This row checks the 31 D1/D6/D7 statements named in R2-2. It changes documentation only;
@@ -383,4 +345,3 @@ R2-2 outcome: 31 targeted statements checked, 25 yes and 6 no; none remain SKIPP
 The six no decisions are D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 (F4-F8).
 The original work packets and D5 decisions are preserved; followups.md records the
 remaining evidence and documentation work. The gate script was unchanged.
->>>>>>> 421eaf051793f8aeada4d73b390061240cdf4ffd
