@@ -54,9 +54,9 @@ fn vector<T: Scalar, const N: usize>(obj: &Bound<'_, PyAny>, name: &str) -> PyRe
         buffer.to_vec(obj.py())?
     };
     let found = values.len();
-    values.try_into().map_err(|_| {
-        PyValueError::new_err(format!("{name}: expected {N} values, found {found}"))
-    })
+    values
+        .try_into()
+        .map_err(|_| PyValueError::new_err(format!("{name}: expected {N} values, found {found}")))
 }
 
 /// The core edge of a C edge code (`Take for i32` of the C library).
