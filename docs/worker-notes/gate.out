@@ -1,0 +1,834 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ stops before cargo
+ok 1 - missing tool c++ stops before cargo
+  ---
+  duration_ms: 21.724705
+  type: 'test'
+  ...
+# Subtest: missing tool cargo stops before cargo
+ok 2 - missing tool cargo stops before cargo
+  ---
+  duration_ms: 12.730646
+  type: 'test'
+  ...
+# Subtest: missing tool cc stops before cargo
+ok 3 - missing tool cc stops before cargo
+  ---
+  duration_ms: 12.625706
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy stops before cargo
+ok 4 - missing tool clang-tidy stops before cargo
+  ---
+  duration_ms: 13.823052
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck stops before cargo
+ok 5 - missing tool cppcheck stops before cargo
+  ---
+  duration_ms: 15.660217
+  type: 'test'
+  ...
+# Subtest: missing tool g++ stops before cargo
+ok 6 - missing tool g++ stops before cargo
+  ---
+  duration_ms: 9.775963
+  type: 'test'
+  ...
+# Subtest: missing tool gcc stops before cargo
+ok 7 - missing tool gcc stops before cargo
+  ---
+  duration_ms: 13.494763
+  type: 'test'
+  ...
+# Subtest: missing tool go stops before cargo
+ok 8 - missing tool go stops before cargo
+  ---
+  duration_ms: 13.078102
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt stops before cargo
+ok 9 - missing tool gofumpt stops before cargo
+  ---
+  duration_ms: 14.449461
+  type: 'test'
+  ...
+# Subtest: missing tool goimports stops before cargo
+ok 10 - missing tool goimports stops before cargo
+  ---
+  duration_ms: 13.095676
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint stops before cargo
+ok 11 - missing tool golangci-lint stops before cargo
+  ---
+  duration_ms: 13.650287
+  type: 'test'
+  ...
+# Subtest: missing tool nm stops before cargo
+ok 12 - missing tool nm stops before cargo
+  ---
+  duration_ms: 12.821042
+  type: 'test'
+  ...
+# Subtest: missing tool node stops before cargo
+ok 13 - missing tool node stops before cargo
+  ---
+  duration_ms: 13.754762
+  type: 'test'
+  ...
+# Subtest: missing tool perl stops before cargo
+ok 14 - missing tool perl stops before cargo
+  ---
+  duration_ms: 18.208056
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic stops before cargo
+ok 15 - missing tool perlcritic stops before cargo
+  ---
+  duration_ms: 13.834944
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy stops before cargo
+ok 16 - missing tool perltidy stops before cargo
+  ---
+  duration_ms: 11.335942
+  type: 'test'
+  ...
+# Subtest: missing tool prove stops before cargo
+ok 17 - missing tool prove stops before cargo
+  ---
+  duration_ms: 12.108597
+  type: 'test'
+  ...
+# Subtest: missing tool python3 stops before cargo
+ok 18 - missing tool python3 stops before cargo
+  ---
+  duration_ms: 14.270138
+  type: 'test'
+  ...
+# Subtest: missing tool ruff stops before cargo
+ok 19 - missing tool ruff stops before cargo
+  ---
+  duration_ms: 16.932533
+  type: 'test'
+  ...
+# Subtest: missing tool rustup stops before cargo
+ok 20 - missing tool rustup stops before cargo
+  ---
+  duration_ms: 14.553914
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck stops before cargo
+ok 21 - missing tool staticcheck stops before cargo
+  ---
+  duration_ms: 16.21094
+  type: 'test'
+  ...
+# Subtest: missing tool tsc stops before cargo
+ok 22 - missing tool tsc stops before cargo
+  ---
+  duration_ms: 14.342841
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 23 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 15.250903
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 24 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 16.801239
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported
+ok 25 - rustup failure is reported
+  ---
+  duration_ms: 18.249126
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus
+ok 26 - missing module FFI::Platypus
+  ---
+  duration_ms: 20.382648
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0
+ok 27 - missing module Test2::V0
+  ---
+  duration_ms: 26.538769
+  type: 'test'
+  ...
+# Subtest: missing module pytest
+ok 28 - missing module pytest
+  ---
+  duration_ms: 32.331889
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt
+ok 29 - missing Rust component rustfmt
+  ---
+  duration_ms: 37.555641
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy
+ok 30 - missing Rust component clippy
+  ---
+  duration_ms: 34.856897
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+ok 31 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+  ---
+  duration_ms: 130.952556
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+ok 32 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+  ---
+  duration_ms: 117.577543
+  type: 'test'
+  ...
+# Subtest: no workflows passes prerequisites and workflow validation
+ok 33 - no workflows passes prerequisites and workflow validation
+  ---
+  duration_ms: 115.391449
+  type: 'test'
+  ...
+# Subtest: pinned action passes prerequisites and workflow validation
+ok 34 - pinned action passes prerequisites and workflow validation
+  ---
+  duration_ms: 113.128756
+  type: 'test'
+  ...
+# Subtest: pinned nested action passes prerequisites and workflow validation
+ok 35 - pinned nested action passes prerequisites and workflow validation
+  ---
+  duration_ms: 119.764783
+  type: 'test'
+  ...
+# Subtest: only the repository-file guard can skip a step
+ok 36 - only the repository-file guard can skip a step
+  ---
+  duration_ms: 2.999946
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 37 - real release files pass with empty owner fields
+  ---
+  duration_ms: 63.752994
+  type: 'test'
+  ...
+# Subtest: release files reject filled CITATION doi
+ok 38 - release files reject filled CITATION doi
+  ---
+  duration_ms: 67.584076
+  type: 'test'
+  ...
+# Subtest: release files reject filled Zenodo doi
+ok 39 - release files reject filled Zenodo doi
+  ---
+  duration_ms: 75.034945
+  type: 'test'
+  ...
+# Subtest: CI runs the setup, prerequisite tests and gate on push and pull request
+ok 40 - CI runs the setup, prerequisite tests and gate on push and pull request
+  ---
+  duration_ms: 1.98536
+  type: 'test'
+  ...
+# Subtest: release files reject malformed JSON
+ok 41 - release files reject malformed JSON
+  ---
+  duration_ms: 71.54543
+  type: 'test'
+  ...
+# Subtest: release files reject non-object JSON
+ok 42 - release files reject non-object JSON
+  ---
+  duration_ms: 67.806317
+  type: 'test'
+  ...
+# Subtest: release files reject different title
+ok 43 - release files reject different title
+  ---
+  duration_ms: 67.775606
+  type: 'test'
+  ...
+# Subtest: release files reject wrong Zenodo license
+ok 44 - release files reject wrong Zenodo license
+  ---
+  duration_ms: 67.708355
+  type: 'test'
+  ...
+# Subtest: release files reject filled publication date
+ok 45 - release files reject filled publication date
+  ---
+  duration_ms: 49.150567
+  type: 'test'
+  ...
+# Subtest: release files reject filled creator ORCID
+ok 46 - release files reject filled creator ORCID
+  ---
+  duration_ms: 67.452101
+  type: 'test'
+  ...
+# Subtest: release files reject missing creators
+ok 47 - release files reject missing creators
+  ---
+  duration_ms: 69.374374
+  type: 'test'
+  ...
+# Subtest: release files reject missing DOI
+ok 48 - release files reject missing DOI
+  ---
+  duration_ms: 51.336712
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF version
+ok 49 - release files reject wrong CFF version
+  ---
+  duration_ms: 58.516524
+  type: 'test'
+  ...
+# Subtest: release files reject missing CFF title
+ok 50 - release files reject missing CFF title
+  ---
+  duration_ms: 56.359363
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF license
+ok 51 - release files reject wrong CFF license
+  ---
+  duration_ms: 47.206633
+  type: 'test'
+  ...
+# Subtest: release files reject filled CFF release date
+ok 52 - release files reject filled CFF release date
+  ---
+  duration_ms: 58.286499
+  type: 'test'
+  ...
+# Subtest: release files reject filled nested CFF ORCID
+ok 53 - release files reject filled nested CFF ORCID
+  ---
+  duration_ms: 53.355189
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 54 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 123.849758
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails
+ok 55 - crates.io package: an extra path fails
+  ---
+  duration_ms: 95.295135
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 56 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 94.464325
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 57 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 84.948109
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 58 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 1.797013
+  type: 'test'
+  ...
+# Subtest: CFF explicitly empty owner fields pass
+ok 59 - CFF explicitly empty owner fields pass
+  ---
+  duration_ms: 74.007678
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2886.733692
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+release files: ok
+
+== crates.io package: file list and size
+crates.io package: 41 files, archive 337620 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 9 specs (9 implemented), 20 items, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== lint standard v1
+TAP version 13
+# Subtest: Given conditional expect, when counted, then each lint enters baseline
+ok 1 - Given conditional expect, when counted, then each lint enters baseline
+  ---
+  duration_ms: 165.895785
+  type: 'test'
+  ...
+# Subtest: Given conditional expect without reason, when checked, then it fails
+ok 2 - Given conditional expect without reason, when checked, then it fails
+  ---
+  duration_ms: 266.371603
+  type: 'test'
+  ...
+# Subtest: Given Python noqa comments, when checked, then spacing cannot bypass ban
+ok 3 - Given Python noqa comments, when checked, then spacing cannot bypass ban
+  ---
+  duration_ms: 162.036702
+  type: 'test'
+  ...
+# Subtest: Given noqa text in a string, when checked, then no comment is reported
+ok 4 - Given noqa text in a string, when checked, then no comment is reported
+  ---
+  duration_ms: 182.986984
+  type: 'test'
+  ...
+# Subtest: Given failed Ruff process, when checked, then empty output cannot pass
+ok 5 - Given failed Ruff process, when checked, then empty output cannot pass
+  ---
+  duration_ms: 226.678522
+  type: 'test'
+  ...
+# Subtest: Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+ok 6 - Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+  ---
+  duration_ms: 180.192537
+  type: 'test'
+  ...
+# Subtest: Given unavailable Ruff, when checked, then no process starts
+ok 7 - Given unavailable Ruff, when checked, then no process starts
+  ---
+  duration_ms: 151.008801
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1469.534243
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+fn docs: ok, 20 public functions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102806-5625d9dbfe1548dba951204996c1ff46/demand-619fc13bf686457aba84d96d1df5cea5-20261207-135406/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102806-5625d9dbfe1548dba951204996c1ff46/demand-619fc13bf686457aba84d96d1df5cea5-20261207-135406/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells/a2124b239a4a1913/out/ricemath_plates_shells-a2124b239a4a1913)
+
+running 9 tests
+test circular::tests::centre_and_edge_values ... ok
+test circular::tests::input_errors ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::ln_ratio_keeps_ratios_near_one ... ok
+test plate::tests::rigidity_and_checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/annular.rs (target/debug/build/ricemath-plates-shells/0b7a73dc4609e247/out/annular-0b7a73dc4609e247)
+
+running 5 tests
+test annular_uniform_rows_f64_and_f32 ... ok
+test free_inner_edge_and_outer_support ... ok
+test rejects_bad_radii_and_a_non_finite_load ... ok
+test small_hole_approaches_the_solid_plate ... ok
+test annular_inner_load_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/circular.rs (target/debug/build/ricemath-plates-shells/9b444148209c450a/out/circular-9b444148209c450a)
+
+running 3 tests
+test centre_deflection_ratio_and_edge_conditions ... ok
+test shear_from_statics ... ok
+test circular_uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/circular_load.rs (target/debug/build/ricemath-plates-shells/05a77ba2bcb5ddb3/out/circular_load-05a77ba2bcb5ddb3)
+
+running 6 tests
+test circular_point_rows_f64_and_f32 ... ok
+test circular_patch_rows_f64_and_f32 ... ok
+test patch_covering_the_plate_matches_uniform ... ok
+test point_load_edge_conditions ... ok
+test rejected_inputs ... ok
+test shear_matches_statics ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/cylinder_edge.rs (target/debug/build/ricemath-plates-shells/0476bdb3225585f3/out/cylinder_edge-0476bdb3225585f3)
+
+running 5 tests
+test deflection_decays_over_one_half_wave ... ok
+test edge_moment_and_shear_at_the_loaded_edge ... ok
+test input_errors ... ok
+test loads_are_linear ... ok
+test cylinder_edge_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-plates-shells/11119a81187cb697/out/doc_examples-11119a81187cb697)
+
+running 24 tests
+w=0.000521666404195501 m, slope=-0.0016009922111265079, Mr=-0.00000000000001734723475976807, Mt=280.17363694713885 N m/m, Qr=-0 N/m
+result=[0.00041306064149274465, -0.002101779544605519, 40.51212688473636, 134.75744483407618, -530.5164769729845]
+test annular_plate_deflection_and_moments_block_1_example ... ok
+test annular_plate_deflection_and_moments_block_2_example ... ok
+test annular_plate_deflection_and_moments_block_3_example ... ok
+w=0.0005078124999999999 m, slope=-0, Mr=203.12499999999997, Mt=203.12499999999997 N m/m, Qr=-0 N/m
+point=[0.000596954074726665, -0.0009842998845285996, 166.49749958620225, 222.20172966836563, -1591.5494309189535], patch=[0.0006983528819425439, -0.0, 216.3177951436402, 216.3177951436402, -0.0]
+test circular_plate_deflection_and_moments_block_1_example ... ok
+test circular_plate_deflection_and_moments_block_2_example ... ok
+test circular_plate_deflection_and_moments_block_3_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_2_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_1_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_3_example ... ok
+test long_cylinder_edge_bending_block_1_example ... ok
+test long_cylinder_edge_bending_block_2_example ... ok
+test guide_blocks_match_runnable_tests ... ok
+test readme_block_1_example ... ok
+test readme_block_2_example ... ok
+test readme_block_3_example ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_block_4_example ... ok
+test readme_task_groups_have_indexed_guides ... ok
+w=0.002112423945066211 m, Mx=478.91137973195174, My=478.9113797319517, Mxy=-0.0000000000000000000000000000016524923352766502 N m/m
+test rectangular_plate_navier_and_levy_series_block_1_example ... ok
+simply supported w=0.002112423663445909 m, clamped w=0.0009969120352400125 m
+test rectangular_plate_navier_and_levy_series_block_2_example ... ok
+test rectangular_plate_navier_and_levy_series_block_3_example ... ok
+axial=250000 N/m, hoop=500000 N/m
+meridian=250000 N/m, hoop=250000 N/m
+test shell_membrane_forces_under_pressure_block_1_example ... ok
+test shell_membrane_forces_under_pressure_block_2_example ... ok
+test shell_membrane_forces_under_pressure_block_3_example ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dome.rs (target/debug/build/ricemath-plates-shells/b837aaae203399c3/out/dome-b837aaae203399c3)
+
+running 10 tests
+test cone_apex_has_zero_forces ... ok
+test excluded_endpoints_and_negative_distance ... ok
+test nonfinite_inputs_and_validation_order ... ok
+test snow_equator_and_cone_axis_are_included ... ok
+test snow_normal_equilibrium ... ok
+test spherical_dome_snow_rows_f64_and_f32 ... ok
+test conical_roof_weight_rows_f64_and_f32 ... ok
+test weight_cap_vertical_equilibrium ... ok
+test weight_hoop_changes_from_compression_to_tension ... ok
+test spherical_dome_weight_rows_f64_and_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/levy.rs (target/debug/build/ricemath-plates-shells/dff95e86e403a319/out/levy-dff95e86e403a319)
+
+running 5 tests
+test invalid_inputs_and_check_order ... ok
+test deflection_vanishes_at_both_edges ... ok
+test long_plate_centre_approaches_strip_deflection ... ok
+test reflection_preserves_deflection_and_bending_and_reverses_twist ... ok
+test replay_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/membrane.rs (target/debug/build/ricemath-plates-shells/c34db931d0344435/out/membrane-c34db931d0344435)
+
+running 5 tests
+test ellipsoid_laplace_equilibrium ... ok
+test invalid_inputs_and_check_order ... ok
+test sphere_and_cylinder_limits ... ok
+test torus_hoop_force_is_constant ... ok
+test pressure_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/mutants_1_float_levy.rs (target/debug/build/ricemath-plates-shells/cfadc982599cf0f9/out/mutants_1_float_levy-cfadc982599cf0f9)
+
+running 2 tests
+test ln_ratio_retains_one_ulp_increment_at_nonunit_scale ... ok
+test levy_clamped_fixture_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_2_float_levy.rs (target/debug/build/ricemath-plates-shells/96dcb073a3e888b0/out/mutants_2_float_levy-96dcb073a3e888b0)
+
+running 3 tests
+test conversion_overflows_at_and_above_two_to_the_128 ... ok
+test conversion_preserves_nan_sign_and_leading_payload_and_quiets_nan ... ok
+test levy_clamped_replays_independent_references ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_3_float_levy.rs (target/debug/build/ricemath-plates-shells/170403b1198ee0f3/out/mutants_3_float_levy-170403b1198ee0f3)
+
+running 2 tests
+test levy_twisting_moment_changes_sign_exactly_with_y ... ok
+test narrowing_matches_exact_rounding_at_branch_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/navier.rs (target/debug/build/ricemath-plates-shells/65ba6c8dee65f10a/out/navier-65ba6c8dee65f10a)
+
+running 6 tests
+test input_errors_and_validation_order ... ok
+test patch_rows_f64_and_f32 ... ok
+test square_symmetry_and_supported_edge ... ok
+test point_rows_f64_and_f32 ... ok
+test whole_plate_patch_equals_uniform ... ok
+test uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/plate.rs (target/debug/build/ricemath-plates-shells/65f265f1284ab8ea/out/plate-65f265f1284ab8ea)
+
+running 2 tests
+test rigidity_scales_with_the_cube_of_the_thickness ... ok
+test plate_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-plates-shells/8a52f34e0e25cae2/out/replay_guard-8a52f34e0e25cae2)
+
+running 3 tests
+test moved_value_fails ... ok
+test oracle_values_pass ... ok
+test wrong_or_missing_error_fails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/3a946cdbd1c3d239/out/sverif-3a946cdbd1c3d239)
+
+running 25 tests
+test bindings::live_wasm_status_kinds_and_failures ... ok
+test circular_centre_deflection_support_ratio ... ok
+test circular_overflow_is_an_error_in_f32 ... ok
+test cylinder_edge_periodic_envelope_decay ... ok
+test cylinder_far_field_decays_without_nan ... ok
+test dome_snow_and_roof_distance ... ok
+test dome_weight_sign_change ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test bindings::negative_radius_is_rejected_by_all_four_bindings ... ok
+test levy_centre_partial_sums_and_support_comparison ... ok
+test levy_exponential_ratios_stay_finite_for_both_types ... ok
+test membrane_ranges ... ok
+test nan_names_each_argument_in_order ... ok
+test navier_2001_terms_agrees_with_levy_and_converges ... ok
+test navier_symmetry_and_point_edge_moments ... ok
+test nonfinite_inputs_name_the_first_argument_in_both_types ... ok
+test patch_with_full_radius_equals_uniform ... ok
+test plate_new_edges ... ok
+test shared_replay_helper_runs ... ok
+test shells_satisfy_laplace_and_cap_equilibrium ... ok
+test shrinking_patch_approaches_point_load ... ok
+test spec_ranges_and_continuity_for_both_types ... ok
+test terms_zero_and_navier_levy_ranges ... ok
+test independent_annular_routes_and_square_centre_at_sixty_digits ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.29s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-plates-shells/e453b4f6e145f70d/out/validation_report-e453b4f6e145f70d)
+
+running 2 tests
+test navier_and_levy_agree_at_the_centre ... ok
+test validation_report_matches_committed_output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells-capi/679538fc9d848dc2/out/ricemath_plates_shells_capi-679538fc9d848dc2)
+
+running 47 tests
+test tests::added_f32::annular_inner_load ... ok
+test tests::added_f32::annular_uniform ... ok
+test tests::added_f32::circular_point ... ok
+test tests::added_f32::cone_pressure ... ok
+test tests::added_f32::conical_roof_weight ... ok
+test tests::added_f32::circular_patch ... ok
+test tests::added_f32::cylinder_pressure ... ok
+test tests::added_f32::cylinder_edge ... ok
+test tests::added_f32::ellipsoid_pressure ... ok
+test tests::added_f32::levy_clamped ... ok
+test tests::added_f32::levy_simply_supported ... ok
+test tests::added_f32::navier_patch ... ok
+test tests::added_f32::navier_uniform ... ok
+test tests::added_f32::navier_point ... ok
+test tests::added_f32::spherical_dome_snow ... ok
+test tests::added_f32::sphere_pressure ... ok
+test tests::added_f32::spherical_dome_weight ... ok
+test tests::added_f32::torus_pressure ... ok
+test tests::added_f64::annular_uniform ... ok
+test tests::added_f64::annular_inner_load ... ok
+test tests::added_f64::circular_patch ... ok
+test tests::added_f64::cone_pressure ... ok
+test tests::added_f64::circular_point ... ok
+test tests::added_f64::conical_roof_weight ... ok
+test tests::added_f64::cylinder_pressure ... ok
+test tests::added_f64::ellipsoid_pressure ... ok
+test tests::added_f64::cylinder_edge ... ok
+test tests::added_f64::levy_clamped ... ok
+test tests::added_f64::levy_simply_supported ... ok
+test tests::added_f64::navier_patch ... ok
+test tests::added_f64::navier_uniform ... ok
+test tests::added_f64::sphere_pressure ... ok
+test tests::added_f64::spherical_dome_snow ... ok
+test tests::added_f64::spherical_dome_weight ... ok
+test tests::added_f64::torus_pressure ... ok
+test tests::added_layouts ... ok
+test tests::f32_fns::bits_of_the_core ... ok
+test tests::f32_fns::error_code_field_reason_and_no_output ... ok
+test tests::f32_fns::null_out_and_null_pointers ... ok
+test tests::f64_fns::bits_of_the_core ... ok
+test tests::f64_fns::error_code_field_reason_and_no_output ... ok
+test tests::f64_fns::null_out_and_null_pointers ... ok
+test tests::fixed_functions_and_texts ... ok
+test tests::layouts ... ok
+test tests::null_cylinder_f32 ... ok
+test tests::null_cylinder_f64 ... ok
+test tests::added_f64::navier_point ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/mutants_1_take.rs (target/debug/build/ricemath-plates-shells-capi/b57ee9884a3af253/out/mutants_1_take-b57ee9884a3af253)
+
+running 4 tests
+test clamped_edge_f32 ... ok
+test clamped_edge_f64 ... ok
+test detail_text_boundaries ... ok
+test packed_kind_names ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-plates-shells-capi/b8834a473c389a35/out/replay-b8834a473c389a35)
+
+running 4 tests
+test double::threads_match_serial ... ok
+test double::fixture_replay ... ok
+test single::fixture_replay ... ok
+test single::threads_match_serial ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells-wasm/eecab4ed1a75d79a/out/ricemath_plates_shells_wasm-eecab4ed1a75d79a)
+
+running 7 tests
+test tests::bad_calls_clear_results ... ok
+test tests::core_bits_f32 ... ok
+test tests::core_bits_f64 ... ok
+test tests::malformed_counts_and_oversized_buffer ... ok
+test tests::core_errors ... ok
+test tests::names_follow_exports ... ok
+test tests::record_layout_and_export_count ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_plates_shells
+
+running 21 tests
+test src/annular.rs - annular::annular_uniform (line 216) ... ok
+test src/annular.rs - annular::annular_inner_load (line 274) ... ok
+test src/circular.rs - circular::circular_uniform (line 51) ... ok
+test src/circular_load.rs - circular_load::circular_patch (line 174) ... ok
+test src/circular_load.rs - circular_load::circular_point (line 83) ... ok
+test src/cylinder_edge.rs - cylinder_edge::cylinder_edge (line 62) ... ok
+test src/dome.rs - dome::conical_roof_weight (line 153) ... ok
+test src/dome.rs - dome::spherical_dome_weight (line 67) ... ok
+test src/dome.rs - dome::spherical_dome_snow (line 111) ... ok
+test src/levy.rs - levy::levy_clamped (line 138) ... ok
+test src/levy.rs - levy::levy_simply_supported (line 87) ... ok
+test src/membrane.rs - membrane::cone_pressure (line 136) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/membrane.rs - membrane::cylinder_pressure (line 101) ... ok
+test src/membrane.rs - membrane::ellipsoid_pressure (line 176) ... ok
+test src/membrane.rs - membrane::sphere_pressure (line 67) ... ok
+test src/membrane.rs - membrane::torus_pressure (line 219) ... ok
+test src/navier.rs - navier::navier_patch (line 122) ... ok
+test src/navier.rs - navier::navier_uniform (line 77) ... ok
+test src/navier.rs - navier::navier_point (line 179) ... ok
+test src/plate.rs - plate::Plate<T>::new (line 49) ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.47s; merged doctests compilation took 0.45s
+   Doc-tests ricemath_plates_shells_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_plates_shells_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells/17c1496a08d930a3/out/ricemath_plates_shells-17c1496a08d930a3)
+
+running 8 tests
+test circular::tests::centre_and_edge_values ... ok
+test circular::tests::input_errors ... ok
+test error::tests::checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::ln_ratio_keeps_ratios_near_one ... ok
+test float::tests::libm_functions_are_used ... ok
+test plate::tests::rigidity_and_checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/annular.rs (target/debug/build/ricemath-plates-shells/a2ed5942ecbb7c99/out/annular-a2ed5942ecbb7c99)
+
+running 5 tests
