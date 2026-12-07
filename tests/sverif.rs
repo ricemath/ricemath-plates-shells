@@ -1126,7 +1126,7 @@ func main() {
         for name in removed {
             go.env_remove(name);
         }
-        // go_home_defaults(&mut go, removed);
+        go_home_defaults(&mut go, removed);
         run(go)
     }
 
