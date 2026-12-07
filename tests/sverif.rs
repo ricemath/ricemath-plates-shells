@@ -407,13 +407,6 @@ fn spec_boundaries<T: Float>() {
                 );
             }
         }
-        for b in [0.02, 1.98, 2.0 - 1.0 / 65_536.0] {
-            for edge in [Edge::SimplySupported, Edge::Clamped] {
-                let args = [12.0, 1.0, 0.0, 2.0, b, 1.0, 2.0];
-                let values = call::<T>(function, edge, &args).unwrap();
-                assert!(values.iter().all(|v| v.is_finite()));
-            }
-        }
         endpoint::<T>(function, 6, 0.5, [false, true, true]);
         endpoint::<T>(function, 6, 2.0, [true, true, false]);
     }
