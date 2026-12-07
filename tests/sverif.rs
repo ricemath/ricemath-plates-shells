@@ -1146,20 +1146,16 @@ const C_RUNNER: &str = r#"
 #include <string.h>
 #include <stdint.h>
 #include "ricemath_platesshells.h"
-static double hexd(const char *t, char **end) { uint64_t u = strtoull(t, end, 16); double d; memcpy(&d, &u, 8); return d; }
 int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "r"); char line[4096];
   while (fgets(line, sizeof line, f)) {
-    char *p = strtok(line, "\t"); int is32 = !strcmp(p, "f32");
+    char *p = strtok(line, "\t"); int is32 = !strcmp(p, "f32"), n = 0;
     char *fn = strtok(NULL, "\t"); int edge = atoi(strtok(NULL, "\t")); char *rest = strtok(NULL, "\n");
-    double a[16]; int n = 0; while (rest && *rest) { char *e; a[n++] = hexd(rest, &e); rest = *e == ',' ? e + 1 : e; }
+    double a[16]; uint64_t u; while (rest && *rest) { char *e; u = strtoull(rest, &e, 16); memcpy(a + n++, &u, 8); rest = *e == ',' ? e + 1 : e; }
     int32_t rc = -1; int count = 0; const void *res = NULL; RmPlatesshellsErrorDetail det;
     @CASES@
     if (rc != 0 || !res) { printf("error %d\n", (int)rc); continue; }
-    for (int k = 0; k < count; k++) {
-      if (is32) { uint32_t u; memcpy(&u, (const float *)res + k, 4); printf("%s%08x", k ? "," : "", u); }
-      else { uint64_t u; memcpy(&u, (const double *)res + k, 8); printf("%s%016llx", k ? "," : "", (unsigned long long)u); }
-    }
+    for (int k = 0; k < count; k++) { u = 0; memcpy(&u, (const char *)res + k * (is32 ? 4 : 8), is32 ? 4 : 8); printf(is32 ? "%s%08x" : "%s%016llx", k ? "," : "", (unsigned long long)u); }
     printf("\n");
   }
   return 0;
@@ -1191,20 +1187,19 @@ import struct, sys
 import ricemath_plates_shells as rps
 from ricemath_plates_shells import Edge, Plate, _native
 TOKENS = {name: params.split() for name, params, _ in _native.CALLS}
-WIDTH = {"plate": 3, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
+WIDTH = {"plate": 3, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4, "edge": 0}
 for line in open(sys.argv[1]):
     precision, name, edge, hexes = line.rstrip("\n").split("\t")
     a = [struct.unpack(">d", bytes.fromhex(h))[0] for h in hexes.split(",")]
     values, i = [], 0
     for t in TOKENS[name]:
         n = WIDTH.get(t, 1)
-        if t == "edge": values.append(Edge(int(edge))); continue
-        values.append(Plate(*a[i:i + 3]) if t == "plate" else int(a[i]) if t == "terms" else
-                      tuple(a[i:i + n]) if n > 1 else a[i])
+        values.append(Edge(int(edge)) if t == "edge" else Plate(*a[i:i + 3]) if t == "plate" else
+                      int(a[i]) if t == "terms" else tuple(a[i:i + n]) if n > 1 else a[i])
         i += n
     f32 = precision == "f32"
-    result = getattr(rps, name + ("_f32" if f32 else ""))(*values)
-    print(",".join(struct.pack(">f" if f32 else ">d", getattr(result, k)).hex() for k in result.__dataclass_fields__))
+    r = getattr(rps, name + ("_f32" if f32 else ""))(*values)
+    print(",".join(struct.pack(">f" if f32 else ">d", getattr(r, k)).hex() for k in r.__dataclass_fields__))
 "#;
 
 #[test]
@@ -1230,22 +1225,17 @@ const NODE_RUNNER: &str = r"
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const [, , glue, wasm, calls] = process.argv;
-const {load} = await import(pathToFileURL(glue).href);
-const m = await load(readFileSync(wasm));
+const m = await (await import(pathToFileURL(glue).href)).load(readFileSync(wasm));
 const view = new DataView(new ArrayBuffer(8));
 const number = h => { view.setBigUint64(0, BigInt(`0x${h}`)); return view.getFloat64(0); };
-const bits = (v, f32) => {
-  if (f32) { view.setFloat32(0, v); return view.getUint32(0).toString(16).padStart(8, '0'); }
-  view.setFloat64(0, v); return view.getBigUint64(0).toString(16).padStart(16, '0');
-};
-const out = [];
-for (const line of readFileSync(calls, 'utf8').trimEnd().split('\n')) {
+const bits = (v, f32) => f32 ? (view.setFloat32(0, v), view.getUint32(0).toString(16).padStart(8, '0'))
+  : (view.setFloat64(0, v), view.getBigUint64(0).toString(16).padStart(16, '0'));
+console.log(readFileSync(calls, 'utf8').trimEnd().split('\n').map(line => {
   const [precision, name, edge, hexes] = line.split('\t');
   const args = hexes.split(',').map(number);
   if (name.startsWith('circular_') || name.startsWith('annular_')) args.splice(3, 0, Number(edge));
-  out.push(Object.values(m[precision].call(name, args)).map(v => bits(v, precision === 'f32')).join(','));
-}
-console.log(out.join('\n'));
+  return Object.values(m[precision].call(name, args)).map(v => bits(v, precision === 'f32')).join(',');
+}).join('\n'));
 ";
 
 #[test]
@@ -1309,25 +1299,13 @@ fn go_runner() -> String {
 
 const GO_RUNNER: &str = r#"package main
 
-import (
-	"bufio"
-	"fmt"
-	"math"
-	"os"
-	"strconv"
-	"strings"
-
-	ps "github.com/ricemath/ricemath-plates-shells-rust/go"
-)
+import ("fmt"; "math"; "os"; "strconv"; "strings"
+	ps "github.com/ricemath/ricemath-plates-shells-rust/go")
 
 func join[T ps.Float](v []T, f32 bool) string {
 	p := make([]string, len(v))
 	for i, x := range v {
-		if f32 {
-			p[i] = fmt.Sprintf("%08x", math.Float32bits(float32(x)))
-		} else {
-			p[i] = fmt.Sprintf("%016x", math.Float64bits(float64(x)))
-		}
+		if f32 { p[i] = fmt.Sprintf("%08x", math.Float32bits(float32(x))) } else { p[i] = fmt.Sprintf("%016x", math.Float64bits(float64(x))) }
 	}
 	return strings.Join(p, ",")
 }
@@ -1340,24 +1318,14 @@ func run[T ps.Float](name string, edge ps.Edge, a []float64, f32 bool) string {
 }
 
 func main() {
-	f, _ := os.Open(os.Args[1])
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		p := strings.Split(sc.Text(), "\t")
+	data, _ := os.ReadFile(os.Args[1])
+	for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		p := strings.Split(l, "\t")
 		var a []float64
-		for _, h := range strings.Split(p[3], ",") {
-			u, _ := strconv.ParseUint(h, 16, 64)
-			a = append(a, math.Float64frombits(u))
-		}
+		for _, h := range strings.Split(p[3], ",") { u, _ := strconv.ParseUint(h, 16, 64); a = append(a, math.Float64frombits(u)) }
 		edge := ps.EdgeSimplySupported
-		if p[2] == "1" {
-			edge = ps.EdgeClamped
-		}
-		if p[0] == "f32" {
-			fmt.Println(run[float32](p[1], edge, a, true))
-		} else {
-			fmt.Println(run[float64](p[1], edge, a, false))
-		}
+		if p[2] == "1" { edge = ps.EdgeClamped }
+		if p[0] == "f32" { fmt.Println(run[float32](p[1], edge, a, true)) } else { fmt.Println(run[float64](p[1], edge, a, false)) }
 	}
 }
 "#;
