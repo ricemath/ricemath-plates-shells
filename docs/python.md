@@ -2,11 +2,14 @@
 
 ## Status
 
-The package `pyrmplatesshells` in `python/` is built as platform wheels
-(`pyrmplatesshells-0.1.0-py3-none-<platform>.whl`) that hold the C library of `capi/` in
-`pyrmplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels for Linux
-(x86_64, aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64) and keeps them
-as an artifact; it does not upload them. The package also runs from the repository.
+The package `pyrmplatesshells` in `python/` is built with maturin as platform wheels
+(`pyrmplatesshells-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 and later). The wheel uses the
+compiled pyo3 module `pyrmplatesshells._native_pyo3`: when it imports, the package raises its error
+classes. The wheel also holds the ctypes layer and the C library of `capi/` in
+`pyrmplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels with
+maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows (AMD64)
+and keeps them as an artifact; it does not upload them. The package also runs from the repository
+with the ctypes layer only.
 
 ## Install
 
@@ -18,14 +21,37 @@ pip install pyrmplatesshells
 import pyrmplatesshells
 ```
 
-To build a wheel from the repository (needs cargo, setuptools and wheel):
+To build a wheel from the repository (needs cargo and maturin), first copy the C library into the
+package, then run maturin in `python/` (`python/pyproject.toml` sets `bindings = "pyo3"`,
+`module-name = "pyrmplatesshells._native_pyo3"` and the abi3 feature):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-plates-shells-capi
+mkdir -p python/pyrmplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmplatesshells/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-plates-shells-capi` and copies the
-library into the wheel. With `CARGO_BUILD_TARGET` set, it reads `target/<triple>/release/`.
+`tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment, checks that
+`pyrmplatesshells._native_pyo3` is the module in use and replays the fixtures through it.
+
+## Call overhead: ctypes vs pyo3
+
+Both layers call the same Rust code and give equal bits. They differ only in the cost of one call
+from Python. The ctypes layer converts each argument and the result with `ctypes` at run time; the
+pyo3 module does the same work in compiled code, so its overhead per call is expected to be lower.
+To measure it on a host, install the wheel and compare one call of each layer with `timeit`:
+
+```sh
+python -m timeit -s "import pyrmplatesshells as p; from pyrmplatesshells import _functions as f" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "f.FUNCTIONS['circular_uniform'](**a)"
+python -m timeit -s "import pyrmplatesshells as p; from pyrmplatesshells import _native_pyo3 as n" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "n.circular_uniform(**a)"
+```
+
+The numbers depend on the host. For small inputs the call overhead is most of the time.
 
 ## Why ctypes
 

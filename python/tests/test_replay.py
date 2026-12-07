@@ -2,12 +2,16 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture row through Python with equal bits and error fields."""
 
+import importlib
+import importlib.util
 import os
 import re
 import struct
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 
 import pyrmplatesshells as plates
 import pytest
@@ -36,6 +40,9 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[int, ...], tuple[int, ...]]] = {
     "navier_point": (plates.navier_point, (10,), (3, 2, 1, 2, 2, 1)),
 }
 RESULTS_ENV = "RICEMATH_PLATES_SHELLS_RESULTS"
+PYO3_ENV = "RICEMATH_PLATES_SHELLS_PYO3"
+REQUIRE_ENV = "RICEMATH_PLATES_SHELLS_REQUIRE_PYO3"
+PYO3_NAME = "pyrmplatesshells._native_pyo3"
 COLUMNS = 8
 PLATE_WIDTH = 3
 MAX_DIFFERENCES = 10
@@ -125,8 +132,28 @@ def call_arguments(case: ReplayCase) -> list[object]:
     return arguments
 
 
-def compare_call(case: ReplayCase) -> str | None:
-    """Return a difference for one package call, or None for identical results."""
+def load_pyo3(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """Give the pyo3 module: the installed one, else the built file named by PYO3_ENV."""
+    try:
+        return importlib.import_module(PYO3_NAME)
+    except ImportError:
+        path = os.environ.get(PYO3_ENV)
+        if os.environ.get(REQUIRE_ENV) or path:
+            require(path, f"{PYO3_NAME} is not installed and {PYO3_ENV} is not set")
+        else:
+            pytest.skip(f"{PYO3_NAME} is not installed and {PYO3_ENV} is not set")
+    spec = importlib.util.spec_from_file_location(PYO3_NAME, path)
+    if spec is None or spec.loader is None:
+        pytest.fail(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    # The module looks itself up by name; monkeypatch restores sys.modules after the test.
+    monkeypatch.setitem(sys.modules, PYO3_NAME, module)
+    spec.loader.exec_module(module)
+    return module
+
+
+def compare_call(case: ReplayCase, layer: ModuleType | None = None) -> str | None:
+    """Return a difference for one call of the package, or of layer when given."""
     require(0 <= case.function < len(FUNCTIONS), "unknown function number")
     name = tuple(FUNCTIONS)[case.function]
     source_name = case.label.split("/", 1)[0]
@@ -134,14 +161,15 @@ def compare_call(case: ReplayCase) -> str | None:
         source_name == name or (source_name == "plate" and case.function == 0),
         f"{case.label}: function number/name mismatch",
     )
-    function = FUNCTIONS[name][0]
+    function = FUNCTIONS[name][0] if layer is None else getattr(layer, name)
     if case.precision == "f32":
-        function = getattr(plates, name + "_f32")
+        function = getattr(plates if layer is None else layer, name + "_f32")
+    invalid = (plates if layer is None else layer).InvalidInputError
     status, field, bits = 0, "-", ()
     try:
         result = function(*call_arguments(case))
         bits = tuple(struct.pack(">d", value).hex() for value in vars(result).values())
-    except plates.InvalidInputError as error:
+    except invalid as error:
         status, field = error.status, error.name
     actual = (status, field, bits)
     expected = (case.status, case.field, case.expected)
@@ -156,13 +184,12 @@ def fixture_results() -> tuple[list[ReplayCase], int]:
     return read_results()
 
 
-def test_fixture_rows_replay(fixture_results: tuple[list[ReplayCase], int]) -> None:
-    """Given native R rows, when Python replays each, then bits and details match."""
-    cases, _ = fixture_results
+def replay(cases: list[ReplayCase], layer: ModuleType | None) -> None:
+    """Replay every case through the package or layer and require zero differences."""
     differences = 0
     samples = []
     for case in cases:
-        difference = compare_call(case)
+        difference = compare_call(case, layer)
         if difference is not None:
             differences += 1
             if len(samples) < MAX_DIFFERENCES:
@@ -171,6 +198,21 @@ def test_fixture_rows_replay(fixture_results: tuple[list[ReplayCase], int]) -> N
         differences == 0,
         f"{differences} fixture differences (first ten):\n" + "\n".join(samples),
     )
+
+
+def test_fixture_rows_replay(fixture_results: tuple[list[ReplayCase], int]) -> None:
+    """Given native R rows, when Python replays each, then bits and details match."""
+    replay(fixture_results[0], None)
+
+
+def test_replay_through_pyo3_with_equal_bits(
+    fixture_results: tuple[list[ReplayCase], int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Given the pyo3 module, when every R row replays through it, then f64 and f32 bits match."""
+    cases, _ = fixture_results
+    require({case.precision for case in cases} == {"f64", "f32"}, "both precisions needed")
+    replay(cases, load_pyo3(monkeypatch))
 
 
 def test_every_function_covered(fixture_results: tuple[list[ReplayCase], int]) -> None:
