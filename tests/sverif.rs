@@ -235,59 +235,34 @@ fn terms_zero_and_navier_levy_ranges() {
 
 /// Valid inputs and public argument names, flattened only for the test dispatcher.
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
-    let mut cases = Vec::new();
-    macro_rules! add {
-        ($f:literal, [$($v:expr),*], $names:literal) => {
-            cases.push(($f, vec![$($v),*], $names.split_whitespace().collect()));
+    macro_rules! cases {
+        ($($f:ident: [$($v:expr),*] => $names:literal;)*) => {
+            vec![$((stringify!($f), vec![$($v),*], $names.split_whitespace().collect())),*]
         };
     }
-    macro_rules! plate {
-        ($f:ident, [$($v:expr),*], $names:literal) => {
-            cases.push((stringify!($f), vec![12.0, 1.0, 0.3, $($v),*],
-                "e h nu".split_whitespace().chain($names.split_whitespace()).collect()));
-        };
+    cases! {
+        plate: [12.0, 1.0, 0.3] => "e h nu";
+        circular_uniform: [12.0, 1.0, 0.3, 2.0, 1.0, 1.0] => "e h nu a q r";
+        circular_point: [12.0, 1.0, 0.3, 2.0, 1.0, 1.0] => "e h nu a p r";
+        circular_patch: [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0] => "e h nu a q c r";
+        annular_uniform: [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0] => "e h nu a b q r";
+        annular_inner_load: [12.0, 1.0, 0.3, 2.0, 0.5, 1.0, 1.0] => "e h nu a b p r";
+        cylinder_edge: [12.0, 1.0, 0.3, 2.0, 1.0, 1.0, 1.0] => "e h nu radius m0 q0 x";
+        navier_uniform: [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0] => "e h nu size size q at at";
+        levy_simply_supported: [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0] => "e h nu size size q at at";
+        levy_clamped: [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 0.5, 1.0] => "e h nu size size q at at";
+        navier_patch: [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+            => "e h nu size size q patch patch patch patch at at";
+        navier_point: [12.0, 1.0, 0.3, 2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0] => "e h nu size size p load load at at";
+        sphere_pressure: [1.0, 2.0] => "p radius";
+        cylinder_pressure: [1.0, 2.0] => "p radius";
+        cone_pressure: [1.0, 0.5, 2.0] => "p alpha r0";
+        ellipsoid_pressure: [1.0, 2.0, 1.0, 0.5] => "p a b phi";
+        torus_pressure: [1.0, 1.0, 2.0, 0.5] => "p a r0 phi";
+        spherical_dome_weight: [1.0, 2.0, 0.5] => "g radius phi";
+        spherical_dome_snow: [1.0, 2.0, 0.5] => "s radius phi";
+        conical_roof_weight: [1.0, 0.5, 2.0] => "g alpha s";
     }
-    add!("plate", [12.0, 1.0, 0.3], "e h nu");
-    plate!(circular_uniform, [2.0, 1.0, 1.0], "a q r");
-    plate!(circular_point, [2.0, 1.0, 1.0], "a p r");
-    plate!(circular_patch, [2.0, 1.0, 1.0, 1.0], "a q c r");
-    plate!(annular_uniform, [2.0, 0.5, 1.0, 1.0], "a b q r");
-    plate!(annular_inner_load, [2.0, 0.5, 1.0, 1.0], "a b p r");
-    plate!(cylinder_edge, [2.0, 1.0, 1.0, 1.0], "radius m0 q0 x");
-    plate!(
-        navier_uniform,
-        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "size size q at at"
-    );
-    plate!(
-        levy_simply_supported,
-        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "size size q at at"
-    );
-    plate!(
-        levy_clamped,
-        [2.0, 4.0, 1.0, 1.0, 0.5, 1.0],
-        "size size q at at"
-    );
-    plate!(
-        navier_patch,
-        [2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-        "size size q patch patch patch patch at at"
-    );
-    plate!(
-        navier_point,
-        [2.0, 4.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0],
-        "size size p load load at at"
-    );
-    add!("sphere_pressure", [1.0, 2.0], "p radius");
-    add!("cylinder_pressure", [1.0, 2.0], "p radius");
-    add!("cone_pressure", [1.0, 0.5, 2.0], "p alpha r0");
-    add!("ellipsoid_pressure", [1.0, 2.0, 1.0, 0.5], "p a b phi");
-    add!("torus_pressure", [1.0, 1.0, 2.0, 0.5], "p a r0 phi");
-    add!("spherical_dome_weight", [1.0, 2.0, 0.5], "g radius phi");
-    add!("spherical_dome_snow", [1.0, 2.0, 0.5], "s radius phi");
-    add!("conical_roof_weight", [1.0, 0.5, 2.0], "g alpha s");
-    cases
 }
 
 fn nonfinite_inputs<T: Float>() {
@@ -320,11 +295,6 @@ fn nonfinite_inputs<T: Float>() {
     }
 }
 
-#[test]
-fn every_nonfinite_input_and_first_error_for_both_types() {
-    nonfinite_inputs::<f64>();
-    nonfinite_inputs::<f32>();
-}
 
 fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
     let (_, valid, names) = input_cases().into_iter().find(|c| c.0 == function).unwrap();
@@ -458,12 +428,6 @@ fn rectangular_boundaries<T: Float>() {
 }
 
 #[test]
-fn every_spec_range_endpoint_for_both_types() {
-    spec_boundaries::<f64>();
-    spec_boundaries::<f32>();
-}
-
-#[test]
 fn levy_exponential_ratios_stay_finite_for_both_types() {
     // Given b/a = 4 with 401 terms, or first-term t > 90, every output stays finite.
     assert!(core::f32::consts::PI * 64.0 / 2.0 > 90.0);
@@ -529,12 +493,6 @@ fn extreme_inputs<T: Float>() {
             }
         }
     }
-}
-
-#[test]
-fn extreme_loads_and_subnormal_dimensions_for_both_types() {
-    extreme_inputs::<f64>();
-    extreme_inputs::<f32>();
 }
 
 #[test]
@@ -612,12 +570,6 @@ fn logarithm_switches<T: Float>() {
 }
 
 #[test]
-fn logarithm_switches_are_continuous_for_both_types() {
-    logarithm_switches::<f64>();
-    logarithm_switches::<f32>();
-}
-
-#[test]
 fn cylinder_far_field_decays_without_nan() {
     // D3.24: Given beta*x > 700, when evaluated, then the result is tiny and finite.
     let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
@@ -669,12 +621,6 @@ fn circular_near_edge<T: Float>() {
 }
 
 #[test]
-fn circular_factored_edge_limit_for_both_types() {
-    circular_near_edge::<f64>();
-    circular_near_edge::<f32>();
-}
-
-#[test]
 fn ellipsoid_hoop_force_crosses_zero() {
     // D3.20: Given phi = pi/2 and b = 1, when a crosses sqrt(2),
     // then the hoop force changes sign and remains finite.
@@ -705,4 +651,26 @@ fn small_positive_plate_dimensions_are_accepted() {
             }
         }
     }
+}
+
+#[test]
+fn nonfinite_inputs_name_the_first_argument_in_both_types() {
+    nonfinite_inputs::<f64>();
+    nonfinite_inputs::<f32>();
+}
+
+#[test]
+fn spec_ranges_and_continuity_for_both_types() {
+    spec_boundaries::<f64>();
+    spec_boundaries::<f32>();
+    logarithm_switches::<f64>();
+    logarithm_switches::<f32>();
+    circular_near_edge::<f64>();
+    circular_near_edge::<f32>();
+}
+
+#[test]
+fn extreme_loads_and_subnormal_dimensions_for_both_types() {
+    extreme_inputs::<f64>();
+    extreme_inputs::<f32>();
 }
