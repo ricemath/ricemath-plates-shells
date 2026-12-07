@@ -948,27 +948,23 @@ fn layout(params: &str) -> Vec<(&str, usize)> {
         .collect()
 }
 
-/// One distinct fresh call: a label, its `calls.tsv` line (precision, function, edge, argument
-/// bits) and the Rust result bits (16 hex digits per f64, 8 per f32).
+/// One distinct fresh call: its `calls.tsv` line (precision, function, edge, argument bits) and the
+/// Rust result bits (16 hex digits per f64, 8 per f32).
 struct BindingCase {
-    label: String,
     line: String,
     bits: Vec<String>,
 }
 
-fn bit_text<T: Float>(v: T) -> String {
-    if T::EPSILON.to_f64() > 1e-10 {
-        format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits())
-    } else {
-        format!("{:016x}", v.to_f64().to_bits())
-    }
-}
-
 fn rust_bits<T: Float>(f: &str, edge: Edge, a: &[f64]) -> Vec<String> {
+    let f32 = T::EPSILON.to_f64() > 1e-10;
+    let bits = |v: T| match f32 {
+        true => format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits()),
+        false => format!("{:016x}", v.to_f64().to_bits()),
+    };
     call::<T>(f, edge, a)
         .unwrap()
         .into_iter()
-        .map(bit_text)
+        .map(bits)
         .collect()
 }
 
@@ -987,11 +983,7 @@ fn binding_cases() -> Vec<BindingCase> {
         }
         let a: Vec<f64> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
         let ss = f[2] == "ss";
-        let edge = if ss {
-            Edge::SimplySupported
-        } else {
-            Edge::Clamped
-        };
+        let edge = [Edge::Clamped, Edge::SimplySupported][usize::from(ss)];
         let bits = if f[0] == "f32" {
             rust_bits::<f32>(f[1], edge, &a)
         } else {
@@ -999,7 +991,6 @@ fn binding_cases() -> Vec<BindingCase> {
         };
         let hex: Vec<String> = a.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
         out.push(BindingCase {
-            label: format!("{} {} {} {a:?}", f[0], f[1], f[2]),
             line: format!("{}\t{}\t{}\t{}", f[0], f[1], i32::from(!ss), hex.join(",")),
             bits,
         });
@@ -1086,7 +1077,7 @@ fn compare_bindings(binding: &str, output: &str, factor: f64) {
         .iter()
         .zip(&lines)
         .filter(|(c, l)| !matches_rust(l, &c.bits, factor))
-        .map(|(c, l)| format!("{}: {binding} {l} rust {}", c.label, c.bits.join(",")))
+        .map(|(c, l)| format!("{}: {binding} {l} rust {}", c.line, c.bits.join(",")))
         .collect();
     assert!(
         bad.is_empty(),
@@ -1122,15 +1113,10 @@ fn c_runner() -> String {
                     _ => args.push(format!("({ty})a[{i}]")),
                 }
             }
-            let count = match result {
-                "5" => 5,
-                "2" => 2,
-                _ => 4,
-            };
             writeln!(
                 cases,
                 "if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static RmPlatesshellsResult{result}{suffix} out; \
-                 rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = {count}; }}",
+                 rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = sizeof out / sizeof({ty}); }}",
                 i32::from(!suffix.is_empty()),
                 args.join(", ")
             )
