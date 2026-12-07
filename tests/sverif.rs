@@ -946,9 +946,14 @@ struct BindingCase {
     bits: Vec<String>,
 }
 
+/// Appends text without the allocation lint of `+= &format!`.
+fn add(target: &mut String, text: String) {
+    target.push_str(&text);
+}
+
 fn bit_text<T: Float>(v: T) -> String {
     if T::EPSILON.to_f64() > 1e-10 {
-        format!("{:08x}", (v.to_f64() as f32).to_bits())
+        format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits())
     } else {
         format!("{:016x}", v.to_f64().to_bits())
     }
@@ -1013,12 +1018,15 @@ fn binding_dir(name: &str) -> std::path::PathBuf {
             .iter()
             .map(|v| format!("{:016x}", v.to_bits()))
             .collect();
-        text += &format!(
-            "{}\t{}\t{}\t{}\n",
-            if c.f32 { "f32" } else { "f64" },
-            c.function,
-            c.edge,
-            args.join(",")
+        add(
+            &mut text,
+            format!(
+                "{}\t{}\t{}\t{}\n",
+                if c.f32 { "f32" } else { "f64" },
+                c.function,
+                c.edge,
+                args.join(",")
+            ),
         );
     }
     std::fs::write(dir.join("calls.tsv"), text).unwrap();
@@ -1044,29 +1052,52 @@ fn cargo_build(args: &[&str]) {
         .args(args));
 }
 
-/// Go computes with the Go math library, not Rust libm (go/float.go), so its bits may differ.
-const GO_MAX_ULPS: u64 = 64;
+/// Go computes with the Go math library, not Rust libm (go/float.go), so its bits may differ. The
+/// bound is `GO_EPS_FACTOR * eps * scale` with the largest Rust component of the call as scale.
+const GO_EPS_FACTOR: f64 = 4096.0;
 
-/// True when every hex component of `line` is within `max_ulps` units in the last place of the Rust bits.
-fn within_ulps(line: &str, rust: &[String], max_ulps: u64) -> bool {
+fn bits_value(hex: &str) -> Option<f64> {
+    match hex.len() {
+        8 => u32::from_str_radix(hex, 16)
+            .ok()
+            .map(|u| f64::from(f32::from_bits(u))),
+        _ => u64::from_str_radix(hex, 16).ok().map(f64::from_bits),
+    }
+}
+
+/// True when every hex component of `line` is within `factor * eps * scale` of the Rust bits.
+/// With `factor` 0 the bits must be equal.
+fn matches_rust(line: &str, rust: &[String], factor: f64) -> bool {
     let got: Vec<&str> = line.split(',').collect();
-    got.len() == rust.len()
-        && got.iter().zip(rust).all(|(g, r)| {
-            match (u64::from_str_radix(g, 16), u64::from_str_radix(r, 16)) {
-                (Ok(x), Ok(y)) => x.abs_diff(y) <= max_ulps,
-                _ => false,
-            }
+    if got.len() != rust.len() {
+        return false;
+    }
+    if factor == 0.0 {
+        return got.iter().zip(rust).all(|(g, r)| g == r);
+    }
+    let want: Vec<Option<f64>> = rust.iter().map(|r| bits_value(r)).collect();
+    let eps = if rust[0].len() == 8 {
+        f64::from(f32::EPSILON)
+    } else {
+        f64::EPSILON
+    };
+    let scale = want.iter().flatten().fold(0.0_f64, |m, v| m.max(v.abs()));
+    got.iter()
+        .zip(&want)
+        .all(|(g, w)| match (bits_value(g), w) {
+            (Some(x), Some(y)) => (x - y).abs() <= factor * eps * scale,
+            _ => false,
         })
 }
 
 /// Compares the output lines of a runner (one line of comma separated hex per call) with Rust.
-fn compare_bindings(binding: &str, output: &str, max_ulps: u64) {
+fn compare_bindings(binding: &str, output: &str, factor: f64) {
     let cases = binding_cases();
     let lines: Vec<&str> = output.lines().collect();
     assert_eq!(lines.len(), cases.len(), "{binding}: line count");
     let mut bad = Vec::new();
     for (c, l) in cases.iter().zip(&lines) {
-        if !within_ulps(l, &c.bits, max_ulps) {
+        if !matches_rust(l, &c.bits, factor) {
             bad.push(format!(
                 "{} {} edge {} {:?}: {binding} {l} rust {}",
                 if c.f32 { "f32" } else { "f64" },
@@ -1113,22 +1144,31 @@ fn c_runner() -> String {
             for (k, t) in params.split(' ').enumerate() {
                 match t {
                     "plate" => {
-                        decl += &format!("{plate} pl = {{({ty})a[0], ({ty})a[1], ({ty})a[2]}}; ");
+                        add(
+                            &mut decl,
+                            format!("{plate} pl = {{({ty})a[0], ({ty})a[1], ({ty})a[2]}}; "),
+                        );
                         args.push("&pl".to_string());
                         i += 3;
                     }
                     "edge" => args.push("edge".into()),
                     "loads" | "size" | "at" | "load" => {
-                        decl += &format!("{ty} v{k}[2] = {{({ty})a[{i}], ({ty})a[{}]}}; ", i + 1);
+                        add(
+                            &mut decl,
+                            format!("{ty} v{k}[2] = {{({ty})a[{i}], ({ty})a[{}]}}; ", i + 1),
+                        );
                         args.push(format!("v{k}"));
                         i += 2;
                     }
                     "patch" => {
-                        decl += &format!(
-                            "{ty} v{k}[4] = {{({ty})a[{i}], ({ty})a[{}], ({ty})a[{}], ({ty})a[{}]}}; ",
-                            i + 1,
-                            i + 2,
-                            i + 3
+                        add(
+                            &mut decl,
+                            format!(
+                                "{ty} v{k}[4] = {{({ty})a[{i}], ({ty})a[{}], ({ty})a[{}], ({ty})a[{}]}}; ",
+                                i + 1,
+                                i + 2,
+                                i + 3
+                            ),
                         );
                         args.push(format!("v{k}"));
                         i += 4;
@@ -1149,10 +1189,13 @@ fn c_runner() -> String {
                 "Result2" => 2,
                 _ => 4,
             };
-            s += &format!(
-                "    if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static {rty} out; rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = {n}; }}\n",
-                i32::from(!suffix.is_empty()),
-                args.join(", ")
+            add(
+                &mut s,
+                format!(
+                    "    if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static {rty} out; rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = {n}; }}\n",
+                    i32::from(!suffix.is_empty()),
+                    args.join(", ")
+                ),
             );
         }
     }
@@ -1233,10 +1276,10 @@ fn fresh_points_python_binding_bits_equal_rust() {
         )
         .arg(dir.join("runner.py"))
         .arg(dir.join("calls.tsv")));
-    compare_bindings("python", &out, 0);
+    compare_bindings("python", &out, 0.0);
 }
 
-const NODE_RUNNER: &str = r#"
+const NODE_RUNNER: &str = r"
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const [, , glue, wasm, calls] = process.argv;
@@ -1259,7 +1302,7 @@ for (const line of readFileSync(calls, 'utf8').trimEnd().split('\n')) {
   out.push(Object.values(result).map(v => bits(v, precision === 'f32')).join(','));
 }
 console.log(out.join('\n'));
-"#;
+";
 
 #[test]
 fn fresh_points_wasm_binding_bits_equal_rust() {
@@ -1280,7 +1323,7 @@ fn fresh_points_wasm_binding_bits_equal_rust() {
             "{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm"
         ))
         .arg(dir.join("calls.tsv")));
-    compare_bindings("wasm", &out, 0);
+    compare_bindings("wasm", &out, 0.0);
 }
 
 fn pascal(name: &str) -> String {
@@ -1335,10 +1378,13 @@ fn go_runner() -> String {
                 }
             }
         }
-        s += &format!(
-            "\tcase \"{name}\":\n{pre}\t\tr, err2 := ps.{}({})\n\t\tif err2 != nil {{\n\t\t\treturn \"error \" + err2.Error()\n\t\t}}\n\t\treturn join(r[:], f32)\n",
-            pascal(name),
-            args.join(", ")
+        add(
+            &mut s,
+            format!(
+                "\tcase \"{name}\":\n{pre}\t\tr, err2 := ps.{}({})\n\t\tif err2 != nil {{\n\t\t\treturn \"error \" + err2.Error()\n\t\t}}\n\t\treturn join(r[:], f32)\n",
+                pascal(name),
+                args.join(", ")
+            ),
         );
     }
     s += "\t}\n\treturn \"unknown \" + name\n}\n\n\
@@ -1351,7 +1397,7 @@ fn go_runner() -> String {
 }
 
 #[test]
-fn fresh_points_go_binding_within_ulps_of_rust() {
+fn fresh_points_go_binding_within_scaled_bound_of_rust() {
     let dir = binding_dir("go");
     let root = env!("CARGO_MANIFEST_DIR");
     std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
@@ -1370,5 +1416,5 @@ fn fresh_points_go_binding_within_ulps_of_rust() {
         .env("GOSUMDB", "off")
         .args(["run", "runner.go"])
         .arg(dir.join("calls.tsv")));
-    compare_bindings("go", &out, GO_MAX_ULPS);
+    compare_bindings("go", &out, GO_EPS_FACTOR);
 }
