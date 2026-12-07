@@ -154,7 +154,7 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D7.7 | yes | READ replay calls in tests/{plate,circular,circular_load,annular,navier,levy,membrane,dome,cylinder_edge}.rs: both f64 and f32 for every planned function/method. Gate cargo test executes them; membrane::pressure_rows_f64_and_f32 groups all five pressure functions and levy::replay_rows_f64_and_f32 groups both Levy functions. validation_report_matches_committed_output independently enumerates all 25 pairs and both types. |
 | D7.8 | yes | READ tools/oracle/{gen_fixtures,formulas,mirror}.py, tests/common/mod.rs and numeric expectations in the nine module tests, tests/sverif.rs and tests/mutants_*.rs: fixture expectations come from mpmath, mirror supplies bounds only, and property constants follow from statics, boundary values, symmetry, limits or binary representations. tests/sverif.rs fresh rows come from tools/sverif/fresh_points.py. No stored crate output is used as a numerical oracle; pairwise core results are property comparisons, not stored references. This is repository evidence, not a reconstruction of unavailable author history. |
 | D7.9 | no | F5: READ `docs/mutants/1-float-levy.md`, `2-float-levy.md`, `capi-1-take.md`: coverage is limited to Float, Levy and the C Take/fill boundary. The latest Float/Levy report has four equivalent MISSED mutations and an unfinished second full sweep; the C report has one timeout. No report demonstrates a sign/constant mutation killed in each of the 19 functions. |
-| D7.10 | yes | gate run at the end of this row |
+| D7.10 | yes | R2-2 gate retry with writable caches exited 0; its last line was `GATE GREEN` (command and output below). |
 | D7.11 | yes | `python3 -I tools/lint/check_lints.py`: `lint standard v1: ok, 0 baseline exceptions`; self-test: 3 planted faults found. READ tools/lint/baseline.txt: comments only, no allow entries; `git diff -- tools/lint/baseline.txt` is empty, so the baseline did not grow. |
 | D7.12 | yes | No new test file is added by this documentation row. Focused run: tests/sverif.rs 23 passed in 6.92s; tests/validation_report.rs 2 passed in 2.98s. Gate runs all existing Rust test files in standard and no-default-features modes; per-file timing evidence is recorded below (all under 60s). |
 
@@ -257,3 +257,18 @@ XDG_CACHE_HOME="$PWD/target/gate-cache" \
 GOLANGCI_LINT_CACHE="$PWD/target/gate-cache/golangci-lint" \
 nice -n 10 tools/gate.sh
 ```
+
+Gate retry result: exit 0; final line `GATE GREEN`. All checks ran, including both
+Rust feature modes, target builds, Go race/lint/cross-build checks, C examples,
+11,130 Wasm fixture rows with equal native bits, 55 Python tests and 742 Perl tests.
+Perl printed cleanup warnings but its six test files passed and the gate exited 0.
+
+The additional Go example check, from go/, was
+`nice -n 10 env GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOMAXPROCS=2 go test -run '^Example' -v ./...`:
+ExampleCircularUniform, ExampleAnnularUniform, ExampleCircularPoint,
+ExampleSphericalDomeWeight and Example_errors all passed; package time 0.006s.
+
+R2-2 outcome: 31 targeted statements checked, 25 yes and 6 no; none remain SKIPPED.
+The six no decisions are D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 (F4-F8).
+The original work packets and D5 decisions are preserved; followups.md records the
+remaining evidence and documentation work. The gate script was unchanged.
