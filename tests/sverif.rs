@@ -154,6 +154,15 @@ fn nan_names_each_argument_in_order() {
         name_of(spherical_dome_snow(1.0, f64::NEG_INFINITY, 1.0).unwrap_err()),
         "radius"
     );
+    // D3.29, D3.30: public errors expose the argument and a nonempty Display reason.
+    let error = sphere_pressure(n, 1.0).unwrap_err();
+    match error {
+        Error::InvalidInput { name, reason } => {
+            assert!(!reason.is_empty());
+            assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
+        }
+        _ => panic!("unexpected error: {error:?}"),
+    }
 }
 
 #[test]
@@ -301,18 +310,12 @@ fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
             let mut args = valid.clone();
             args[index] = value;
             let result = call::<T>(function, edge, &args);
-            if accepted {
-                assert!(
-                    result.is_ok(),
-                    "{function} input {index} = {value}: {result:?}"
-                );
-            } else {
-                assert_eq!(
-                    name_of(result.unwrap_err()),
-                    names.get(index).copied().unwrap_or("terms"),
-                    "{function} input {index} = {value}"
-                );
-            }
+            let expected = (!accepted).then(|| names.get(index).copied().unwrap_or("terms"));
+            assert_eq!(
+                result.err().map(name_of),
+                expected,
+                "{function} input {index} = {value}"
+            );
         }
     }
 }
@@ -510,34 +513,20 @@ fn extreme_inputs<T: Float>() {
 fn circular_overflow_is_an_error_in_the_affected_type() {
     // D3.8, D3.28: Given finite arguments whose derived scale overflows,
     // when circular_uniform runs, then it returns an error in that type.
-    let single = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
-    let double = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
     for edge in [Edge::SimplySupported, Edge::Clamped] {
+        let mut args = [12.0, 1.0, 0.0, 1e10, 1.0, 0.0];
         assert!(
-            circular_uniform(&double, edge, 1e10, 1.0, 0.0)
+            call::<f64>("circular_uniform", edge, &args)
                 .unwrap()
                 .iter()
                 .all(|v| v.is_finite())
         );
         for a in [1e10, 1e20] {
-            assert!(circular_uniform(&single, edge, a, 1.0, 0.0).is_err());
+            args[3] = a;
+            assert!(call::<f32>("circular_uniform", edge, &args).is_err());
         }
-        assert!(circular_uniform(&double, edge, 1e160, 1.0, 0.0).is_err());
-    }
-}
-
-#[test]
-fn public_error_display_names_the_argument_and_reason() {
-    // D3.29, D3.30: Given a public input error, when formatted,
-    // then Display includes the same argument and reason as InvalidInput.
-    let error = sphere_pressure(f64::NAN, 1.0).unwrap_err();
-    match error {
-        Error::InvalidInput { name, reason } => {
-            assert_eq!(name, "p");
-            assert_ne!(reason, "");
-            assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
-        }
-        _ => panic!("unexpected error: {error:?}"),
+        args[3] = 1e160;
+        assert!(call::<f64>("circular_uniform", edge, &args).is_err());
     }
 }
 
