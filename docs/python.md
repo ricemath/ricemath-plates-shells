@@ -2,8 +2,30 @@
 
 ## Status
 
-The package `ricemath_plates_shells` in `python/` is not published: there is no wheel and no upload to
-PyPI. It runs from the repository and needs the C library of `capi/`.
+The package `pyrmplatesshells` in `python/` is built as platform wheels
+(`pyrmplatesshells-0.1.0-py3-none-<platform>.whl`) that hold the C library of `capi/` in
+`pyrmplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels for Linux
+(x86_64, aarch64; manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64) and keeps them
+as an artifact; it does not upload them. The package also runs from the repository.
+
+## Install
+
+```sh
+pip install pyrmplatesshells
+```
+
+```python
+import pyrmplatesshells
+```
+
+To build a wheel from the repository (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-plates-shells-capi` and copies the
+library into the wheel. With `CARGO_BUILD_TARGET` set, it reads `target/<triple>/release/`.
 
 ## Why ctypes
 
@@ -19,9 +41,11 @@ cargo build --release -p ricemath-plates-shells-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_plates_shells_capi.so` (the `.dylib` or `.dll` name on
-other systems). Set `RICEMATH_PLATES_SHELLS_LIB` to the full path of a library to use another file. If
-no file exists, the import raises `LibraryNotFoundError`.
+The package loads the first library it finds, in this order: the full path in
+`RICEMATH_PLATES_SHELLS_LIB`, then `_lib/libricemath_plates_shells_capi.so` next to `_native.py` (an
+installed wheel), then `target/release/libricemath_plates_shells_capi.so` of the repository (the
+`.dylib` or `.dll` name on other systems). If `RICEMATH_PLATES_SHELLS_LIB` is set, only that file is
+used. If no file exists, the import raises `LibraryNotFoundError`, whose message names all three.
 
 ## API
 

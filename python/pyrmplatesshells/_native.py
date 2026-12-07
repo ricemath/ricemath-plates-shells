@@ -12,16 +12,26 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the explicit library, or the repository release artifact."""
+    """Load the explicit library, the wheel library, or the repository release artifact."""
     filename = {
         "darwin": "libricemath_plates_shells_capi.dylib",
         "win32": "ricemath_plates_shells_capi.dll",
     }.get(sys.platform, "libricemath_plates_shells_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parent.parent / "target/release" / filename
     explicit = os.environ.get("RICEMATH_PLATES_SHELLS_LIB")
-    path = Path(explicit) if explicit else default
+    if explicit:
+        path = Path(explicit)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        message = f"Library not found: RICEMATH_PLATES_SHELLS_LIB={explicit!r}; default={default}"
+        message = (
+            f"Library not found: RICEMATH_PLATES_SHELLS_LIB={explicit!r}; "
+            f"wheel={bundled}; default={default}"
+        )
         raise LibraryNotFoundError(message)
     return ct.CDLL(str(path.resolve()))
 
