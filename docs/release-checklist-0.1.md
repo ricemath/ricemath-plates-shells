@@ -40,20 +40,24 @@ those files are not tracked in git, so check these links before you publish.
 ## crates.io package
 
 `Cargo.toml` now has an `include` list, so the section above ("Files in the package") is out of date:
-`tools/`, `AGENTS.md`, `deny.toml` and the Go, Perl and Python folders are no longer packed. The gate
-step `crates.io package: file list and size` checks the list and the size. Its output line:
+the documents, `tools/`, `PLAN.md`, `AGENTS.md`, `deny.toml`, `spec/` and the C, WASM, Go, Perl and
+Python folders are no longer packed. The package holds the crate and the tests of its functions, not the
+tests of the repository. The gate step `crates.io package: file list and size` checks the list and the
+size. Its output line:
 
-    crates.io package: 67 files, archive 388119 bytes
+    crates.io package: 41 files, archive 337585 bytes
 
-Extra paths in `include` (after `/Cargo.toml`), and the test that reads each:
+Extra paths in `include` (the `EXTRA` tuple of the gate step): none. The data files of the function
+tests are in `tests/fixtures/`, which `/tests/**` holds.
 
-- `/docs/guide/*.md`: `tests/doc_examples.rs` (`readme_task_groups_have_indexed_guides`,
-  `guide_blocks_match_runnable_tests`, `readme_and_guide_links_resolve`).
-- `/docs/validation-report.json`: `tests/validation_report.rs` (it compares the report), and the guide
-  links that `readme_and_guide_links_resolve` checks.
-- `/docs/c-api.md`, `/docs/go.md`, `/docs/perl.md`, `/docs/python.md`, `/docs/wasm.md`: README links
-  that `readme_and_guide_links_resolve` checks.
-- `/PLAN.md`, `/spec/*.yaml`: guide page links that `readme_and_guide_links_resolve` checks.
+Tests left out of the package (an entry `"!/tests/<file>.rs"` at the end of `include`), with the reason:
+
+- `tests/doc_examples.rs`: it checks the README and the guide pages under `docs/guide/` and their links
+  (`docs/`, `PLAN.md`, `spec/`). These are repository documents.
+- `tests/sverif.rs`: it builds the C library (`capi/`), runs the WASM, Python and Go bindings and a
+  Python tool under `tools/`. These folders are not in the package. Its data file
+  `tests/sverif/generated/fresh_points.tsv` is still under `/tests/**`; no packed test reads it.
+- `tests/validation_report.rs`: it compares `docs/validation-report.json`, a repository document.
 
 Trusted publishing, after the first publish by hand:
 
@@ -63,18 +67,14 @@ Trusted publishing, after the first publish by hand:
 3. A later version: set `version` in `Cargo.toml`, run the gate, push the tag `v<version>`. The workflow
    `.github/workflows/release.yml` checks, then publishes only when that version is not on crates.io.
 
-Proof in a copy of the packed folder (step 7 of the row):
+Proof in a copy of the packed folder (step 7 of the row, run once on 2026-12-07):
 
-- `cargo package --allow-dirty --offline`: not run. The session that wrote this section could not
-  run `cargo` outside `tools/gate.sh` (each call needs approval that the session cannot get).
-- `cargo test --offline` in a copy of `target/package/ricemath-plates-shells-0.1.0/`: not run.
-- Known result before the run: `tests/sverif.rs`, test `bindings::negative_radius_is_rejected_by_all_four_bindings`
-  and `bindings::live_wasm_status_kinds_and_failures`, build `-p ricemath-plates-shells-capi` and reads
-  `capi/`, `wasm/`, `python/` and `go/` through `CARGO_MANIFEST_DIR`. The packed crate has no workspace
-  and none of these folders, so this test fails in the copy. The row does not allow these folders in
-  the package and does not allow a test change; the owner decides (for example: skip the module when
-  `capi/` is missing, or exclude `tests/sverif.rs`).
-- Owner: run both commands by hand, then write their last lines here.
+- `cargo package --allow-dirty --offline`, last line:
+  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s`
+- `cargo test --offline` in a copy of `target/package/ricemath-plates-shells-0.1.0/` in a temporary
+  folder outside the repository (removed after the run), exit 0, last line:
+  `test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s`
+  (the doc tests; all 15 test targets passed).
 
 ## Open points of PLAN.md ("Not measured or not done in the seed")
 
