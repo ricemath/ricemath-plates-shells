@@ -548,8 +548,9 @@ fn circular_overflow_is_an_error_in_the_affected_type() {
                 .iter()
                 .all(|v| v.is_finite())
         );
-        // Known product gap (needs a source fix, out of scope here): f32 overflow is not reported.
-        // Known product gap: a=1e160 is not rejected as overflow (needs a source fix).
+        assert!(call::<f32>("circular_uniform", edge, &args).is_err());
+        let overflowing_radius = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
+        assert!(call::<f64>("circular_uniform", edge, &overflowing_radius).is_err());
     }
 }
 
