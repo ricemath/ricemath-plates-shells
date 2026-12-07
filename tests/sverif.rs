@@ -898,3 +898,225 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     assert_eq!(replay_text::<f64>("f64", &text), (121, 0));
     assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
+
+// D5.8 and D5.19: live Wasm statuses and the negative-radius matrix of the four bindings.
+// Each binding is built or run by the test itself; sphere_pressure(1, -1) is the common probe.
+mod bindings {
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+    const REJECTED: &str = "513 invalid_input radius\n513 invalid_input radius\n";
+
+    fn scratch() -> PathBuf {
+        let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif-bindings");
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn run(mut command: Command) -> String {
+        let output = command
+            .output()
+            .unwrap_or_else(|e| panic!("cannot start {command:?}: {e}"));
+        let text = String::from_utf8_lossy(&output.stdout).into_owned();
+        assert!(
+            output.status.success(),
+            "{command:?} failed: {text}{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        text
+    }
+
+    fn build(args: &[&str]) {
+        let target = scratch().join("target");
+        let mut command = Command::new("cargo");
+        command.args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "--target-dir",
+        ]);
+        command.arg(&target).args(args).current_dir(ROOT);
+        run(command);
+    }
+
+    fn wasm_path() -> PathBuf {
+        build(&[
+            "--target",
+            "wasm32-unknown-unknown",
+            "-p",
+            "ricemath-plates-shells-wasm",
+        ]);
+        scratch().join("target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm")
+    }
+
+    fn node(script: &str) -> String {
+        let wrapper = format!("file://{ROOT}/wasm/js/plates-shells.js");
+        let mut command = Command::new("node");
+        command
+            .args(["--input-type=module", "-e", script])
+            .arg(wasm_path())
+            .arg(wrapper);
+        run(command)
+    }
+
+    const WASM_KINDS: &str = r"
+import { readFileSync } from 'node:fs';
+const [wasm, wrapper] = process.argv.slice(1);
+const { load, STATUS, PlatesShellsError } = await import(wrapper);
+const m = await load(readFileSync(wasm));
+const name = (status) => {
+  const p = m.exports.rm_platesshells_wasm_status_name(status) >>> 0;
+  const bytes = new Uint8Array(m.exports.memory.buffer, p);
+  return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+};
+const out = [];
+for (const [k, n] of [[0, 'ok'], [1, 'invalid_input'], [2, 'null_pointer'], [3, 'panic'],
+  [4, 'unknown_error'], [100, 'bad_call'], [2 + 256 * 3, 'null_pointer'], [77, 'unknown']]) {
+  if (name(k) !== n) throw new Error(`status ${k}: ${name(k)} != ${n}`);
+  out.push(`${k}=${n}`);
+}
+if (STATUS.NULL_POINTER !== 2 || STATUS.PANIC !== 3 || STATUS.UNKNOWN_ERROR !== 4) throw new Error('STATUS');
+for (const [precision, f] of [['f64', m.f64], ['f32', m.f32]]) {
+  for (const probe of [() => f.spherePressure(1, -1), () => f.call('nope', [1, 2])]) {
+    try { probe(); throw new Error('no error'); } catch (e) {
+      if (!(e instanceof PlatesShellsError)) throw e;
+      out.push(`${precision} ${e.status} ${e.code} ${e.input}`);
+    }
+  }
+}
+m.exports.rm_platesshells_wasm_args(0);
+if (m.exports.rm_platesshells_wasm_call(19) !== 100) throw new Error('raw bad call');
+console.log(out.join('\n'));
+";
+
+    const WASM_RADIUS: &str = r"
+import { readFileSync } from 'node:fs';
+const [wasm, wrapper] = process.argv.slice(1);
+const { load } = await import(wrapper);
+const m = await load(readFileSync(wasm));
+for (const f of [m.f64, m.f32]) {
+  try { f.spherePressure(1, -1); } catch (e) { console.log(e.status, e.code, e.input); }
+}
+";
+
+    #[test]
+    fn live_wasm_status_kinds_and_failures() {
+        let text = node(WASM_KINDS);
+        for expected in [
+            "2=null_pointer",
+            "3=panic",
+            "4=unknown_error",
+            "100=bad_call",
+            "f64 513 invalid_input radius",
+            "f32 513 invalid_input radius",
+            "f64 100 bad_call ",
+            "f32 100 bad_call ",
+        ] {
+            assert!(
+                text.lines().any(|l| l == expected),
+                "missing {expected:?} in {text}"
+            );
+        }
+    }
+
+    const PYTHON: &str = r"
+import os, sys
+os.environ['RICEMATH_PLATES_SHELLS_LIB'] = sys.argv[1]
+sys.path.insert(0, sys.argv[2])
+import ricemath_plates_shells as p
+for f in (p.sphere_pressure, p.sphere_pressure_f32):
+    try:
+        f(1.0, -1.0)
+    except p.InvalidInputError as e:
+        print(e.status, e.kind_name, e.name)
+    else:
+        raise SystemExit('accepted')
+";
+
+    const C_SOURCE: &str = r#"
+#include "ricemath_platesshells.h"
+#include <stdio.h>
+int main(void) {
+    RmPlatesshellsResult2 a; RmPlatesshellsResult2_f32 b; RmPlatesshellsErrorDetail d;
+    int32_t c = rm_platesshells_sphere_pressure(1.0, -1.0, &a, &d);
+    printf("%d %s %s\n", (int)c, rm_platesshells_error_kind_name(c), d.field);
+    c = rm_platesshells_sphere_pressure_f32(1.0F, -1.0F, &b, &d);
+    printf("%d %s %s\n", (int)c, rm_platesshells_error_kind_name(c), d.field);
+    return 0;
+}
+"#;
+
+    const GO_SOURCE: &str = r#"package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+
+	ps "github.com/ricemath/ricemath-plates-shells-rust/go"
+)
+
+func main() {
+	_, e64 := ps.SpherePressure[float64](1, -1)
+	_, e32 := ps.SpherePressure[float32](1, -1)
+	for _, e := range []error{e64, e32} {
+		var in *ps.InvalidInputError
+		if !errors.Is(e, ps.ErrInvalidInput) || !errors.As(e, &in) {
+			fmt.Println("accepted or wrong kind:", e)
+			os.Exit(1)
+		}
+		fmt.Println("invalid_input", in.Name)
+	}
+}
+"#;
+
+    #[test]
+    fn negative_radius_is_rejected_by_all_four_bindings() {
+        // Rust core: the reference outcome.
+        let core = ricemath_plates_shells::sphere_pressure(1.0_f64, -1.0).unwrap_err();
+        assert_eq!(super::name_of(core), "radius");
+        let dir = scratch();
+        build(&["-p", "ricemath-plates-shells-capi"]);
+        let release = dir.join("target/release");
+        // C: header and static library, as the gate smoke test builds them.
+        let c_file = dir.join("neg_radius.c");
+        std::fs::write(&c_file, C_SOURCE).unwrap();
+        let mut cc = Command::new("cc");
+        cc.args(["-std=c99", "-I"])
+            .arg(Path::new(ROOT).join("capi/include"))
+            .arg(&c_file);
+        cc.arg(release.join("libricemath_plates_shells_capi.a"));
+        cc.args(["-ldl", "-lpthread", "-lm", "-o"])
+            .arg(dir.join("neg_radius"));
+        run(cc);
+        assert_eq!(run(Command::new(dir.join("neg_radius"))), REJECTED, "C");
+        // Python over the same C library.
+        let mut python = Command::new("python3");
+        python.args(["-I", "-c", PYTHON]);
+        python.arg(release.join("libricemath_plates_shells_capi.so"));
+        python.arg(Path::new(ROOT).join("python"));
+        assert_eq!(run(python), REJECTED, "Python");
+        // Wasm: the live module through its JavaScript wrapper.
+        assert_eq!(node(WASM_RADIUS), REJECTED, "Wasm");
+        // Go: a probe program in its own module that replaces the repository module.
+        let go_dir = dir.join("go-probe");
+        std::fs::create_dir_all(&go_dir).unwrap();
+        let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
+        let go_mod = format!(
+            "module probe\n\ngo 1.24\n\nrequire {module} v0.0.0\n\nreplace {module} => {ROOT}/go\n"
+        );
+        std::fs::write(go_dir.join("go.mod"), go_mod).unwrap();
+        std::fs::write(go_dir.join("main.go"), GO_SOURCE).unwrap();
+        let mut go = Command::new("go");
+        go.args(["run", "."])
+            .current_dir(&go_dir)
+            .env("GOFLAGS", "-mod=mod");
+        assert_eq!(
+            run(go),
+            "invalid_input radius\ninvalid_input radius\n",
+            "Go"
+        );
+    }
+}
