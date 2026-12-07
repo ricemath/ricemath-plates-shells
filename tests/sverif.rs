@@ -900,8 +900,8 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
 }
 
 // Fresh points (F9): each binding computes every distinct fresh call; its bits must equal Rust.
-
-/// Function, parameter tokens in the order of the argument columns, and the result struct suffix.
+/// Function, parameter tokens (argument column order), result struct suffix.
+const BINDING_CALLS: [(&str, &str, &str); 19] = [
     ("circular_uniform", "plate edge a q r", "5"),
     ("annular_uniform", "plate edge a b q r", "5"),
     ("annular_inner_load", "plate edge a b p r", "5"),
