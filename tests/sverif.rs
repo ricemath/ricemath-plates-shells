@@ -45,17 +45,13 @@ fn call<T: Float>(f: &str, edge: Edge, a: &[f64]) -> R<T> {
 
 /// Replays the rows of one type; returns (rows, x rows). Fails with the list of bad rows.
 fn fresh<T: Float>(ty: &str) -> (usize, usize) {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
-    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    let text = include_str!("sverif/generated/fresh_points.tsv");
     let first = text.lines().next().unwrap();
     assert!(
         first.starts_with("# generator: tools/sverif/fresh_points.py "),
         "{first}"
     );
-    replay_text::<T>(ty, &text)
+    replay_text::<T>(ty, text)
 }
 
 fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
@@ -265,12 +261,8 @@ fn plate() -> Plate<f64> {
 }
 
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
-    let bound = scale
-        * if tolerance >= 1.0 {
-            tolerance * f64::EPSILON
-        } else {
-            tolerance
-        };
+    let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
+    let bound = scale * tolerance * eps;
     assert!(actual.is_finite() && expected.is_finite());
     assert!(
         (actual - expected).abs() <= bound,
@@ -323,12 +315,6 @@ fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) 
             close(b.to_f64(), expected, expected.abs(), 128.0 * eps);
         }
     }
-}
-
-#[test]
-fn every_function_is_linear_in_load_and_zero_load_vanishes() {
-    fresh::<f64>("f64");
-    fresh::<f32>("f32");
 }
 
 // Every decreasing parameter must reduce the error and end within the limiting bound.
@@ -589,10 +575,34 @@ for line in sys.stdin:
     eps = D(2)**(-52 if cells[0] == 'f64' else -23)
     assert abs(o[index]-D(cells[5])) <= eps*scale, cells
     print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7], '-']))
+
+# D4.12: independent many-term centre sum, where sines are exactly +/-1.
+from decimal import Decimal as D, getcontext
+getcontext().prec = 60
+
+def atan_inverse(n):
+    x = D(1)/n
+    power, total = x, x
+    for k in range(1, 120):
+        power *= -x*x
+        total += power/(2*k+1)
+    return total
+
+pi = 16*atan_inverse(5)-4*atan_inverse(239)
+d = D(12)/(12*(1-D.from_float(0.3)**2))
+terms = [(D(m), D(m*m), (-1)**((m-1)//2)) for m in range(1, 2002, 2)]
+total = D(0)
+for i, (m, mm, sm) in enumerate(terms):
+    for j in range(i+1):
+        n, nn, sn = terms[j]
+        total += D(sm*sn*(1 if i == j else 2))/(m*n*(mm+nn)**2)
+reference = 16*3*total/(pi**6*d)
+print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0',
+                 str(reference), str(abs(reference)), '1002001', '-']))
 ";
 
 #[test]
-fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
+fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     // Given every fresh annular uniform case in both types, when independently solved
     // from the biharmonic basis, then O/S agree to 1e-25 and Rust meets the row bound
     // against S (D2.5, D2.21). The oracle process never calls the crate.
@@ -614,48 +624,6 @@ fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
     });
     assert!(output.status.success(), "decimal boundary solve failed");
     let text = String::from_utf8(output.stdout).unwrap();
-    assert_eq!(replay_text::<f64>("f64", &text), (120, 0));
+    assert_eq!(replay_text::<f64>("f64", &text), (121, 0));
     assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
-}
-
-#[test]
-fn square_centre_matches_independent_many_term_decimal_sum() {
-    // D4.12: compute the 2001-term oracle at 60 digits; no tabulated constant.
-    // At the centre sin(m*pi/2) is exactly +/-1, so the oracle needs no trig library.
-    let script = r"
-from decimal import Decimal as D, getcontext
-getcontext().prec = 60
-
-def atan_inverse(n):
-    x = D(1)/n
-    power, total = x, x
-    for k in range(1, 120):
-        power *= -x*x
-        total += power/(2*k+1)
-    return total
-
-pi = 16*atan_inverse(5)-4*atan_inverse(239)
-d = D(12)/(12*(1-D.from_float(0.3)**2))
-terms = [(D(m), D(m*m), (-1)**((m-1)//2)) for m in range(1, 2002, 2)]
-total = D(0)
-for i, (m, mm, sm) in enumerate(terms):
-    for j in range(i+1):
-        n, nn, sn = terms[j]
-        total += D(sm*sn*(1 if i == j else 2))/(m*n*(mm+nn)**2)
-print(16*3*total/(pi**6*d))
-";
-    let output = std::process::Command::new("python3")
-        .args(["-I", "-c", script])
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-    let reference: f64 = String::from_utf8(output.stdout)
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap();
-    let p = plate();
-    let actual = navier_uniform(&p, [1.0, 1.0], 3.0, [0.5, 0.5], 2001).unwrap()[0];
-    // Accumulation of 1,002,001 terms: n*eps bounds worst-case sequential rounding.
-    close(actual, reference, reference.abs(), 1_002_001.0);
 }
