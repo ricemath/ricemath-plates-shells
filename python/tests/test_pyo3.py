@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the pyo3 package python/pyo3, verify its manifest, error classes and import order."""
 
@@ -22,7 +23,8 @@ def run_python(path: Path, code: str) -> dict:
     """Run code in a fresh interpreter with path first on sys.path and give its JSON output."""
     env = {**os.environ, "PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         capture_output=True,
         text=True,
         env=env,
@@ -55,7 +57,7 @@ def with_native(tmp_path: Path) -> Path:
 def test_pyo3_package_builds_outside_the_workspace() -> None:
     """When cargo metadata runs at the root, python/pyo3 is not a workspace member."""
     done = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        ["/usr/bin/env", "cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
         capture_output=True,
         text=True,
         cwd=ROOT,
@@ -99,7 +101,9 @@ d = _native.ErrorDetail(code=1, field=b"e", reason=b"x", set=1, expected=7)
 e = n.InvalidInputError(1, d)
 out["fields"] = [e.status, e.kind, e.kind_name, e.name, e.reason, e.position, e.expected, e.found]
 c = _errors.InvalidInputError(1, d)
-out["ctypes_fields"] = [c.status, c.kind, c.kind_name, c.name, c.reason, c.position, c.expected, c.found]
+out["ctypes_fields"] = [
+    c.status, c.kind, c.kind_name, c.name, c.reason, c.position, c.expected, c.found,
+]
 print(json.dumps(out))
 """
 
@@ -132,13 +136,15 @@ for status in STATUSES:
         c = _errors.CTYPES_ERRORS.get(status & 255, _errors.UnknownError)(status, d)
         n.raise_status(status, "nu", "must be in range")
     except n.PlatesShellsError as e:
-        out.append([status, type(c).__name__, type(e).__name__, str(c), str(e), c.position, e.position])
+        names = [type(c).__name__, type(e).__name__]
+        out.append([status, *names, str(c), str(e), c.position, e.position])
 try:
     n.raise_invalid_input("nu", "must be in range", [["e"], ["h"], ["nu"]])
 except n.InvalidInputError as e:
     d = _native.ErrorDetail(code=e.status, field=b"nu", reason=b"must be in range")
     c = _errors.InvalidInputError(e.status, d)
-    out.append([e.status, type(c).__name__, type(e).__name__, str(c), str(e), c.position, e.position])
+    names = [type(c).__name__, type(e).__name__]
+    out.append([e.status, *names, str(c), str(e), c.position, e.position])
 print(json.dumps(out))
 """
 
