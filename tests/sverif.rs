@@ -1014,14 +1014,29 @@ fn cargo_build(args: &[&str]) {
         .args(args));
 }
 
+/// Go computes with the Go math library, not Rust libm (go/float.go), so its bits may differ.
+const GO_MAX_ULPS: u64 = 64;
+
+/// True when every hex component of `line` is within `max_ulps` units in the last place of the Rust bits.
+fn within_ulps(line: &str, rust: &[String], max_ulps: u64) -> bool {
+    let got: Vec<&str> = line.split(',').collect();
+    got.len() == rust.len()
+        && got.iter().zip(rust).all(|(g, r)| {
+            match (u64::from_str_radix(g, 16), u64::from_str_radix(r, 16)) {
+                (Ok(x), Ok(y)) => x.abs_diff(y) <= max_ulps,
+                _ => false,
+            }
+        })
+}
+
 /// Compares the output lines of a runner (one line of comma separated hex per call) with Rust.
-fn compare_bindings(binding: &str, output: &str) {
+fn compare_bindings(binding: &str, output: &str, max_ulps: u64) {
     let cases = binding_cases();
     let lines: Vec<&str> = output.lines().collect();
     assert_eq!(lines.len(), cases.len(), "{binding}: line count");
     let mut bad = Vec::new();
     for (c, l) in cases.iter().zip(&lines) {
-        if *l != c.bits.join(",") {
+        if !within_ulps(l, &c.bits, max_ulps) {
             bad.push(format!(
                 "{} {} edge {} {:?}: {binding} {l} rust {}",
                 if c.f32 { "f32" } else { "f64" },
@@ -1130,13 +1145,13 @@ fn fresh_points_c_binding_bits_equal_rust() {
         .arg(format!("{root}/target/debug/libricemath_plates_shells_capi.a"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe));
-    compare_bindings("c", &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))));
+    compare_bindings("c", &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))), 0);
 }
 
 const PYTHON_RUNNER: &str = r#"
 import struct, sys
-from ricemath_plates_shells import FUNCTIONS, Edge
-from ricemath_plates_shells import _native
+import ricemath_plates_shells as rps
+from ricemath_plates_shells import Edge, Plate, _native
 TOKENS = {name: params.split() for name, params, _ in _native.CALLS}
 def number(h):
     return struct.unpack(">d", bytes.fromhex(h))[0]
@@ -1145,10 +1160,8 @@ for line in open(sys.argv[1]):
     a = [number(h) for h in hexes.split(",")]
     f32 = precision == "f32"
     values, i = [], 0
-    PlateType = None
     for t in TOKENS[name]:
         if t == "plate":
-            from ricemath_plates_shells import Plate
             values.append(Plate(a[0], a[1], a[2])); i += 3
         elif t == "edge":
             values.append(Edge(int(edge)))
@@ -1160,7 +1173,7 @@ for line in open(sys.argv[1]):
             values.append(int(a[i])); i += 1
         else:
             values.append(a[i]); i += 1
-    result = FUNCTIONS[name + ("_f32" if f32 else "")](*values)
+    result = getattr(rps, name + ("_f32" if f32 else ""))(*values)
     fields = [getattr(result, k) for k in result.__dataclass_fields__]
     pack = (lambda v: struct.pack(">f", v).hex()) if f32 else (lambda v: struct.pack(">d", v).hex())
     print(",".join(pack(v) for v in fields))
@@ -1182,7 +1195,7 @@ fn fresh_points_python_binding_bits_equal_rust() {
         )
         .arg(dir.join("runner.py"))
         .arg(dir.join("calls.tsv")));
-    compare_bindings("python", &out);
+    compare_bindings("python", &out, 0);
 }
 
 const NODE_RUNNER: &str = r#"
@@ -1229,7 +1242,7 @@ fn fresh_points_wasm_binding_bits_equal_rust() {
             "{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm"
         ))
         .arg(dir.join("calls.tsv")));
-    compare_bindings("wasm", &out);
+    compare_bindings("wasm", &out, 0);
 }
 
 fn pascal(name: &str) -> String {
@@ -1295,7 +1308,7 @@ fn go_runner() -> String {
 }
 
 #[test]
-fn fresh_points_go_binding_bits_equal_rust() {
+fn fresh_points_go_binding_within_ulps_of_rust() {
     let dir = binding_dir("go");
     let root = env!("CARGO_MANIFEST_DIR");
     std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
@@ -1314,5 +1327,5 @@ fn fresh_points_go_binding_bits_equal_rust() {
         .env("GOSUMDB", "off")
         .args(["run", "runner.go"])
         .arg(dir.join("calls.tsv")));
-    compare_bindings("go", &out);
+    compare_bindings("go", &out, GO_MAX_ULPS);
 }
