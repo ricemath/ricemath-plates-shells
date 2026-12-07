@@ -4,9 +4,9 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 
 ## Findings
 
-- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F9, not counted as passing checks.
+- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F9, not counted as passing checks. R3 recheck: `cargo test --offline --test sverif` gives 23 passed, 0 ignored; mpmath 1.4.1 and numpy import from the sverif venv; `cargo public-api` stays SKIPPED (not installed).
 - F2 (closed): built the C library and ran python/tests/test_status.py: 13 passed, including all four C error kinds, argument positions and copied details. The complete Python and Go binding suites were also run; see the D5 evidence below.
-- F3 (grade B, open): D6.11 fails: tools/oracle/README.md line 16 holds an absolute machine path. No ignored test exists for it (documentation finding).
+- F3 (closed): D6.11 now passes: `grep -rn "/home/" tools src tests capi wasm go python README.md PLAN.md` prints no line after R2-1. No ignored test existed.
 - F4 (D1.8, evidence gap): no upstream book inventory is available, so upstream completeness cannot be established.
 - F5 (D7.9, evidence gap): mutation reports do not cover a sign or constant change in each scope function; equivalent misses and one C timeout are documented, not a zero-missed full-scope result.
 - F6 (D6.1, D6.3, documentation): per-function citations and explicit f32 computation rules are absent.
@@ -144,7 +144,7 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D6.8 | yes | Gate C static/shared examples and Node example exited 0 and matched their documentation output blocks. Go `go test ./...` runs go/example_test.go (doc-marked Example bodies); Python package tests include test_example.py and all 55 tests passed in 10.64s. Direct `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" nice -n 10 python3 python/examples/example.py` exited 0 and printed the five documented lines, ending with the radius invalid_input detail. |
 | D6.9 | no | F7: READ PLAN.md Later (not 0.1): it still lists the Python package, C ABI and WebAssembly as later work, although PLAN rows and README binding sections describe them as implemented. README correctly describes the present C, Go, Python and Wasm bindings as unpublished. This is a planning-document inconsistency, not a numerical finding. |
 | D6.10 | yes | `rg -n "AISC\|ACI\|Eurocode\|ASCE 7\|\bISO\b" .` (tracked source/docs, excluding generated data): only AGENTS.md, PROVENANCE.md and docs/sverif/dod.md mention these names, all in prohibitions. READ hits: no design-code factor, clause, table or limit. This report repeats the search expression as verification evidence only. |
-| D6.11 | no | tools/oracle/README.md line 16 names an absolute home path (F3); tools/oracle may not change in this row |
+| D6.11 | yes | R3: `grep -rn "/home/" tools src tests capi wasm go python README.md PLAN.md` finds no machine path after R2-1 (docs/sverif lines quote the grep command only). F3 closed. |
 | D6.12 | yes | `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test validation_report`: validation_report_matches_committed_output and navier_and_levy_agree_at_the_centre passed (2 tests, 2.98s). READ tests/validation_report.rs: it replays all 25 planned pairs in both precisions, checks each fixture bound, and compares all 50 lines to docs/validation-report.json; 20 distinct names include Plate::new and all 19 operations. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST |
 | D7.2 | yes | READ first 11 lines of tests/fixtures/cases.tsv and cases_f32.tsv: generator tools/oracle/gen_fixtures.py 1.0, Python 3.14.4, mpmath 1.4.1, numpy 2.5.5, date 2026-12-01, route O precision 60 digits, inputs rounded to the named type; 5565 rows each. Generator source names formulas.py/mirror.py; check_fixtures verifies generator and fixture hashes. |
@@ -344,3 +344,7 @@ R2-2 outcome: 31 targeted statements checked, 25 yes and 6 no; none remain SKIPP
 The six no decisions are D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 (F4-F8).
 The original work packets and D5 decisions are preserved; followups.md records the
 remaining evidence and documentation work. The gate script was unchanged.
+
+R3 recheck: F3 closed. Open: F4 to F8 (evidence and documentation gaps, no ignored tests) and F9 (grade B). Grade B.
+
+SVERIF: B 2026-12-06 5246422
