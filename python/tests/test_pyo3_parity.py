@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from test_pyo3 import NATIVE, PACKAGE, ROOT, expect, needs_native, run_python, with_native  # noqa: F401
+from test_pyo3 import NATIVE, PACKAGE, ROOT, expect, needs_native, run_python
 
 COMMON = """
 import array, inspect, json, math
@@ -58,16 +58,26 @@ print(json.dumps(out))
 )
 
 
+def copy_package(path: Path) -> Path:
+    """Copy the package with the built pyo3 module into path."""
+    package = path / "pyrmplatesshells"
+    shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(str(NATIVE), package / "_native_pyo3.abi3.so")
+    return path
+
+
+@pytest.fixture
+def native_copy(tmp_path: Path) -> Path:
+    """The package with the built pyo3 module in a temporary folder."""
+    return copy_package(tmp_path)
+
+
 @pytest.fixture(scope="module")
 def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
     """Run the comparison script once in a fresh interpreter with the built module."""
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
-    path = tmp_path_factory.mktemp("parity")
-    package = path / "pyrmplatesshells"
-    shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy(NATIVE, package / "_native_pyo3.abi3.so")
-    return run_python(path, NAMES)
+    return run_python(copy_package(tmp_path_factory.mktemp("parity")), NAMES)
 
 
 def test_same_public_names(parity: dict) -> None:
@@ -120,9 +130,9 @@ print(json.dumps(out))
 
 
 @needs_native
-def test_buffer_protocol_inputs(with_native: Path) -> None:  # noqa: F811
+def test_buffer_protocol_inputs(native_copy: Path) -> None:
     """When buffers are passed, contiguous ones work and a strided one raises the ctypes class."""
-    out = run_python(with_native, BUFFERS)
+    out = run_python(native_copy, BUFFERS)
     for label, ctypes_result, pyo3_result in out:
         expect(ctypes_result == pyo3_result, f"{label}: {ctypes_result} != {pyo3_result}")
         expected = {"strided": "TypeError", "short": "ValueError"}.get(label)
@@ -140,7 +150,7 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 
 @needs_native
-def test_stubs_match(with_native: Path) -> None:  # noqa: F811
+def test_stubs_match(native_copy: Path) -> None:
     """When mypy.stubtest checks the stubs against the pyo3 module, there is no error."""
     if importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed")
@@ -148,8 +158,8 @@ def test_stubs_match(with_native: Path) -> None:  # noqa: F811
         [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"],
         capture_output=True,
         text=True,
-        cwd=with_native,
-        env={"PYTHONPATH": str(with_native), "MYPYPATH": str(with_native), "PATH": "/usr/bin"},
+        cwd=native_copy,
+        env={"PYTHONPATH": str(native_copy), "MYPYPATH": str(native_copy), "PATH": "/usr/bin"},
         check=False,
         timeout=55,
     )
