@@ -947,8 +947,8 @@ struct BindingCase {
 }
 
 /// Appends text without the allocation lint of `+= &format!`.
-fn add(target: &mut String, text: String) {
-    target.push_str(&text);
+fn add(target: &mut String, text: &str) {
+    target.push_str(text);
 }
 
 fn bit_text<T: Float>(v: T) -> String {
@@ -1020,7 +1020,7 @@ fn binding_dir(name: &str) -> std::path::PathBuf {
             .collect();
         add(
             &mut text,
-            format!(
+            &format!(
                 "{}\t{}\t{}\t{}\n",
                 if c.f32 { "f32" } else { "f64" },
                 c.function,
@@ -1146,7 +1146,7 @@ fn c_runner() -> String {
                     "plate" => {
                         add(
                             &mut decl,
-                            format!("{plate} pl = {{({ty})a[0], ({ty})a[1], ({ty})a[2]}}; "),
+                            &format!("{plate} pl = {{({ty})a[0], ({ty})a[1], ({ty})a[2]}}; "),
                         );
                         args.push("&pl".to_string());
                         i += 3;
@@ -1155,7 +1155,7 @@ fn c_runner() -> String {
                     "loads" | "size" | "at" | "load" => {
                         add(
                             &mut decl,
-                            format!("{ty} v{k}[2] = {{({ty})a[{i}], ({ty})a[{}]}}; ", i + 1),
+                            &format!("{ty} v{k}[2] = {{({ty})a[{i}], ({ty})a[{}]}}; ", i + 1),
                         );
                         args.push(format!("v{k}"));
                         i += 2;
@@ -1163,7 +1163,7 @@ fn c_runner() -> String {
                     "patch" => {
                         add(
                             &mut decl,
-                            format!(
+                            &format!(
                                 "{ty} v{k}[4] = {{({ty})a[{i}], ({ty})a[{}], ({ty})a[{}], ({ty})a[{}]}}; ",
                                 i + 1,
                                 i + 2,
@@ -1191,7 +1191,7 @@ fn c_runner() -> String {
             };
             add(
                 &mut s,
-                format!(
+                &format!(
                     "    if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static {rty} out; rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = {n}; }}\n",
                     i32::from(!suffix.is_empty()),
                     args.join(", ")
@@ -1225,7 +1225,7 @@ fn fresh_points_c_binding_bits_equal_rust() {
     compare_bindings(
         "c",
         &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))),
-        0,
+        0.0,
     );
 }
 
@@ -1380,7 +1380,7 @@ fn go_runner() -> String {
         }
         add(
             &mut s,
-            format!(
+            &format!(
                 "\tcase \"{name}\":\n{pre}\t\tr, err2 := ps.{}({})\n\t\tif err2 != nil {{\n\t\t\treturn \"error \" + err2.Error()\n\t\t}}\n\t\treturn join(r[:], f32)\n",
                 pascal(name),
                 args.join(", ")
