@@ -7,9 +7,6 @@ description = "Python module pyrmplatesshells._native_pyo3 over ricemath-plates-
 license = "MIT OR Apache-2.0"
 publish = false
 
-# A workspace of its own: the root workspace excludes this package, and it has its own Cargo.lock.
-[workspace]
-
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]
@@ -19,8 +16,14 @@ ricemath-plates-shells = { path = "../.." }
 ricemath-plates-shells-capi = { path = "../../capi" }
 pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
 
-# The lint tables of the root Cargo.toml, copied (lint standard v1).
-[lints.rust]
+[lints]
+workspace = true
+
+# A workspace of its own: the root workspace excludes this package, and it has its own Cargo.lock.
+# Its lint tables are a copy of the root tables (lint standard v1).
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -30,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"

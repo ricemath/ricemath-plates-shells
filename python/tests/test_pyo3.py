@@ -21,7 +21,7 @@ needs_native = pytest.mark.skipif(not NATIVE, reason="RICEMATH_PLATES_SHELLS_PYO
 def run_python(path: Path, code: str) -> dict:
     """Run code in a fresh interpreter with path first on sys.path and give its JSON output."""
     env = {**os.environ, "PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1"}
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,
         text=True,
@@ -55,7 +55,7 @@ def with_native(tmp_path: Path) -> Path:
 def test_pyo3_package_builds_outside_the_workspace() -> None:
     """When cargo metadata runs at the root, python/pyo3 is not a workspace member."""
     done = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],  # noqa: S607
+        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
         capture_output=True,
         text=True,
         cwd=ROOT,
