@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_plates_shells as plates
+import pyrmplatesshells as plates
 
 # In wasm FUNCTION_NAMES order: public callable, integer scalar positions, argument widths.
 # Width three constructs a Plate; widths two and four group array arguments.

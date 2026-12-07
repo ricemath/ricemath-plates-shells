@@ -9,8 +9,8 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_plates_shells as plates
-from ricemath_plates_shells import _native
+import pyrmplatesshells as plates
+from pyrmplatesshells import _native
 
 # Keep this contract independent of the native registry so a missing export fails the tests.
 PARAMETERS = {

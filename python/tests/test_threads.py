@@ -4,7 +4,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_plates_shells as plates
+import pyrmplatesshells as plates
 from test_replay import FUNCTIONS, ReplayCase, call_arguments, read_results, require
 
 WORKERS = 8

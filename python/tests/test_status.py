@@ -5,8 +5,8 @@
 import ctypes as ct
 
 import pytest
-import ricemath_plates_shells as plates
-from ricemath_plates_shells import _errors, _native
+import pyrmplatesshells as plates
+from pyrmplatesshells import _errors, _native
 
 
 @pytest.mark.parametrize(
