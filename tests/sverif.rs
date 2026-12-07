@@ -1119,13 +1119,13 @@ const C_RUNNER: &str = r#"
 int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "r"); char line[4096];
   while (fgets(line, sizeof line, f)) {
-    char *p = strtok(line, "\t"); int is32 = !strcmp(p, "f32"), n = 0;
+    char *p = strtok(line, "\t"); int is32 = !strcmp(p, "f32"), n = 0, sz = is32 ? 4 : 8;
     char *fn = strtok(NULL, "\t"); int edge = atoi(strtok(NULL, "\t")); char *rest = strtok(NULL, "\n");
     double a[16]; uint64_t u; while (rest && *rest) { char *e; a[n++] = strtod(rest, &e); rest = *e == ',' ? e + 1 : e; }
     int32_t rc = -1; int count = 0; const void *res = NULL; RmPlatesshellsErrorDetail det;
     @CASES@
     if (rc != 0 || !res) { printf("error %d\n", (int)rc); continue; }
-    for (int k = 0; k < count; k++) { u = 0; memcpy(&u, (const char *)res + k * (is32 ? 4 : 8), is32 ? 4 : 8); printf(is32 ? "%s%08x" : "%s%016llx", k ? "," : "", (unsigned long long)u); }
+    for (int k = 0; k < count; k++) { u = 0; memcpy(&u, (const char *)res + k * sz, sz); printf(is32 ? "%s%08x" : "%s%016llx", k ? "," : "", (unsigned long long)u); }
     printf("\n");
   }
   return 0;
@@ -1277,8 +1277,7 @@ func run[T ps.Float](name string, edge ps.Edge, a []float64, f32 bool) string {
 func main() {
 	data, _ := os.ReadFile(os.Args[1])
 	for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		p := strings.Split(l, "\t")
-		var a []float64
+		p := strings.Split(l, "\t"); var a []float64
 		for _, h := range strings.Split(p[3], ",") { x, _ := strconv.ParseFloat(h, 64); a = append(a, x) }
 		edge := ps.EdgeSimplySupported
 		if p[2] == "1" { edge = ps.EdgeClamped }
