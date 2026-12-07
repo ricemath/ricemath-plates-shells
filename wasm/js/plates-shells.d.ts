@@ -42,4 +42,5 @@ export interface PlatesShells {
   f64: Readonly<Functions>;
   f32: Readonly<Functions>;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<PlatesShells>;
+/** With no argument, load the plates-shells.wasm file packaged next to the JavaScript file. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<PlatesShells>;
