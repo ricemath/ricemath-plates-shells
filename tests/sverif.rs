@@ -898,3 +898,421 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     assert_eq!(replay_text::<f64>("f64", &text), (121, 0));
     assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
+
+// ---- Fresh points through the C, Python, Wasm and Go bindings (finding F9) ----------------------
+// Each binding computes every distinct fresh call; its result bits must equal the Rust bits.
+
+/// Function, parameter tokens in the order of the argument columns, and the result struct.
+const BINDING_CALLS: [(&str, &str, &str); 19] = [
+    ("circular_uniform", "plate edge a q r", "Result5"),
+    ("annular_uniform", "plate edge a b q r", "Result5"),
+    ("annular_inner_load", "plate edge a b p r", "Result5"),
+    ("circular_point", "plate edge a p r", "Result5"),
+    ("circular_patch", "plate edge a q c r", "Result5"),
+    ("cylinder_edge", "plate radius loads x", "Result4"),
+    ("spherical_dome_weight", "g radius phi", "Result2"),
+    ("spherical_dome_snow", "s radius phi", "Result2"),
+    ("conical_roof_weight", "g alpha s", "Result2"),
+    ("levy_simply_supported", "plate size q at terms", "ResultMoments"),
+    ("levy_clamped", "plate size q at terms", "ResultMoments"),
+    ("sphere_pressure", "p radius", "Result2"),
+    ("cylinder_pressure", "p radius", "Result2"),
+    ("cone_pressure", "p alpha r0", "Result2"),
+    ("ellipsoid_pressure", "p a b phi", "Result2"),
+    ("torus_pressure", "p a r0 phi", "Result2"),
+    ("navier_uniform", "plate size q at terms", "ResultMoments"),
+    ("navier_patch", "plate size q patch at terms", "ResultMoments"),
+    ("navier_point", "plate size p load at terms", "ResultMoments"),
+];
+
+/// One distinct fresh call and the Rust result bits (16 hex digits per f64, 8 per f32).
+struct BindingCase {
+    f32: bool,
+    function: String,
+    edge: i32,
+    args: Vec<f64>,
+    bits: Vec<String>,
+}
+
+fn bit_text<T: Float>(v: T) -> String {
+    if T::EPSILON.to_f64() > 1e-10 {
+        format!("{:08x}", (v.to_f64() as f32).to_bits())
+    } else {
+        format!("{:016x}", v.to_f64().to_bits())
+    }
+}
+
+fn binding_cases() -> Vec<BindingCase> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = l.split('\t').collect();
+        if f[1] == "plate" || !seen.insert((f[0], f[1], f[2], f[3])) {
+            continue;
+        }
+        let a: Vec<f64> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
+        let edge = if f[2] == "ss" { Edge::SimplySupported } else { Edge::Clamped };
+        let is32 = f[0] == "f32";
+        let bits = if is32 {
+            call::<f32>(f[1], edge, &a).unwrap().into_iter().map(bit_text).collect()
+        } else {
+            call::<f64>(f[1], edge, &a).unwrap().into_iter().map(bit_text).collect()
+        };
+        out.push(BindingCase {
+            f32: is32,
+            function: f[1].to_string(),
+            edge: i32::from(f[2] != "ss"),
+            args: a,
+            bits,
+        });
+    }
+    assert!(out.len() > 1000);
+    out
+}
+
+/// Work folder under `target/`, with the input file `calls.tsv`: precision, function, edge and the
+/// arguments as f64 hex bits, one call per line.
+fn binding_dir(name: &str) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-bindings").join(name);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut text = String::new();
+    for c in binding_cases() {
+        let args: Vec<String> = c.args.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+        text += &format!(
+            "{}\t{}\t{}\t{}\n",
+            if c.f32 { "f32" } else { "f64" },
+            c.function,
+            c.edge,
+            args.join(",")
+        );
+    }
+    std::fs::write(dir.join("calls.tsv"), text).unwrap();
+    dir
+}
+
+fn run(cmd: &mut std::process::Command) -> String {
+    let o = cmd.output().unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
+    assert!(
+        o.status.success(),
+        "{cmd:?} failed:\n{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    String::from_utf8(o.stdout).unwrap()
+}
+
+fn cargo_build(args: &[&str]) {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    run(std::process::Command::new(cargo)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["build", "--offline", "--locked", "-j", "2"])
+        .args(args));
+}
+
+/// Compares the output lines of a runner (one line of comma separated hex per call) with Rust.
+fn compare_bindings(binding: &str, output: &str) {
+    let cases = binding_cases();
+    let lines: Vec<&str> = output.lines().collect();
+    assert_eq!(lines.len(), cases.len(), "{binding}: line count");
+    let mut bad = Vec::new();
+    for (c, l) in cases.iter().zip(&lines) {
+        if *l != c.bits.join(",") {
+            bad.push(format!(
+                "{} {} edge {} {:?}: {binding} {l} rust {}",
+                if c.f32 { "f32" } else { "f64" },
+                c.function,
+                c.edge,
+                c.args,
+                c.bits.join(",")
+            ));
+        }
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for c in &cases {
+        seen.insert(c.function.as_str());
+    }
+    assert_eq!(seen.len(), 19, "all 19 functions are in the fresh points");
+    assert!(
+        bad.is_empty(),
+        "{binding}: {} of {} calls differ from Rust:\n{}",
+        bad.len(),
+        cases.len(),
+        bad.iter().take(20).cloned().collect::<Vec<_>>().join("\n")
+    );
+}
+
+/// C source of the runner: reads `calls.tsv`, calls `rm_platesshells_*`, prints the result bits.
+fn c_runner() -> String {
+    let mut s = String::from(
+        "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdint.h>\n\
+         #include \"ricemath_platesshells.h\"\n\
+         static double hexd(const char *t, char **end) { uint64_t u = strtoull(t, end, 16); double d; memcpy(&d, &u, 8); return d; }\n\
+         int main(int argc, char **argv) {\n  FILE *f = fopen(argv[1], \"r\"); char line[4096];\n  \
+         while (fgets(line, sizeof line, f)) {\n    char *p = strtok(line, \"\\t\"); int is32 = !strcmp(p, \"f32\");\n    \
+         char *fn = strtok(NULL, \"\\t\"); int edge = atoi(strtok(NULL, \"\\t\")); char *rest = strtok(NULL, \"\\n\");\n    \
+         double a[16]; int n = 0; while (rest && *rest) { char *e; a[n++] = hexd(rest, &e); rest = *e == ',' ? e + 1 : e; }\n    \
+         int32_t rc = -1; int count = 0; const void *res = NULL; RmPlatesshellsErrorDetail det;\n",
+    );
+    for (name, params, result) in BINDING_CALLS {
+        for (suffix, ty, plate) in [
+            ("", "double", "RmPlatesshellsPlate"),
+            ("_f32", "float", "RmPlatesshellsPlate_f32"),
+        ] {
+            let mut i = 0;
+            let (mut decl, mut args) = (String::new(), Vec::new());
+            for (k, t) in params.split(' ').enumerate() {
+                match t {
+                    "plate" => {
+                        decl += &format!("{plate} pl = {{({ty})a[0], ({ty})a[1], ({ty})a[2]}}; ");
+                        args.push("&pl".to_string());
+                        i += 3;
+                    }
+                    "edge" => args.push("edge".into()),
+                    "loads" | "size" | "at" | "load" => {
+                        decl += &format!("{ty} v{k}[2] = {{({ty})a[{i}], ({ty})a[{}]}}; ", i + 1);
+                        args.push(format!("v{k}"));
+                        i += 2;
+                    }
+                    "patch" => {
+                        decl += &format!(
+                            "{ty} v{k}[4] = {{({ty})a[{i}], ({ty})a[{}], ({ty})a[{}], ({ty})a[{}]}}; ",
+                            i + 1, i + 2, i + 3
+                        );
+                        args.push(format!("v{k}"));
+                        i += 4;
+                    }
+                    "terms" => {
+                        args.push(format!("(uint32_t)a[{i}]"));
+                        i += 1;
+                    }
+                    _ => {
+                        args.push(format!("({ty})a[{i}]"));
+                        i += 1;
+                    }
+                }
+            }
+            let rty = format!("RmPlatesshells{result}{suffix}");
+            let n = match result {
+                "Result5" => 5,
+                "Result2" => 2,
+                _ => 4,
+            };
+            s += &format!(
+                "    if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static {rty} out; rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = {n}; }}\n",
+                i32::from(!suffix.is_empty()),
+                args.join(", ")
+            );
+        }
+    }
+    s += "    if (rc != 0 || !res) { printf(\"error %d\\n\", (int)rc); continue; }\n    \
+          for (int k = 0; k < count; k++) {\n      if (is32) { uint32_t u; memcpy(&u, (const float *)res + k, 4); printf(\"%s%08x\", k ? \",\" : \"\", u); }\n      \
+          else { uint64_t u; memcpy(&u, (const double *)res + k, 8); printf(\"%s%016llx\", k ? \",\" : \"\", (unsigned long long)u); }\n    }\n    \
+          printf(\"\\n\");\n  }\n  return 0;\n}\n";
+    s
+}
+
+#[test]
+fn fresh_points_c_binding_bits_equal_rust() {
+    let dir = binding_dir("c");
+    cargo_build(&["-p", "ricemath-plates-shells-capi"]);
+    std::fs::write(dir.join("runner.c"), c_runner()).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let exe = dir.join("runner");
+    run(std::process::Command::new("cc")
+        .args(["-std=c99", "-I"])
+        .arg(format!("{root}/capi/include"))
+        .arg(dir.join("runner.c"))
+        .arg(format!("{root}/target/debug/libricemath_plates_shells_capi.a"))
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe));
+    compare_bindings("c", &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))));
+}
+
+const PYTHON_RUNNER: &str = r#"
+import struct, sys
+from ricemath_plates_shells import FUNCTIONS, Edge
+from ricemath_plates_shells import _native
+TOKENS = {name: params.split() for name, params, _ in _native.CALLS}
+def number(h):
+    return struct.unpack(">d", bytes.fromhex(h))[0]
+for line in open(sys.argv[1]):
+    precision, name, edge, hexes = line.rstrip("\n").split("\t")
+    a = [number(h) for h in hexes.split(",")]
+    f32 = precision == "f32"
+    values, i = [], 0
+    PlateType = None
+    for t in TOKENS[name]:
+        if t == "plate":
+            from ricemath_plates_shells import Plate
+            values.append(Plate(a[0], a[1], a[2])); i += 3
+        elif t == "edge":
+            values.append(Edge(int(edge)))
+        elif t in ("loads", "size", "at", "load"):
+            values.append((a[i], a[i + 1])); i += 2
+        elif t == "patch":
+            values.append(tuple(a[i:i + 4])); i += 4
+        elif t == "terms":
+            values.append(int(a[i])); i += 1
+        else:
+            values.append(a[i]); i += 1
+    result = FUNCTIONS[name + ("_f32" if f32 else "")](*values)
+    fields = [getattr(result, k) for k in result.__dataclass_fields__]
+    pack = (lambda v: struct.pack(">f", v).hex()) if f32 else (lambda v: struct.pack(">d", v).hex())
+    print(",".join(pack(v) for v in fields))
+"#;
+
+#[test]
+fn fresh_points_python_binding_bits_equal_rust() {
+    let dir = binding_dir("python");
+    cargo_build(&["-p", "ricemath-plates-shells-capi"]);
+    std::fs::write(dir.join("runner.py"), PYTHON_RUNNER).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let out = run(std::process::Command::new("python3")
+        .current_dir(&dir)
+        .env("PYTHONPATH", format!("{root}/python"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env(
+            "RICEMATH_PLATES_SHELLS_LIB",
+            format!("{root}/target/debug/libricemath_plates_shells_capi.so"),
+        )
+        .arg(dir.join("runner.py"))
+        .arg(dir.join("calls.tsv")));
+    compare_bindings("python", &out);
+}
+
+const NODE_RUNNER: &str = r#"
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const [, , glue, wasm, calls] = process.argv;
+const {load} = await import(pathToFileURL(glue).href);
+const m = await load(readFileSync(wasm));
+const view = new DataView(new ArrayBuffer(8));
+const number = h => { view.setBigUint64(0, BigInt(`0x${h}`)); return view.getFloat64(0); };
+const bits = (v, f32) => {
+  if (f32) { view.setFloat32(0, v); return view.getUint32(0).toString(16).padStart(8, '0'); }
+  view.setFloat64(0, v); return view.getBigUint64(0).toString(16).padStart(16, '0');
+};
+const out = [];
+for (const line of readFileSync(calls, 'utf8').trimEnd().split('\n')) {
+  const [precision, name, edge, hexes] = line.split('\t');
+  const args = hexes.split(',').map(number);
+  if (name.startsWith('circular_') || name.startsWith('annular_')) {
+    if (name !== 'circular_uniform' || true) args.splice(3, 0, Number(edge));
+  }
+  const result = m[precision].call(name, args);
+  out.push(Object.values(result).map(v => bits(v, precision === 'f32')).join(','));
+}
+console.log(out.join('\n'));
+"#;
+
+#[test]
+fn fresh_points_wasm_binding_bits_equal_rust() {
+    let dir = binding_dir("wasm");
+    cargo_build(&[
+        "--target",
+        "wasm32-unknown-unknown",
+        "-p",
+        "ricemath-plates-shells-wasm",
+    ]);
+    std::fs::write(dir.join("runner.mjs"), NODE_RUNNER).unwrap();
+    let root = env!("CARGO_MANIFEST_DIR");
+    let out = run(std::process::Command::new("node")
+        .current_dir(&dir)
+        .arg(dir.join("runner.mjs"))
+        .arg(format!("{root}/wasm/js/plates-shells.js"))
+        .arg(format!(
+            "{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm"
+        ))
+        .arg(dir.join("calls.tsv")));
+    compare_bindings("wasm", &out);
+}
+
+fn pascal(name: &str) -> String {
+    name.split('_')
+        .map(|w| w[..1].to_uppercase() + &w[1..])
+        .collect()
+}
+
+/// Go source of the runner: generic over the float type, one `case` per function.
+fn go_runner() -> String {
+    let mut s = String::from(
+        "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"math\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\n\
+         \tps \"github.com/ricemath/ricemath-plates-shells-rust/go\"\n)\n\n\
+         func text[T ps.Float](v T, f32 bool) string {\n\tif f32 {\n\t\treturn fmt.Sprintf(\"%08x\", math.Float32bits(float32(v)))\n\t}\n\
+         \treturn fmt.Sprintf(\"%016x\", math.Float64bits(float64(v)))\n}\n\n\
+         func join[T ps.Float](v []T, f32 bool) string {\n\tp := make([]string, len(v))\n\tfor i, x := range v {\n\t\tp[i] = text(x, f32)\n\t}\n\treturn strings.Join(p, \",\")\n}\n\n\
+         func run[T ps.Float](name string, edge ps.Edge, a []float64, f32 bool) string {\n\
+         \tv := func(i int) T { return T(a[i]) }\n\t_ = v\n\tswitch name {\n",
+    );
+    for (name, params, _) in BINDING_CALLS {
+        let mut i = 0;
+        let mut args = Vec::new();
+        let mut pre = String::new();
+        for t in params.split(' ') {
+            match t {
+                "plate" => {
+                    pre = "\t\tpl, err := ps.NewPlate(v(0), v(1), v(2))\n\t\tif err != nil {\n\t\t\treturn \"error \" + err.Error()\n\t\t}\n".into();
+                    args.push("pl".to_string());
+                    i += 3;
+                }
+                "edge" => args.push("edge".into()),
+                "loads" | "size" | "at" | "load" => {
+                    args.push(format!("[2]T{{v({i}), v({})}}", i + 1));
+                    i += 2;
+                }
+                "patch" => {
+                    args.push(format!("[4]T{{v({i}), v({}), v({}), v({})}}", i + 1, i + 2, i + 3));
+                    i += 4;
+                }
+                "terms" => {
+                    args.push(format!("uint32(a[{i}])"));
+                    i += 1;
+                }
+                _ => {
+                    args.push(format!("v({i})"));
+                    i += 1;
+                }
+            }
+        }
+        s += &format!(
+            "\tcase \"{name}\":\n{pre}\t\tr, err2 := ps.{}({})\n\t\tif err2 != nil {{\n\t\t\treturn \"error \" + err2.Error()\n\t\t}}\n\t\treturn join(r[:], f32)\n",
+            pascal(name),
+            args.join(", ")
+        );
+    }
+    s += "\t}\n\treturn \"unknown \" + name\n}\n\n\
+          func main() {\n\tf, _ := os.Open(os.Args[1])\n\tsc := bufio.NewScanner(f)\n\tfor sc.Scan() {\n\
+          \t\tp := strings.Split(sc.Text(), \"\\t\")\n\t\tvar a []float64\n\t\tfor _, h := range strings.Split(p[3], \",\") {\n\
+          \t\t\tu, _ := strconv.ParseUint(h, 16, 64)\n\t\t\ta = append(a, math.Float64frombits(u))\n\t\t}\n\
+          \t\tedge := ps.EdgeSimplySupported\n\t\tif p[2] == \"1\" {\n\t\t\tedge = ps.EdgeClamped\n\t\t}\n\
+          \t\tif p[0] == \"f32\" {\n\t\t\tfmt.Println(run[float32](p[1], edge, a, true))\n\t\t} else {\n\t\t\tfmt.Println(run[float64](p[1], edge, a, false))\n\t\t}\n\t}\n}\n";
+    s
+}
+
+#[test]
+fn fresh_points_go_binding_bits_equal_rust() {
+    let dir = binding_dir("go");
+    let root = env!("CARGO_MANIFEST_DIR");
+    std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
+    std::fs::write(
+        dir.join("go.mod"),
+        format!(
+            "module sverifrunner\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-plates-shells-rust/go v0.0.0\n\n\
+             replace github.com/ricemath/ricemath-plates-shells-rust/go => {root}/go\n"
+        ),
+    )
+    .unwrap();
+    let out = run(std::process::Command::new("go")
+        .current_dir(&dir)
+        .env("GOFLAGS", "-mod=mod")
+        .env("GOPROXY", "off")
+        .env("GOSUMDB", "off")
+        .args(["run", "runner.go"])
+        .arg(dir.join("calls.tsv")));
+    compare_bindings("go", &out);
+}
