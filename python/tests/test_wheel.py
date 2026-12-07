@@ -90,7 +90,10 @@ def test_installed_wheel_uses_pyo3() -> None:
     wheel_path()
     plates = importlib.import_module("pyrmplatesshells")
     native = importlib.import_module("pyrmplatesshells._native_pyo3")
-    expect("wheel-venv" in Path(plates.__file__).parts, f"imported from {plates.__file__}")
+    plates_file = plates.__file__
+    if plates_file is None:
+        pytest.fail("pyrmplatesshells has no __file__")
+    expect("wheel-venv" in Path(plates_file).parts, f"imported from {plates_file}")
     expect(isinstance(native.__loader__, importlib.machinery.ExtensionFileLoader))
     errors = importlib.import_module("pyrmplatesshells._errors")
     expect(errors.native is native, "the package does not use the pyo3 module")

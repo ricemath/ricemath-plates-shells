@@ -143,7 +143,8 @@ def load_pyo3(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
         else:
             pytest.skip(f"{PYO3_NAME} is not installed and {PYO3_ENV} is not set")
     spec = importlib.util.spec_from_file_location(PYO3_NAME, path)
-    require(spec is not None and spec.loader is not None, f"cannot load {path}")
+    if spec is None or spec.loader is None:
+        pytest.fail(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     # The module looks itself up by name; monkeypatch restores sys.modules after the test.
     monkeypatch.setitem(sys.modules, PYO3_NAME, module)
