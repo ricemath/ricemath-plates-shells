@@ -36,18 +36,6 @@ fn vector<T: Scalar, const N: usize>(obj: &Bound<'_, PyAny>, name: &str) -> PyRe
         .map_err(|_| PyValueError::new_err(format!("{name}: expected {N} values, found {found}")))
 }
 
-/// The core edge of a C edge code (`Take for i32` of the C library).
-fn edge_of(code: i32) -> Result<Edge, Error> {
-    match code {
-        0 => Ok(Edge::SimplySupported),
-        1 => Ok(Edge::Clamped),
-        _ => Err(Error::InvalidInput {
-            name: "edge",
-            reason: "must be 0 or 1",
-        }),
-    }
-}
-
 /// The result dataclass `out` of the ctypes layer with the given values.
 fn result<'py, T: Scalar + IntoPyObject<'py>, const N: usize>(
     py: Python<'py>,
@@ -93,8 +81,18 @@ macro_rules! core_of {
             Plate::new(e, h, nu)?
         }
     };
+    // The core edge of a C edge code (`Take for i32` of the C library).
     ([edge], $v:ident) => {
-        edge_of($v)?
+        match $v {
+            0 => Edge::SimplySupported,
+            1 => Edge::Clamped,
+            _ => {
+                return Err(Error::InvalidInput {
+                    name: "edge",
+                    reason: "must be 0 or 1",
+                })
+            }
+        }
     };
     ([$($k:ident)?], $v:ident) => {
         $v
