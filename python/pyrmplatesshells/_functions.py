@@ -33,10 +33,12 @@ def vector(value: object, name: str, count: int) -> tuple:
     else:
         view = memoryview(value)  # type: ignore[arg-type]
         if not view.c_contiguous:
-            raise TypeError(f"{name}: the buffer is not contiguous")
+            message = f"{name}: the buffer is not contiguous"
+            raise TypeError(message)
         values = tuple(view.tolist())
     if len(values) != count:
-        raise ValueError(f"{name}: expected {count} values, found {len(values)}")
+        message = f"{name}: expected {count} values, found {len(values)}"
+        raise ValueError(message)
     return values
 
 

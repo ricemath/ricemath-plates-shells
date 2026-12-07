@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the ctypes layer and the pyo3 module, verify names, signatures, errors, forms and buffers."""
+"""Given the ctypes layer and the pyo3 module, compare names, signatures, errors and buffers."""
 
 import importlib.util
 import re
@@ -11,6 +11,9 @@ from pathlib import Path
 
 import pytest
 from test_pyo3 import NATIVE, PACKAGE, ROOT, expect, needs_native, run_python
+
+FORMS = 38  # 19 functions, each with an f64 and an f32 form
+MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
 
 COMMON = """
 import array, inspect, json, math
@@ -37,7 +40,8 @@ NAMES = (
     + """
 out = {"ctypes": sorted(_functions.FUNCTIONS),
        "pyo3": sorted(k for k, v in vars(n).items() if callable(v) and not isinstance(v, type)
-                      and not k.startswith("_") and k not in ("raise_status", "raise_invalid_input"))}
+                      and not k.startswith("_")
+                      and k not in ("raise_status", "raise_invalid_input"))}
 out["sig"] = {}
 for name, f in _functions.FUNCTIONS.items():
     s = [inspect.signature(f), inspect.signature(getattr(n, name))]
@@ -68,7 +72,7 @@ def copy_package(path: Path) -> Path:
 
 @pytest.fixture
 def native_copy(tmp_path: Path) -> Path:
-    """The package with the built pyo3 module in a temporary folder."""
+    """Give the package with the built pyo3 module in a temporary folder."""
     return copy_package(tmp_path)
 
 
@@ -82,7 +86,7 @@ def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
 def test_same_public_names(parity: dict) -> None:
     """When the public names are compared, each name exists in both layers."""
-    expect(len(parity["ctypes"]) == 38)
+    expect(len(parity["ctypes"]) == FORMS)
     expect(parity["ctypes"] == parity["pyo3"], str(set(parity["ctypes"]) ^ set(parity["pyo3"])))
 
 
@@ -106,7 +110,7 @@ def test_f64_and_f32_forms(parity: dict) -> None:
         expect(ctypes_good == pyo3_good, f"{name}: {ctypes_good} != {pyo3_good}")
         successes += ctypes_good[0] == "ok"
         expect(name.removesuffix("_f32") + "_f32" in parity["pyo3"])
-    expect(successes >= 30, f"only {successes} calls succeeded")
+    expect(successes >= MIN_SUCCESSES, f"only {successes} calls succeeded")
 
 
 BUFFERS = (
