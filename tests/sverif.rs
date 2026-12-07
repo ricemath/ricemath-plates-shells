@@ -233,6 +233,10 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
 }
 
+fn ulps(actual: f64, expected: f64, scale: f64, k: f64) {
+    close(actual, expected, scale, k * f64::EPSILON);
+}
+
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
     assert!(actual.is_finite() && expected.is_finite());
     assert!(
@@ -318,12 +322,7 @@ fn circular_centre_ratio_edges_and_shear() {
         let p = Plate::new(12.0, 1.0, nu).unwrap();
         let ss = circular_uniform(&p, Edge::SimplySupported, 2.0, 3.0, 0.0).unwrap();
         let cl = circular_uniform(&p, Edge::Clamped, 2.0, 3.0, 0.0).unwrap();
-        close(
-            ss[0] / cl[0],
-            (5.0 + nu) / (1.0 + nu),
-            8.0,
-            32.0 * f64::EPSILON,
-        );
+        ulps(ss[0] / cl[0], (5.0 + nu) / (1.0 + nu), 8.0, 32.0);
         for edge in [Edge::SimplySupported, Edge::Clamped] {
             for rim in [
                 circular_uniform(&p, edge, 2.0, 3.0, 2.0).unwrap(),
@@ -332,18 +331,18 @@ fn circular_centre_ratio_edges_and_shear() {
                 annular_uniform(&p, edge, 2.0, 0.4, 3.0, 2.0).unwrap(),
                 annular_inner_load(&p, edge, 2.0, 0.4, 3.0, 2.0).unwrap(),
             ] {
-                close(rim[0], 0.0, 3.0 * 16.0 / p.d, 64.0 * f64::EPSILON);
+                ulps(rim[0], 0.0, 3.0 * 16.0 / p.d, 64.0);
                 if edge == Edge::Clamped {
-                    close(rim[1], 0.0, 3.0 * 8.0 / p.d, 64.0 * f64::EPSILON);
+                    ulps(rim[1], 0.0, 3.0 * 8.0 / p.d, 64.0);
                 }
             }
             for r in [0.0, 0.4, 1.3, 2.0] {
                 let qr = circular_uniform(&p, edge, 2.0, 3.0, r).unwrap()[4];
-                close(
+                ulps(
                     2.0 * core::f64::consts::PI * r * qr,
                     -3.0 * core::f64::consts::PI * r * r,
                     40.0,
-                    16.0 * f64::EPSILON,
+                    16.0,
                 );
             }
         }
@@ -358,14 +357,14 @@ fn annular_free_edge_and_small_hole_limit() {
         for b in [0.01, 0.4, 0.99] {
             let uniform = annular_uniform(&p, edge, 1.0, b, 3.0, b).unwrap();
             let inner = annular_inner_load(&p, edge, 1.0, b, 3.0, b).unwrap();
-            close(uniform[2], 0.0, 3.0, 256.0 * f64::EPSILON);
-            close(inner[2], 0.0, 3.0, 256.0 * f64::EPSILON);
-            close(uniform[4], 0.0, 3.0, 16.0 * f64::EPSILON);
-            close(
+            ulps(uniform[2], 0.0, 3.0, 256.0);
+            ulps(inner[2], 0.0, 3.0, 256.0);
+            ulps(uniform[4], 0.0, 3.0, 16.0);
+            ulps(
                 inner[4],
                 -3.0 / (2.0 * core::f64::consts::PI * b),
                 3.0 / b,
-                32.0 * f64::EPSILON,
+                32.0,
             );
         }
         let solid = circular_uniform(&p, edge, 1.0, 3.0, 0.6).unwrap();
@@ -395,7 +394,7 @@ fn shrinking_patch_approaches_point_load() {
                 assert!(error < previous[i]);
                 previous[i] = error;
             }
-            close(patch[4], point[4], point[4].abs(), 32.0 * f64::EPSILON);
+            ulps(patch[4], point[4], point[4].abs(), 32.0);
         }
         for i in 0..4 {
             close(previous[i], 0.0, point[i].abs(), 1e-5);
@@ -416,24 +415,19 @@ fn navier_symmetry_full_patch_and_point_edge_moments() {
             let patch =
                 navier_patch(&p, [2.0, 2.0], 3.0, [1.0, 1.0, 2.0, 2.0], [0.6, 0.8], terms).unwrap();
             for i in 0..4 {
-                close(a[i], patch[i], 12.0, 128.0 * f64::EPSILON);
-                close(
-                    a[i],
-                    if i == 3 { -r[i] } else { r[i] },
-                    12.0,
-                    128.0 * f64::EPSILON,
-                );
+                ulps(a[i], patch[i], 12.0, 128.0);
+                ulps(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0);
             }
             for (i, j) in [(0, 0), (1, 2), (2, 1), (3, 3)] {
-                close(a[i], t[j], 12.0, 128.0 * f64::EPSILON);
+                ulps(a[i], t[j], 12.0, 128.0);
             }
             let centre = navier_uniform(&p, [2.0, 2.0], 3.0, [1.0, 1.0], terms).unwrap();
-            close(centre[1], centre[2], 12.0, 128.0 * f64::EPSILON);
+            ulps(centre[1], centre[2], 12.0, 128.0);
             for v in [0.0, 2.0] {
                 let x = navier_point(&p, [2.0, 2.0], 3.0, [0.7, 0.9], [v, 0.8], terms).unwrap();
                 let y = navier_point(&p, [2.0, 2.0], 3.0, [0.7, 0.9], [0.6, v], terms).unwrap();
-                close(x[1], 0.0, 3.0, 256.0 * f64::EPSILON);
-                close(y[2], 0.0, 3.0, 256.0 * f64::EPSILON);
+                ulps(x[1], 0.0, 3.0, 256.0);
+                ulps(y[2], 0.0, 3.0, 256.0);
             }
         }
     }
@@ -480,19 +474,14 @@ fn levy_reflection_edges_strip_and_centre_partial_sums() {
         let a = solve(&p, [1.0, 2.0], 3.0, [0.3, 0.4], 41).unwrap();
         let b = solve(&p, [1.0, 2.0], 3.0, [0.3, -0.4], 41).unwrap();
         for i in 0..4 {
-            close(
-                a[i],
-                if i == 3 { -b[i] } else { b[i] },
-                3.0,
-                64.0 * f64::EPSILON,
-            );
+            ulps(a[i], if i == 3 { -b[i] } else { b[i] }, 3.0, 64.0);
         }
         for y in [-1.0, 1.0] {
-            close(
+            ulps(
                 solve(&p, [1.0, 2.0], 3.0, [0.3, y], 41).unwrap()[0],
                 0.0,
                 3.0 / p.d,
-                128.0 * f64::EPSILON,
+                128.0,
             );
         }
         let strip = 5.0 * 3.0 / (384.0 * p.d);
@@ -528,17 +517,12 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
             let r1 = a * a * b * b / g.powi(3);
             let r2 = r / phi.sin();
             let n = ellipsoid_pressure(pressure, a, b, phi).unwrap();
-            close(
-                n[0] / r1 + n[1] / r2,
-                pressure,
-                pressure,
-                64.0 * f64::EPSILON,
-            );
-            close(
+            ulps(n[0] / r1 + n[1] / r2, pressure, pressure, 64.0);
+            ulps(
                 2.0 * pi * r * n[0] * phi.sin(),
                 pressure * pi * r * r,
                 pressure * pi * r * r,
-                64.0 * f64::EPSILON,
+                64.0,
             );
         }
     }
@@ -546,17 +530,12 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
         let (a, r0) = (1.0, 3.0);
         let r = r0 + a * phi.sin();
         let n = torus_pressure(pressure, a, r0, phi).unwrap();
-        close(
-            n[0] / a + n[1] * phi.sin() / r,
-            pressure,
-            pressure,
-            64.0 * f64::EPSILON,
-        );
-        close(
+        ulps(n[0] / a + n[1] * phi.sin() / r, pressure, pressure, 64.0);
+        ulps(
             2.0 * pi * r * n[0] * phi.sin(),
             pressure * pi * (r - r0) * (r + r0),
             pressure * pi * r * r,
-            64.0 * f64::EPSILON,
+            64.0,
         );
     }
 }
@@ -568,21 +547,21 @@ fn dome_cap_weight_snow_and_roof_distance() {
     for phi in [0.1_f64, 0.7, 1.4, 2.8] {
         let n = spherical_dome_weight(g, radius, phi).unwrap();
         let area = 2.0 * core::f64::consts::PI * radius * radius * (1.0 - phi.cos());
-        close(
+        ulps(
             2.0 * core::f64::consts::PI * radius * phi.sin().powi(2) * n[0],
             -g * area,
             g * area,
-            128.0 * f64::EPSILON,
+            128.0,
         );
     }
     for phi in [0.0_f64, 0.7, core::f64::consts::FRAC_PI_2] {
         let snow = spherical_dome_snow(g, radius, phi).unwrap();
-        close(snow[0], -g * radius / 2.0, g * radius, 32.0 * f64::EPSILON);
-        close(
+        ulps(snow[0], -g * radius / 2.0, g * radius, 32.0);
+        ulps(
             snow[1],
             -g * radius * (2.0 * phi).cos() / 2.0,
             g * radius,
-            32.0 * f64::EPSILON,
+            32.0,
         );
     }
     let zero = conical_roof_weight(g, 0.4, 0.0).unwrap();
@@ -590,7 +569,7 @@ fn dome_cap_weight_snow_and_roof_distance() {
     let a = conical_roof_weight(g, 0.4, 0.7).unwrap();
     let b = conical_roof_weight(g, 0.4, 1.4).unwrap();
     for i in 0..2 {
-        close(b[i], 2.0 * a[i], a[i].abs(), 32.0 * f64::EPSILON);
+        ulps(b[i], 2.0 * a[i], a[i].abs(), 32.0);
     }
 }
 
@@ -606,8 +585,8 @@ fn cylinder_edge_boundary_decay_and_superposition() {
     let decay = (-2.0 * core::f64::consts::PI).exp();
     for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
         let edge = cylinder_edge(&p, radius, loads, 0.0).unwrap();
-        close(edge[2], loads[0], 5.0, 32.0 * f64::EPSILON);
-        close(edge[3], loads[1], 5.0, 32.0 * f64::EPSILON);
+        ulps(edge[2], loads[0], 5.0, 32.0);
+        ulps(edge[3], loads[1], 5.0, 32.0);
         for x in [0.1, 0.3, 0.9] {
             let base = cylinder_edge(&p, radius, loads, x).unwrap();
             let next = cylinder_edge(&p, radius, loads, x + period).unwrap();
@@ -615,11 +594,11 @@ fn cylinder_edge_boundary_decay_and_superposition() {
             let shear = cylinder_edge(&p, radius, [0.0, loads[1]], x).unwrap();
             for i in 0..4 {
                 close(next[i], decay * base[i], decay * base[i].abs(), 1e-11);
-                close(
+                ulps(
                     base[i],
                     moment[i] + shear[i],
                     moment[i].abs() + shear[i].abs(),
-                    128.0 * f64::EPSILON,
+                    128.0,
                 );
             }
         }
@@ -696,7 +675,7 @@ fn plate_functions_obey_length_dimensions() {
             &[2.0, 4.0, 4.0, 4.0]
         };
         for ((a, b), factor) in base.iter().zip(&scaled).zip(factors) {
-            close(*b, factor * a, (factor * a).abs(), 128.0 * f64::EPSILON);
+            ulps(*b, factor * a, (factor * a).abs(), 128.0);
         }
     }
     assert_eq!(functions.len(), 10);
@@ -868,10 +847,5 @@ print(16*3*total/(pi**6*d))
     let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     let actual = navier_uniform(&p, [1.0, 1.0], 3.0, [0.5, 0.5], 2001).unwrap()[0];
     // Accumulation of 1,002,001 terms: n*eps bounds worst-case sequential rounding.
-    close(
-        actual,
-        reference,
-        reference.abs(),
-        1_002_001.0 * f64::EPSILON,
-    );
+    ulps(actual, reference, reference.abs(), 1_002_001.0);
 }
