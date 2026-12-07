@@ -9,3 +9,4 @@ Plan: read the test, find why the go probe fails under --target (likely builds a
 - 2026-12-07T23:54:54Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-daa3677c1c9e482bbd7c61e3925e3bdf.md, tests/sverif.rs.
 - 2026-12-07T23:55:54Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-daa3677c1c9e482bbd7c61e3925e3bdf.md, tests/sverif.rs.
 - 2026-12-07T23:56:55Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-daa3677c1c9e482bbd7c61e3925e3bdf.md, tests/sverif.rs.
+- Last: GATE GREEN; bindings tests pass on host and under qemu-s390x. Done.
