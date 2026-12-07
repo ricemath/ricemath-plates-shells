@@ -1,0 +1,57 @@
+name: wheels
+# Builds the pyrmplatesshells platform wheels and keeps them as a workflow artifact.
+# This workflow does not publish: it has no upload to PyPI and uses no secret.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: ubuntu-24.04-arm, arch: aarch64 }
+          - { os: macos-13, arch: x86_64 }
+          - { os: macos-14, arch: arm64 }
+          - { os: windows-2022, arch: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          # One py3-none-<platform> wheel per platform: build with one CPython only.
+          CIBW_BUILD: "cp312-*"
+          CIBW_BUILD_FRONTEND: build
+          # manylinux and musllinux containers have no Rust: install it before the build.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal
+          # The replay test reads the native results of the fixtures; RICEMATH_PLATES_SHELLS_LIB
+          # stays unset, so the test loads the library inside the installed wheel.
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH"
+            RICEMATH_PLATES_SHELLS_RESULTS=/project/target/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            MACOSX_DEPLOYMENT_TARGET=11.0
+            RICEMATH_PLATES_SHELLS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_PLATES_SHELLS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_BEFORE_TEST: >-
+            cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-plates-shells-wasm --example fixture_results > {project}/target/fixture_results.tsv
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
