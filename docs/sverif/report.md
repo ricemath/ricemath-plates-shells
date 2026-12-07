@@ -142,7 +142,7 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D6.7 | yes | Binding-doc name comparison below: docs/c-api.md, docs/go.md, docs/python.md and docs/wasm.md each contain all 19 operation names (missing lists all empty). READ API tables: C and Python include both precisions; Go maps generic exported names; Wasm lists both precision objects. C also documents error_kind, error_kind_name and version helpers. |
 | D6.8 | SKIPPED | not checked in this row (F1) |
 | D6.9 | no | F7: READ PLAN.md Later (not 0.1): it still lists the Python package, C ABI and WebAssembly as later work, although PLAN rows and README binding sections describe them as implemented. README correctly describes the present C, Go, Python and Wasm bindings as unpublished. This is a planning-document inconsistency, not a numerical finding. |
-| D6.10 | yes | `rg -n "AISC|ACI|Eurocode|ASCE 7|\bISO\b" .` (tracked source/docs, excluding generated data): only AGENTS.md, PROVENANCE.md and docs/sverif/dod.md mention these names, all in prohibitions. READ hits: no design-code factor, clause, table or limit. This report repeats the search expression as verification evidence only. |
+| D6.10 | yes | `rg -n "AISC\|ACI\|Eurocode\|ASCE 7\|\bISO\b" .` (tracked source/docs, excluding generated data): only AGENTS.md, PROVENANCE.md and docs/sverif/dod.md mention these names, all in prohibitions. READ hits: no design-code factor, clause, table or limit. This report repeats the search expression as verification evidence only. |
 | D6.11 | no | tools/oracle/README.md line 16 names an absolute home path (F3); tools/oracle may not change in this row |
 | D6.12 | yes | `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test validation_report`: validation_report_matches_committed_output and navier_and_levy_agree_at_the_centre passed (2 tests, 2.98s). READ tests/validation_report.rs: it replays all 25 planned pairs in both precisions, checks each fixture bound, and compares all 50 lines to docs/validation-report.json; 20 distinct names include Plate::new and all 19 operations. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST |
@@ -159,3 +159,101 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D7.12 | yes | No new test file is added by this documentation row. Focused run: tests/sverif.rs 23 passed in 6.92s; tests/validation_report.rs 2 passed in 2.98s. Gate runs all existing Rust test files in standard and no-default-features modes; per-file timing evidence is recorded below (all under 60s). |
 
 SVERIF: B 2026-12-06 3a4edae
+
+## R2-2 check details (2026-12-06)
+
+This row checks the 31 D1/D6/D7 statements named in R2-2. It changes documentation only;
+no source, fixture, spec, test or gate script is changed. A `no` above records a finding,
+including an evidence gap, rather than an incorrect numerical value. The book was not read,
+no packages were downloaded, and no oracle fixtures were regenerated in this row.
+Earlier D5 evidence and F2 describe the prior verification; R2-3 owns those decisions.
+
+The signature comparison used for D1.2 (exit 0, `Signatures: 20 match`):
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import re
+count = 0
+for path in sorted(Path('spec').glob('*.yaml')):
+    source = Path('src', path.stem + '.rs').read_text()
+    for signature in re.findall(r'  (pub fn .*)', path.read_text()):
+        name = re.search(r'pub fn (\w+)', signature)[1]
+        actual = re.search(r'^\s*pub fn ' + name + r'\b[^\{]+', source, re.M)[0]
+        def normalize(text):
+            return re.sub(r'\s', '', text).replace(',)', ')')
+        assert normalize(signature) == normalize(actual), name
+        count += 1
+print('Signatures:', count, 'match')
+PY
+```
+
+The binding-document name comparison used for D6.7 (exit 0, each file prints `missing: []`):
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import re
+names = []
+for path in Path('spec').glob('*.yaml'):
+    if path.stem != 'plate':
+        names += re.search(r'^items: \[(.*)\]', path.read_text(), re.M)[1].split(', ')
+for filename in ('c-api', 'go', 'python', 'wasm'):
+    path = Path('docs', filename + '.md')
+    missing = [name for name in names if name not in path.read_text()]
+    print(path, 'missing:', missing)
+    assert not missing
+PY
+```
+
+For D1.6, after the core build, this scratch executable printed `0.1.0` and the
+comparison to the package version passed (exit 0):
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+import tomllib
+args = ['rustc', '--edition=2024', '-', '--extern',
+        'ricemath_plates_shells=target/debug/libricemath_plates_shells.rlib',
+        '-o', 'target/sverif-version']
+for folder in sorted({str(p.parent) for p in Path('target/debug').rglob('liblibm*.rlib')}):
+    args += ['-L', 'dependency=' + folder]
+subprocess.run(args, input='fn main() { println!("{}", ricemath_plates_shells::VERSION); }',
+               text=True, check=True)
+version = subprocess.check_output(['target/sverif-version'], text=True).strip()
+assert version == tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+print(version)
+PY
+```
+
+D7.12 timing: `nice -n 10 cargo test --offline --locked -j 2 --tests` exited 0.
+Every file passed with zero failed and zero ignored tests; execution times below are
+Cargo's per-file times, excluding compilation. This row introduces no tests.
+
+| Rust test file | Passed | Seconds |
+|---|---:|---:|
+| tests/annular.rs | 5 | 0.35 |
+| tests/circular.rs | 3 | 0.24 |
+| tests/circular_load.rs | 6 | 0.35 |
+| tests/cylinder_edge.rs | 5 | 0.19 |
+| tests/doc_examples.rs | 24 | 0.01 |
+| tests/dome.rs | 10 | 0.44 |
+| tests/levy.rs | 5 | 0.30 |
+| tests/membrane.rs | 5 | 0.49 |
+| tests/mutants_1_float_levy.rs | 2 | 0.16 |
+| tests/mutants_2_float_levy.rs | 3 | 0.14 |
+| tests/navier.rs | 6 | 0.36 |
+| tests/plate.rs | 2 | 0.13 |
+| tests/replay_guard.rs | 3 | 0.24 |
+| tests/sverif.rs | 23 | 9.58 |
+| tests/validation_report.rs | 2 | 3.66 |
+
+The first gate attempt stopped at Go staticcheck because its default cache was read-only.
+The retry uses environment variables only; no prerequisite or check was removed:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/gate-cache" \
+GOLANGCI_LINT_CACHE="$PWD/target/gate-cache/golangci-lint" \
+nice -n 10 tools/gate.sh
+```
