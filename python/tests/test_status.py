@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given C failure statuses, verify Python exception classes and copied details."""
 
+import ctypes as ct
+
 import pytest
 import ricemath_plates_shells as plates
 from ricemath_plates_shells import _errors, _native
@@ -29,7 +31,7 @@ def test_status_class_and_details(
         _errors.check(code, detail)
     error = caught.value
     # The exception must own its detail after the caller reuses the C buffer.
-    detail.field, detail.reason = b"changed", b"reused"
+    ct.memset(ct.byref(detail), 0, ct.sizeof(detail))
     actual = (
         type(error),
         error.status,
