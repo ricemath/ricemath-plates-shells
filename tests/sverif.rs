@@ -197,6 +197,12 @@ fn membrane_ranges() {
     let p = Plate::new(2e11, 0.01, 0.3).unwrap();
     let far = cylinder_edge(&p, 1.0, [1.0, 1.0], 100.0).unwrap();
     assert!(far.iter().all(|v| v.is_finite()));
+    // D3.20: hoop force changes sign on either side of a = sqrt(2) b.
+    let critical = 2.0_f64.sqrt();
+    let low = ellipsoid_pressure(1.0, critical - 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    let high = ellipsoid_pressure(1.0, critical + 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+    assert!(low[1] > 0.0 && high[1] < 0.0);
+    assert!(low.iter().chain(high.iter()).all(|v| v.is_finite()));
 }
 
 #[test]
@@ -273,10 +279,8 @@ fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
         conical_roof_weight: [1.0, 0.5, 2.0] => "g alpha s";
     }
 }
-
 fn nonfinite_inputs<T: Float>() {
-    // Given valid inputs, when each float (including each array entry) is nonfinite,
-    // then InvalidInput names its public argument. Two bad arguments name the first.
+    // D3.1-D3.3: reject every nonfinite scalar/array entry and name the first bad argument.
     for (function, valid, names) in input_cases() {
         for edge in [Edge::SimplySupported, Edge::Clamped] {
             assert!(call::<T>(function, edge, &valid).is_ok(), "{function}");
@@ -302,7 +306,6 @@ fn nonfinite_inputs<T: Float>() {
         }
     }
 }
-
 fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
     let (_, valid, names) = input_cases().into_iter().find(|c| c.0 == function).unwrap();
     for edge in [Edge::SimplySupported, Edge::Clamped] {
@@ -330,9 +333,7 @@ fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3
         .collect();
     boundary::<T>(function, index, &samples);
 }
-
 fn spec_boundaries<T: Float>() {
-    // Given each spec interval, when on and beside an endpoint, then its closure is respected.
     for (function, mut valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
             if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
@@ -413,7 +414,6 @@ fn spec_boundaries<T: Float>() {
     endpoint::<T>("cylinder_edge", 6, 0.0, [false, true, true]);
     rectangular_boundaries::<T>();
 }
-
 fn rectangular_boundaries<T: Float>() {
     for (function, valid, _) in input_cases()
         .into_iter()
@@ -473,7 +473,6 @@ fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
         }
     }
 }
-
 fn extreme_inputs<T: Float>() {
     // D3.6, D3.7: subnormal dimensions and largest finite loads cannot silently yield NaN/inf.
     let tiny = 16.0 * T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
@@ -511,8 +510,7 @@ fn extreme_inputs<T: Float>() {
 
 #[test]
 fn circular_overflow_is_an_error_in_the_affected_type() {
-    // D3.8, D3.28: Given finite arguments whose derived scale overflows,
-    // when circular_uniform runs, then it returns an error in that type.
+    // D3.8, D3.28: reject derived overflow in the affected float type.
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         let mut args = [12.0, 1.0, 0.0, 1e10, 1.0, 0.0];
         assert!(
@@ -532,8 +530,7 @@ fn circular_overflow_is_an_error_in_the_affected_type() {
 
 #[test]
 fn edge_selection_changes_each_axisymmetric_solution() {
-    // D3.25: Given an interior evaluation point, when the edge changes,
-    // then each circular and annular function gives a different deflection.
+    // D3.25: each edge choice produces a different interior deflection.
     for (function, args, _) in input_cases() {
         if function.starts_with("circular") || function.starts_with("annular") {
             let ss = call::<f64>(function, Edge::SimplySupported, &args).unwrap();
@@ -544,8 +541,7 @@ fn edge_selection_changes_each_axisymmetric_solution() {
 }
 
 fn logarithm_switches<T: Float>() {
-    // D3.27: Given neighbouring radii around r/a = 1/2 (and a/r = 2),
-    // when patch and annular functions run, then their outputs remain continuous.
+    // D3.27: outputs are continuous around r/a = 1/2 and a/r = 2.
     for (function, mut args, _) in input_cases() {
         if function == "circular_patch" || function.starts_with("annular") {
             let last = args.len() - 1;
@@ -586,10 +582,8 @@ fn cylinder_far_field_decays_without_nan() {
             .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE)
     );
 }
-
 fn circular_near_edge<T: Float>() {
-    // D3.12: Given r = (1 - 2^-20) a, when evaluated,
-    // then w agrees with the factored form and reaches zero at the edge.
+    // D3.12: deflection agrees with the factored form near the edge and vanishes at it.
     let p = Plate::new(T::from_f64(12.0), T::ONE, T::ZERO).unwrap();
     let radius = 1.0 - 1.0 / 1_048_576.0;
     let s = (1.0 - radius) * (1.0 + radius);
@@ -604,17 +598,6 @@ fn circular_near_edge<T: Float>() {
         let at_edge = circular_uniform(&p, edge, T::ONE, T::ONE, T::ONE).unwrap();
         assert_eq!(at_edge[0].to_f64().to_bits(), 0.0_f64.to_bits());
     }
-}
-
-#[test]
-fn ellipsoid_hoop_force_crosses_zero() {
-    // D3.20: Given phi = pi/2 and b = 1, when a crosses sqrt(2),
-    // then the hoop force changes sign and remains finite.
-    let critical = 2.0_f64.sqrt();
-    let low = ellipsoid_pressure(1.0, critical - 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
-    let high = ellipsoid_pressure(1.0, critical + 1e-6, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
-    assert!(low[1] > 0.0 && high[1] < 0.0);
-    assert!(low.iter().chain(high.iter()).all(|v| v.is_finite()));
 }
 
 #[test]
