@@ -1108,7 +1108,11 @@ func main() {
 
     /// Runs the Go probe with the variables in `removed` taken out of its environment.
     fn go_probe(removed: &[&str]) -> String {
-        let probe = if removed.is_empty() { "go-probe" } else { "go-probe-bare" };
+        let probe = if removed.is_empty() {
+            "go-probe"
+        } else {
+            "go-probe-bare"
+        };
         let go_dir = scratch().join(probe);
         std::fs::create_dir_all(&go_dir).unwrap();
         let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
