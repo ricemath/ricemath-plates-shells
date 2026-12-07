@@ -238,22 +238,8 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
 }
 
-// Reuse the existing D4 boundary, statics, symmetry and limit checks in this suite.
-#[path = "annular.rs"]
-mod annular_properties;
-#[path = "circular_load.rs"]
-mod circular_load_properties;
-#[path = "circular.rs"]
-mod circular_properties;
-#[path = "cylinder_edge.rs"]
-mod cylinder_properties;
-#[path = "dome.rs"]
-mod dome_properties;
-#[path = "levy.rs"]
-mod levy_properties;
-#[path = "navier.rs"]
-mod navier_properties;
-
+// The gate also runs the existing D4 tests in circular, circular_load, annular,
+// navier, levy, dome and cylinder_edge; keep only the missing properties here.
 use core::f64::consts::{FRAC_PI_2, PI};
 const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
 fn plate() -> Plate<f64> {
@@ -261,7 +247,6 @@ fn plate() -> Plate<f64> {
 }
 
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
-    let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
     let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
     let bound = scale * tolerance * eps;
     assert!(actual.is_finite() && expected.is_finite());
@@ -300,12 +285,12 @@ fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) 
     for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
         // Powers of two commute with the linear operations, including cancellation.
         close(b.to_f64(), 2.0 * a.to_f64(), a.to_f64().abs(), 16.0 * eps);
-        assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f);
+        assert_eq!(z.to_f64(), 0.0, "{f} {args:?}");
     }
     if is_plate(f) {
         // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
         assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
-        let scaled = call::<T>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
+        let scaled = call::<T>(f, edge, &scaled_geometry(f, args, 2.0)).unwrap();
         let factors = if original.len() == 5 {
             &[2.0, 1.0, 4.0, 4.0, 2.0][..]
         } else {
@@ -315,6 +300,17 @@ fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) 
             let expected = factor * a.to_f64();
             close(b.to_f64(), expected, expected.abs(), 128.0 * eps);
         }
+    }
+}
+
+#[test]
+fn circular_centre_deflection_support_ratio() {
+    // Given both supports, when centre deflections are compared, then D4.3 holds.
+    for nu in [-0.3, 0.0, 0.3, 0.49] {
+        let p = Plate::new(12.0, 1.0, nu).unwrap();
+        let centre = |e| circular_uniform(&p, e, 2.0, 3.0, 0.0).unwrap()[0];
+        let ratio = centre(EDGES[0]) / centre(EDGES[1]);
+        close(ratio, (5.0 + nu) / (1.0 + nu), 8.0, 32.0);
     }
 }
 
