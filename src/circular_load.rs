@@ -229,7 +229,7 @@ pub fn circular_patch<T: Float>(
         let mr = -(m16 * ((three + nu) * rho_sq + (one + nu) * k1));
         let mt = -(m16 * ((one + three * nu) * rho_sq + (one + nu) * k1));
         let qr = -(q * r) / two;
-        Ok([w, slope, mr, mt, qr])
+        finite_out([w, slope, mr, mt, qr])
     } else {
         let lr = r.ln_ratio(a);
         let lrg = r.ln_ratio(c);
@@ -242,6 +242,15 @@ pub fn circular_patch<T: Float>(
         let mt = -(m16
             * (four * g2 * ((one + nu) * lrg + nu) + (one + nu) * k1 + (one - nu) * g4 / rho_sq));
         let qr = -(q * c * (c / r)) / two;
-        Ok([w, slope, mr, mt, qr])
+        finite_out([w, slope, mr, mt, qr])
+    }
+}
+
+/// Returns the five values, or an error when one is outside the finite range.
+fn finite_out<T: Float>(out: [T; 5]) -> Result<[T; 5], Error> {
+    if out.iter().all(|v| v.is_finite()) {
+        Ok(out)
+    } else {
+        Err(invalid("q", "the result is outside the finite range"))
     }
 }
