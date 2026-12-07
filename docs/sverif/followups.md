@@ -26,7 +26,6 @@ CRITERIA:
 2. Given the Node and Go checks of the D5 Check column, when each runs, then report.md marks D5.2 to D5.20 yes or no with the command output.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
-<<<<<<< HEAD
 ## R2-3 verification record (2026-12-06)
 
 The D5 checks above were performed; docs/sverif/report.md records every D5.2 to D5.20
@@ -34,13 +33,13 @@ as yes or no with command output and read evidence. F2 is closed: the built C li
 loads and the Python status tests pass (13 cases, kinds 1 to 4). No ignored test was enabled.
 The original task definitions and criteria above are unchanged.
 
-F4 remains open as a validation coverage finding: D5.5, D5.9, D5.13 and D5.17 need
+F9 remains open as a validation coverage finding: D5.5, D5.9, D5.13 and D5.17 need
 fresh-point comparisons through the bindings, distinct from the passing committed-fixture
 replays. D5.8 needs proof of the Wasm wrapper's handling of module-returned kinds 2/3/4
 (the constructor checks alone do not prove this). D5.19 needs the same negative-radius
 probe through Go to complete the four-binding matrix. No wrong value was observed.
 These are findings from the checks, not changes to the planned task.
-=======
+
 ## R2-2 verification outcome (2026-12-06)
 
 The R2-2 checks are recorded in report.md; this outcome does not rewrite the work packets above.
@@ -56,4 +55,3 @@ The remaining D5 checks belong to R2-3, and D6.11 remains assigned to R2-1.
 | F8 | D7.4 | Distinguish fixture rounding bounds from convergence and property bounds in verification criteria; fixture replay already enforces the committed row bounds. |
 
 These are documentation or evidence findings; no incorrect numerical result was found.
->>>>>>> 421eaf051793f8aeada4d73b390061240cdf4ffd
