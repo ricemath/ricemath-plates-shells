@@ -1088,6 +1088,23 @@ fn compare_bindings(binding: &str, output: &str, factor: f64) {
     );
 }
 
+/// Runs `program args calls.tsv` in the work folder and compares its output lines with Rust.
+fn check(
+    dir: &std::path::Path,
+    binding: &str,
+    program: &str,
+    args: &[&str],
+    envs: &[(&str, &str)],
+    factor: f64,
+) {
+    let out = run(std::process::Command::new(program)
+        .current_dir(dir)
+        .envs(envs.iter().copied())
+        .args(args)
+        .arg(dir.join("calls.tsv")));
+    compare_bindings(binding, &out, factor);
+}
+
 /// C source of the runner: reads `calls.tsv`, calls `rm_platesshells_*`, prints the result bits.
 fn c_runner() -> String {
     use std::fmt::Write as _;
@@ -1150,22 +1167,29 @@ int main(int argc, char **argv) {
 
 #[test]
 fn fresh_points_c_binding_bits_equal_rust() {
-    let dir = binding_dir("c");
+    let (dir, root) = (binding_dir("c"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.c"), c_runner()).unwrap();
-    let root = env!("CARGO_MANIFEST_DIR");
-    let exe = dir.join("runner");
     run(std::process::Command::new("cc")
-        .args(["-std=c99", "-I"])
-        .arg(format!("{root}/capi/include"))
-        .arg(dir.join("runner.c"))
+        .current_dir(&dir)
+        .args([
+            "-std=c99",
+            "-I",
+            &format!("{root}/capi/include"),
+            "runner.c",
+        ])
         .arg(format!(
             "{root}/target/debug/libricemath_plates_shells_capi.a"
         ))
-        .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(&exe));
-    let out = run(std::process::Command::new(&exe).arg(dir.join("calls.tsv")));
-    compare_bindings("c", &out, 0.0);
+        .args(["-ldl", "-lpthread", "-lm", "-o", "runner"]));
+    check(
+        &dir,
+        "c",
+        dir.join("runner").to_str().unwrap(),
+        &[],
+        &[],
+        0.0,
+    );
 }
 
 const PYTHON_RUNNER: &str = r#"
@@ -1190,21 +1214,16 @@ for line in open(sys.argv[1]):
 
 #[test]
 fn fresh_points_python_binding_bits_equal_rust() {
-    let dir = binding_dir("python");
+    let (dir, root) = (binding_dir("python"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.py"), PYTHON_RUNNER).unwrap();
-    let root = env!("CARGO_MANIFEST_DIR");
-    let out = run(std::process::Command::new("python3")
-        .current_dir(&dir)
-        .env("PYTHONPATH", format!("{root}/python"))
-        .env("PYTHONDONTWRITEBYTECODE", "1")
-        .env(
-            "RICEMATH_PLATES_SHELLS_LIB",
-            format!("{root}/target/debug/libricemath_plates_shells_capi.so"),
-        )
-        .arg(dir.join("runner.py"))
-        .arg(dir.join("calls.tsv")));
-    compare_bindings("python", &out, 0.0);
+    let lib = format!("{root}/target/debug/libricemath_plates_shells_capi.so");
+    let path = format!("{root}/python");
+    let envs = [
+        ("PYTHONPATH", &*path),
+        ("RICEMATH_PLATES_SHELLS_LIB", &*lib),
+    ];
+    check(&dir, "python", "python3", &["runner.py"], &envs, 0.0);
 }
 
 const NODE_RUNNER: &str = r"
@@ -1226,7 +1245,7 @@ console.log(readFileSync(calls, 'utf8').trimEnd().split('\n').map(line => {
 
 #[test]
 fn fresh_points_wasm_binding_bits_equal_rust() {
-    let dir = binding_dir("wasm");
+    let (dir, root) = (binding_dir("wasm"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&[
         "--target",
         "wasm32-unknown-unknown",
@@ -1234,16 +1253,17 @@ fn fresh_points_wasm_binding_bits_equal_rust() {
         "ricemath-plates-shells-wasm",
     ]);
     std::fs::write(dir.join("runner.mjs"), NODE_RUNNER).unwrap();
-    let root = env!("CARGO_MANIFEST_DIR");
-    let out = run(std::process::Command::new("node")
-        .current_dir(&dir)
-        .arg(dir.join("runner.mjs"))
-        .arg(format!("{root}/wasm/js/plates-shells.js"))
-        .arg(format!(
-            "{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm"
-        ))
-        .arg(dir.join("calls.tsv")));
-    compare_bindings("wasm", &out, 0.0);
+    let wasm =
+        format!("{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm");
+    let glue = format!("{root}/wasm/js/plates-shells.js");
+    check(
+        &dir,
+        "wasm",
+        "node",
+        &["runner.mjs", &glue, &wasm],
+        &[],
+        0.0,
+    );
 }
 
 /// Go source of the runner: generic over the float type, one `case` per function.
@@ -1318,23 +1338,24 @@ func main() {
 
 #[test]
 fn fresh_points_go_binding_within_scaled_bound_of_rust() {
-    let dir = binding_dir("go");
-    let root = env!("CARGO_MANIFEST_DIR");
+    let (dir, root) = (binding_dir("go"), env!("CARGO_MANIFEST_DIR"));
+    let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
     std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
-    std::fs::write(
-        dir.join("go.mod"),
-        format!(
-            "module sverifrunner\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-plates-shells-rust/go v0.0.0\n\n\
-             replace github.com/ricemath/ricemath-plates-shells-rust/go => {root}/go\n"
-        ),
-    )
-    .unwrap();
-    let out = run(std::process::Command::new("go")
-        .current_dir(&dir)
-        .env("GOFLAGS", "-mod=mod")
-        .env("GOPROXY", "off")
-        .env("GOSUMDB", "off")
-        .args(["run", "runner.go"])
-        .arg(dir.join("calls.tsv")));
-    compare_bindings("go", &out, GO_EPS_FACTOR);
+    let gomod = format!(
+        "module sverifrunner\ngo 1.24\nrequire {module} v0.0.0\nreplace {module} => {root}/go\n"
+    );
+    std::fs::write(dir.join("go.mod"), gomod).unwrap();
+    let envs = [
+        ("GOFLAGS", "-mod=mod"),
+        ("GOPROXY", "off"),
+        ("GOSUMDB", "off"),
+    ];
+    check(
+        &dir,
+        "go",
+        "go",
+        &["run", "runner.go"],
+        &envs,
+        GO_EPS_FACTOR,
+    );
 }
