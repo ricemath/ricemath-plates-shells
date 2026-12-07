@@ -347,4 +347,21 @@ remaining evidence and documentation work. The gate script was unchanged.
 
 R3 recheck: F3 closed. Open: F4 to F8 (evidence and documentation gaps, no ignored tests) and F9 (grade B). Grade B.
 
+
+## R3-3 recheck of D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9
+
+Head 2e053e3. Each check was repeated. Source changes need an owner row, so no source,
+spec or PLAN.md text was changed; each statement keeps its finding. No ignored test was turned on.
+
+| Id | Result | Repeated check and evidence |
+|---|---|---|
+| D1.8 | no (F4 kept) | READ `PROVENANCE.md` line 9: Timoshenko and Woinowsky-Krieger is listed with `read: none` and was not on the machine. No upstream function inventory exists in the repository, so completeness against it is still not established. |
+| D6.1 | no (F6 kept) | `grep -rn -i "locator\|read: \|source:" src` prints no line: none of the 20 public functions (`grep -rn "^pub fn\|^    pub fn" src` gives 20) has a source/locator/read citation in its doc. |
+| D6.3 | no (F6 kept) | `grep -rn -i "computes in\|caller's type\|in the caller" src` prints no line. Example: `src/circular.rs:40` still says only that the spec lists `f32` and `f64` and advises `f64` for large values. |
+| D6.9 | no (F7 kept) | READ `PLAN.md:135-142` (Later, not 0.1): it still lists "the Python package" and "C ABI and WebAssembly" as later work, although these bindings exist. |
+| D7.4 | no (F8 kept) | READ `tests/common/mod.rs:178,208-245`: fixture replay enforces `k >= 16` and `k * eps * scale` (route X adds `abs(x - o)`). Other bounds remain: `tests/validation_report.rs:234-235` uses relative 1e-6 (w) and 1e-3 (mx); `tests/levy.rs:74` uses relative 1e-6. |
+| D7.9 | no (F5 kept) | `ls docs/mutants` gives only `1-float-levy.md`, `2-float-levy.md`, `capi-1-take.md`. `2-float-levy.md:1` records four equivalent misses; `capi-1-take.md:29-30` records one `fill` timeout. No report shows a sign or constant mutation killed in each of the 19 functions. |
+
+R3-3 outcome: 6 statements rechecked, 0 yes, 6 no; F4 to F8 stay open. Grade unchanged.
+
 SVERIF: B 2026-12-06 5246422
