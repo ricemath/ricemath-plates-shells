@@ -251,47 +251,56 @@ fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
     );
 }
 
-fn load_indices(function: &str) -> Vec<usize> {
-    match function {
-        "circular_uniform" | "circular_point" | "circular_patch" => vec![4],
-        "cylinder_edge" => vec![4, 5],
-        "annular_uniform"
-        | "annular_inner_load"
-        | "navier_uniform"
-        | "navier_patch"
-        | "navier_point"
-        | "levy_simply_supported"
-        | "levy_clamped" => vec![5],
-        _ => vec![0],
+fn load_indices(f: &str) -> &[usize] {
+    match f {
+        "cylinder_edge" => &[4, 5],
+        f if f.starts_with("circular_") => &[4],
+        f if is_plate(f) => &[5],
+        _ => &[0],
     }
+}
+
+fn is_plate(f: &str) -> bool {
+    ["circular_", "annular_", "navier_", "levy_"]
+        .iter()
+        .any(|p| f.starts_with(p))
+}
+
+fn cases(ty: &str) -> impl Iterator<Item = (&'static str, Edge, Vec<f64>)> + '_ {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter_map(move |l| {
+            let f: Vec<_> = l.split('\t').collect();
+            (f[0] == ty && f[1] != "plate" && f[4] == "0").then(|| {
+                let edge = if f[2] == "ss" {
+                    Edge::SimplySupported
+                } else {
+                    Edge::Clamped
+                };
+                (
+                    f[1],
+                    edge,
+                    f[3].split(',').map(|v| v.parse().unwrap()).collect(),
+                )
+            })
+        })
 }
 
 fn load_properties<T: Float>(ty: &str) {
     // Given each fresh load, when doubled or zeroed, then every component scales (D4.1,
     // D4.22). The relative bound here is stricter than the fixture cancellation bound.
-    let text = include_str!("sverif/generated/fresh_points.tsv");
     let mut functions = std::collections::BTreeSet::new();
-    for line in text.lines().filter(|l| l.starts_with(ty)) {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[1] == "plate" || f[4] != "0" {
-            continue;
-        }
-        functions.insert(f[1]);
-        let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
-        let edge = if f[2] == "ss" {
-            Edge::SimplySupported
-        } else {
-            Edge::Clamped
-        };
-        let original = call::<T>(f[1], edge, &args).unwrap();
+    for (f, edge, args) in cases(ty) {
+        functions.insert(f);
+        let original = call::<T>(f, edge, &args).unwrap();
         let mut doubled = args.clone();
         let mut zero = args.clone();
-        for i in load_indices(f[1]) {
+        for &i in load_indices(f) {
             doubled[i] *= 2.0;
             zero[i] = 0.0;
         }
-        let twice = call::<T>(f[1], edge, &doubled).unwrap();
-        let none = call::<T>(f[1], edge, &zero).unwrap();
+        let twice = call::<T>(f, edge, &doubled).unwrap();
+        let none = call::<T>(f, edge, &zero).unwrap();
         for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
             // Powers of two commute with the linear operations, including cancellation.
             close(
@@ -300,16 +309,12 @@ fn load_properties<T: Float>(ty: &str) {
                 a.to_f64().abs(),
                 16.0 * T::EPSILON.to_f64(),
             );
-            assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f[1]);
+            assert_eq!(z.to_f64(), 0.0, "{} {args:?}", f);
         }
         // D4.2: positive transverse loads give nonnegative deflection.
-        if f[1].starts_with("circular_")
-            || f[1].starts_with("annular_")
-            || f[1].starts_with("navier_")
-            || f[1].starts_with("levy_")
-        {
-            let load = args[load_indices(f[1])[0]];
-            assert!(original[0].to_f64() * load >= 0.0, "{} {args:?}", f[1]);
+        if is_plate(f) {
+            let load = args[load_indices(f)[0]];
+            assert!(original[0].to_f64() * load >= 0.0, "{} {args:?}", f);
         }
     }
     assert_eq!(functions.len(), 19);
@@ -601,41 +606,21 @@ fn cylinder_edge_boundary_decay_and_superposition() {
     }
 }
 
-fn scaled_geometry(function: &str, args: &[f64], s: f64) -> Vec<f64> {
-    let mut a = args.to_vec();
-    a[1] *= s; // h; E and nu unchanged, hence D scales as s^3.
-    match function {
-        "circular_uniform" | "circular_point" | "circular_patch" => {
-            a[3] *= s;
-            for v in &mut a[5..] {
-                *v *= s;
+fn scaled_geometry(f: &str, args: &[f64], s: f64) -> Vec<f64> {
+    let load = load_indices(f)[0];
+    let end = args.len() - usize::from(f.starts_with("navier_") || f.starts_with("levy_"));
+    args.iter()
+        .enumerate()
+        .map(|(i, v)| {
+            if i == load && (f.ends_with("point") || f == "annular_inner_load") {
+                v * s * s
+            } else if i == 1 || (i >= 3 && i < end && i != load) {
+                v * s
+            } else {
+                *v
             }
-            if function == "circular_point" {
-                a[4] *= s * s;
-            }
-        }
-        "annular_uniform" | "annular_inner_load" => {
-            for i in [3, 4, 6] {
-                a[i] *= s;
-            }
-            if function == "annular_inner_load" {
-                a[5] *= s * s;
-            }
-        }
-        _ => {
-            for i in [3, 4] {
-                a[i] *= s;
-            }
-            let end = a.len() - 1;
-            for v in &mut a[6..end] {
-                *v *= s;
-            }
-            if function == "navier_point" {
-                a[5] *= s * s;
-            }
-        }
-    }
-    a
+        })
+        .collect()
 }
 
 #[test]
@@ -643,28 +628,10 @@ fn plate_functions_obey_length_dimensions() {
     // D4.29: geometrically similar plates, unchanged pressure and E, lengths doubled:
     // w -> 2w, slope unchanged, M -> 4M, Q -> 2Q. Total point forces scale by 4.
     let mut functions = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .filter(|l| l.starts_with("f64"))
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[4] != "0"
-            || !(f[1].starts_with("circular_")
-                || f[1].starts_with("annular_")
-                || f[1].starts_with("navier_")
-                || f[1].starts_with("levy_"))
-        {
-            continue;
-        }
-        functions.insert(f[1]);
-        let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
-        let edge = if f[2] == "ss" {
-            Edge::SimplySupported
-        } else {
-            Edge::Clamped
-        };
-        let base = call::<f64>(f[1], edge, &args).unwrap();
-        let scaled = call::<f64>(f[1], edge, &scaled_geometry(f[1], &args, 2.0)).unwrap();
+    for (f, edge, args) in cases("f64").filter(|(f, _, _)| is_plate(f)) {
+        functions.insert(f);
+        let base = call::<f64>(f, edge, &args).unwrap();
+        let scaled = call::<f64>(f, edge, &scaled_geometry(f, &args, 2.0)).unwrap();
         let factors: &[f64] = if base.len() == 5 {
             &[2.0, 1.0, 4.0, 4.0, 2.0]
         } else {
@@ -759,14 +726,7 @@ fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let input: String = include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .filter(|l| l.contains("\tannular_uniform\t"))
-        .fold(String::new(), |mut text, line| {
-            text.push_str(line);
-            text.push('\n');
-            text
-        });
+    let input = include_str!("sverif/generated/fresh_points.tsv");
     let mut stdin = child.stdin.take().unwrap();
     let output = std::thread::scope(|scope| {
         let writer = scope.spawn(move || stdin.write_all(input.as_bytes()).unwrap());
