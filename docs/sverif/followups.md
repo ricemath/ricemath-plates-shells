@@ -1,28 +1,27 @@
-KEY_TAIL: SVERIF-FIX-1-EDGE-AND-ERROR-TESTS
-TITLE: Platesshells SVERIF fix 1: test the edge and error statements of docs/sverif/dod.md that report.md marks SKIPPED
+KEY_TAIL: SVERIF-FIX-R2-1-ORACLE-README-PATH
+TITLE: Platesshells SVERIF fix R2-1: remove the absolute machine path from tools/oracle/README.md
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1 (D3.1 to D3.4, D3.6 to D3.9, D3.11 to D3.25, D3.27 to D3.30). No ignored test is turned on. Files it may change: tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F3 (D6.11). No ignored test is turned on. Files it may change: tools/oracle/README.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each of the 19 functions, when one float input at a time is NaN, +inf or -inf, then `Err(InvalidInput)` names that argument, and with two bad inputs the first is named.
-2. Given each range end of the range_note of every spec, when the function is called on and beside the end, then the value is accepted or the error is returned as the spec says.
-3. Given b/a = 4 with terms 401 and f32 with t above 90, when the Levy functions run, then every value is finite.
+1. Given tools/oracle/README.md, when `grep -rn '/home/' tools docs src tests capi wasm go python README.md PLAN.md` runs, then no line names a machine path.
+2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-2-PROPERTY-TESTS
-TITLE: Platesshells SVERIF fix 2: test the properties D4 and the oracle route S of docs/sverif/dod.md
+KEY_TAIL: SVERIF-FIX-R2-2-D1-D6-D7-CHECKS
+TITLE: Platesshells SVERIF fix R2-2: check the D1, D6 and D7 statements that report.md marks SKIPPED
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1 (D2.5, D2.21, D4.1 to D4.30 except D4.19). No ignored test is turned on. Files it may change: tests/sverif.rs. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F1 (D1.2, D1.4 to D1.8, D1.10 to D1.14, D6.1 to D6.10, D6.12, D7.2 to D7.4, D7.6 to D7.9, D7.11, D7.12). No ignored test is turned on. Files it may change: docs/sverif/report.md, docs/sverif/followups.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a load scaled by 2, when each function runs, then every result scales by 2 within the bound.
-2. Given the simply supported and the clamped circular plate, when the centre deflections are compared, then their ratio is (5 + nu) / (1 + nu).
-3. Given a Navier sum with 2001 terms and the Levy simply supported sum, when w is compared, then they differ by less than 1e-6 of w.
+1. Given each listed statement, when its Check column command or read is done, then report.md marks it yes with the command and its output, or no with the finding.
+2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-3-BINDING-STATUS-TESTS
-TITLE: Platesshells SVERIF fix 3: test the status classes and the replay coverage of the bindings
+KEY_TAIL: SVERIF-FIX-R2-3-BINDING-CHECKS
+TITLE: Platesshells SVERIF fix R2-3: check the D5 binding statements that report.md marks SKIPPED
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1 (D5, D6, D7 statements marked SKIPPED) and F2 (Python status classes, Go replay per function). Files it may change: python/tests/, go/replay_test.go, capi/tests/replay.rs. No ignored test is turned on. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Findings F1 and F2 (D5.2 to D5.11, D5.13 to D5.20). No ignored test is turned on. Files it may change: docs/sverif/report.md, docs/sverif/followups.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a C status 2, 3 or 4, when the Python binding maps it, then NullPointerError, PanicError or UnknownError is raised with kind_name, name, reason and position set.
-2. Given each of the 19 functions, when the Go replay runs both fixtures, then every function is replayed in f64 and f32.
+1. Given the built C library, when python/tests/test_status.py runs, then it passes and D5.16 is marked yes.
+2. Given the Node and Go checks of the D5 Check column, when each runs, then report.md marks D5.2 to D5.20 yes or no with the command output.
+3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
