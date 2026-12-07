@@ -940,10 +940,13 @@ fn width(token: &str) -> usize {
 type BindingCase = (String, Vec<String>);
 
 fn rust_bits<T: Float>(f: &str, edge: Edge, a: &[f64]) -> Vec<String> {
-    let wide = T::EPSILON.to_f64() < 1e-10;
-    let bits = |v: T| match wide {
-        true => format!("{:016x}", v.to_f64().to_bits()),
-        false => format!("{:08x}", (v.to_f64() as f32).to_bits()),
+    let f32 = T::EPSILON.to_f64() > 1e-10;
+    let bits = |v: T| {
+        if f32 {
+            format!("{:08x}", <f32 as Float>::from_f64(v.to_f64()).to_bits())
+        } else {
+            format!("{:016x}", v.to_f64().to_bits())
+        }
     };
     call::<T>(f, edge, a)
         .unwrap()
@@ -1019,12 +1022,12 @@ fn cargo_build(args: &[&str]) {
 const GO_EPS_FACTOR: f64 = 4096.0;
 
 fn bits_value(hex: &str) -> Option<f64> {
-    let u = u64::from_str_radix(hex, 16).ok()?;
-    Some(if hex.len() == 8 {
-        f64::from(f32::from_bits(u as u32))
-    } else {
-        f64::from_bits(u)
-    })
+    match hex.len() {
+        8 => u32::from_str_radix(hex, 16)
+            .ok()
+            .map(|u| f64::from(f32::from_bits(u))),
+        _ => u64::from_str_radix(hex, 16).ok().map(f64::from_bits),
+    }
 }
 
 /// True when every hex part of `line` equals the Rust bits, or (`factor` > 0) is within `factor * eps * scale`.
@@ -1072,7 +1075,7 @@ fn check(binding: &str, program: &str, args: &[&str], envs: &[(&str, &str)], fac
 
 /// C source of the runner: reads `calls.tsv`, calls `rm_platesshells_*`, prints the result bits.
 fn c_runner() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut cases = String::new();
     for (name, params, result) in BINDING_CALLS {
         for (suffix, ty) in [("", "double"), ("_f32", "float")] {
@@ -1213,7 +1216,7 @@ fn fresh_points_wasm_binding_bits_equal_rust() {
 
 /// Go source of the runner: generic over the float type, one `case` per function.
 fn go_runner() -> String {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let mut cases = String::new();
     for (name, params, _) in BINDING_CALLS {
         let (mut pre, mut args) = (String::new(), Vec::new());
