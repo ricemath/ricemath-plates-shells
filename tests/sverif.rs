@@ -913,7 +913,11 @@ const BINDING_CALLS: [(&str, &str, &str); 19] = [
     ("spherical_dome_weight", "g radius phi", "Result2"),
     ("spherical_dome_snow", "s radius phi", "Result2"),
     ("conical_roof_weight", "g alpha s", "Result2"),
-    ("levy_simply_supported", "plate size q at terms", "ResultMoments"),
+    (
+        "levy_simply_supported",
+        "plate size q at terms",
+        "ResultMoments",
+    ),
     ("levy_clamped", "plate size q at terms", "ResultMoments"),
     ("sphere_pressure", "p radius", "Result2"),
     ("cylinder_pressure", "p radius", "Result2"),
@@ -921,8 +925,16 @@ const BINDING_CALLS: [(&str, &str, &str); 19] = [
     ("ellipsoid_pressure", "p a b phi", "Result2"),
     ("torus_pressure", "p a r0 phi", "Result2"),
     ("navier_uniform", "plate size q at terms", "ResultMoments"),
-    ("navier_patch", "plate size q patch at terms", "ResultMoments"),
-    ("navier_point", "plate size p load at terms", "ResultMoments"),
+    (
+        "navier_patch",
+        "plate size q patch at terms",
+        "ResultMoments",
+    ),
+    (
+        "navier_point",
+        "plate size p load at terms",
+        "ResultMoments",
+    ),
 ];
 
 /// One distinct fresh call and the Rust result bits (16 hex digits per f64, 8 per f32).
@@ -956,12 +968,24 @@ fn binding_cases() -> Vec<BindingCase> {
             continue;
         }
         let a: Vec<f64> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
-        let edge = if f[2] == "ss" { Edge::SimplySupported } else { Edge::Clamped };
+        let edge = if f[2] == "ss" {
+            Edge::SimplySupported
+        } else {
+            Edge::Clamped
+        };
         let is32 = f[0] == "f32";
         let bits = if is32 {
-            call::<f32>(f[1], edge, &a).unwrap().into_iter().map(bit_text).collect()
+            call::<f32>(f[1], edge, &a)
+                .unwrap()
+                .into_iter()
+                .map(bit_text)
+                .collect()
         } else {
-            call::<f64>(f[1], edge, &a).unwrap().into_iter().map(bit_text).collect()
+            call::<f64>(f[1], edge, &a)
+                .unwrap()
+                .into_iter()
+                .map(bit_text)
+                .collect()
         };
         out.push(BindingCase {
             f32: is32,
@@ -978,11 +1002,17 @@ fn binding_cases() -> Vec<BindingCase> {
 /// Work folder under `target/`, with the input file `calls.tsv`: precision, function, edge and the
 /// arguments as f64 hex bits, one call per line.
 fn binding_dir(name: &str) -> std::path::PathBuf {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-bindings").join(name);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target/sverif-bindings")
+        .join(name);
     std::fs::create_dir_all(&dir).unwrap();
     let mut text = String::new();
     for c in binding_cases() {
-        let args: Vec<String> = c.args.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+        let args: Vec<String> = c
+            .args
+            .iter()
+            .map(|v| format!("{:016x}", v.to_bits()))
+            .collect();
         text += &format!(
             "{}\t{}\t{}\t{}\n",
             if c.f32 { "f32" } else { "f64" },
@@ -1096,7 +1126,9 @@ fn c_runner() -> String {
                     "patch" => {
                         decl += &format!(
                             "{ty} v{k}[4] = {{({ty})a[{i}], ({ty})a[{}], ({ty})a[{}], ({ty})a[{}]}}; ",
-                            i + 1, i + 2, i + 3
+                            i + 1,
+                            i + 2,
+                            i + 3
                         );
                         args.push(format!("v{k}"));
                         i += 4;
@@ -1142,10 +1174,16 @@ fn fresh_points_c_binding_bits_equal_rust() {
         .args(["-std=c99", "-I"])
         .arg(format!("{root}/capi/include"))
         .arg(dir.join("runner.c"))
-        .arg(format!("{root}/target/debug/libricemath_plates_shells_capi.a"))
+        .arg(format!(
+            "{root}/target/debug/libricemath_plates_shells_capi.a"
+        ))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe));
-    compare_bindings("c", &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))), 0);
+    compare_bindings(
+        "c",
+        &run(std::process::Command::new(&exe).arg(dir.join("calls.tsv"))),
+        0,
+    );
 }
 
 const PYTHON_RUNNER: &str = r#"
@@ -1279,7 +1317,12 @@ fn go_runner() -> String {
                     i += 2;
                 }
                 "patch" => {
-                    args.push(format!("[4]T{{v({i}), v({}), v({}), v({})}}", i + 1, i + 2, i + 3));
+                    args.push(format!(
+                        "[4]T{{v({i}), v({}), v({}), v({})}}",
+                        i + 1,
+                        i + 2,
+                        i + 3
+                    ));
                     i += 4;
                 }
                 "terms" => {
