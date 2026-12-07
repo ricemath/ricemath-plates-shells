@@ -154,8 +154,7 @@ macro_rules! functions {
     };
 }
 
-// Grouped by core module: circular, annular, circular_load, cylinder_edge, dome, levy,
-// membrane, navier.
+// Grouped by core module: circular, annular, circular_load, cylinder_edge, dome, levy, ...
 functions! {
     circular_uniform, circular_uniform_f32, "out5", (plate: plate, edge: edge, a, q, r);
     annular_uniform, annular_uniform_f32, "out5", (plate: plate, edge: edge, a, b, q, r);

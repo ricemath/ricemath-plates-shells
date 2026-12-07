@@ -1,8 +1,6 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the ctypes layer and the pyo3 module, compare names, signatures, errors and buffers."""
 
-import importlib.util
 import re
 import subprocess
 import sys
@@ -111,8 +109,7 @@ def test_no_unsafe_and_no_numpy() -> None:
 
 def test_stubs_match(parity: dict) -> None:
     """When mypy.stubtest checks the stubs against the pyo3 module, there is no error."""
-    if importlib.util.find_spec("mypy") is None:
-        pytest.skip("mypy is not installed")
+    pytest.importorskip("mypy.stubtest", reason="mypy is not installed")
     native = parity["path"]
     env = {"PYTHONPATH": native, "MYPYPATH": native, "PATH": "/usr/bin"}
     run = {"capture_output": True, "text": True, "cwd": native, "env": env, "timeout": 55}
