@@ -137,7 +137,11 @@ pub fn circular_point<T: Float>(
             )
         }
     };
-    Ok([w, slope, mr, mt, -(p / (two * pi)) / r])
+    let out = [w, slope, mr, mt, -(p / (two * pi)) / r];
+    if !out.iter().all(|v| v.is_finite()) {
+        return Err(invalid("r", "the result is outside the finite range"));
+    }
+    Ok(out)
 }
 
 /// The deflection, slope, bending moments and shear of a solid circular plate of radius `a`
