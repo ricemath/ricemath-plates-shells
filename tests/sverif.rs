@@ -542,7 +542,7 @@ fn extreme_inputs<T: Float>() {
 fn circular_overflow_is_an_error_in_f32() {
     // D3.8, D3.28: reject overflow in f32 while the f64 solution remains finite.
     for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let args = [12.0, 1.0, 0.0, 1e10, 1.0, 0.0];
+        let args = [12.0, 1.0, 0.0, 3e10, 1.0, 0.0];
         assert!(
             call::<f64>("circular_uniform", edge, &args)
                 .unwrap()
