@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the pyo3 package python/pyo3, verify its manifest, error classes and import order."""
 
@@ -30,16 +29,24 @@ def run_python(path: Path, code: str) -> dict:
         check=False,
         timeout=50,
     )
-    assert done.returncode == 0, done.stderr
+    expect(done.returncode == 0, done.stderr)
     return json.loads(done.stdout)
+
+
+def expect(condition: object, message: str = "check failed") -> None:
+    """Fail the test with message unless condition is true."""
+    if not condition:
+        pytest.fail(message)
 
 
 @pytest.fixture
 def with_native(tmp_path: Path) -> Path:
-    """A copy of the package with the built pyo3 module in it."""
-    assert NATIVE
+    """Copy the package with the built pyo3 module into a temporary folder."""
+    expect(NATIVE)
     shutil.copytree(
-        PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__")
+        PACKAGE,
+        tmp_path / "pyrmplatesshells",
+        ignore=shutil.ignore_patterns("__pycache__"),
     )
     shutil.copy(NATIVE, tmp_path / "pyrmplatesshells" / "_native_pyo3.abi3.so")
     return tmp_path
@@ -47,7 +54,7 @@ def with_native(tmp_path: Path) -> Path:
 
 def test_pyo3_package_builds_outside_the_workspace() -> None:
     """When cargo metadata runs at the root, python/pyo3 is not a workspace member."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],  # noqa: S607
         capture_output=True,
         text=True,
@@ -57,22 +64,22 @@ def test_pyo3_package_builds_outside_the_workspace() -> None:
     )
     metadata = json.loads(done.stdout)
     members = [p["manifest_path"] for p in metadata["packages"]]
-    assert all("python/pyo3" not in Path(m).as_posix() for m in members)
-    assert (MANIFEST.parent / "Cargo.lock").is_file()
+    expect(all("python/pyo3" not in Path(m).as_posix() for m in members))
+    expect((MANIFEST.parent / "Cargo.lock").is_file())
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
-    assert "python/pyo3" in root["workspace"]["exclude"]
+    expect("python/pyo3" in root["workspace"]["exclude"])
 
 
 def test_pyo3_manifest_is_pinned_and_abi3() -> None:
     """When python/pyo3/Cargo.toml is parsed, pyo3 is pinned with abi3 and the crate is a cdylib."""
     manifest = tomllib.loads(MANIFEST.read_text())
     pyo3 = manifest["dependencies"]["pyo3"]
-    assert pyo3["version"].startswith("=")
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
-    assert manifest["lib"]["crate-type"] == ["cdylib"]
+    expect(pyo3["version"].startswith("="))
+    expect(set(pyo3["features"]) == {"abi3-py311", "extension-module"})
+    expect(manifest["lib"]["crate-type"] == ["cdylib"])
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
-    assert manifest["lints"]["rust"] == root["lints"]["rust"]
-    assert manifest["lints"]["clippy"] == root["lints"]["clippy"]
+    expect(manifest["lints"]["rust"] == root["lints"]["rust"])
+    expect(manifest["lints"]["clippy"] == root["lints"]["clippy"])
 
 
 CLASSES = """
@@ -108,16 +115,18 @@ def test_error_classes_match_the_ctypes_layer(with_native: Path) -> None:
         "PanicError",
         "UnknownError",
     ):
-        assert out["ctypes" + name] == out["pyo3" + name]
-    assert out["ctypes_status"] == out["pyo3_status"]
-    assert out["fields"] == out["ctypes_fields"]
+        expect(out["ctypes" + name] == out["pyo3" + name])
+    expect(out["ctypes_status"] == out["pyo3_status"])
+    expect(out["fields"] == out["ctypes_fields"])
 
 
-STATUS = """
+STATUSES = (1, 2, 3, 4, 5, 255, 257, 513, 770, 1028)
+STATUS = f"""
+STATUSES = {STATUSES!r}
 import json
 from pyrmplatesshells import _errors, _native, _native_pyo3 as n
 out = []
-for status in (1, 2, 3, 4, 5, 255, 257, 513, 770, 1028):
+for status in STATUSES:
     d = _native.ErrorDetail(code=status, field=b"nu", reason=b"must be in range")
     try:
         c = _errors.CTYPES_ERRORS.get(status & 255, _errors.UnknownError)(status, d)
@@ -138,17 +147,17 @@ print(json.dumps(out))
 def test_status_maps_to_the_same_error_class(with_native: Path) -> None:
     """When the pyo3 module raises for a C status, class and message equal the ctypes ones."""
     out = run_python(with_native, STATUS)
-    assert len(out) == 11
+    expect(len(out) == len(STATUSES) + 1)
     for _status, c_class, n_class, c_text, n_text, c_pos, n_pos in out:
-        assert (c_class, c_text, c_pos) == (n_class, n_text, n_pos)
-    assert out[-1][0] == 3 * 256 + 1
+        expect((c_class, c_text, c_pos) == (n_class, n_text, n_pos))
+    expect(out[-1][0] == 3 * 256 + 1)
 
 
 IMPORT = """
 import json
 import pyrmplatesshells as p
 from pyrmplatesshells import _errors
-print(json.dumps([getattr(_errors.NATIVE, "__name__", None), p.InvalidInputError.__module__,
+print(json.dumps([getattr(_errors.native, "__name__", None), p.InvalidInputError.__module__,
                   _errors.ACTIVE.__name__]))
 """
 
@@ -156,17 +165,22 @@ print(json.dumps([getattr(_errors.NATIVE, "__name__", None), p.InvalidInputError
 def test_fallback_to_ctypes(tmp_path: Path) -> None:
     """When the pyo3 module is absent, the ctypes layer is in use."""
     shutil.copytree(
-        PACKAGE, tmp_path / "pyrmplatesshells", ignore=shutil.ignore_patterns("__pycache__", "*.so")
+        PACKAGE,
+        tmp_path / "pyrmplatesshells",
+        ignore=shutil.ignore_patterns("__pycache__", "*.so"),
     )
-    assert run_python(tmp_path, IMPORT) == [
-        None,
-        "pyrmplatesshells._errors",
-        "pyrmplatesshells._errors",
-    ]
+    expect(
+        run_python(tmp_path, IMPORT)
+        == [
+            None,
+            "pyrmplatesshells._errors",
+            "pyrmplatesshells._errors",
+        ]
+    )
 
 
 @needs_native
 def test_pyo3_module_preferred(with_native: Path) -> None:
     """When the pyo3 module is built, pyrmplatesshells._native_pyo3 is the module in use."""
     name = "pyrmplatesshells._native_pyo3"
-    assert run_python(with_native, IMPORT) == [name, name, name]
+    expect(run_python(with_native, IMPORT) == [name, name, name])

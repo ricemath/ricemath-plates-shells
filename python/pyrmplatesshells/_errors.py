@@ -45,12 +45,12 @@ class UnknownError(PlatesShellsError, ArithmeticError):
 CTYPES_ERRORS = {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}
 
 try:
-    from . import _native_pyo3 as NATIVE  # type: ignore[attr-defined]
+    from . import _native_pyo3 as native  # type: ignore[attr-defined]
 except ImportError:
-    NATIVE = None
+    native = None
 
-ACTIVE = NATIVE or sys.modules[__name__]
-ERRORS = NATIVE.ERRORS if NATIVE else CTYPES_ERRORS
+ACTIVE = native or sys.modules[__name__]
+ERRORS = native.ERRORS if native else CTYPES_ERRORS
 
 
 def check(code: int, detail: ErrorDetail) -> None:
