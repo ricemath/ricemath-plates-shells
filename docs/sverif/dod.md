@@ -132,6 +132,36 @@ SVERIF-2 draws at least 3 fresh points per function (not in tests/fixtures/), ea
 | D4.29 | Scaling: all plate functions are unit-neutral: scale lengths by s and loads so that results scale by the dimension rule (w by s, moments by s^2 for a load per area scaled by 1) | PLAN.md "unit-neutral" | PROP |
 | D4.30 | Nu = 0 and Mx = My symmetry for a square plate at the centre | D4 signs; spec | PROP |
 
+### Property verification methods
+
+The executable checks below are in `tests/sverif.rs` and run with
+`cargo test --offline --locked -j 2 --test sverif` (also included in the project gate).
+
+- Given each fresh load case in f32 and f64, when `fresh_points_f32` and `fresh_points_f64`
+  replay it, then `load_properties` checks every result for twice the load and for zero load.
+  Both cylinder edge loads are scaled together. The comparison bound is
+  `16 * eps * abs(original result)`; zero load must give exactly zero.
+- Given both circular supports, negative and positive nonzero loads, and Poisson ratios including
+  -0.99, 0 and 0.5, when `circular_centre_deflection_support_ratio` and
+  `circular_centre_deflection_support_ratio_f32` compare centre deflections, then the ratio is
+  `(5 + nu) / (1 + nu)` within `32 * eps * abs(expected ratio)`. The expected ratio uses
+  the Poisson ratio rounded to the tested type.
+- Given aspect ratios 1 and 2 and centre and off-centre points, when
+  `navier_2001_terms_agrees_with_levy_and_converges` compares 2001-term sums, then the
+  deflections differ by at most `1e-6 * abs(Levy deflection)`. The Levy y coordinate is
+  measured from the midline; the Navier y coordinate is measured from an edge.
+
+For D2.5 and D2.21, `independent_annular_routes_and_square_centre_at_sixty_digits` solves
+the four annular boundary conditions in the biharmonic basis at 60 decimal digits, independently
+of the integrated-slope form. It checks their agreement within `1e-25 * scale` before replaying
+all five components against Rust for both types and supports. This test uses Python's standard
+library `decimal`, not mpmath; it verifies the route S mathematics without claiming a fresh
+mpmath run. It also computes the square Navier centre sum independently. No fixture is written.
+
+D4.18's assertion that all centre terms are positive does not hold for the alternating odd-sine
+series. `levy_centre_partial_sums_and_support_comparison` checks increasing lower and decreasing
+upper partial sums that bracket the converged centre deflection for both supports.
+
 ## D5 Bindings agree
 
 Surfaces present on the base: C (capi/), wasm (wasm/), Go pure (go/), Python ctypes (python/ricemath_plates_shells/).
