@@ -55,6 +55,10 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
         first.starts_with("# generator: tools/sverif/fresh_points.py "),
         "{first}"
     );
+    replay_text::<T>(ty, &text)
+}
+
+fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
     let eps = T::EPSILON.to_f64();
     let (mut rows, mut xrows, mut bad) = (0, 0, Vec::new());
     for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -233,6 +237,8 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
 }
 
+use core::f64::consts::{FRAC_PI_2, PI};
+
 fn ulps(actual: f64, expected: f64, scale: f64, k: f64) {
     close(actual, expected, scale, k * f64::EPSILON);
 }
@@ -338,12 +344,7 @@ fn circular_centre_ratio_edges_and_shear() {
             }
             for r in [0.0, 0.4, 1.3, 2.0] {
                 let qr = circular_uniform(&p, edge, 2.0, 3.0, r).unwrap()[4];
-                ulps(
-                    2.0 * core::f64::consts::PI * r * qr,
-                    -3.0 * core::f64::consts::PI * r * r,
-                    40.0,
-                    16.0,
-                );
+                ulps(2.0 * PI * r * qr, -3.0 * PI * r * r, 40.0, 16.0);
             }
         }
     }
@@ -360,12 +361,7 @@ fn annular_free_edge_and_small_hole_limit() {
             ulps(uniform[2], 0.0, 3.0, 256.0);
             ulps(inner[2], 0.0, 3.0, 256.0);
             ulps(uniform[4], 0.0, 3.0, 16.0);
-            ulps(
-                inner[4],
-                -3.0 / (2.0 * core::f64::consts::PI * b),
-                3.0 / b,
-                32.0,
-            );
+            ulps(inner[4], -3.0 / (2.0 * PI * b), 3.0 / b, 32.0);
         }
         let solid = circular_uniform(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = f64::INFINITY;
@@ -387,7 +383,7 @@ fn shrinking_patch_approaches_point_load() {
         let point = circular_point(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = [f64::INFINITY; 4];
         for c in [0.1, 0.01, 0.001] {
-            let q = 3.0 / (core::f64::consts::PI * c * c);
+            let q = 3.0 / (PI * c * c);
             let patch = circular_patch(&p, edge, 1.0, q, c, 0.6).unwrap();
             for i in 0..4 {
                 let error = (patch[i] - point[i]).abs();
@@ -508,7 +504,7 @@ fn levy_reflection_edges_strip_and_centre_partial_sums() {
 #[test]
 fn shells_satisfy_laplace_and_cap_equilibrium() {
     // D4.20--D4.21: radii from meridian geometry, pressure resultant from projected area.
-    let pi = core::f64::consts::PI;
+    let pi = PI;
     let pressure = 3.0;
     for (a, b) in [(2.0_f64, 1.0_f64), (1.0, 2.0)] {
         for phi in [0.3_f64, 0.8, 1.3] {
@@ -546,15 +542,15 @@ fn dome_cap_weight_snow_and_roof_distance() {
     let (g, radius) = (3.0, 2.0);
     for phi in [0.1_f64, 0.7, 1.4, 2.8] {
         let n = spherical_dome_weight(g, radius, phi).unwrap();
-        let area = 2.0 * core::f64::consts::PI * radius * radius * (1.0 - phi.cos());
+        let area = 2.0 * PI * radius * radius * (1.0 - phi.cos());
         ulps(
-            2.0 * core::f64::consts::PI * radius * phi.sin().powi(2) * n[0],
+            2.0 * PI * radius * phi.sin().powi(2) * n[0],
             -g * area,
             g * area,
             128.0,
         );
     }
-    for phi in [0.0_f64, 0.7, core::f64::consts::FRAC_PI_2] {
+    for phi in [0.0_f64, 0.7, FRAC_PI_2] {
         let snow = spherical_dome_snow(g, radius, phi).unwrap();
         ulps(snow[0], -g * radius / 2.0, g * radius, 32.0);
         ulps(
@@ -581,8 +577,8 @@ fn cylinder_edge_boundary_decay_and_superposition() {
     let beta = (3.0 * (1.0 - p.nu * p.nu) / (radius * radius * p.h * p.h))
         .sqrt()
         .sqrt();
-    let period = 2.0 * core::f64::consts::PI / beta;
-    let decay = (-2.0 * core::f64::consts::PI).exp();
+    let period = 2.0 * PI / beta;
+    let decay = (-2.0 * PI).exp();
     for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
         let edge = cylinder_edge(&p, radius, loads, 0.0).unwrap();
         ulps(edge[2], loads[0], 5.0, 32.0);
@@ -715,6 +711,8 @@ def ops(r, d, nu):
     qr = [-d*(t + v/r - u/r**2) for u, v, t in zip(slope, second, third)]
     return [w, slope, mr, mt, qr]
 
+print('# independent decimal boundary solve')
+print('type\tfunction\tedge\targs\tindex\toracle\tscale\tk\tx')
 for line in sys.stdin:
     cells = line.rstrip().split('\t')
     if len(cells) != 9 or cells[1] != 'annular_uniform':
@@ -745,7 +743,7 @@ for line in sys.stdin:
     assert abs(o[index]-result[index]) <= D('1e-25')*scale, cells
     eps = D(2)**(-52 if cells[0] == 'f64' else -23)
     assert abs(o[index]-D(cells[5])) <= eps*scale, cells
-    print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7]]))
+    print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7], '-']))
 ";
 
 #[test]
@@ -778,34 +776,8 @@ fn annular_fresh_route_s_and_route_o_agree_at_sixty_digits() {
     });
     assert!(output.status.success(), "decimal boundary solve failed");
     let text = String::from_utf8(output.stdout).unwrap();
-    let mut rows = 0;
-    for line in text.lines() {
-        let cells: Vec<_> = line.split('\t').collect();
-        let args: Vec<f64> = cells[3].split(',').map(|v| v.parse().unwrap()).collect();
-        let edge = if cells[2] == "ss" {
-            Edge::SimplySupported
-        } else {
-            Edge::Clamped
-        };
-        let index: usize = cells[4].parse().unwrap();
-        let (value, eps) = if cells[0] == "f64" {
-            (
-                call::<f64>(cells[1], edge, &args).unwrap()[index],
-                f64::EPSILON,
-            )
-        } else {
-            (
-                f64::from(call::<f32>(cells[1], edge, &args).unwrap()[index]),
-                f64::from(f32::EPSILON),
-            )
-        };
-        let reference = cells[5].parse().unwrap();
-        let scale: f64 = cells[6].parse().unwrap();
-        let k: f64 = cells[7].parse().unwrap();
-        close(value, reference, scale, k * eps);
-        rows += 1;
-    }
-    assert_eq!(rows, 240);
+    assert_eq!(replay_text::<f64>("f64", &text), (120, 0));
+    assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
 
 #[test]
