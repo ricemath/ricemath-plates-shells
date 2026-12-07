@@ -33,7 +33,11 @@ fn narrowing_matches_exact_rounding_at_branch_edges() {
         // 800 digits print every binary64 value exactly, and `parse` rounds that decimal once.
         let expected = format!("{v:.800e}").parse::<f32>().map(f32::to_bits);
         let expected = expected.unwrap_or_else(|e| panic!("parse {bits:016x}: {e}"));
-        assert_eq!(<f32 as Float>::from_f64(v).to_bits(), expected, "binary64 bits {bits:016x}");
+        assert_eq!(
+            <f32 as Float>::from_f64(v).to_bits(),
+            expected,
+            "binary64 bits {bits:016x}"
+        );
     }
 }
 
@@ -56,7 +60,10 @@ fn odd_in_y<T: Float>() {
             assert_eq!(up[3], -down[3], "mxy is odd in y");
             // On a clamped edge w_y = 0 all along it, so only interior points have mxy != 0.
             if y < T::from_f64(1.5) {
-                assert!(up[3] != T::ZERO, "mxy is not zero inside, off the centre line");
+                assert!(
+                    up[3] != T::ZERO,
+                    "mxy is not zero inside, off the centre line"
+                );
             }
         }
     }
