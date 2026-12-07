@@ -11,7 +11,7 @@ use core::ffi::CStr;
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use ricemath_plates_shells::Error;
-use ricemath_plates_shells_capi::{error_code, fault_of};
+use ricemath_plates_shells_capi::error_code;
 
 /// The class source. `_kind` and `_kind_name` are set on this module from Rust before use.
 const CLASSES: &CStr = cr#"
@@ -79,25 +79,41 @@ const NAMES: [&str; 5] = [
 
 /// The kind of a status (its low byte), as `rm_platesshells_error_kind` gives it.
 #[pyfunction]
-fn _kind(status: i32) -> i32 {
+#[pyo3(name = "_kind")]
+fn kind(status: i32) -> i32 {
     status & 255
 }
 
 /// The kind name of a status, as `rm_platesshells_error_kind_name` gives it.
 #[pyfunction]
-fn _kind_name(status: i32) -> &'static str {
-    let names = ["ok", "invalid_input", "null_pointer", "panic", "unknown_error"];
-    let name = usize::try_from(status & 255).ok().and_then(|k| names.get(k));
+#[pyo3(name = "_kind_name")]
+fn kind_name(status: i32) -> &'static str {
+    let names = [
+        "ok",
+        "invalid_input",
+        "null_pointer",
+        "panic",
+        "unknown_error",
+    ];
+    let name = usize::try_from(status & 255)
+        .ok()
+        .and_then(|k| names.get(k));
     name.copied().unwrap_or("unknown")
 }
 
 /// The Python exception of a core error. `params[k]` holds the core error names of parameter
 /// `k`, as in the C library, so the status (and its position) is the C status.
 fn to_pyerr(py: Python<'_>, error: &Error, params: &[&[&str]]) -> PyResult<PyErr> {
-    let fault = fault_of(error, params);
+    // The field and reason of the C library (`fault_of` of the C crate).
+    let (field, reason) = match error {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        _ => ("", "the library does not know this error"),
+    };
     let code = error_code(error, params);
     let classes = py.import("pyrmplatesshells._native_pyo3")?;
-    let value = classes.getattr("_error_for")?.call1((code, fault.field, fault.reason))?;
+    let value = classes
+        .getattr("_error_for")?
+        .call1((code, field, reason))?;
     Ok(PyErr::from_value(value))
 }
 
@@ -108,7 +124,9 @@ fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyRes
         return Err(PyTypeError::new_err("status 0 is not a failure"));
     }
     let classes = py.import("pyrmplatesshells._native_pyo3")?;
-    let value = classes.getattr("_error_for")?.call1((status, field, reason))?;
+    let value = classes
+        .getattr("_error_for")?
+        .call1((status, field, reason))?;
     Err(PyErr::from_value(value))
 }
 
@@ -124,16 +142,25 @@ fn raise_invalid_input(
     let name: &'static str = Box::leak(name.into_boxed_str());
     let reason: &'static str = Box::leak(reason.into_boxed_str());
     let names: Vec<Vec<&str>> = params
-        .iter()
-        .map(|p| p.iter().map(String::as_str).collect())
+        .into_iter()
+        .map(|p| {
+            p.into_iter()
+                .map(|n| &*Box::leak(n.into_boxed_str()))
+                .collect()
+        })
         .collect();
     let slices: Vec<&[&str]> = names.iter().map(Vec::as_slice).collect();
-    Err(to_pyerr(py, &Error::InvalidInput { name, reason }, &slices)?)
+    Err(to_pyerr(
+        py,
+        &Error::InvalidInput { name, reason },
+        &slices,
+    )?)
 }
 
 /// The module `pyrmplatesshells._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let classes = PyModule::from_code(
         py,
@@ -141,8 +168,8 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         c"pyrmplatesshells/_native_pyo3_errors.py",
         c"pyrmplatesshells._native_pyo3_errors",
     )?;
-    classes.add_function(wrap_pyfunction!(_kind, &classes)?)?;
-    classes.add_function(wrap_pyfunction!(_kind_name, &classes)?)?;
+    classes.add_function(wrap_pyfunction!(kind, &classes)?)?;
+    classes.add_function(wrap_pyfunction!(kind_name, &classes)?)?;
     for name in NAMES {
         let class = classes.getattr(name)?;
         class.setattr("__module__", "pyrmplatesshells._native_pyo3")?;
