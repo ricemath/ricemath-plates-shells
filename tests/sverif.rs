@@ -486,10 +486,12 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
 fn circular_overflow_is_an_error_in_f32() {
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         let args = [12.0, 1.0, 0.0, 3e10, 1.0, 0.0];
-        assert!(call::<f64>("circular_uniform", edge, &args)
-            .unwrap()
-            .iter()
-            .all(|v| v.is_finite()));
+        assert!(
+            call::<f64>("circular_uniform", edge, &args)
+                .unwrap()
+                .iter()
+                .all(|v| v.is_finite())
+        );
         assert!(call::<f32>("circular_uniform", edge, &args).is_err());
         let huge = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
         assert!(call::<f64>("circular_uniform", edge, &huge).is_err());
@@ -1000,12 +1002,9 @@ fn binding_dir(name: &str) -> std::path::PathBuf {
 
 fn run(cmd: &mut std::process::Command) -> String {
     let o = cmd.output().unwrap_or_else(|e| panic!("{cmd:?}: {e}"));
-    let (out, err) = (
-        String::from_utf8_lossy(&o.stdout),
-        String::from_utf8_lossy(&o.stderr),
-    );
-    assert!(o.status.success(), "{cmd:?} failed:\n{out}{err}");
-    out.into_owned()
+    let out = String::from_utf8_lossy(&o.stdout).into_owned();
+    assert!(o.status.success(), "{cmd:?} failed:\n{out}{}", String::from_utf8_lossy(&o.stderr));
+    out
 }
 
 fn cargo_build(args: &[&str]) {
@@ -1243,10 +1242,7 @@ fn go_runner() -> String {
                 _ => args.push(format!("v({i})")),
             }
         }
-        let go_name: String = name
-            .split('_')
-            .map(|w| w[..1].to_uppercase() + &w[1..])
-            .collect();
+        let go_name = name.split('_').map(|w| w[..1].to_uppercase() + &w[1..]).collect::<String>();
         writeln!(
             cases,
             "\tcase \"{name}\":\n{pre}\t\tr, err := ps.{go_name}({})\n\t\tif err != nil {{ return \"error \" + err.Error() }}\n\t\treturn join(r[:], f32)",
