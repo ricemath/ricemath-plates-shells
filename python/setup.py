@@ -1,9 +1,9 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the C library of capi/ with cargo and put it inside a platform wheel."""
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,14 +33,13 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library into pyrmplatesshells/_lib/."""
         super().run()
-        cargo = shutil.which("cargo")
-        if cargo is None:
+        if shutil.which("cargo") is None:
             message = "cargo is required to build the pyrmplatesshells wheel"
             raise RuntimeError(message)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", CRATE],
-            cwd=ROOT,
-            check=True,
+        # The manifest of the repository root selects the workspace and its target/ folder.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            ["cargo", "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE],
         )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
