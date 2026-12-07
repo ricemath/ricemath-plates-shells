@@ -311,15 +311,29 @@ fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) 
     }
 }
 
+fn centre_support_ratio<T: Float>() {
+    // Given both supports, when centre deflections are compared, then D4.3 holds.
+    let v = T::from_f64;
+    for nu in [-0.99, -0.3, 0.0, 0.3, 0.49, 0.5] {
+        let p = Plate::new(v(12.0), v(1.0), v(nu)).unwrap();
+        let nu = p.nu.to_f64();
+        let expected = (5.0 + nu) / (1.0 + nu);
+        for q in [-3.0, 0.125, 3.0] {
+            let centre = |e| circular_uniform(&p, e, v(2.0), v(q), v(0.0)).unwrap()[0];
+            let ratio = (centre(EDGES[0]) / centre(EDGES[1])).to_f64();
+            close(ratio, expected, expected.abs(), 32.0 * T::EPSILON.to_f64());
+        }
+    }
+}
+
 #[test]
 fn circular_centre_deflection_support_ratio() {
-    // Given both supports, when centre deflections are compared, then D4.3 holds.
-    for nu in [-0.3, 0.0, 0.3, 0.49] {
-        let p = Plate::new(12.0, 1.0, nu).unwrap();
-        let centre = |e| circular_uniform(&p, e, 2.0, 3.0, 0.0).unwrap()[0];
-        let ratio = centre(EDGES[0]) / centre(EDGES[1]);
-        close(ratio, (5.0 + nu) / (1.0 + nu), 8.0, 32.0);
-    }
+    centre_support_ratio::<f64>();
+}
+
+#[test]
+fn circular_centre_deflection_support_ratio_f32() {
+    centre_support_ratio::<f32>();
 }
 
 #[test]
