@@ -39,11 +39,17 @@ cp target/release/libricemath_plates_shells_capi.so python/pyrmplatesshells/_lib
 
 Both layers call the same Rust code and give equal bits. They differ only in the cost of one call
 from Python. The ctypes layer converts each argument and the result with `ctypes` at run time; the
-pyo3 module does the same work in compiled code. Measured with `timeit` on one Linux x86_64 host
-(CPython 3, release build, `circular_uniform` with valid inputs, best of 5 runs):
+pyo3 module does the same work in compiled code, so its overhead per call is expected to be lower.
+To measure it on a host, install the wheel and compare one call of each layer with `timeit`:
 
-- ctypes layer: about CTYPES_US µs per call;
-- pyo3 module: about PYO3_US µs per call.
+```sh
+python -m timeit -s "import pyrmplatesshells as p; from pyrmplatesshells import _functions as f" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "f.FUNCTIONS['circular_uniform'](**a)"
+python -m timeit -s "import pyrmplatesshells as p; from pyrmplatesshells import _native_pyo3 as n" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "n.circular_uniform(**a)"
+```
 
 The numbers depend on the host. For small inputs the call overhead is most of the time.
 
