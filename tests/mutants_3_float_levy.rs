@@ -54,7 +54,10 @@ fn odd_in_y<T: Float>() {
                 "w, mx, my are even in y"
             );
             assert_eq!(up[3], -down[3], "mxy is odd in y");
-            assert!(up[3] != T::ZERO, "mxy is not zero away from the centre line");
+            // On a clamped edge w_y = 0 all along it, so only interior points have mxy != 0.
+            if y < T::from_f64(1.5) {
+                assert!(up[3] != T::ZERO, "mxy is not zero inside, off the centre line");
+            }
         }
     }
 }
