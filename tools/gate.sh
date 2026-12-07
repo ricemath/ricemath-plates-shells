@@ -114,9 +114,8 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
            "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
-# Extra paths of the Cargo.toml include list: files that tests read (a folder ends in "/").
-EXTRA = ("PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/go.md",
-         "docs/perl.md", "docs/python.md", "docs/wasm.md", "spec/")
+# Extra paths of the Cargo.toml include list (a folder ends in "/"). Step 1 added none.
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 

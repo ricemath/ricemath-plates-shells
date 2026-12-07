@@ -9,14 +9,13 @@ readme = "README.md"
 keywords = ["plate", "shell", "structural", "bending", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
-# The crates.io package. Extra paths after /Cargo.toml: files that tests/doc_examples.rs
-# (README and guide links), tests/validation_report.rs and the guide pages read.
+# The crates.io package: the crate and the tests of its functions. Entries with "!" leave out
+# tests that check the repository (they read files that the package does not hold).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/PLAN.md", "/docs/guide/*.md", "/docs/validation-report.json", "/docs/c-api.md",
-    "/docs/go.md", "/docs/perl.md", "/docs/python.md", "/docs/wasm.md", "/spec/*.yaml",
+    "!/tests/doc_examples.rs", "!/tests/sverif.rs", "!/tests/validation_report.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
