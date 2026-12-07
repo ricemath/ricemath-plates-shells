@@ -45,13 +45,17 @@ fn call<T: Float>(f: &str, edge: Edge, a: &[f64]) -> R<T> {
 
 /// Replays the rows of one type; returns (rows, x rows). Fails with the list of bad rows.
 fn fresh<T: Float>(ty: &str) -> (usize, usize) {
-    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let first = text.lines().next().unwrap();
     assert!(
         first.starts_with("# generator: tools/sverif/fresh_points.py "),
         "{first}"
     );
-    replay_text::<T>(ty, text)
+    replay_text::<T>(ty, &text)
 }
 
 fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
@@ -181,11 +185,11 @@ fn plate_new_edges() {
 fn membrane_ranges() {
     // D3.19, D3.23, D3.24, D4.19
     assert!(cone_pressure(1.0, 0.0, 1.0).is_ok());
-    assert!(cone_pressure(1.0, FRAC_PI_2, 1.0).is_err());
+    assert!(cone_pressure(1.0, core::f64::consts::FRAC_PI_2, 1.0).is_err());
     assert!(
         conical_roof_weight(1.0, 0.5, 0.0).is_ok() && conical_roof_weight(1.0, 0.5, -1.0).is_err()
     );
-    assert!(spherical_dome_snow(1.0, 1.0, FRAC_PI_2).is_ok());
+    assert!(spherical_dome_snow(1.0, 1.0, core::f64::consts::FRAC_PI_2).is_ok());
     assert!(spherical_dome_snow(1.0, 1.0, 1.6).is_err());
     let s = sphere_pressure(3.0, 2.0).unwrap();
     let e = ellipsoid_pressure(3.0, 2.0, 2.0, 0.7).unwrap();
@@ -240,7 +244,8 @@ fn terms_zero_and_navier_levy_ranges() {
 
 // The gate also runs the existing D4 tests in circular, circular_load, annular,
 // navier, levy, dome and cylinder_edge; keep only the missing properties here.
-use core::f64::consts::{FRAC_PI_2, PI};
+use core::f64::consts::PI;
+const HALF_PI: f64 = core::f64::consts::FRAC_PI_2;
 const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
 
 // Tolerances below one are relative; larger values count f64 epsilon multiples.
@@ -449,7 +454,7 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
 #[test]
 fn dome_snow_and_roof_distance() {
     // D4.24--D4.25: constant snow meridian and roof distance scaling.
-    for phi in [0.0_f64, 0.7, FRAC_PI_2] {
+    for phi in [0.0_f64, 0.7, HALF_PI] {
         let n = spherical_dome_snow(3.0, 2.0, phi).unwrap();
         close(n[0], -3.0, 6.0, 32.0);
         close(n[1], -3.0 * (2.0 * phi).cos(), 6.0, 32.0);
@@ -497,8 +502,7 @@ fn scaled_geometry(f: &str, args: &[f64], s: f64) -> Vec<f64> {
         .collect()
 }
 
-// Independent boundary-value solve at 60 decimal digits. Decimal is in Python's standard
-// library, so this check needs no oracle packages at gate time and writes no fixture.
+// Independent 60-digit decimal oracles; standard library only, no fixture writes.
 const ANNULAR_DECIMAL: &str = r"
 import decimal
 import pathlib
@@ -593,9 +597,7 @@ print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0
 
 #[test]
 fn independent_annular_routes_and_square_centre_at_sixty_digits() {
-    // Given every fresh annular uniform case in both types, when independently solved
-    // from the biharmonic basis, then O/S agree to 1e-25 and Rust meets the row bound
-    // against S (D2.5, D2.21). The oracle process never calls the crate.
+    // D2.5, D2.21: independent biharmonic solve; O/S agree to 1e-25 at fresh points.
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", ANNULAR_DECIMAL])
         .arg(concat!(
