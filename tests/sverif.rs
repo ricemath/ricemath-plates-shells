@@ -1054,36 +1054,28 @@ fn compare_bindings(binding: &str, output: &str, factor: f64) {
     let cases = binding_cases();
     let lines: Vec<&str> = output.lines().collect();
     assert_eq!(lines.len(), cases.len(), "{binding}: line count");
-    let bad: Vec<String> = cases
-        .iter()
-        .zip(&lines)
+    let bad: Vec<String> = (cases.iter().zip(&lines))
         .filter(|(c, l)| !matches_rust(l, &c.bits, factor))
         .map(|(c, l)| format!("{}: {binding} {l} rust {}", c.line, c.bits.join(",")))
         .collect();
     assert!(
         bad.is_empty(),
-        "{binding}: {} of {} calls differ from Rust:\n{}",
+        "{binding}: {} calls differ from Rust:\n{}",
         bad.len(),
-        cases.len(),
-        bad.iter().take(20).cloned().collect::<Vec<_>>().join("\n")
+        bad[..bad.len().min(20)].join("\n")
     );
 }
 
-/// Runs `program args calls.tsv` in the work folder and compares its output lines with Rust.
-fn check(
-    dir: &std::path::Path,
-    binding: &str,
-    program: &str,
-    args: &[&str],
-    envs: &[(&str, &str)],
-    factor: f64,
-) {
-    let out = run(std::process::Command::new(program)
-        .current_dir(dir)
+/// Runs `program args calls.tsv` in the work folder of `binding`; compares its output with Rust.
+fn check(binding: &str, program: &str, args: &[&str], envs: &[(&str, &str)], factor: f64) {
+    let dir = binding_dir(binding);
+    let calls = dir.join("calls.tsv");
+    let cmd = std::process::Command::new(program)
+        .current_dir(&dir)
         .envs(envs.iter().copied())
         .args(args)
-        .arg(dir.join("calls.tsv")));
-    compare_bindings(binding, &out, factor);
+        .arg(calls);
+    compare_bindings(binding, &run(&mut { cmd }), factor);
 }
 
 /// C source of the runner: reads `calls.tsv`, calls `rm_platesshells_*`, prints the result bits.
@@ -1092,31 +1084,23 @@ fn c_runner() -> String {
     let mut cases = String::new();
     for (name, params, result) in BINDING_CALLS {
         for (suffix, ty) in [("", "double"), ("_f32", "float")] {
-            let (mut decl, mut args) = (String::new(), Vec::new());
-            let mut i = 0;
-            for (k, t) in params.split(' ').enumerate() {
+            let (mut args, mut i) = (Vec::new(), 0);
+            for t in params.split(' ') {
                 let n = width(t);
-                i += n;
-                let i = i - n;
                 let elems: Vec<String> = (i..i + n).map(|j| format!("({ty})a[{j}]")).collect();
                 let elems = elems.join(", ");
-                match t {
-                    "plate" => {
-                        write!(decl, "RmPlatesshellsPlate{suffix} pl = {{{elems}}}; ").unwrap();
-                        args.push("&pl".to_string());
-                    }
-                    "edge" => args.push("edge".into()),
-                    "terms" => args.push(format!("(uint32_t)a[{i}]")),
-                    _ if n > 1 => {
-                        write!(decl, "{ty} v{k}[{n}] = {{{elems}}}; ").unwrap();
-                        args.push(format!("v{k}"));
-                    }
-                    _ => args.push(format!("({ty})a[{i}]")),
-                }
+                args.push(match t {
+                    "plate" => format!("&(RmPlatesshellsPlate{suffix}){{{elems}}}"),
+                    "edge" => "edge".to_string(),
+                    "terms" => format!("(uint32_t)a[{i}]"),
+                    _ if n > 1 => format!("({ty}[]){{{elems}}}"),
+                    _ => elems,
+                });
+                i += n;
             }
             writeln!(
                 cases,
-                "if (!strcmp(fn, \"{name}\") && is32 == {}) {{ {decl}static RmPlatesshellsResult{result}{suffix} out; \
+                "if (!strcmp(fn, \"{name}\") && is32 == {}) {{ static RmPlatesshellsResult{result}{suffix} out; \
                  rc = rm_platesshells_{name}{suffix}({}, &out, &det); res = &out; count = sizeof out / sizeof({ty}); }}",
                 i32::from(!suffix.is_empty()),
                 args.join(", ")
@@ -1166,14 +1150,7 @@ fn fresh_points_c_binding_bits_equal_rust() {
             "{root}/target/debug/libricemath_plates_shells_capi.a"
         ))
         .args(["-ldl", "-lpthread", "-lm", "-o", "runner"]));
-    check(
-        &dir,
-        "c",
-        dir.join("runner").to_str().unwrap(),
-        &[],
-        &[],
-        0.0,
-    );
+    check("c", dir.join("runner").to_str().unwrap(), &[], &[], 0.0);
 }
 
 const PYTHON_RUNNER: &str = r#"
@@ -1207,7 +1184,7 @@ fn fresh_points_python_binding_bits_equal_rust() {
         ("PYTHONPATH", &*path),
         ("RICEMATH_PLATES_SHELLS_LIB", &*lib),
     ];
-    check(&dir, "python", "python3", &["runner.py"], &envs, 0.0);
+    check("python", "python3", &["runner.py"], &envs, 0.0);
 }
 
 const NODE_RUNNER: &str = r"
@@ -1239,14 +1216,7 @@ fn fresh_points_wasm_binding_bits_equal_rust() {
     let wasm =
         format!("{root}/target/wasm32-unknown-unknown/debug/ricemath_plates_shells_wasm.wasm");
     let glue = format!("{root}/wasm/js/plates-shells.js");
-    check(
-        &dir,
-        "wasm",
-        "node",
-        &["runner.mjs", &glue, &wasm],
-        &[],
-        0.0,
-    );
+    check("wasm", "node", &["runner.mjs", &glue, &wasm], &[], 0.0);
 }
 
 /// Go source of the runner: generic over the float type, one `case` per function.
@@ -1290,10 +1260,8 @@ fn go_runner() -> String {
 }
 
 const GO_RUNNER: &str = r#"package main
-
 import ("fmt"; "math"; "os"; "strconv"; "strings"
 	ps "github.com/ricemath/ricemath-plates-shells-rust/go")
-
 func join[T ps.Float](v []T, f32 bool) string {
 	p := make([]string, len(v))
 	for i, x := range v {
@@ -1301,14 +1269,12 @@ func join[T ps.Float](v []T, f32 bool) string {
 	}
 	return strings.Join(p, ",")
 }
-
 func run[T ps.Float](name string, edge ps.Edge, a []float64, f32 bool) string {
 	v := func(i int) T { return T(a[i]) }
 	switch name {
 @CASES@	}
 	return "unknown " + name
 }
-
 func main() {
 	data, _ := os.ReadFile(os.Args[1])
 	for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -1336,12 +1302,5 @@ fn fresh_points_go_binding_within_scaled_bound_of_rust() {
         ("GOPROXY", "off"),
         ("GOSUMDB", "off"),
     ];
-    check(
-        &dir,
-        "go",
-        "go",
-        &["run", "runner.go"],
-        &envs,
-        GO_EPS_FACTOR,
-    );
+    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
 }
