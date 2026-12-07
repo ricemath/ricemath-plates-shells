@@ -80,8 +80,8 @@ def test_pyo3_manifest_is_pinned_and_abi3() -> None:
     expect(set(pyo3["features"]) == {"abi3-py311", "extension-module"})
     expect(manifest["lib"]["crate-type"] == ["cdylib"])
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
-    expect(manifest["lints"]["rust"] == root["lints"]["rust"])
-    expect(manifest["lints"]["clippy"] == root["lints"]["clippy"])
+    expect(manifest["lints"] == {"workspace": True})
+    expect(manifest["workspace"]["lints"] == root["lints"])
 
 
 CLASSES = """
