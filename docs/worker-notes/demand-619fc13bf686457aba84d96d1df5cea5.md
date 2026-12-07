@@ -9,3 +9,4 @@ Plan: make python/pyo3/Cargo.toml [lints] workspace=true only (or match gate rul
 - gate: lint R1 fixed; ruff reports 7 findings in python/tests/test_pyo3.py; fixing them.
 - ruff fixes in test_pyo3.py (stdin code, /usr/bin/env cargo, shebang+exec bit, line wraps). Next: pytest + gate.
 - 2026-12-07T20:01:10Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-619fc13bf686457aba84d96d1df5cea5.md, python/pyo3/Cargo.toml, python/tests/test_pyo3.py.
+- final: tools/gate.sh exit 0, last line GATE GREEN; pytest 64 passed incl. pyo3 tests. Done.
