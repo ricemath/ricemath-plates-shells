@@ -524,4 +524,3 @@ fn spec_ranges_and_continuity_for_both_types() {
     circular_near_edge::<f64>();
     circular_near_edge::<f32>();
 }
- 
