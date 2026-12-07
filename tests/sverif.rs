@@ -242,9 +242,6 @@ fn terms_zero_and_navier_levy_ranges() {
 // navier, levy, dome and cylinder_edge; keep only the missing properties here.
 use core::f64::consts::{FRAC_PI_2, PI};
 const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
-fn plate() -> Plate<f64> {
-    Plate::new(12.0, 1.0, 0.3).unwrap()
-}
 
 // Tolerances below one are relative; larger values count f64 epsilon multiples.
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
@@ -275,18 +272,23 @@ fn is_plate(f: &str) -> bool {
 fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) {
     // D4.1--D4.2, D4.22, D4.29, using every fresh case in both types.
     let eps = T::EPSILON.to_f64();
-    let mut doubled = args.to_vec();
-    let mut zero = args.to_vec();
-    for &i in load_indices(f) {
-        doubled[i] *= 2.0;
-        zero[i] = 0.0;
-    }
-    let twice = call::<T>(f, edge, &doubled).unwrap();
-    let none = call::<T>(f, edge, &zero).unwrap();
-    for ((a, b), z) in original.iter().zip(&twice).zip(&none) {
-        // Powers of two commute with the linear operations, including cancellation.
-        close(b.to_f64(), 2.0 * a.to_f64(), a.to_f64().abs(), 16.0 * eps);
-        assert_eq!(z.to_f64(), 0.0, "{f} {args:?}");
+    for factor in [0.0, 2.0] {
+        let mut args = args.to_vec();
+        for &i in load_indices(f) {
+            args[i] *= factor;
+        }
+        let values = call::<T>(f, edge, &args).unwrap();
+        for (a, b) in original.iter().zip(values) {
+            close(
+                b.to_f64(),
+                factor * a.to_f64(),
+                a.to_f64().abs(),
+                16.0 * eps,
+            );
+            if factor == 0.0 {
+                assert_eq!(b.to_f64(), 0.0, "{f} {args:?}");
+            }
+        }
     }
     if is_plate(f) {
         // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
@@ -318,7 +320,7 @@ fn circular_centre_deflection_support_ratio() {
 #[test]
 fn shrinking_patch_approaches_point_load() {
     // D4.8: fixed force; every component approaches the point-load limit as c shrinks.
-    let p = plate();
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     for edge in EDGES {
         let point = circular_point(&p, edge, 1.0, 3.0, 0.6).unwrap();
         let mut previous = [f64::INFINITY; 4];
@@ -368,7 +370,7 @@ fn navier_symmetry_and_point_edge_moments() {
 #[test]
 fn navier_2001_terms_agrees_with_levy_and_converges() {
     // D4.11, D4.13: Levy y is relative to the midline, Navier y to an edge.
-    let p = plate();
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     for b in [1.0, 2.0] {
         for at in [[0.5, b / 2.0], [0.3, 0.4 * b]] {
             let sum = |n| navier_uniform(&p, [1.0, b], 3.0, at, n).unwrap();
@@ -395,7 +397,7 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
 #[test]
 fn levy_centre_partial_sums_and_support_comparison() {
     // D4.16, D4.18: centre terms alternate; subsequences bracket the limit.
-    let p = plate();
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
     for solve in [levy_simply_supported, levy_clamped] {
         let sum = |b, at, n| solve(&p, [1.0, b], 3.0, at, n).unwrap();
         let limit = sum(2.0, [0.5, 0.0], 201)[0];
