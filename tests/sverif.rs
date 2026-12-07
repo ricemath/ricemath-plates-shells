@@ -246,6 +246,7 @@ fn plate() -> Plate<f64> {
     Plate::new(12.0, 1.0, 0.3).unwrap()
 }
 
+// Tolerances below one are relative; larger values count f64 epsilon multiples.
 fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
     let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
     let bound = scale * tolerance * eps;
@@ -314,35 +315,25 @@ fn circular_centre_deflection_support_ratio() {
     }
 }
 
-// Every decreasing parameter must reduce the error and end within the limiting bound.
-fn converges<const N: usize>(limit: [f64; N], values: impl Iterator<Item = [f64; N]>) {
-    let mut previous = [f64::INFINITY; N];
-    for value in values {
-        for i in 0..N {
-            let error = (value[i] - limit[i]).abs();
-            assert!(error < previous[i]);
-            previous[i] = error;
-        }
-    }
-    for i in 0..N {
-        close(previous[i], 0.0, limit[i].abs(), 1e-5);
-    }
-}
-
 #[test]
 fn shrinking_patch_approaches_point_load() {
-    // D4.8: fixed total force, evaluated away from the shrinking loaded disk.
+    // D4.8: fixed force; every component approaches the point-load limit as c shrinks.
     let p = plate();
     for edge in EDGES {
         let point = circular_point(&p, edge, 1.0, 3.0, 0.6).unwrap();
-        converges(
-            point[..4].try_into().unwrap(),
-            [0.1, 0.01, 0.001].into_iter().map(|c| {
-                let patch = circular_patch(&p, edge, 1.0, 3.0 / (PI * c * c), c, 0.6).unwrap();
-                close(patch[4], point[4], point[4].abs(), 32.0);
-                <[f64; 4]>::try_from(&patch[..4]).unwrap()
-            }),
-        );
+        let mut previous = [f64::INFINITY; 4];
+        for c in [0.1, 0.01, 0.001] {
+            let patch = circular_patch(&p, edge, 1.0, 3.0 / (PI * c * c), c, 0.6).unwrap();
+            for i in 0..4 {
+                let error = (patch[i] - point[i]).abs();
+                assert!(error < previous[i]);
+                previous[i] = error;
+            }
+            close(patch[4], point[4], point[4].abs(), 32.0);
+        }
+        for i in 0..4 {
+            close(previous[i], 0.0, point[i].abs(), 1e-5);
+        }
     }
 }
 
@@ -403,7 +394,7 @@ fn navier_2001_terms_agrees_with_levy_and_converges() {
 
 #[test]
 fn levy_centre_partial_sums_and_support_comparison() {
-    // D4.15--D4.18: centre terms alternate, so odd subsequences bracket the limit.
+    // D4.16, D4.18: centre terms alternate; subsequences bracket the limit.
     let p = plate();
     for solve in [levy_simply_supported, levy_clamped] {
         let sum = |b, at, n| solve(&p, [1.0, b], 3.0, at, n).unwrap();
@@ -455,7 +446,7 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
 
 #[test]
 fn dome_snow_and_roof_distance() {
-    // D4.23--D4.25: gravity cap equilibrium, constant snow meridian, roof scaling.
+    // D4.24--D4.25: constant snow meridian and roof distance scaling.
     for phi in [0.0_f64, 0.7, FRAC_PI_2] {
         let n = spherical_dome_snow(3.0, 2.0, phi).unwrap();
         close(n[0], -3.0, 6.0, 32.0);
@@ -470,7 +461,7 @@ fn dome_snow_and_roof_distance() {
 
 #[test]
 fn cylinder_edge_periodic_envelope_decay() {
-    // D4.26--D4.28: edge resultants, periodic decay envelope, superposition.
+    // D4.27: all components follow the periodic exponential decay envelope.
     let p = Plate::new(12.0, 0.2, 0.3).unwrap();
     let beta = (3.0 * (1.0 - p.nu * p.nu) / (4.0 * p.h * p.h))
         .sqrt()
