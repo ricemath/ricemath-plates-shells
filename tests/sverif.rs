@@ -352,8 +352,8 @@ fn shrinking_patch_approaches_point_load() {
             }
             close(patch[4], point[4], point[4].abs(), 32.0);
         }
-        for i in 0..4 {
-            close(previous[i], 0.0, point[i].abs(), 1e-5);
+        for (error, value) in previous.into_iter().zip(point) {
+            close(error, 0.0, value.abs(), 1e-5);
         }
     }
 }
@@ -446,19 +446,16 @@ fn shells_satisfy_laplace_and_cap_equilibrium() {
                 3.0,
                 64.0,
             );
-            close(
-                2.0 * PI * r * n[0] * phi.sin(),
-                3.0 * PI * r * r,
-                3.0 * PI * r * r,
-                64.0,
-            );
+            let cap_load = 3.0 * PI * r * r;
+            close(2.0 * PI * r * n[0] * phi.sin(), cap_load, cap_load, 64.0);
         }
         let r = 3.0 + phi.sin();
         let n = torus_pressure(3.0, 1.0, 3.0, phi).unwrap();
         close(n[0] + n[1] * phi.sin() / r, 3.0, 3.0, 64.0);
+        let cap_load = 3.0 * PI * (r - 3.0) * (r + 3.0);
         close(
             2.0 * PI * r * n[0] * phi.sin(),
-            3.0 * PI * (r - 3.0) * (r + 3.0),
+            cap_load,
             3.0 * PI * r * r,
             64.0,
         );
@@ -585,9 +582,6 @@ for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
     print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7], '-']))
 
 # D4.12: independent many-term centre sum, where sines are exactly +/-1.
-from decimal import Decimal as D, getcontext
-getcontext().prec = 60
-
 def atan_inverse(n):
     x = D(1)/n
     power, total = x, x
