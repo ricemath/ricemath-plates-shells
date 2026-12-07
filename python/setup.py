@@ -37,7 +37,7 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmplatesshells wheel"
             raise RuntimeError(message)
-        subprocess.run(  # noqa: S603
+        subprocess.run(
             [cargo, "build", "--release", "--locked", "-p", CRATE],
             cwd=ROOT,
             check=True,

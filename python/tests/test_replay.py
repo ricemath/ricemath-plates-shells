@@ -9,8 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
 import pyrmplatesshells as plates
+import pytest
 
 # In wasm FUNCTION_NAMES order: public callable, integer scalar positions, argument widths.
 # Width three constructs a Plate; widths two and four group array arguments.

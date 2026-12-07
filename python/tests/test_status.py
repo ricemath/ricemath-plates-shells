@@ -4,8 +4,8 @@
 
 import ctypes as ct
 
-import pytest
 import pyrmplatesshells as plates
+import pytest
 from pyrmplatesshells import _errors, _native
 
 
