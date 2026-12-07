@@ -1,0 +1,393 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ stops before cargo
+ok 1 - missing tool c++ stops before cargo
+  ---
+  duration_ms: 24.051222
+  type: 'test'
+  ...
+# Subtest: missing tool cargo stops before cargo
+ok 2 - missing tool cargo stops before cargo
+  ---
+  duration_ms: 16.062573
+  type: 'test'
+  ...
+# Subtest: missing tool cc stops before cargo
+ok 3 - missing tool cc stops before cargo
+  ---
+  duration_ms: 17.339409
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy stops before cargo
+ok 4 - missing tool clang-tidy stops before cargo
+  ---
+  duration_ms: 17.460097
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck stops before cargo
+ok 5 - missing tool cppcheck stops before cargo
+  ---
+  duration_ms: 14.992415
+  type: 'test'
+  ...
+# Subtest: missing tool g++ stops before cargo
+ok 6 - missing tool g++ stops before cargo
+  ---
+  duration_ms: 13.460219
+  type: 'test'
+  ...
+# Subtest: missing tool gcc stops before cargo
+ok 7 - missing tool gcc stops before cargo
+  ---
+  duration_ms: 14.147504
+  type: 'test'
+  ...
+# Subtest: missing tool go stops before cargo
+ok 8 - missing tool go stops before cargo
+  ---
+  duration_ms: 13.277471
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt stops before cargo
+ok 9 - missing tool gofumpt stops before cargo
+  ---
+  duration_ms: 15.276301
+  type: 'test'
+  ...
+# Subtest: missing tool goimports stops before cargo
+ok 10 - missing tool goimports stops before cargo
+  ---
+  duration_ms: 16.999914
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint stops before cargo
+ok 11 - missing tool golangci-lint stops before cargo
+  ---
+  duration_ms: 12.725758
+  type: 'test'
+  ...
+# Subtest: missing tool nm stops before cargo
+ok 12 - missing tool nm stops before cargo
+  ---
+  duration_ms: 12.255442
+  type: 'test'
+  ...
+# Subtest: missing tool node stops before cargo
+ok 13 - missing tool node stops before cargo
+  ---
+  duration_ms: 11.181848
+  type: 'test'
+  ...
+# Subtest: missing tool perl stops before cargo
+ok 14 - missing tool perl stops before cargo
+  ---
+  duration_ms: 12.609852
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic stops before cargo
+ok 15 - missing tool perlcritic stops before cargo
+  ---
+  duration_ms: 11.679843
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy stops before cargo
+ok 16 - missing tool perltidy stops before cargo
+  ---
+  duration_ms: 12.750765
+  type: 'test'
+  ...
+# Subtest: missing tool prove stops before cargo
+ok 17 - missing tool prove stops before cargo
+  ---
+  duration_ms: 12.040356
+  type: 'test'
+  ...
+# Subtest: missing tool python3 stops before cargo
+ok 18 - missing tool python3 stops before cargo
+  ---
+  duration_ms: 14.705477
+  type: 'test'
+  ...
+# Subtest: missing tool ruff stops before cargo
+ok 19 - missing tool ruff stops before cargo
+  ---
+  duration_ms: 14.343936
+  type: 'test'
+  ...
+# Subtest: missing tool rustup stops before cargo
+ok 20 - missing tool rustup stops before cargo
+  ---
+  duration_ms: 12.657818
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck stops before cargo
+ok 21 - missing tool staticcheck stops before cargo
+  ---
+  duration_ms: 13.131052
+  type: 'test'
+  ...
+# Subtest: missing tool tsc stops before cargo
+ok 22 - missing tool tsc stops before cargo
+  ---
+  duration_ms: 15.317218
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 23 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 19.357824
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 24 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 18.173193
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported
+ok 25 - rustup failure is reported
+  ---
+  duration_ms: 15.102145
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus
+ok 26 - missing module FFI::Platypus
+  ---
+  duration_ms: 29.088072
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0
+ok 27 - missing module Test2::V0
+  ---
+  duration_ms: 22.367402
+  type: 'test'
+  ...
+# Subtest: missing module pytest
+ok 28 - missing module pytest
+  ---
+  duration_ms: 31.560691
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt
+ok 29 - missing Rust component rustfmt
+  ---
+  duration_ms: 35.096055
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy
+ok 30 - missing Rust component clippy
+  ---
+  duration_ms: 36.063982
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+ok 31 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+  ---
+  duration_ms: 86.072687
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+ok 32 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+  ---
+  duration_ms: 104.099847
+  type: 'test'
+  ...
+# Subtest: no workflows passes prerequisites and workflow validation
+ok 33 - no workflows passes prerequisites and workflow validation
+  ---
+  duration_ms: 149.312336
+  type: 'test'
+  ...
+# Subtest: pinned action passes prerequisites and workflow validation
+ok 34 - pinned action passes prerequisites and workflow validation
+  ---
+  duration_ms: 114.865015
+  type: 'test'
+  ...
+# Subtest: pinned nested action passes prerequisites and workflow validation
+ok 35 - pinned nested action passes prerequisites and workflow validation
+  ---
+  duration_ms: 121.443597
+  type: 'test'
+  ...
+# Subtest: only the repository-file guard can skip a step
+not ok 36 - only the repository-file guard can skip a step
+  ---
+  duration_ms: 3.696565
+  type: 'test'
+  location: '/home/kevin/.cache/skybuild-keeper-runs/run-102390-efe05f87c7d94225a23fa6ffc9921b7c/demand-e8d0b4a998a540c2b2b623778a959fda-20261207-132903/work/.github/workflows/gate-prerequisites.mjs:110:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+    +   '  echo "SKIPPED: setuptools or wheel is not installed"'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"'
+  actual:
+    0: 'if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"'
+    1: '  echo "SKIPPED: setuptools or wheel is not installed"'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-102390-efe05f87c7d94225a23fa6ffc9921b7c/demand-e8d0b4a998a540c2b2b623778a959fda-20261207-132903/work/.github/workflows/gate-prerequisites.mjs:111:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 37 - real release files pass with empty owner fields
+  ---
+  duration_ms: 63.230509
+  type: 'test'
+  ...
+# Subtest: release files reject filled CITATION doi
+ok 38 - release files reject filled CITATION doi
+  ---
+  duration_ms: 40.364125
+  type: 'test'
+  ...
+# Subtest: release files reject filled Zenodo doi
+ok 39 - release files reject filled Zenodo doi
+  ---
+  duration_ms: 62.387799
+  type: 'test'
+  ...
+# Subtest: CI runs the setup, prerequisite tests and gate on push and pull request
+ok 40 - CI runs the setup, prerequisite tests and gate on push and pull request
+  ---
+  duration_ms: 1.418226
+  type: 'test'
+  ...
+# Subtest: release files reject malformed JSON
+ok 41 - release files reject malformed JSON
+  ---
+  duration_ms: 70.654831
+  type: 'test'
+  ...
+# Subtest: release files reject non-object JSON
+ok 42 - release files reject non-object JSON
+  ---
+  duration_ms: 58.797687
+  type: 'test'
+  ...
+# Subtest: release files reject different title
+ok 43 - release files reject different title
+  ---
+  duration_ms: 48.730267
+  type: 'test'
+  ...
+# Subtest: release files reject wrong Zenodo license
+ok 44 - release files reject wrong Zenodo license
+  ---
+  duration_ms: 61.471427
+  type: 'test'
+  ...
+# Subtest: release files reject filled publication date
+ok 45 - release files reject filled publication date
+  ---
+  duration_ms: 87.924086
+  type: 'test'
+  ...
+# Subtest: release files reject filled creator ORCID
+ok 46 - release files reject filled creator ORCID
+  ---
+  duration_ms: 66.353762
+  type: 'test'
+  ...
+# Subtest: release files reject missing creators
+ok 47 - release files reject missing creators
+  ---
+  duration_ms: 57.930016
+  type: 'test'
+  ...
+# Subtest: release files reject missing DOI
+ok 48 - release files reject missing DOI
+  ---
+  duration_ms: 69.801428
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF version
+ok 49 - release files reject wrong CFF version
+  ---
+  duration_ms: 60.718349
+  type: 'test'
+  ...
+# Subtest: release files reject missing CFF title
+ok 50 - release files reject missing CFF title
+  ---
+  duration_ms: 68.025745
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF license
+ok 51 - release files reject wrong CFF license
+  ---
+  duration_ms: 49.110343
+  type: 'test'
+  ...
+# Subtest: release files reject filled CFF release date
+ok 52 - release files reject filled CFF release date
+  ---
+  duration_ms: 63.002935
+  type: 'test'
+  ...
+# Subtest: release files reject filled nested CFF ORCID
+ok 53 - release files reject filled nested CFF ORCID
+  ---
+  duration_ms: 53.241437
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 54 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 106.162282
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails
+ok 55 - crates.io package: an extra path fails
+  ---
+  duration_ms: 82.488961
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 56 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 84.208649
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 57 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 87.601888
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 58 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 1.580183
+  type: 'test'
+  ...
+# Subtest: CFF explicitly empty owner fields pass
+ok 59 - CFF explicitly empty owner fields pass
+  ---
+  duration_ms: 51.931648
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 58
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2802.06472
