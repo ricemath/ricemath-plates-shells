@@ -1,11 +1,6 @@
-//! The public functions of the package, with the names, parameter names and `f64` and `f32`
-//! forms of the ctypes layer (`python/pyrmplatesshells/_native.py`, `CALLS`).
-//!
-//! Each function reads its Python arguments with the GIL, runs the core without the GIL, and
-//! gives the result dataclass of the ctypes layer. A core error gives the exception and the C
-//! status of the C library. A slice input (`loads`, `size`, `at`, `load`, `patch`) is a tuple, a
-//! list or a C-contiguous buffer (buffer protocol); a buffer that is not contiguous gives a
-//! `TypeError`, as in the ctypes layer.
+//! The public functions with the names, parameter names and `f64` and `f32` forms of the ctypes
+//! layer. Each reads its arguments with the GIL and runs the core without it. A slice input is
+//! a tuple, a list or a C-contiguous buffer; other buffers give `TypeError`, as in ctypes.
 
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyTypeError, PyValueError};
@@ -159,32 +154,26 @@ macro_rules! functions {
     };
 }
 
+// Grouped by core module: circular, annular, circular_load, cylinder_edge, dome, levy,
+// membrane, navier.
 functions! {
-    // Module `circular`.
     circular_uniform, circular_uniform_f32, "out5", (plate: plate, edge: edge, a, q, r);
-    // Module `annular`.
     annular_uniform, annular_uniform_f32, "out5", (plate: plate, edge: edge, a, b, q, r);
     annular_inner_load, annular_inner_load_f32, "out5", (plate: plate, edge: edge, a, b, p, r);
-    // Module `circular_load`.
     circular_point, circular_point_f32, "out5", (plate: plate, edge: edge, a, p, r);
     circular_patch, circular_patch_f32, "out5", (plate: plate, edge: edge, a, q, c, r);
-    // Module `cylinder_edge`.
     cylinder_edge, cylinder_edge_f32, "out4", (plate: plate, radius, loads: pair, x);
-    // Module `dome`.
     spherical_dome_weight, spherical_dome_weight_f32, "out2", (g, radius, phi);
     spherical_dome_snow, spherical_dome_snow_f32, "out2", (s, radius, phi);
     conical_roof_weight, conical_roof_weight_f32, "out2", (g, alpha, s);
-    // Module `levy`.
     levy_simply_supported, levy_simply_supported_f32, "outm",
         (plate: plate, size: pair, q, at: pair, terms: count);
     levy_clamped, levy_clamped_f32, "outm", (plate: plate, size: pair, q, at: pair, terms: count);
-    // Module `membrane`.
     sphere_pressure, sphere_pressure_f32, "out2", (p, radius);
     cylinder_pressure, cylinder_pressure_f32, "out2", (p, radius);
     cone_pressure, cone_pressure_f32, "out2", (p, alpha, r0);
     ellipsoid_pressure, ellipsoid_pressure_f32, "out2", (p, a, b, phi);
     torus_pressure, torus_pressure_f32, "out2", (p, a, r0, phi);
-    // Module `navier`.
     navier_uniform, navier_uniform_f32, "outm", (plate: plate, size: pair, q, at: pair, terms: count);
     navier_patch, navier_patch_f32, "outm",
         (plate: plate, size: pair, q, patch: quad, at: pair, terms: count);

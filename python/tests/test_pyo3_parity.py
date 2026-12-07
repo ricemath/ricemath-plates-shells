@@ -6,7 +6,6 @@ import importlib.util
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 from test_pyo3 import NATIVE, ROOT, expect, run_python
@@ -56,17 +55,12 @@ print(json.dumps(out))
 
 
 @pytest.fixture(scope="module")
-def native(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Give the package with the built pyo3 module in a temporary folder."""
+def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    """Run the comparison script once in a fresh interpreter with the built module."""
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
-    return copy_native.__wrapped__(tmp_path_factory.mktemp("parity"))
-
-
-@pytest.fixture(scope="module")
-def parity(native: Path) -> dict:
-    """Run the comparison script once in a fresh interpreter with the built module."""
-    return run_python(native, SCRIPT)
+    native = copy_native.__wrapped__(tmp_path_factory.mktemp("parity"))
+    return {**run_python(native, SCRIPT), "path": str(native)}
 
 
 def test_same_public_names(parity: dict) -> None:
@@ -115,11 +109,12 @@ def test_no_unsafe_and_no_numpy() -> None:
         expect("numpy" not in (package / name).read_text(), name)
 
 
-def test_stubs_match(native: Path) -> None:
+def test_stubs_match(parity: dict) -> None:
     """When mypy.stubtest checks the stubs against the pyo3 module, there is no error."""
     if importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed")
-    env = {"PYTHONPATH": str(native), "MYPYPATH": str(native), "PATH": "/usr/bin"}
+    native = parity["path"]
+    env = {"PYTHONPATH": native, "MYPYPATH": native, "PATH": "/usr/bin"}
     run = {"capture_output": True, "text": True, "cwd": native, "env": env, "timeout": 55}
     done = subprocess.run(
         [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"],

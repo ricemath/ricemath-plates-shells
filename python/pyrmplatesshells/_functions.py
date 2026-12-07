@@ -28,14 +28,11 @@ VECTORS = {"loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
 
 def vector(value: object, name: str, count: int) -> tuple:
     """Read count numbers from a tuple, a list or a C-contiguous buffer, as the pyo3 module does."""
-    if isinstance(value, (tuple, list)):
-        values = tuple(value)
-    else:
-        view = memoryview(value)  # type: ignore[arg-type]
-        if not view.c_contiguous:
-            message = f"{name}: the buffer is not contiguous"
-            raise TypeError(message)
-        values = tuple(view.tolist())
+    view = memoryview(value) if not isinstance(value, (tuple, list)) else None  # type: ignore[arg-type]
+    if view is not None and not view.c_contiguous:
+        message = f"{name}: the buffer is not contiguous"
+        raise TypeError(message)
+    values = tuple(value if view is None else view.tolist())  # type: ignore[arg-type]
     if len(values) != count:
         message = f"{name}: expected {count} values, found {len(values)}"
         raise ValueError(message)
