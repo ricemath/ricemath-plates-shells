@@ -915,7 +915,9 @@ mod bindings {
     }
 
     fn run(mut command: Command) -> String {
-        let output = command.output().unwrap_or_else(|e| panic!("cannot start {command:?}: {e}"));
+        let output = command
+            .output()
+            .unwrap_or_else(|e| panic!("cannot start {command:?}: {e}"));
         let text = String::from_utf8_lossy(&output.stdout).into_owned();
         assert!(
             output.status.success(),
@@ -928,20 +930,34 @@ mod bindings {
     fn build(args: &[&str]) {
         let target = scratch().join("target");
         let mut command = Command::new("cargo");
-        command.args(["build", "--offline", "--locked", "--release", "--target-dir"]);
+        command.args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "--target-dir",
+        ]);
         command.arg(&target).args(args).current_dir(ROOT);
         run(command);
     }
 
     fn wasm_path() -> PathBuf {
-        build(&["--target", "wasm32-unknown-unknown", "-p", "ricemath-plates-shells-wasm"]);
+        build(&[
+            "--target",
+            "wasm32-unknown-unknown",
+            "-p",
+            "ricemath-plates-shells-wasm",
+        ]);
         scratch().join("target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm")
     }
 
     fn node(script: &str) -> String {
         let wrapper = format!("file://{ROOT}/wasm/js/plates-shells.js");
         let mut command = Command::new("node");
-        command.args(["--input-type=module", "-e", script]).arg(wasm_path()).arg(wrapper);
+        command
+            .args(["--input-type=module", "-e", script])
+            .arg(wasm_path())
+            .arg(wrapper);
         run(command)
     }
 
@@ -998,7 +1014,10 @@ for (const f of [m.f64, m.f32]) {
             "f64 100 bad_call ",
             "f32 100 bad_call ",
         ] {
-            assert!(text.lines().any(|l| l == expected), "missing {expected:?} in {text}");
+            assert!(
+                text.lines().any(|l| l == expected),
+                "missing {expected:?} in {text}"
+            );
         }
     }
 
@@ -1065,9 +1084,12 @@ func main() {
         let c_file = dir.join("neg_radius.c");
         std::fs::write(&c_file, C_SOURCE).unwrap();
         let mut cc = Command::new("cc");
-        cc.args(["-std=c99", "-I"]).arg(Path::new(ROOT).join("capi/include")).arg(&c_file);
+        cc.args(["-std=c99", "-I"])
+            .arg(Path::new(ROOT).join("capi/include"))
+            .arg(&c_file);
         cc.arg(release.join("libricemath_plates_shells_capi.a"));
-        cc.args(["-ldl", "-lpthread", "-lm", "-o"]).arg(dir.join("neg_radius"));
+        cc.args(["-ldl", "-lpthread", "-lm", "-o"])
+            .arg(dir.join("neg_radius"));
         run(cc);
         assert_eq!(run(Command::new(dir.join("neg_radius"))), REJECTED, "C");
         // Python over the same C library.
@@ -1088,7 +1110,13 @@ func main() {
         std::fs::write(go_dir.join("go.mod"), go_mod).unwrap();
         std::fs::write(go_dir.join("main.go"), GO_SOURCE).unwrap();
         let mut go = Command::new("go");
-        go.args(["run", "."]).current_dir(&go_dir).env("GOFLAGS", "-mod=mod");
-        assert_eq!(run(go), "invalid_input radius\ninvalid_input radius\n", "Go");
+        go.args(["run", "."])
+            .current_dir(&go_dir)
+            .env("GOFLAGS", "-mod=mod");
+        assert_eq!(
+            run(go),
+            "invalid_input radius\ninvalid_input radius\n",
+            "Go"
+        );
     }
 }
