@@ -35,39 +35,19 @@ def circular_uniform(plate: Plate, edge: int, a: float, q: float, r: float) -> R
 def circular_uniform_f32(plate: Plate, edge: int, a: float, q: float, r: float) -> Result5: ...
 def annular_uniform(plate: Plate, edge: int, a: float, b: float, q: float, r: float) -> Result5: ...
 def annular_uniform_f32(
-    plate: Plate,
-    edge: int,
-    a: float,
-    b: float,
-    q: float,
-    r: float,
+    plate: Plate, edge: int, a: float, b: float, q: float, r: float
 ) -> Result5: ...
 def annular_inner_load(
-    plate: Plate,
-    edge: int,
-    a: float,
-    b: float,
-    p: float,
-    r: float,
+    plate: Plate, edge: int, a: float, b: float, p: float, r: float
 ) -> Result5: ...
 def annular_inner_load_f32(
-    plate: Plate,
-    edge: int,
-    a: float,
-    b: float,
-    p: float,
-    r: float,
+    plate: Plate, edge: int, a: float, b: float, p: float, r: float
 ) -> Result5: ...
 def circular_point(plate: Plate, edge: int, a: float, p: float, r: float) -> Result5: ...
 def circular_point_f32(plate: Plate, edge: int, a: float, p: float, r: float) -> Result5: ...
 def circular_patch(plate: Plate, edge: int, a: float, q: float, c: float, r: float) -> Result5: ...
 def circular_patch_f32(
-    plate: Plate,
-    edge: int,
-    a: float,
-    q: float,
-    c: float,
-    r: float,
+    plate: Plate, edge: int, a: float, q: float, c: float, r: float
 ) -> Result5: ...
 def cylinder_edge(plate: Plate, radius: float, loads: _Pair, x: float) -> Result4: ...
 def cylinder_edge_f32(plate: Plate, radius: float, loads: _Pair, x: float) -> Result4: ...
@@ -78,32 +58,16 @@ def spherical_dome_snow_f32(s: float, radius: float, phi: float) -> Result2: ...
 def conical_roof_weight(g: float, alpha: float, s: float) -> Result2: ...
 def conical_roof_weight_f32(g: float, alpha: float, s: float) -> Result2: ...
 def levy_simply_supported(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def levy_simply_supported_f32(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def levy_clamped(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def levy_clamped_f32(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def sphere_pressure(p: float, radius: float) -> Result2: ...
 def sphere_pressure_f32(p: float, radius: float) -> Result2: ...
@@ -116,48 +80,20 @@ def ellipsoid_pressure_f32(p: float, a: float, b: float, phi: float) -> Result2:
 def torus_pressure(p: float, a: float, r0: float, phi: float) -> Result2: ...
 def torus_pressure_f32(p: float, a: float, r0: float, phi: float) -> Result2: ...
 def navier_uniform(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def navier_uniform_f32(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def navier_patch(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    patch: _Quad,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, patch: _Quad, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def navier_patch_f32(
-    plate: Plate,
-    size: _Pair,
-    q: float,
-    patch: _Quad,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, q: float, patch: _Quad, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def navier_point(
-    plate: Plate,
-    size: _Pair,
-    p: float,
-    load: _Pair,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, p: float, load: _Pair, at: _Pair, terms: int
 ) -> RectangularResult: ...
 def navier_point_f32(
-    plate: Plate,
-    size: _Pair,
-    p: float,
-    load: _Pair,
-    at: _Pair,
-    terms: int,
+    plate: Plate, size: _Pair, p: float, load: _Pair, at: _Pair, terms: int
 ) -> RectangularResult: ...

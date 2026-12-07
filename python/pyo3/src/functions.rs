@@ -16,28 +16,15 @@ use ricemath_plates_shells::{Edge, Error, Plate};
 use crate::to_pyerr;
 
 /// A float of a function form: `f64` or `f32`.
-trait Scalar: Element + Copy + Send {
-    /// Reads one Python number.
-    fn from_any(obj: &Bound<'_, PyAny>) -> PyResult<Self>;
-}
+trait Scalar: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py> {}
 
-impl Scalar for f64 {
-    fn from_any(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-        obj.extract()
-    }
-}
-
-impl Scalar for f32 {
-    fn from_any(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-        obj.extract()
-    }
-}
+impl<T: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py>> Scalar for T {}
 
 /// Reads `N` numbers from a tuple, a list or a C-contiguous buffer.
 fn vector<T: Scalar, const N: usize>(obj: &Bound<'_, PyAny>, name: &str) -> PyResult<[T; N]> {
     let values: Vec<T> = if obj.is_instance_of::<PyTuple>() || obj.is_instance_of::<PyList>() {
         obj.try_iter()?
-            .map(|item| T::from_any(&item?))
+            .map(|item| item?.extract::<T>())
             .collect::<PyResult<_>>()?
     } else {
         let buffer = PyBuffer::<T>::get(obj)?;
@@ -81,9 +68,9 @@ fn result<'py, T: Scalar + IntoPyObject<'py>, const N: usize>(
 macro_rules! read {
     ([plate], $t:ty, $v:ident) => {
         [
-            <$t>::from_any(&$v.getattr("e")?)?,
-            <$t>::from_any(&$v.getattr("h")?)?,
-            <$t>::from_any(&$v.getattr("nu")?)?,
+            $v.getattr("e")?.extract::<$t>()?,
+            $v.getattr("h")?.extract::<$t>()?,
+            $v.getattr("nu")?.extract::<$t>()?,
         ]
     };
     ([edge], $t:ty, $v:ident) => {
@@ -99,7 +86,7 @@ macro_rules! read {
         $v.extract::<u32>()?
     };
     ([], $t:ty, $v:ident) => {
-        <$t>::from_any($v)?
+        $v.extract::<$t>()?
     };
 }
 
