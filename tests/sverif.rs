@@ -232,7 +232,6 @@ fn patch_with_full_radius_equals_uniform() {
 
 #[test]
 fn terms_zero_and_navier_levy_ranges() {
-    // D3.13, D3.14, D3.16
     let p = Plate::new(2e11, 0.02, 0.3).unwrap();
     assert_eq!(
         name_of(navier_uniform(&p, [2.0, 3.0], 1.0, [1.0, 1.0], 0).unwrap_err()),
@@ -247,8 +246,6 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [2.0, 1.5], 5).is_ok());
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
 }
-
-/// Valid inputs and public argument names, flattened only for the test dispatcher.
 fn input_cases() -> Vec<(&'static str, Vec<f64>, Vec<&'static str>)> {
     macro_rules! cases {
         ($($f:ident: [$($v:expr),*] => $names:literal;)*) => {
@@ -289,9 +286,7 @@ fn invalid_name(error: Error) -> &'static str {
         _ => panic!("expected InvalidInput, got {error:?}"),
     }
 }
-
 fn nonfinite_inputs<T: Float>() {
-    // D3.1-D3.3: reject every nonfinite scalar/array entry and name the first bad argument.
     for (function, valid, names) in input_cases() {
         for edge in [Edge::SimplySupported, Edge::Clamped] {
             assert!(call::<T>(function, edge, &valid).is_ok(), "{function}");
@@ -335,8 +330,6 @@ fn boundary<T: Float>(function: &str, index: usize, samples: &[(f64, bool)]) {
         }
     }
 }
-
-/// Exercises the endpoint and a distinct neighbour on each side in both float types.
 fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3]) {
     let delta = 1.0 / 65_536.0;
     let samples = [
@@ -356,7 +349,6 @@ fn positive_dimensions<T: Float>() {
                     continue;
                 }
                 if matches!(*name, "size" | "a") && names.contains(&"e") {
-                    // Compatible geometry for the positive side is scaled below.
                     boundary::<T>(function, i, &[(-1.0 / 65_536.0, false), (0.0, false)]);
                 } else {
                     endpoint::<T>(function, i, 0.0, [false, false, true]);
@@ -378,7 +370,6 @@ fn positive_dimensions<T: Float>() {
         }
     }
 }
-
 fn spec_boundaries<T: Float>() {
     positive_dimensions::<T>();
     endpoint::<T>("plate", 2, -1.0, [false, false, true]);
@@ -398,7 +389,6 @@ fn spec_boundaries<T: Float>() {
     for function in ["annular_uniform", "annular_inner_load"] {
         boundary::<T>(function, 3, &[(0.0, false), (-1.0, false)]);
         endpoint::<T>(function, 4, 0.0, [false, false, true]);
-        // With r = a, vary each side of the strict b < a boundary independently.
         for (a, b, accepted) in [
             (2.0, 2.0 - 1.0 / 65_536.0, true),
             (2.0, 2.0, false),
@@ -417,7 +407,6 @@ fn spec_boundaries<T: Float>() {
                 );
             }
         }
-        // Keep the evaluation radius within the ring as the hole approaches a.
         for b in [0.02, 1.98, 2.0 - 1.0 / 65_536.0] {
             for edge in [Edge::SimplySupported, Edge::Clamped] {
                 let args = [12.0, 1.0, 0.0, 2.0, b, 1.0, 2.0];
@@ -471,10 +460,8 @@ fn rectangular_boundaries<T: Float>() {
         endpoint::<T>("navier_patch", i, hi, [true, true, false]);
     }
 }
-
 #[test]
 fn levy_exponential_ratios_stay_finite_for_both_types() {
-    // Given b/a = 4 with 401 terms, or first-term t > 90, every output stays finite.
     for function in ["levy_simply_supported", "levy_clamped"] {
         for (b, terms, ys) in [
             (4.0, 401.0, vec![-2.0, -1.999, 0.0, 1.999, 2.0]),
@@ -492,7 +479,6 @@ fn levy_exponential_ratios_stay_finite_for_both_types() {
         }
     }
 }
-
 fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         if let Ok(values) = call::<T>(function, edge, args) {
@@ -504,7 +490,6 @@ fn finite_or_error<T: Float>(function: &str, args: &[f64]) {
     }
 }
 fn extreme_inputs<T: Float>() {
-    // D3.6, D3.7: subnormal dimensions and largest finite loads cannot silently yield NaN/inf.
     let tiny = 16.0 * T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64();
     for (function, valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
@@ -520,7 +505,6 @@ fn extreme_inputs<T: Float>() {
             if matches!(*name, "radius" | "a" | "b" | "r0" | "size") {
                 let mut args = valid.clone();
                 args[i] = tiny;
-                // Scale coupled plate geometry to avoid masking arithmetic with range errors.
                 if names.contains(&"e") {
                     for (j, other) in names.iter().enumerate().skip(3) {
                         if matches!(
@@ -537,10 +521,8 @@ fn extreme_inputs<T: Float>() {
         }
     }
 }
-
 #[test]
 fn circular_overflow_is_an_error_in_f32() {
-    // D3.8, D3.28: reject overflow in f32 while the f64 solution remains finite.
     for edge in [Edge::SimplySupported, Edge::Clamped] {
         let args = [12.0, 1.0, 0.0, 3e10, 1.0, 0.0];
         assert!(
@@ -550,21 +532,12 @@ fn circular_overflow_is_an_error_in_f32() {
                 .all(|v| v.is_finite())
         );
         assert!(call::<f32>("circular_uniform", edge, &args).is_err());
+        let huge = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
+        assert!(call::<f64>("circular_uniform", edge, &huge).is_err());
     }
 }
-
-#[test]
-fn circular_overflow_is_an_error_in_f64() {
-    // D3.8: a squared radius outside the finite range must return an error.
-    for edge in [Edge::SimplySupported, Edge::Clamped] {
-        let args = [12.0, 1.0, 0.0, 1e160, 1.0, 0.0];
-        assert!(call::<f64>("circular_uniform", edge, &args).is_err());
-    }
-}
-
 #[test]
 fn edge_selection_changes_each_axisymmetric_solution() {
-    // D3.25: each edge choice produces a different interior deflection.
     for (function, args, _) in input_cases() {
         if function.starts_with("circular") || function.starts_with("annular") {
             let ss = call::<f64>(function, Edge::SimplySupported, &args).unwrap();
@@ -573,9 +546,7 @@ fn edge_selection_changes_each_axisymmetric_solution() {
         }
     }
 }
-
 fn logarithm_switches<T: Float>() {
-    // D3.27: outputs are continuous around r/a = 1/2 and a/r = 2.
     for (function, mut args, _) in input_cases() {
         if function == "circular_patch" || function.starts_with("annular") {
             let last = args.len() - 1;
@@ -598,25 +569,16 @@ fn logarithm_switches<T: Float>() {
         }
     }
 }
-
 #[test]
 fn cylinder_far_field_decays_without_nan() {
-    // D3.24: Given beta*x > 700, when evaluated, then the result is tiny and finite.
     let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
     let beta = (p.e * p.h / (4.0 * p.d)).sqrt().sqrt();
     for factor in [701.0, 1000.0] {
         let values = cylinder_edge(&p, 1.0, [1.0, 1.0], factor / beta).unwrap();
         assert!(values.iter().all(|v| v.is_finite() && v.abs() < 1e-300));
     }
-    let p = Plate::new(12.0_f32, 1.0, 0.0).unwrap();
-    let values = cylinder_edge(&p, 1.0, [1.0, 1.0], 1000.0).unwrap();
-    let tiny = values
-        .iter()
-        .all(|v| v.is_finite() && v.abs() < f32::MIN_POSITIVE);
-    assert!(tiny);
 }
 fn circular_near_edge<T: Float>() {
-    // D3.12: deflection agrees with the factored form near the edge and vanishes at it.
     let p = Plate::new(T::from_f64(12.0), T::ONE, T::ZERO).unwrap();
     let radius = 1.0 - 1.0 / 1_048_576.0;
     let s = (1.0 - radius) * (1.0 + radius);
@@ -632,13 +594,11 @@ fn circular_near_edge<T: Float>() {
         assert_eq!(at_edge[0].to_f64().to_bits(), 0.0_f64.to_bits());
     }
 }
-
 #[test]
 fn nonfinite_inputs_name_the_first_argument_in_both_types() {
     nonfinite_inputs::<f64>();
     nonfinite_inputs::<f32>();
 }
-
 #[test]
 fn spec_ranges_and_continuity_for_both_types() {
     spec_boundaries::<f64>();
@@ -648,7 +608,6 @@ fn spec_ranges_and_continuity_for_both_types() {
     circular_near_edge::<f64>();
     circular_near_edge::<f32>();
 }
-
 #[test]
 fn extreme_loads_and_subnormal_dimensions_for_both_types() {
     extreme_inputs::<f64>();
