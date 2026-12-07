@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Exceptions carrying the status and detail of one native call."""
 
+import sys
+
 from ._native import LIB, ErrorDetail
 
 
@@ -40,8 +42,18 @@ class UnknownError(PlatesShellsError, ArithmeticError):
     """The native library returned an unknown failure."""
 
 
+CTYPES_ERRORS = {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}
+
+try:
+    from . import _native_pyo3 as native  # type: ignore[attr-defined]
+except ImportError:
+    native = None
+
+ACTIVE = native or sys.modules[__name__]
+ERRORS = native.ERRORS if native else CTYPES_ERRORS
+
+
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the matching exception unless the call succeeded."""
     if code:
-        errors = {1: InvalidInputError, 2: NullPointerError, 3: PanicError, 4: UnknownError}
-        raise errors.get(code & 255, UnknownError)(code, detail)
+        raise ERRORS.get(code & 255, ERRORS[4])(code, detail)
