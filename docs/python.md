@@ -21,7 +21,7 @@ import pyrmplatesshells
 To build a wheel from the repository (needs cargo, setuptools and wheel):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
 `python/setup.py` runs `cargo build --release --locked -p ricemath-plates-shells-capi` and copies the
