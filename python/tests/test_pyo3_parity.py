@@ -4,21 +4,21 @@
 
 import importlib.util
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from test_pyo3 import NATIVE, PACKAGE, ROOT, expect, needs_native, run_python
+from test_pyo3 import NATIVE, ROOT, expect, run_python
+from test_pyo3 import with_native as copy_native
 
 FORMS = 38  # 19 functions, each with an f64 and an f32 form
 MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
 
-COMMON = """
+SCRIPT = """
 import array, inspect, json, math
 import pyrmplatesshells as p
-from pyrmplatesshells import _functions, _native, _native_pyo3 as n
+from pyrmplatesshells import _functions, _native_pyo3 as n
 plate = p.Plate(200e9, 0.01, 0.3)
 values = {"edge": p.Edge.Clamped, "a": 1.0, "b": 0.4, "q": 1e4, "p": 1e3, "r": 0.5, "c": 0.3,
           "radius": 2.0, "loads": (10.0, 5.0), "x": 0.1, "g": 1e3, "s": 2.0, "phi": 0.5,
@@ -31,57 +31,42 @@ def call(f, args):
                 [repr(getattr(r, k)) for k in r.__dataclass_fields__]]
     except Exception as e:
         return ["error", type(e).__qualname__, str(e), getattr(e, "position", None)]
-def params(name):
-    return inspect.signature(_functions.FUNCTIONS[name]).parameters
-"""
-
-NAMES = (
-    COMMON
-    + """
-out = {"ctypes": sorted(_functions.FUNCTIONS),
-       "pyo3": sorted(k for k, v in vars(n).items() if callable(v) and not isinstance(v, type)
-                      and not k.startswith("_")
-                      and k not in ("raise_status", "raise_invalid_input"))}
-out["sig"] = {}
+def both(name, args):
+    return [call(_functions.FUNCTIONS[name], args), call(getattr(n, name), args)]
+out = {"ctypes": sorted(_functions.FUNCTIONS), "sig": {}, "calls": {}, "buffers": []}
+out["pyo3"] = sorted(k for k, v in vars(n).items() if callable(v) and not isinstance(v, type)
+                     and not k.startswith("_") and k not in ("raise_status", "raise_invalid_input"))
 for name, f in _functions.FUNCTIONS.items():
-    s = [inspect.signature(f), inspect.signature(getattr(n, name))]
-    out["sig"][name] = [[(q.name, str(q.kind), repr(q.default)) for q in x.parameters.values()]
-                        for x in s]
-out["calls"] = {}
-for name, f in _functions.FUNCTIONS.items():
-    good = {k: values[k] for k in params(name)}
-    bad = dict(good)
-    if "plate" in bad:
-        bad["plate"] = p.Plate(-1.0, 0.01, 0.3)
-    else:
-        bad = {k: math.nan for k in bad}
-    out["calls"][name] = [call(f, good), call(getattr(n, name), good),
-                          call(f, bad), call(getattr(n, name), bad)]
+    out["sig"][name] = [[(q.name, str(q.kind), repr(q.default)) for q in
+                         inspect.signature(x).parameters.values()] for x in (f, getattr(n, name))]
+    good = {k: values[k] for k in inspect.signature(f).parameters}
+    bad = dict(good, plate=p.Plate(-1.0, 0.01, 0.3)) if "plate" in good else {
+        k: math.nan for k in good}
+    out["calls"][name] = both(name, good) + both(name, bad)
+args = {k: values[k] for k in inspect.signature(n.navier_point).parameters}
+for label, size in [("array", array.array("d", [2.0, 1.0])),
+                    ("bytes", memoryview(array.array("d", [2.0, 1.0]).tobytes()).cast("d")),
+                    ("strided", memoryview(array.array("d", [2.0, 9.0, 1.0, 9.0]))[::2]),
+                    ("short", array.array("d", [2.0])), ("list", [2.0, 1.0])]:
+    out["buffers"].append([label, *both("navier_point", dict(args, size=size))])
+f32 = dict(args, size=array.array("f", [2.0, 1.0]), load=array.array("f", [1.0, 0.5]))
+out["buffers"].append(["f32", *both("navier_point_f32", f32)])
 print(json.dumps(out))
 """
-)
-
-
-def copy_package(path: Path) -> Path:
-    """Copy the package with the built pyo3 module into path."""
-    package = path / "pyrmplatesshells"
-    shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy(str(NATIVE), package / "_native_pyo3.abi3.so")
-    return path
-
-
-@pytest.fixture
-def native_copy(tmp_path: Path) -> Path:
-    """Give the package with the built pyo3 module in a temporary folder."""
-    return copy_package(tmp_path)
 
 
 @pytest.fixture(scope="module")
-def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """Run the comparison script once in a fresh interpreter with the built module."""
+def native(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Give the package with the built pyo3 module in a temporary folder."""
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
-    return run_python(copy_package(tmp_path_factory.mktemp("parity")), NAMES)
+    return copy_native.__wrapped__(tmp_path_factory.mktemp("parity"))
+
+
+@pytest.fixture(scope="module")
+def parity(native: Path) -> dict:
+    """Run the comparison script once in a fresh interpreter with the built module."""
+    return run_python(native, SCRIPT)
 
 
 def test_same_public_names(parity: dict) -> None:
@@ -113,31 +98,9 @@ def test_f64_and_f32_forms(parity: dict) -> None:
     expect(successes >= MIN_SUCCESSES, f"only {successes} calls succeeded")
 
 
-BUFFERS = (
-    COMMON
-    + """
-out = []
-args = {k: values[k] for k in params("navier_point")}
-cases = [("array", array.array("d", [2.0, 1.0])),
-         ("bytes", memoryview(array.array("d", [2.0, 1.0]).tobytes()).cast("d")),
-         ("strided", memoryview(array.array("d", [2.0, 9.0, 1.0, 9.0]))[::2]),
-         ("short", array.array("d", [2.0])),
-         ("list", [2.0, 1.0])]
-for label, size in cases:
-    a = dict(args, size=size)
-    out.append([label, call(_functions.FUNCTIONS["navier_point"], a), call(n.navier_point, a)])
-a = dict(args, size=array.array("f", [2.0, 1.0]), load=array.array("f", [1.0, 0.5]))
-out.append(["f32", call(_functions.FUNCTIONS["navier_point_f32"], a), call(n.navier_point_f32, a)])
-print(json.dumps(out))
-"""
-)
-
-
-@needs_native
-def test_buffer_protocol_inputs(native_copy: Path) -> None:
+def test_buffer_protocol_inputs(parity: dict) -> None:
     """When buffers are passed, contiguous ones work and a strided one raises the ctypes class."""
-    out = run_python(native_copy, BUFFERS)
-    for label, ctypes_result, pyo3_result in out:
+    for label, ctypes_result, pyo3_result in parity["buffers"]:
         expect(ctypes_result == pyo3_result, f"{label}: {ctypes_result} != {pyo3_result}")
         expected = {"strided": "TypeError", "short": "ValueError"}.get(label)
         expect(ctypes_result[1] == expected if expected else ctypes_result[0] == "ok", label)
@@ -148,23 +111,17 @@ def test_no_unsafe_and_no_numpy() -> None:
     package = ROOT / "python" / "pyo3"
     for source in (package / "src").rglob("*.rs"):
         expect(not re.search(r"\bunsafe\b", source.read_text()), str(source))
-    manifest = (package / "Cargo.toml").read_text()
-    expect("numpy" not in manifest)
-    expect("numpy" not in (package / "Cargo.lock").read_text())
+    for name in ("Cargo.toml", "Cargo.lock"):
+        expect("numpy" not in (package / name).read_text(), name)
 
 
-@needs_native
-def test_stubs_match(native_copy: Path) -> None:
+def test_stubs_match(native: Path) -> None:
     """When mypy.stubtest checks the stubs against the pyo3 module, there is no error."""
     if importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed")
-    done = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"],
-        capture_output=True,
-        text=True,
-        cwd=native_copy,
-        env={"PYTHONPATH": str(native_copy), "MYPYPATH": str(native_copy), "PATH": "/usr/bin"},
-        check=False,
-        timeout=55,
+    command = [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"]
+    env = {"PYTHONPATH": str(native), "MYPYPATH": str(native), "PATH": "/usr/bin"}
+    done = subprocess.run(  # noqa: S603  (fixed command, no shell)
+        command, capture_output=True, text=True, cwd=native, env=env, check=False, timeout=55
     )
     expect(done.returncode == 0, done.stdout + done.stderr)

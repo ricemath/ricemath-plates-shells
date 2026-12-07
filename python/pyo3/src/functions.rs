@@ -16,9 +16,9 @@ use ricemath_plates_shells::{Edge, Error, Plate};
 use crate::to_pyerr;
 
 /// A float of a function form: `f64` or `f32`.
-trait Scalar: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py> {}
+trait Scalar: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py, Error = PyErr> {}
 
-impl<T: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py>> Scalar for T {}
+impl<T: Element + Copy + Send + for<'a, 'py> FromPyObject<'a, 'py, Error = PyErr>> Scalar for T {}
 
 /// Reads `N` numbers from a tuple, a list or a C-contiguous buffer.
 fn vector<T: Scalar, const N: usize>(obj: &Bound<'_, PyAny>, name: &str) -> PyResult<[T; N]> {
