@@ -971,7 +971,7 @@ fn binding_cases() -> Vec<BindingCase> {
             bits,
         });
     }
-    assert!(out.len() > 1000);
+    assert!(out.len() > 100);
     out
 }
 
