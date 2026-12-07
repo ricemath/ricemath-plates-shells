@@ -158,7 +158,7 @@ fn nan_names_each_argument_in_order() {
     let error = sphere_pressure(n, 1.0).unwrap_err();
     match error {
         Error::InvalidInput { name, reason } => {
-            assert!(!reason.is_empty());
+            assert_ne!(reason, "");
             assert_eq!(error.to_string(), format!("invalid input {name}: {reason}"));
         }
         _ => panic!("unexpected error: {error:?}"),
@@ -333,7 +333,7 @@ fn endpoint<T: Float>(function: &str, index: usize, end: f64, accepted: [bool; 3
         .collect();
     boundary::<T>(function, index, &samples);
 }
-fn spec_boundaries<T: Float>() {
+fn positive_dimensions<T: Float>() {
     for (function, mut valid, names) in input_cases() {
         for (i, name) in names.iter().enumerate() {
             if matches!(*name, "e" | "h" | "radius" | "size" | "a" | "b" | "r0") {
@@ -364,6 +364,10 @@ fn spec_boundaries<T: Float>() {
             }
         }
     }
+}
+
+fn spec_boundaries<T: Float>() {
+    positive_dimensions::<T>();
     endpoint::<T>("plate", 2, -1.0, [false, false, true]);
     endpoint::<T>("plate", 2, 0.5, [true, true, false]);
     for function in ["circular_uniform", "circular_patch", "circular_point"] {
