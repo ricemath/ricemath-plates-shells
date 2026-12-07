@@ -915,7 +915,7 @@ mod bindings {
     }
 
     fn run(mut command: Command) -> String {
-        let output = command.output().unwrap();
+        let output = command.output().unwrap_or_else(|e| panic!("cannot start {command:?}: {e}"));
         let text = String::from_utf8_lossy(&output.stdout).into_owned();
         assert!(
             output.status.success(),
