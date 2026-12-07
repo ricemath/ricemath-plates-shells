@@ -4,9 +4,10 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 
 ## Findings
 
-- F1 (closed for D2.5, D2.21, D3, D4, D5.1, D5.12, D7.1, D7.5; open for the rest): after the fix rows `cargo test --offline --test sverif` gives 23 passed, 0 ignored. The statements of D1, D5 (except D5.1, D5.12), D6 and D7 (except D7.1, D7.5, D7.10) were not checked in this row (40-minute session limit): SKIPPED is not yes. mpmath is missing for `python3 -I` (ModuleNotFoundError), so the fresh points were not regenerated.
-- F2 (partly closed): python/tests/test_status.py now names NullPointerError, PanicError, UnknownError; it was not run here (needs the built C library). Go: TestBindingReplayCoverage exists and `go test ./...` passes.
+- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F4, not counted as passing checks.
+- F2 (closed): built the C library and ran python/tests/test_status.py: 13 passed, including all four C error kinds, argument positions and copied details. The complete Python and Go binding suites were also run; see the D5 evidence below.
 - F3 (grade B, open): D6.11 fails: tools/oracle/README.md line 16 holds an absolute machine path. No ignored test exists for it (documentation finding).
+- F4 (grade B, open, validation coverage): D5.5, D5.9, D5.13 and D5.17 lack binding comparisons on fresh points; D5.8 lacks live Wasm returns for kinds 2/3/4; D5.19 lacks the complete four-binding negative-radius matrix. A no for these statements means the whole claim is not proved, not that a computed value was wrong. No ignored test was enabled.
 - No wrong value was found. No finding of grade C, D or F.
 
 ## Statements
@@ -109,25 +110,25 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D4.29 | yes | tests/sverif.rs: fresh_points_f32 and fresh_points_f64 (load_properties), circular_centre_deflection_support_ratio, navier_*, levy_*, shells_*, dome_snow_and_roof_distance, cylinder_*; `cargo test --offline --test sverif` 23 passed, 0 ignored |
 | D4.30 | yes | tests/sverif.rs: fresh_points_f32 and fresh_points_f64 (load_properties), circular_centre_deflection_support_ratio, navier_*, levy_*, shells_*, dome_snow_and_roof_distance, cylinder_*; `cargo test --offline --test sverif` 23 passed, 0 ignored |
 | D5.1 | yes | `grep -c 'rm_platesshells_[a-z_0-9]*(' capi/include/ricemath_platesshells.h` gives 41 |
-| D5.2 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.3 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.4 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.5 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.6 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.7 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.8 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.9 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.10 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.11 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.12 | yes | no `import "C"` in go; `go test ./...` in go/ passes; TestBindingReplayCoverage checks each precision (per-function trace not read line by line) |
-| D5.13 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.14 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.15 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.16 | SKIPPED | python/tests/test_status.py names NullPointerError, PanicError, UnknownError (read); not run here: the module needs the built C library, not found on this machine |
-| D5.17 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.18 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.19 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
-| D5.20 | SKIPPED | not checked in this row (F1), binding check not run (F2) |
+| D5.2 | yes | C smoke command B1: `702 checks`, exit 0; constants 0/1/2/3/4 in the header and capi/src/lib.rs; bad input and null pointers check status, field and reason. |
+| D5.3 | yes | B2: `4 passed; 0 failed; 0 ignored`; both fixture replays compare independently tabulated `1 + 256 * (position + 1)` and Rust error names with the C status/detail. |
+| D5.4 | yes | B2: f64 and f32 each `total=5565 replayed=5552 errors=1058 skipped=13`; the 13 standalone Plate rows have no C entry. C values equal Rust bits; the gate checks Rust against the same fixture bounds. |
+| D5.5 | no | B2 passes fixture comparisons, but capi/tests/replay.rs reads only tests/fixtures/cases{,_f32}.tsv. No fresh-point C/Rust bit comparison for all 19 functions was run (F4). |
+| D5.6 | yes | B3: `types check: 3 value exports and 20 members`; READ wasm/js/plates-shells.d.ts: load, STATUS, PlatesShellsError; 19 operation methods plus call, shared by f64/f32. STATUS includes kinds 0 to 4 (also BAD_CALL=100). |
+| D5.7 | yes | READ wasm/js/plates-shells.d.ts result declarations: RoundResult=w,slope,mr,mt,shear; CylinderResult=w,slope,mx,qx; MembraneResult=n_meridian,n_hoop; MomentsResult=w,mx,my,mxy. B3 and B4 pass. |
+| D5.8 | no | B5: live NaN calls throw PlatesShellsError, status 257, code invalid_input, input p in both types. Constructor checks preserve kinds 1/2/3/4/100, but no live module return of kinds 2/3/4 was exercised (F4). |
+| D5.9 | no | B4: `wasm replay: 11130 fixture rows with equal bits`, exit 0. The replay uses native results for the committed fixtures, not the fresh points; the fresh-point part remains unproved (F4). |
+| D5.10 | yes | B6: TestEveryRustFunctionHasAGoFunction PASS; TestBindingReplayCoverage/f64 and /f32 PASS for all 19 functions; `go test -count=1 -v ./...`: PASS, package 4.635s. |
+| D5.11 | yes | B6: TestInvalidInputError and TestSpherePressureCylinderPressureConePressureEllipsoidPressureTorusPressureInvalidInputsAndCheckOrder PASS. go/membrane_test.go::assertInput checks errors.As to *InvalidInputError, Name, and errors.Is(err, ErrInvalidInput) on actual failing calls. |
+| D5.12 | yes | B6: `go test -count=1 -v ./...`: PASS, package 4.635s; TestBindingReplayCoverage passes all 19 functions in f64/f32 against both fixtures. READ go/: no import "C"; the gate checks the standard-library-only module. |
+| D5.13 | no | B6 passes oracle fixture bounds for both precisions; go/replay_test.go reads committed fixture files and does not compare fresh-point Go results with Rust results (F4). |
+| D5.14 | yes | B7: test_public_stub_and_version `1 passed in 0.18s`; B8: `Python: 19 x 2 functions; 38 Rust signatures match; all requested types/errors exported`. READ python/ricemath_plates_shells/__init__.pyi and runtime __all__. |
+| D5.15 | yes | B8: inspect.signature for every public operation and _f32 form matched parameter names parsed from the corresponding Rust pub fn signature: `38 Rust signatures match` (parameter listing below). |
+| D5.16 | yes | B7: python/tests/test_status.py `13 passed in 0.59s`; kinds 1/2/3/4 x positions None/0/3 plus success. Tests check exact exception type, status, kind_name, name, reason, position and owned detail after C-buffer reuse. B9 also exercises real invalid-input C returns. |
+| D5.17 | no | B7 complete Python suite replays the native fixture results; those results contain committed fixture points only. Fresh-point Python/Rust equality remains unproved (F4). |
+| D5.18 | yes | B1/B2 C=19 x 2 functions (38 operations plus 3 utilities); B3 Wasm=19 x 2 (20 members including call); B6 Go=19 generic operations x 2 types; B8 Python=19 x 2. Result ordering is checked by C offsets/bit replay, Wasm ordered Object.values replay, Go array replay, and Python ordered result-field replay; layouts are listed in B10. |
+| D5.19 | no | B5/B9: C, Python and Wasm reject NaN p, radius=-1 and terms=0 in f64/f32; statuses 257/513/1281, fields p/radius/terms. B6 Go checks NaN and terms=0, but its sphere tests use zero/NaN radius, not the same negative-radius probe. The exact four-binding matrix is incomplete (F4). |
+| D5.20 | yes | B8: `C version = crate version = Python version = 0.1.0`; B1 smoke and B7 test_public_stub_and_version also pass. READ src/lib.rs: VERSION is env!("CARGO_PKG_VERSION"), so the Cargo comparison checks crate VERSION. |
 | D6.1 | SKIPPED | not checked in this row (F1) |
 | D6.2 | SKIPPED | not checked in this row (F1) |
 | D6.3 | SKIPPED | not checked in this row (F1) |
