@@ -55,6 +55,10 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
         first.starts_with("# generator: tools/sverif/fresh_points.py "),
         "{first}"
     );
+    replay_text::<T>(ty, &text)
+}
+
+fn replay_text<T: Float>(ty: &str, text: &str) -> (usize, usize) {
     let eps = T::EPSILON.to_f64();
     let (mut rows, mut xrows, mut bad) = (0, 0, Vec::new());
     for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -76,7 +80,12 @@ fn fresh<T: Float>(ty: &str) -> (usize, usize) {
         );
         rows += 1;
         let y = match call::<T>(f[1], edge, &a) {
-            Ok(v) => v[idx].to_f64(),
+            Ok(v) => {
+                if idx == 0 && f[1] != "plate" {
+                    load_properties::<T>(f[1], edge, &a, &v);
+                }
+                v[idx].to_f64()
+            }
             Err(e) => {
                 bad.push(format!("{l}: {e:?}"));
                 continue;
@@ -231,4 +240,368 @@ fn terms_zero_and_navier_levy_ranges() {
     assert!(w[0].abs() < 1e-30 && w[1].abs() < 1e-12);
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [2.0, 1.5], 5).is_ok());
     assert!(levy_simply_supported(&p, [2.0, 3.0], 1.0, [1.0, 1.6], 5).is_err());
+}
+
+// The gate also runs the existing D4 tests in circular, circular_load, annular,
+// navier, levy, dome and cylinder_edge; keep only the missing properties here.
+use core::f64::consts::{FRAC_PI_2 as HALF_PI, PI};
+const EDGES: [Edge; 2] = [Edge::SimplySupported, Edge::Clamped];
+
+// Tolerances below one are relative; larger values count f64 epsilon multiples.
+fn close(actual: f64, expected: f64, scale: f64, tolerance: f64) {
+    let eps = if tolerance >= 1.0 { f64::EPSILON } else { 1.0 };
+    let bound = scale * tolerance * eps;
+    assert!(actual.is_finite() && expected.is_finite());
+    assert!(
+        (actual - expected).abs() <= bound,
+        "got {actual:e}, expected {expected:e}, bound {bound:e}"
+    );
+}
+
+fn load_indices(f: &str) -> &[usize] {
+    match f {
+        "cylinder_edge" => &[4, 5],
+        f if f.starts_with("circular_") => &[4],
+        f if is_plate(f) => &[5],
+        _ => &[0],
+    }
+}
+
+fn is_plate(f: &str) -> bool {
+    ["circular_", "annular_", "navier_", "levy_"]
+        .iter()
+        .any(|p| f.starts_with(p))
+}
+
+fn load_properties<T: Float>(f: &str, edge: Edge, args: &[f64], original: &[T]) {
+    // D4.1--D4.2, D4.22, D4.29, using every fresh case in both types.
+    let eps = T::EPSILON.to_f64();
+    for factor in [0.0, 2.0] {
+        let mut args = args.to_vec();
+        for &i in load_indices(f) {
+            args[i] *= factor;
+        }
+        let values = call::<T>(f, edge, &args).unwrap();
+        for (a, b) in original.iter().zip(values) {
+            close(
+                b.to_f64(),
+                factor * a.to_f64(),
+                a.to_f64().abs(),
+                16.0 * eps,
+            );
+            if factor == 0.0 {
+                assert_eq!(b.to_f64(), 0.0, "{f} {args:?}");
+            }
+        }
+    }
+    if is_plate(f) {
+        // D4.2, D4.29: load sign and dimensions of geometrically similar plates.
+        assert!(original[0].to_f64() * args[load_indices(f)[0]] >= 0.0);
+        let scaled = call::<T>(f, edge, &scaled_geometry(f, args, 2.0)).unwrap();
+        let factors = if original.len() == 5 {
+            &[2.0, 1.0, 4.0, 4.0, 2.0][..]
+        } else {
+            &[2.0, 4.0, 4.0, 4.0][..]
+        };
+        for ((a, b), factor) in original.iter().zip(scaled).zip(factors) {
+            let expected = factor * a.to_f64();
+            close(b.to_f64(), expected, expected.abs(), 128.0 * eps);
+        }
+    }
+}
+
+fn centre_support_ratio<T: Float>() {
+    // Given both supports, when centre deflections are compared, then D4.3 holds.
+    let v = T::from_f64;
+    for nu in [-0.99, -0.3, 0.0, 0.3, 0.49, 0.5] {
+        let p = Plate::new(v(12.0), v(1.0), v(nu)).unwrap();
+        let nu = p.nu.to_f64();
+        let expected = (5.0 + nu) / (1.0 + nu);
+        for q in [-3.0, 0.125, 3.0] {
+            let centre = |e| circular_uniform(&p, e, v(2.0), v(q), v(0.0)).unwrap()[0];
+            let ratio = (centre(EDGES[0]) / centre(EDGES[1])).to_f64();
+            close(ratio, expected, expected.abs(), 32.0 * T::EPSILON.to_f64());
+        }
+    }
+}
+
+#[test]
+fn circular_centre_deflection_support_ratio() {
+    centre_support_ratio::<f64>();
+    centre_support_ratio::<f32>();
+}
+
+#[test]
+fn shrinking_patch_approaches_point_load() {
+    // D4.8: fixed force; every component approaches the point-load limit as c shrinks.
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    for edge in EDGES {
+        let point = circular_point(&p, edge, 1.0, 3.0, 0.6).unwrap();
+        let mut previous = [f64::INFINITY; 4];
+        for c in [0.1, 0.01, 0.001] {
+            let patch = circular_patch(&p, edge, 1.0, 3.0 / (PI * c * c), c, 0.6).unwrap();
+            for i in 0..4 {
+                let error = (patch[i] - point[i]).abs();
+                assert!(error < previous[i]);
+                previous[i] = error;
+            }
+            close(patch[4], point[4], point[4].abs(), 32.0);
+        }
+        for (error, value) in previous.into_iter().zip(point) {
+            close(error, 0.0, value.abs(), 1e-5);
+        }
+    }
+}
+
+#[test]
+fn navier_symmetry_and_point_edge_moments() {
+    // D4.9--D4.10, D4.14, D4.30, with even/odd truncations and nu = 0.
+    for nu in [0.0, 0.3] {
+        let p = Plate::new(12.0, 1.0, nu).unwrap();
+        for terms in [6, 25] {
+            let sum = |at| navier_uniform(&p, [2.0, 2.0], 3.0, at, terms).unwrap();
+            let [a, t, r, c] = [[0.6, 0.8], [0.8, 0.6], [1.4, 0.8], [1.0, 1.0]].map(sum);
+            for i in 0..4 {
+                close(a[i], if i == 3 { -r[i] } else { r[i] }, 12.0, 128.0);
+                close(a[i], t[[0, 2, 1, 3][i]], 12.0, 128.0);
+            }
+            close(c[1], c[2], 12.0, 128.0);
+            for v in [0.0, 2.0] {
+                for (at, i) in [([v, 0.8], 1), ([0.6, v], 2)] {
+                    let n = navier_point(&p, [2.0, 2.0], 3.0, [0.7, 0.9], at, terms).unwrap();
+                    close(n[i], 0.0, 3.0, 256.0);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn navier_2001_terms_agrees_with_levy_and_converges() {
+    // D4.11, D4.13: Levy y is relative to the midline, Navier y to an edge.
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    for b in [1.0, 2.0] {
+        for at in [[0.5, b / 2.0], [0.3, 0.4 * b]] {
+            let sum = |n| navier_uniform(&p, [1.0, b], 3.0, at, n).unwrap();
+            let reference =
+                levy_simply_supported(&p, [1.0, b], 3.0, [at[0], at[1] - b / 2.0], 2001).unwrap();
+            let fine = sum(2001);
+            for i in 0..2 {
+                close(fine[i], reference[i], reference[i].abs(), 1e-6);
+            }
+            let mut previous = [f64::INFINITY; 2];
+            for n in [5, 10, 20, 40] {
+                let s = sum(n);
+                let errors = [0, 1].map(|i| (s[i] - fine[i]).abs() / fine[i].abs());
+                assert!(errors[0] < errors[1]);
+                if at[0] > 0.4 {
+                    assert!(errors.iter().zip(previous).all(|(a, b)| *a < b));
+                }
+                previous = errors;
+            }
+        }
+    }
+}
+
+#[test]
+fn levy_centre_partial_sums_and_support_comparison() {
+    // D4.16, D4.18: centre terms alternate; subsequences bracket the limit.
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    for solve in [levy_simply_supported, levy_clamped] {
+        let sum = |b, at, n| solve(&p, [1.0, b], 3.0, at, n).unwrap();
+        let limit = sum(2.0, [0.5, 0.0], 201)[0];
+        let (mut lower, mut upper) = (0.0, f64::INFINITY);
+        for n in [3, 7, 11, 15] {
+            let (lo, hi) = (sum(2.0, [0.5, 0.0], n)[0], sum(2.0, [0.5, 0.0], n + 2)[0]);
+            assert!(lower < lo && lo < limit && limit < hi && hi < upper);
+            (lower, upper) = (lo, hi);
+        }
+    }
+    let ss = levy_simply_supported(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0];
+    let cl = levy_clamped(&p, [1.0, 2.0], 3.0, [0.5, 0.0], 41).unwrap()[0];
+    assert!(0.0 < cl && cl < ss);
+}
+
+#[test]
+fn shells_satisfy_laplace_and_cap_equilibrium() {
+    // D4.20--D4.21: geometry radii and projected pressure resultant.
+    for phi in [0.3_f64, 0.8, 1.3] {
+        for (a, b) in [(2.0_f64, 1.0_f64), (1.0, 2.0)] {
+            let g = ((a * phi.sin()).powi(2) + (b * phi.cos()).powi(2)).sqrt();
+            let r = a * a * phi.sin() / g;
+            let n = ellipsoid_pressure(3.0, a, b, phi).unwrap();
+            let pressure = n[0] * g.powi(3) / (a * a * b * b) + n[1] * phi.sin() / r;
+            close(pressure, 3.0, 3.0, 64.0);
+            let cap_load = 3.0 * PI * r * r;
+            close(2.0 * PI * r * n[0] * phi.sin(), cap_load, cap_load, 64.0);
+        }
+        let r = 3.0 + phi.sin();
+        let n = torus_pressure(3.0, 1.0, 3.0, phi).unwrap();
+        close(n[0] + n[1] * phi.sin() / r, 3.0, 3.0, 64.0);
+        let cap_load = 3.0 * PI * (r - 3.0) * (r + 3.0);
+        close(
+            2.0 * PI * r * n[0] * phi.sin(),
+            cap_load,
+            3.0 * PI * r * r,
+            64.0,
+        );
+    }
+}
+
+#[test]
+fn dome_snow_and_roof_distance() {
+    // D4.24--D4.25: constant snow meridian and roof distance scaling.
+    for phi in [0.0_f64, 0.7, HALF_PI] {
+        let n = spherical_dome_snow(3.0, 2.0, phi).unwrap();
+        close(n[0], -3.0, 6.0, 32.0);
+        close(n[1], -3.0 * (2.0 * phi).cos(), 6.0, 32.0);
+    }
+    let a = conical_roof_weight(3.0, 0.4, 0.7).unwrap();
+    let b = conical_roof_weight(3.0, 0.4, 1.4).unwrap();
+    for i in 0..2 {
+        close(b[i], 2.0 * a[i], a[i].abs(), 32.0);
+    }
+}
+
+#[test]
+fn cylinder_edge_periodic_envelope_decay() {
+    // D4.27: all components follow the periodic exponential decay envelope.
+    let p = Plate::new(12.0, 0.2, 0.3).unwrap();
+    let beta = (3.0 * (1.0 - p.nu * p.nu) / (4.0 * p.h * p.h))
+        .sqrt()
+        .sqrt();
+    let decay = (-2.0 * PI).exp();
+    for loads in [[2.0, 0.0], [0.0, 3.0], [2.0, 3.0], [-2.0, 3.0]] {
+        let solve = |l, x| cylinder_edge(&p, 2.0, l, x).unwrap();
+        for x in [0.1, 0.3, 0.9] {
+            let (a, b) = (solve(loads, x), solve(loads, x + 2.0 * PI / beta));
+            for i in 0..4 {
+                close(b[i], decay * a[i], decay * a[i].abs(), 1e-11);
+            }
+        }
+    }
+}
+
+fn scaled_geometry(f: &str, args: &[f64], s: f64) -> Vec<f64> {
+    let load = load_indices(f)[0];
+    let end = args.len() - usize::from(f.starts_with("navier_") || f.starts_with("levy_"));
+    args.iter()
+        .enumerate()
+        .map(|(i, v)| {
+            if i == load && (f.ends_with("point") || f == "annular_inner_load") {
+                v * s * s
+            } else if i == 1 || (i >= 3 && i < end && i != load) {
+                v * s
+            } else {
+                *v
+            }
+        })
+        .collect()
+}
+
+// Independent 60-digit decimal oracles; standard library only, no fixture writes.
+const ANNULAR_DECIMAL: &str = r"
+import decimal
+import pathlib
+import sys
+D = decimal.Decimal
+decimal.getcontext().prec = 60
+
+def solve(matrix, rhs):
+    rows = [list(row) + [value] for row, value in zip(matrix, rhs)]
+    n = len(rows)
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda i: abs(rows[i][col]))
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        divisor = rows[col][col]
+        rows[col] = [x / divisor for x in rows[col]]
+        for i in range(n):
+            if i != col:
+                factor = rows[i][col]
+                rows[i] = [x - factor*y for x, y in zip(rows[i], rows[col])]
+    return [row[-1] for row in rows]
+
+def ops(r, d, nu):
+    # Derivatives of 1, r^2, ln(r), r^2 ln(r), r^4.
+    log = r.ln()
+    w = [D(1), r*r, log, r*r*log, r**4]
+    slope = [D(0), 2*r, 1/r, r*(2*log+1), 4*r**3]
+    second = [D(0), D(2), -1/r**2, 2*log+3, 12*r*r]
+    third = [D(0), D(0), 2/r**3, 2/r, 24*r]
+    mr = [-d*(v + nu*u/r) for u, v in zip(slope, second)]
+    mt = [-d*(u/r + nu*v) for u, v in zip(slope, second)]
+    qr = [-d*(t + v/r - u/r**2) for u, v, t in zip(slope, second, third)]
+    return [w, slope, mr, mt, qr]
+
+print('# independent decimal boundary solve')
+print('type\tfunction\tedge\targs\tindex\toracle\tscale\tk\tx')
+for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
+    cells = line.rstrip().split('\t')
+    if len(cells) != 9 or cells[1] != 'annular_uniform':
+        continue
+    e, h, nu, a, b, q, r = [D.from_float(float(v)) for v in cells[3].split(',')]
+    d = e*h**3 / (12*(1-nu*nu))
+    outer, inner = ops(a, d, nu), ops(b, d, nu)
+    conditions = [inner[2], inner[4], outer[0], outer[1 if cells[2] == 'clamped' else 2]]
+    particular = q/(64*d)
+    constants = solve([v[:4] for v in conditions], [-v[4]*particular for v in conditions])
+    result = [sum(v*c for v, c in zip(row, constants)) + row[4]*particular for row in ops(r, d, nu)]
+    # Route O is the integrated slope, a separate two-constant solution in rho.
+    beta, rho = b/a, r/a
+    rhs = [-(3+nu)*beta**2 + 4*beta**2*((1+nu)*beta.ln()+1),
+           -D(1) if cells[2] == 'clamped' else -(3+nu)+4*beta**2]
+    matrix = [[1+nu, -(1-nu)/beta**2],
+              [D(1), D(1)] if cells[2] == 'clamped' else [1+nu, -(1-nu)]]
+    c1, c2 = solve(matrix, rhs)
+    log, om = rho.ln(), 1-rho*rho
+    k = q*a**3/(16*d)
+    o = [-a*k*((1-rho**4)/4 + beta**2*om + 2*beta**2*rho**2*log + c1*om/2 - c2*log),
+         k*(rho**3 - 4*beta**2*rho*log + c1*rho + c2/rho),
+         -q*a*a/16*((3+nu)*rho**2 - 4*beta**2*((1+nu)*log+1) + (1+nu)*c1 - (1-nu)*c2/rho**2),
+         -q*a*a/16*((1+3*nu)*rho**2 - 4*beta**2*((1+nu)*log+nu) + (1+nu)*c1 + (1-nu)*c2/rho**2),
+         -q*a*(rho*rho-beta*beta)/(2*rho)]
+    index = int(cells[4])
+    scale = D(cells[6])
+    assert abs(o[index]-result[index]) <= D('1e-25')*scale, cells
+    eps = D(2)**(-52 if cells[0] == 'f64' else -23)
+    assert abs(o[index]-D(cells[5])) <= eps*scale, cells
+    print('\t'.join([*cells[:5], str(result[index]), cells[6], cells[7], '-']))
+
+# D4.12: independent many-term centre sum, where sines are exactly +/-1.
+def atan_inverse(n):
+    x = D(1)/n
+    power, total = x, x
+    for k in range(1, 120):
+        power *= -x*x
+        total += power/(2*k+1)
+    return total
+
+pi = 16*atan_inverse(5)-4*atan_inverse(239)
+d = D(12)/(12*(1-D.from_float(0.3)**2))
+terms = [(D(m), D(m*m), (-1)**((m-1)//2)) for m in range(1, 2002, 2)]
+total = D(0)
+for i, (m, mm, sm) in enumerate(terms):
+    for j in range(i+1):
+        n, nn, sn = terms[j]
+        total += D(sm*sn*(1 if i == j else 2))/(m*n*(mm+nn)**2)
+reference = 16*3*total/(pi**6*d)
+print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0',
+                 str(reference), str(abs(reference)), '1002001', '-']))
+";
+
+#[test]
+fn independent_annular_routes_and_square_centre_at_sixty_digits() {
+    // D2.5, D2.21: independent biharmonic solve; O/S agree to 1e-25 at fresh points.
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", ANNULAR_DECIMAL])
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/sverif/generated/fresh_points.tsv"
+        ))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "decimal boundary solve failed");
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(replay_text::<f64>("f64", &text), (121, 0));
+    assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
