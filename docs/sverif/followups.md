@@ -26,6 +26,7 @@ CRITERIA:
 2. Given the Node and Go checks of the D5 Check column, when each runs, then report.md marks D5.2 to D5.20 yes or no with the command output.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
+<<<<<<< HEAD
 ## R2-3 verification record (2026-12-06)
 
 The D5 checks above were performed; docs/sverif/report.md records every D5.2 to D5.20
@@ -39,3 +40,20 @@ replays. D5.8 needs proof of the Wasm wrapper's handling of module-returned kind
 (the constructor checks alone do not prove this). D5.19 needs the same negative-radius
 probe through Go to complete the four-binding matrix. No wrong value was observed.
 These are findings from the checks, not changes to the planned task.
+=======
+## R2-2 verification outcome (2026-12-06)
+
+The R2-2 checks are recorded in report.md; this outcome does not rewrite the work packets above.
+All 31 targeted statements have a yes/no decision with evidence. No ignored test was enabled.
+The remaining D5 checks belong to R2-3, and D6.11 remains assigned to R2-1.
+
+| Finding | Statements | Remaining work identified by verification |
+|---|---|---|
+| F4 | D1.8 | Upstream completeness cannot be established without an available, permitted source inventory; do not infer it from the 19-function release scope. |
+| F5 | D7.9 | Provide sign/constant mutation evidence for each scope function; distinguish equivalent mutations and timeouts from killed mutations. Existing reports cover only Float, Levy and the C boundary. |
+| F6 | D6.1, D6.3 | Add per-function source/locator/read citations and the explicit computation rule for f32. Preserve read: none and missing book locators unless source text is actually read. |
+| F7 | D6.9 | Reconcile the stale binding entries in PLAN.md Later with the implemented bindings and README, through an owner-authorized plan update. |
+| F8 | D7.4 | Distinguish fixture rounding bounds from convergence and property bounds in verification criteria; fixture replay already enforces the committed row bounds. |
+
+These are documentation or evidence findings; no incorrect numerical result was found.
+>>>>>>> 421eaf051793f8aeada4d73b390061240cdf4ffd
