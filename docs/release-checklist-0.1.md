@@ -70,7 +70,7 @@ Trusted publishing, after the first publish by hand:
 Proof in a copy of the packed folder (step 7 of the row, run once on 2026-12-07):
 
 - `cargo package --allow-dirty --offline`, last line:
-  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s`
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s``
 - `cargo test --offline` in a copy of `target/package/ricemath-plates-shells-0.1.0/` in a temporary
   folder outside the repository (removed after the run), exit 0, last line:
   `test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s`
