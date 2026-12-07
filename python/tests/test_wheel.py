@@ -91,5 +91,6 @@ def test_installed_wheel_uses_pyo3() -> None:
     native = importlib.import_module("pyrmplatesshells._native_pyo3")
     expect("wheel-venv" in Path(plates.__file__).parts, f"imported from {plates.__file__}")
     expect(isinstance(native.__loader__, importlib.machinery.ExtensionFileLoader))
-    expect(plates._errors.native is native, "the package does not use the pyo3 module")  # noqa: SLF001
+    errors = importlib.import_module("pyrmplatesshells._errors")
+    expect(errors.native is native, "the package does not use the pyo3 module")
     expect(plates.InvalidInputError is native.InvalidInputError)
