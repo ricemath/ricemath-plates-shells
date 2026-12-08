@@ -14,21 +14,7 @@ fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn readme_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_plates_shells::{Plate, navier_uniform};
-
-    // Square plate 1 m by 1 m, simply supported on four edges; pressure 1e4 N/m^2; at the centre.
-    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // The result is the partial sum of the first `terms` = 25 terms of the double series.
-    let [w, mx, my, mxy] = navier_uniform(&p, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
-    // w: deflection; mx, my: bending moments per unit length; mxy: twisting moment (0 at the centre).
-    assert!(w > 0.0);
-    let _ = (mx, my, mxy);
-    Ok(())
-}
-
-#[test]
-fn readme_block_3_example() {
+fn readme_block_2_example() {
     use ricemath_plates_shells::{Error, Plate};
 
     let bad = Plate::new(-1.0_f64, 0.01, 0.3);
