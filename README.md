@@ -132,7 +132,7 @@ The crate makes no other accuracy claim.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmplatesshells`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmath`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
