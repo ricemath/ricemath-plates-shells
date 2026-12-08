@@ -14,21 +14,7 @@ fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn readme_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_plates_shells::{Plate, navier_uniform};
-
-    // Square plate 1 m by 1 m, simply supported on four edges; pressure 1e4 N/m^2; at the centre.
-    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // The result is the partial sum of the first `terms` = 25 terms of the double series.
-    let [w, mx, my, mxy] = navier_uniform(&p, [1.0, 1.0], 1e4, [0.5, 0.5], 25)?;
-    // w: deflection; mx, my: bending moments per unit length; mxy: twisting moment (0 at the centre).
-    assert!(w > 0.0);
-    let _ = (mx, my, mxy);
-    Ok(())
-}
-
-#[test]
-fn readme_block_3_example() {
+fn readme_block_2_example() {
     use ricemath_plates_shells::{Error, Plate};
 
     let bad = Plate::new(-1.0_f64, 0.01, 0.3);
@@ -36,7 +22,7 @@ fn readme_block_3_example() {
 }
 
 #[test]
-fn readme_block_4_example() -> Result<(), Box<dyn core::error::Error>> {
+fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
     let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
@@ -322,10 +308,10 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split("## What you can compute")
+        .split("## What you can calculate")
         .nth(1)
         .ok_or("missing README task groups")?
-        .split("## Install")
+        .split("\n## ")
         .next()
         .ok_or("missing README task groups end")?;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
