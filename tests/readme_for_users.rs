@@ -23,8 +23,14 @@ fn readme_starts_with_crate_name_and_description() {
         .take_while(|line| !line.trim().is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    assert!(!intro.starts_with('#'), "an introduction must follow the title");
-    assert!(intro.contains("calculates"), "the introduction tells what the crate calculates");
+    assert!(
+        !intro.starts_with('#'),
+        "an introduction must follow the title"
+    );
+    assert!(
+        intro.contains("calculates"),
+        "the introduction tells what the crate calculates"
+    );
 }
 
 // Given the README, when its headings are read, then Install, Example and Citations come in this order.
@@ -35,11 +41,22 @@ fn readme_sections_are_in_order() -> Result<(), &'static str> {
     let citations =
         heading_position("## Citations and licence").ok_or("missing ## Citations and licence")?;
     assert!(install < example, "## Install must come before ## Example");
-    assert!(example < citations, "## Example must come before ## Citations and licence");
-    let add = README.find("cargo add ricemath-plates-shells").ok_or("missing cargo add")?;
-    assert!(install < add && add < example, "cargo add must be in ## Install");
+    assert!(
+        example < citations,
+        "## Example must come before ## Citations and licence"
+    );
+    let add = README
+        .find("cargo add ricemath-plates-shells")
+        .ok_or("missing cargo add")?;
+    assert!(
+        install < add && add < example,
+        "cargo add must be in ## Install"
+    );
     if let Some(languages) = heading_position("## Other languages") {
-        assert!(example < languages, "## Other languages must come after ## Example");
+        assert!(
+            example < languages,
+            "## Other languages must come after ## Example"
+        );
     }
     Ok(())
 }
@@ -67,7 +84,10 @@ fn readme_has_no_repository_work_text() {
 fn readme_lists_each_language_with_status_and_link() -> Result<(), &'static str> {
     let start = heading_position("## Other languages").ok_or("missing ## Other languages")?;
     let section = README.get(start..).ok_or("bad section start")?;
-    let section = section.split("\n## ").next().ok_or("missing section body")?;
+    let section = section
+        .split("\n## ")
+        .next()
+        .ok_or("missing section body")?;
     let languages = [
         ("### Python", "docs/python.md"),
         ("### C", "docs/c-api.md"),
@@ -92,10 +112,14 @@ fn readme_lists_each_language_with_status_and_link() -> Result<(), &'static str>
         let body = section.get(position + header.len()..).ok_or("bad body")?;
         let body = body.split("\n### ").next().ok_or("missing body")?;
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} has no status"
         );
-        assert!(body.contains(&format!("]({document})")), "{header} has no link to {document}");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{header} has no link to {document}"
+        );
     }
     Ok(())
 }
