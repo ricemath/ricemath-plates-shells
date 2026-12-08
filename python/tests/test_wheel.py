@@ -56,15 +56,17 @@ def test_maturin_build_settings() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, without publish."""
+    """Given wheels.yml, when read, then maturin builds every platform; only publish uploads."""
     text = WORKFLOW.read_text(encoding="utf-8")
     expect(re.search(r"^\s*- uses: PyO3/maturin-action@[0-9a-f]{40} ", text, re.MULTILINE))
     rows = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+),", text))
     expect(rows == PLATFORMS, f"platforms {sorted(rows)}")
     expect("secrets." not in text, "the workflow reads a secret")
-    for word in ("publish", "upload ", "twine", "pypi"):
-        lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
-        expect(not any(word in line.lower() for line in lines), f"workflow has {word!r}")
+    build, _, publish = text.partition("\n  publish:\n")
+    expect(publish != "", "no publish job")
+    for word in ("upload ", "twine"):
+        lines = [line for line in build.splitlines() if not line.lstrip().startswith("#")]
+        expect(not any(word in line.lower() for line in lines), f"build jobs have {word!r}")
 
 
 def test_docs_name_the_compiled_module() -> None:
