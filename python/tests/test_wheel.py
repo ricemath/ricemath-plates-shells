@@ -86,7 +86,7 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmathplatesshells imports, then the pyo3 module is in use."""
+    """Given the wheel, when pyrmathplatesshells imports, then pyo3 is in use."""
     wheel_path()
     plates = importlib.import_module("pyrmathplatesshells")
     native = importlib.import_module("pyrmathplatesshells._native_pyo3")
