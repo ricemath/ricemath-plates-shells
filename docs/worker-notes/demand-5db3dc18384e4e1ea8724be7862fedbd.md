@@ -1,5 +1,6 @@
 # Worker notes: PLATES-PYPI-NAME-PYRMATH
 
-- Plan: run the task's rename script (git mv of pyrm* paths, then perl over tracked files that name the old prefix).
-- Then add the gate step `Python: package name prefix is pyrmath` to tools/gate.sh before the first Python step.
-- Then run tools/gate.sh and check that the last line is GATE GREEN and the wheel step is not SKIPPED.
+- Plan: rename the package folder with git mv, then rewrite the old prefix in tracked files with perl.
+- Added the gate step `Python: package name prefix is pyrmath` before the first Python lint step.
+- Gate run 1: the rename is done; the gate failed only on this notes file (it named the old prefix). Fixed the notes.
+- Next: rerun the gate and check GATE GREEN and the wheel step.

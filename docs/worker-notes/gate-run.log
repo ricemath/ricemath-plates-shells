@@ -1,0 +1,447 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ stops before cargo
+ok 1 - missing tool c++ stops before cargo
+  ---
+  duration_ms: 12.875606
+  type: 'test'
+  ...
+# Subtest: missing tool cargo stops before cargo
+ok 2 - missing tool cargo stops before cargo
+  ---
+  duration_ms: 9.379914
+  type: 'test'
+  ...
+# Subtest: missing tool cc stops before cargo
+ok 3 - missing tool cc stops before cargo
+  ---
+  duration_ms: 6.607496
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy stops before cargo
+ok 4 - missing tool clang-tidy stops before cargo
+  ---
+  duration_ms: 5.921952
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck stops before cargo
+ok 5 - missing tool cppcheck stops before cargo
+  ---
+  duration_ms: 6.573748
+  type: 'test'
+  ...
+# Subtest: missing tool g++ stops before cargo
+ok 6 - missing tool g++ stops before cargo
+  ---
+  duration_ms: 6.106632
+  type: 'test'
+  ...
+# Subtest: missing tool gcc stops before cargo
+ok 7 - missing tool gcc stops before cargo
+  ---
+  duration_ms: 7.133166
+  type: 'test'
+  ...
+# Subtest: missing tool go stops before cargo
+ok 8 - missing tool go stops before cargo
+  ---
+  duration_ms: 6.487793
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt stops before cargo
+ok 9 - missing tool gofumpt stops before cargo
+  ---
+  duration_ms: 7.425161
+  type: 'test'
+  ...
+# Subtest: missing tool goimports stops before cargo
+ok 10 - missing tool goimports stops before cargo
+  ---
+  duration_ms: 6.284106
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint stops before cargo
+ok 11 - missing tool golangci-lint stops before cargo
+  ---
+  duration_ms: 5.879367
+  type: 'test'
+  ...
+# Subtest: missing tool nm stops before cargo
+ok 12 - missing tool nm stops before cargo
+  ---
+  duration_ms: 5.384083
+  type: 'test'
+  ...
+# Subtest: missing tool node stops before cargo
+ok 13 - missing tool node stops before cargo
+  ---
+  duration_ms: 5.497701
+  type: 'test'
+  ...
+# Subtest: missing tool perl stops before cargo
+ok 14 - missing tool perl stops before cargo
+  ---
+  duration_ms: 5.548839
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic stops before cargo
+ok 15 - missing tool perlcritic stops before cargo
+  ---
+  duration_ms: 6.357397
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy stops before cargo
+ok 16 - missing tool perltidy stops before cargo
+  ---
+  duration_ms: 5.967949
+  type: 'test'
+  ...
+# Subtest: missing tool prove stops before cargo
+ok 17 - missing tool prove stops before cargo
+  ---
+  duration_ms: 6.582373
+  type: 'test'
+  ...
+# Subtest: missing tool python3 stops before cargo
+ok 18 - missing tool python3 stops before cargo
+  ---
+  duration_ms: 5.951359
+  type: 'test'
+  ...
+# Subtest: missing tool ruff stops before cargo
+ok 19 - missing tool ruff stops before cargo
+  ---
+  duration_ms: 5.929544
+  type: 'test'
+  ...
+# Subtest: missing tool rustup stops before cargo
+ok 20 - missing tool rustup stops before cargo
+  ---
+  duration_ms: 5.877622
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck stops before cargo
+ok 21 - missing tool staticcheck stops before cargo
+  ---
+  duration_ms: 7.804485
+  type: 'test'
+  ...
+# Subtest: missing tool tsc stops before cargo
+ok 22 - missing tool tsc stops before cargo
+  ---
+  duration_ms: 9.863121
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 23 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 10.670136
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 24 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 10.866338
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported
+ok 25 - rustup failure is reported
+  ---
+  duration_ms: 9.053856
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus
+ok 26 - missing module FFI::Platypus
+  ---
+  duration_ms: 9.505736
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0
+ok 27 - missing module Test2::V0
+  ---
+  duration_ms: 10.224571
+  type: 'test'
+  ...
+# Subtest: missing module pytest
+ok 28 - missing module pytest
+  ---
+  duration_ms: 11.205322
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt
+ok 29 - missing Rust component rustfmt
+  ---
+  duration_ms: 13.217674
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy
+ok 30 - missing Rust component clippy
+  ---
+  duration_ms: 15.194228
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+ok 31 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+  ---
+  duration_ms: 63.724375
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+ok 32 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+  ---
+  duration_ms: 47.294068
+  type: 'test'
+  ...
+# Subtest: no workflows passes prerequisites and workflow validation
+ok 33 - no workflows passes prerequisites and workflow validation
+  ---
+  duration_ms: 50.592621
+  type: 'test'
+  ...
+# Subtest: pinned action passes prerequisites and workflow validation
+ok 34 - pinned action passes prerequisites and workflow validation
+  ---
+  duration_ms: 47.099882
+  type: 'test'
+  ...
+# Subtest: pinned nested action passes prerequisites and workflow validation
+ok 35 - pinned nested action passes prerequisites and workflow validation
+  ---
+  duration_ms: 50.719593
+  type: 'test'
+  ...
+# Subtest: only the repository-file guard can skip a step
+ok 36 - only the repository-file guard can skip a step
+  ---
+  duration_ms: 1.26973
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 37 - real release files pass with empty owner fields
+  ---
+  duration_ms: 33.974968
+  type: 'test'
+  ...
+# Subtest: release files reject filled CITATION doi
+ok 38 - release files reject filled CITATION doi
+  ---
+  duration_ms: 37.560868
+  type: 'test'
+  ...
+# Subtest: release files reject filled Zenodo doi
+ok 39 - release files reject filled Zenodo doi
+  ---
+  duration_ms: 38.610896
+  type: 'test'
+  ...
+# Subtest: CI runs the setup, prerequisite tests and gate on push and pull request
+ok 40 - CI runs the setup, prerequisite tests and gate on push and pull request
+  ---
+  duration_ms: 0.863705
+  type: 'test'
+  ...
+# Subtest: release files reject malformed JSON
+ok 41 - release files reject malformed JSON
+  ---
+  duration_ms: 38.552282
+  type: 'test'
+  ...
+# Subtest: release files reject non-object JSON
+ok 42 - release files reject non-object JSON
+  ---
+  duration_ms: 34.737102
+  type: 'test'
+  ...
+# Subtest: release files reject different title
+ok 43 - release files reject different title
+  ---
+  duration_ms: 27.705919
+  type: 'test'
+  ...
+# Subtest: release files reject wrong Zenodo license
+ok 44 - release files reject wrong Zenodo license
+  ---
+  duration_ms: 28.310525
+  type: 'test'
+  ...
+# Subtest: release files reject filled publication date
+ok 45 - release files reject filled publication date
+  ---
+  duration_ms: 38.257849
+  type: 'test'
+  ...
+# Subtest: release files reject filled creator ORCID
+ok 46 - release files reject filled creator ORCID
+  ---
+  duration_ms: 34.433537
+  type: 'test'
+  ...
+# Subtest: release files reject missing creators
+ok 47 - release files reject missing creators
+  ---
+  duration_ms: 31.068639
+  type: 'test'
+  ...
+# Subtest: release files reject missing DOI
+ok 48 - release files reject missing DOI
+  ---
+  duration_ms: 27.465996
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF version
+ok 49 - release files reject wrong CFF version
+  ---
+  duration_ms: 27.802203
+  type: 'test'
+  ...
+# Subtest: release files reject missing CFF title
+ok 50 - release files reject missing CFF title
+  ---
+  duration_ms: 27.183865
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF license
+ok 51 - release files reject wrong CFF license
+  ---
+  duration_ms: 26.99388
+  type: 'test'
+  ...
+# Subtest: release files reject filled CFF release date
+ok 52 - release files reject filled CFF release date
+  ---
+  duration_ms: 27.03479
+  type: 'test'
+  ...
+# Subtest: release files reject filled nested CFF ORCID
+ok 53 - release files reject filled nested CFF ORCID
+  ---
+  duration_ms: 27.05753
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 54 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 45.751528
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails
+ok 55 - crates.io package: an extra path fails
+  ---
+  duration_ms: 47.98239
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 56 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 61.626864
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 57 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 58.668395
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 58 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 1.038685
+  type: 'test'
+  ...
+# Subtest: CFF explicitly empty owner fields pass
+ok 59 - CFF explicitly empty owner fields pass
+  ---
+  duration_ms: 40.299694
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1474.443455
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+release files: ok
+
+== crates.io package: file list and size
+crates.io package: 41 files, archive 337599 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 9 specs (9 implemented), 20 items, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== lint standard v1
+TAP version 13
+# Subtest: Given conditional expect, when counted, then each lint enters baseline
+ok 1 - Given conditional expect, when counted, then each lint enters baseline
+  ---
+  duration_ms: 118.614327
+  type: 'test'
+  ...
+# Subtest: Given conditional expect without reason, when checked, then it fails
+ok 2 - Given conditional expect without reason, when checked, then it fails
+  ---
+  duration_ms: 128.431507
+  type: 'test'
+  ...
+# Subtest: Given Python noqa comments, when checked, then spacing cannot bypass ban
+ok 3 - Given Python noqa comments, when checked, then spacing cannot bypass ban
+  ---
+  duration_ms: 93.322376
+  type: 'test'
+  ...
+# Subtest: Given noqa text in a string, when checked, then no comment is reported
+ok 4 - Given noqa text in a string, when checked, then no comment is reported
+  ---
+  duration_ms: 85.388438
+  type: 'test'
+  ...
+# Subtest: Given failed Ruff process, when checked, then empty output cannot pass
+ok 5 - Given failed Ruff process, when checked, then empty output cannot pass
+  ---
+  duration_ms: 86.400479
+  type: 'test'
+  ...
+# Subtest: Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+ok 6 - Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+  ---
+  duration_ms: 84.919136
+  type: 'test'
+  ...
+# Subtest: Given unavailable Ruff, when checked, then no process starts
+ok 7 - Given unavailable Ruff, when checked, then no process starts
+  ---
+  duration_ms: 122.039913
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 790.029718
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+fn docs: ok, 20 public functions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.05s
