@@ -77,7 +77,7 @@ need(publish !== '', 'no publish job');
 need(/^    needs: wheels$/m.test(publish), 'publish must need the wheels job');
 need(/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)$/m.test(publish), 'publish must run only on refs/tags/py-v');
 need(/^      name: pypi$/m.test(publish), 'publish environment must be pypi');
-need(/^        url: https:\/\/pypi\.org\/p\/pyrmathplatesshells$/m.test(publish), 'publish environment url is wrong');
+need(/^      url: https:\/\/pypi\.org\/p\/pyrmathplatesshells$/m.test(publish), 'publish environment url is wrong');
 need(/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v/.test(publish), 'publish must use pypa/gh-action-pypi-publish');
 need(/packages-dir: dist/.test(publish), 'publish must set packages-dir: dist');
 need(/python\/pyproject\.toml/.test(publish) && /GITHUB_REF_NAME#py-v/.test(publish), 'publish must check the version against the tag');
@@ -88,9 +88,12 @@ for (const block of jobs) {
   if (name !== 'publish' && /id-token:/.test(block)) problems.push(`job ${name} has id-token`);
 }
 need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must have id-token: write and contents: read');
-need(!/token|secret/i.test(publish.replace(/PyPI trusted/gi, '')), 'publish must use no token or secret');
+need(!/secrets\.|PYPI_|password/i.test(publish), 'publish must use no token or secret');
 for (const build of jobs.filter((j) => !j.startsWith('publish:'))) {
   need(!/^\s*(?:-\s*)?uses\s*:.*gh-action-pypi-publish/m.test(build), 'the upload action must only be in publish');
+}
+for (const line of text.split(/\r?\n/)) {
+  if (/^\s*(?:-\s*)?uses\s*:/.test(line) && !/@[a-f0-9]{40} # \S/.test(line)) problems.push(`action not pinned to a 40-hex commit: ${line.trim()}`);
 }
 if (problems.length > 0) {
   for (const problem of problems) console.error(`gate: ERROR: ${file}: ${problem}`);
