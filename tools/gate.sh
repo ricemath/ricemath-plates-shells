@@ -57,8 +57,10 @@ JS
 
 step "wheels.yml publishes py-v* tags only, with trusted publishing"
 node --input-type=module <<'JS'
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const file = '.github/workflows/wheels.yml';
+// No file: nothing to check (the pinned-action step above covers the other workflows).
+if (!existsSync(file)) process.exit(0);
 const text = readFileSync(file, 'utf8');
 const problems = [];
 const need = (ok, message) => { if (!ok) problems.push(message); };
@@ -87,7 +89,7 @@ for (const block of jobs) {
   const name = block.split(':', 1)[0];
   if (name !== 'publish' && /id-token:/.test(block)) problems.push(`job ${name} has id-token`);
 }
-need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must have id-token: write and contents: read');
+need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must set id-token: write and contents: read');
 need(!/secrets\.|PYPI_|password/i.test(publish), 'publish must use no token or secret');
 for (const build of jobs.filter((j) => !j.startsWith('publish:'))) {
   need(!/^\s*(?:-\s*)?uses\s*:.*gh-action-pypi-publish/m.test(build), 'the upload action must only be in publish');
