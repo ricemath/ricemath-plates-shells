@@ -1,0 +1,9 @@
+PLATES-PYPI-NAME-PYRMATH: rename the Python package pyrmplatesshells to pyrmathplatesshells
+
+"rm" reads as the Linux remove command, so the Python package prefix changes from pyrm to pyrmath.
+Folder python/pyrmathplatesshells/, pyo3 module pyrmathplatesshells._native_pyo3, PyPI name, env
+variables (PYRMATHPLATESSHELLS_...) and documents follow. No alias or old-name redirect.
+
+tools/gate.sh: new step "Python: package name prefix is pyrmath" before the first Python lint step.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
