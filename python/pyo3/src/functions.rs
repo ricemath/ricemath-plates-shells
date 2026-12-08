@@ -42,7 +42,9 @@ fn result<'py, T: Scalar + IntoPyObject<'py>, const N: usize>(
     out: &str,
     values: [T; N],
 ) -> PyResult<Py<PyAny>> {
-    let types = py.import("pyrmathplatesshells._functions")?.getattr("TYPES")?;
+    let types = py
+        .import("pyrmathplatesshells._functions")?
+        .getattr("TYPES")?;
     let args = PyTuple::new(py, values)?;
     Ok(types.get_item(out)?.call1(args)?.unbind())
 }
