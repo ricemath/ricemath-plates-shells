@@ -55,6 +55,49 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
 }
 JS
 
+step "wheels.yml publishes py-v* tags only, with trusted publishing"
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+const text = readFileSync(file, 'utf8');
+const problems = [];
+const need = (ok, message) => { if (!ok) problems.push(message); };
+const onBlock = text.match(/^on:\n([\s\S]*?)^permissions:/m);
+need(onBlock !== null, 'no on: block');
+if (onBlock) {
+  const tags = onBlock[1].match(/tags:\s*\[(.*?)\]/);
+  need(tags !== null && tags[1].trim() === '"py-v*"', 'push tags must be exactly py-v*');
+  need(/^\s*workflow_dispatch:/m.test(onBlock[1]), 'workflow_dispatch is missing');
+  need(!/"v\*"/.test(onBlock[1]), 'a v* tag trigger remains');
+}
+const jobs = text.split(/^  (?=[a-z_-]+:\n)/m).slice(1);
+const job = (name) => jobs.find((j) => j.startsWith(`${name}:`)) ?? '';
+const publish = job('publish');
+need(publish !== '', 'no publish job');
+need(/^    needs: wheels$/m.test(publish), 'publish must need the wheels job');
+need(/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)$/m.test(publish), 'publish must run only on refs/tags/py-v');
+need(/^      name: pypi$/m.test(publish), 'publish environment must be pypi');
+need(/^        url: https:\/\/pypi\.org\/p\/pyrmathplatesshells$/m.test(publish), 'publish environment url is wrong');
+need(/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v/.test(publish), 'publish must use pypa/gh-action-pypi-publish');
+need(/packages-dir: dist/.test(publish), 'publish must set packages-dir: dist');
+need(/python\/pyproject\.toml/.test(publish) && /GITHUB_REF_NAME#py-v/.test(publish), 'publish must check the version against the tag');
+need(/pattern: wheels-\*/.test(publish), 'publish must download the wheels-* artifacts');
+need(/pyrmathplatesshells-\*\)/.test(publish), 'publish must check the dist file names');
+for (const block of jobs) {
+  const name = block.split(':', 1)[0];
+  if (name !== 'publish' && /id-token:/.test(block)) problems.push(`job ${name} has id-token`);
+}
+need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must have id-token: write and contents: read');
+need(!/token|secret/i.test(publish.replace(/PyPI trusted/gi, '')), 'publish must use no token or secret');
+for (const build of jobs.filter((j) => !j.startsWith('publish:'))) {
+  need(!/^\s*(?:-\s*)?uses\s*:.*gh-action-pypi-publish/m.test(build), 'the upload action must only be in publish');
+}
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`gate: ERROR: ${file}: ${problem}`);
+  process.exitCode = 1;
+}
+JS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY'
 import json
