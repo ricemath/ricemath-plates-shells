@@ -23,23 +23,23 @@ func LevyClamped[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32
 	return levy(plate, size, q, at, terms, EdgeClamped)
 }
 
-func levyShape[T Float](t, s T, edge Edge) (T, T, T) {
+func levyShape[T Float](t, s T, edge Edge) (yh, y1, y2 T) {
 	e, fs, gt := exp(-(t - s)), exp(-(2 * s)), exp(-(2 * t))
 	ems, emt := expM1(-(2 * s)), expM1(-(2 * t))
 	ch, sh := e*(1+fs)/(1+gt), -(e*ems)/(1+gt)
 	if edge == EdgeSimplySupported {
 		th := -emt / (1 + gt)
 		hh := (2 + T(t*th)) / 2
-		yh := (1 - T(hh*ch)) + T(s/2*sh)
-		y1 := -T(hh*sh) + (sh+T(s*ch))/2
-		y2 := T(s/2*sh) - T(t*th/2*ch)
+		yh = (1 - T(hh*ch)) + T(s/2*sh)
+		y1 = -T(hh*sh) + (sh+T(s*ch))/2
+		y2 = T(s/2*sh) - T(t*th/2*ch)
 		return yh, y1, y2
 	}
 	den := 1 - 4*t*gt/expM1(-(4*t))
 	cs, ss := -(e*(1+fs))/emt, e*ems/emt
-	yh := 1 - ((ch+T(t*cs))-T(s*sh))/den
-	y1 := (T(s*ch) - T(t*ss)) / den
-	y2 := ((ch - T(t*cs)) + T(s*sh)) / den
+	yh = 1 - ((ch+T(t*cs))-T(s*sh))/den
+	y1 = (T(s*ch) - T(t*ss)) / den
+	y2 = ((ch - T(t*cs)) + T(s*sh)) / den
 	return yh, y1, y2
 }
 
