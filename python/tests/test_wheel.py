@@ -47,7 +47,7 @@ def test_maturin_build_settings() -> None:
     expect(project["build-system"]["build-backend"] == "maturin")
     maturin = project["tool"]["maturin"]
     expect(maturin["bindings"] == "pyo3")
-    expect(maturin["module-name"] == "pyrmplatesshells._native_pyo3")
+    expect(maturin["module-name"] == "pyrmathplatesshells._native_pyo3")
     expect(any(f.startswith("pyo3/abi3") for f in maturin["features"]), "abi3 feature missing")
     manifest = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
     pyo3 = manifest["dependencies"]["pyo3"]
@@ -70,7 +70,7 @@ def test_workflow_builds_without_publish() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the call overhead."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    expect("pyrmplatesshells._native_pyo3" in text)
+    expect("pyrmathplatesshells._native_pyo3" in text)
     expect(re.search(r"wheel uses the\s+compiled pyo3 module", text), "no wheel sentence")
     expect(re.search(r"^#+ .*call overhead", text, re.MULTILINE | re.IGNORECASE), "no note")
 
@@ -78,23 +78,23 @@ def test_docs_name_the_compiled_module() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the installed wheel, when its file list is read, then it holds both layers."""
     names = zipfile.ZipFile(wheel_path()).namelist()
-    native = [n for n in names if re.fullmatch(r"pyrmplatesshells/_native_pyo3\..*(so|pyd)", n)]
+    native = [n for n in names if re.fullmatch(r"pyrmathplatesshells/_native_pyo3\..*(so|pyd)", n)]
     expect(len(native) == 1, f"pyo3 extension modules {native}")
     for name in CTYPES_FILES:
-        expect(f"pyrmplatesshells/{name}" in names, f"wheel does not hold {name}")
-    expect(any(n.startswith("pyrmplatesshells/_lib/") for n in names), "no C library")
+        expect(f"pyrmathplatesshells/{name}" in names, f"wheel does not hold {name}")
+    expect(any(n.startswith("pyrmathplatesshells/_lib/") for n in names), "no C library")
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmplatesshells imports, then the pyo3 module is in use."""
+    """Given the wheel, when pyrmathplatesshells imports, then pyo3 is in use."""
     wheel_path()
-    plates = importlib.import_module("pyrmplatesshells")
-    native = importlib.import_module("pyrmplatesshells._native_pyo3")
+    plates = importlib.import_module("pyrmathplatesshells")
+    native = importlib.import_module("pyrmathplatesshells._native_pyo3")
     plates_file = plates.__file__
     if plates_file is None:
-        pytest.fail("pyrmplatesshells has no __file__")
+        pytest.fail("pyrmathplatesshells has no __file__")
     expect("wheel-venv" in Path(plates_file).parts, f"imported from {plates_file}")
     expect(isinstance(native.__loader__, importlib.machinery.ExtensionFileLoader))
-    errors = importlib.import_module("pyrmplatesshells._errors")
+    errors = importlib.import_module("pyrmathplatesshells._errors")
     expect(errors.native is native, "the package does not use the pyo3 module")
     expect(plates.InvalidInputError is native.InvalidInputError)

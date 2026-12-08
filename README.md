@@ -132,7 +132,7 @@ The crate makes no other accuracy claim.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmplatesshells`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmath`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
@@ -144,6 +144,11 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly module with a C ABI over the Rust core, and a JavaScript wrapper for it.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+The package `pyrmathplatesshells` in `python/` calls the C library through `ctypes`; see
+[docs/python.md](docs/python.md) for install, setup, the API, threads and the checked example.
+The PyPI package is `pyrmathplatesshells` (platform wheels that hold the C library).
+The Perl binding `Math::RiceMath::PlatesShells` uses FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 ### Go
 
