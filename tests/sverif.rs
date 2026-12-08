@@ -1025,7 +1025,7 @@ for (const f of [m.f64, m.f32]) {
 import os, sys
 os.environ['RICEMATH_PLATES_SHELLS_LIB'] = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
-import ricemath_plates_shells as p
+import pyrmplatesshells as p
 for f in (p.sphere_pressure, p.sphere_pressure_f32):
     try:
         f(1.0, -1.0)
@@ -1101,7 +1101,19 @@ func main() {
         // Wasm: the live module through its JavaScript wrapper.
         assert_eq!(node(WASM_RADIUS), REJECTED, "Wasm");
         // Go: a probe program in its own module that replaces the repository module.
-        let go_dir = dir.join("go-probe");
+        assert_eq!(go_probe(&[]), GO_REJECTED, "Go");
+    }
+
+    const GO_REJECTED: &str = "invalid_input radius\ninvalid_input radius\n";
+
+    /// Runs the Go probe with the variables in `removed` taken out of its environment.
+    fn go_probe(removed: &[&str]) -> String {
+        let probe = if removed.is_empty() {
+            "go-probe"
+        } else {
+            "go-probe-bare"
+        };
+        let go_dir = scratch().join(probe);
         std::fs::create_dir_all(&go_dir).unwrap();
         let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
         let go_mod = format!(
@@ -1112,11 +1124,35 @@ func main() {
         let mut go = Command::new("go");
         go.args(["run", "."])
             .current_dir(&go_dir)
-            .env("GOFLAGS", "-mod=mod");
-        assert_eq!(
-            run(go),
-            "invalid_input radius\ninvalid_input radius\n",
-            "Go"
-        );
+            .env("GOFLAGS", "-mod=mod")
+            .env("GOTOOLCHAIN", "local")
+            .env("GOPROXY", "off");
+        for name in removed {
+            go.env_remove(name);
+        }
+        go_home_defaults(&mut go, removed);
+        run(go)
+    }
+
+    /// A test runner with a reduced environment (no `HOME` and no `XDG_CACHE_HOME`) makes the
+    /// go command stop, because it derives its build cache and `GOPATH` from those variables.
+    /// When the probe environment cannot supply them, point them into the scratch folder.
+    fn go_home_defaults(go: &mut Command, removed: &[&str]) {
+        let has = |name: &str| {
+            !removed.contains(&name) && std::env::var_os(name).is_some_and(|v| !v.is_empty())
+        };
+        let go_root = scratch().join("go-home");
+        if !has("GOCACHE") && !has("HOME") && !has("XDG_CACHE_HOME") {
+            go.env("GOCACHE", go_root.join("cache"));
+        }
+        if !has("GOPATH") && !has("HOME") {
+            go.env("GOPATH", go_root.join("path"));
+        }
+    }
+
+    #[test]
+    fn go_probe_runs_without_home_in_the_environment() {
+        let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
+        assert_eq!(go_probe(&removed), GO_REJECTED, "Go without HOME");
     }
 }

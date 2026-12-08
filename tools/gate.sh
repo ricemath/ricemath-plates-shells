@@ -32,6 +32,7 @@ require_target wasm32-unknown-unknown
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -99,6 +100,64 @@ try:
 except (OSError, ValueError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 print("release files: ok")
+PY
+
+step "crates.io package: file list and size"
+python3 -I <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+           "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list (a folder ends in "/"). Step 1 added none.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+try:
+    listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                             capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cannot run cargo package --list: {error}")
+if listing.returncode != 0:
+    fail(f"cargo package --list failed (exit {listing.returncode}): {listing.stderr.strip()}")
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -227,10 +286,40 @@ diff -u target/wasm/example-expected.txt target/wasm/example.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
+require_tool maturin
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmplatesshells/_lib
+mkdir -p python/pyrmplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmplatesshells/_lib/
+(cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
+rm -rf python/pyrmplatesshells/_lib
+mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmplatesshells-*.whl' | sort)
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmplatesshells wheel, found ${#wheels[@]}"
+case ${wheels[0]##*/} in
+  pyrmplatesshells-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmplatesshells-0.1.0-cp311-abi3-<platform>" ;;
+esac
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
+mkdir -p target/wheel-run
+repo=$PWD
+(
+  cd target/wheel-run
+  # The wheel step must replay through the installed pyo3 module: a skip is an error here.
+  env -u RICEMATH_PLATES_SHELLS_LIB -u RICEMATH_PLATES_SHELLS_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
+    RICEMATH_PLATES_SHELLS_WHEEL="$repo/${wheels[0]}" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
+    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+    "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
+)
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

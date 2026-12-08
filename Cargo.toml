@@ -9,20 +9,17 @@ readme = "README.md"
 keywords = ["plate", "shell", "structural", "bending", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package: the crate and the tests of its functions. Entries with "!" leave out
+# tests that check the repository (they read files that the package does not hold).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/sverif.rs", "!/tests/validation_report.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_plates_shells"
 
@@ -42,6 +39,7 @@ workspace = true
 # these two tables are exact.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

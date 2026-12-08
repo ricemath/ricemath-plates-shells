@@ -11,9 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmplatesshells as plates
 import pytest
-import ricemath_plates_shells as plates
-from ricemath_plates_shells import _native
+from pyrmplatesshells import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = tuple(row[0] for row in _native.CALLS[:9])
@@ -76,7 +76,7 @@ def test_core_bits_and_errors(name: str, suffix: str) -> None:
 
 def test_public_stub_and_version() -> None:
     """When exports are inspected, stubs match signatures and the native version."""
-    stub = ast.parse((ROOT / "python/ricemath_plates_shells/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmplatesshells/__init__.pyi").read_text())
     definitions: dict[str, ast.AST] = {
         node.name: node for node in stub.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
@@ -100,7 +100,7 @@ def test_missing_library() -> None:
     """When an explicit library is missing, import names both searched locations."""
     missing = str(ROOT / "target/no-such-library")
     process = subprocess.run(
-        [sys.executable, "-c", "import ricemath_plates_shells"],
+        [sys.executable, "-c", "import pyrmplatesshells"],
         env=os.environ | {"RICEMATH_PLATES_SHELLS_LIB": missing},
         capture_output=True,
         check=False,

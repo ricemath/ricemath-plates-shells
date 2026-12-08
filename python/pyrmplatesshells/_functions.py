@@ -23,6 +23,22 @@ for _key, _name in _names.items():
     TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
 
 
+VECTORS = {"loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
+
+
+def vector(value: object, name: str, count: int) -> tuple:
+    """Read count numbers from a tuple, a list or a C-contiguous buffer, as the pyo3 module does."""
+    view = memoryview(value) if not isinstance(value, (tuple, list)) else None  # type: ignore[arg-type]
+    if view is not None and not view.c_contiguous:
+        message = f"{name}: the buffer is not contiguous"
+        raise TypeError(message)
+    values = tuple(value if view is None else view.tolist())  # type: ignore[arg-type]
+    if len(values) != count:
+        message = f"{name}: expected {count} values, found {len(values)}"
+        raise ValueError(message)
+    return values
+
+
 def factory(name: str, params: str, out: str) -> Callable:
     """Build a bound call with the Rust parameter names and owned C storage."""
     signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
@@ -30,6 +46,9 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
+        for key, count in VECTORS.items():
+            if key in bound.arguments:
+                bound.arguments[key] = vector(bound.arguments[key], key, count)
         if "patch" in bound.arguments:
             xi, eta, u, v = bound.arguments["patch"]
             scalar = ct.c_float if name.endswith("_f32") else ct.c_double

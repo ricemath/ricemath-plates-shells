@@ -37,6 +37,45 @@ decides whether the package holds them; to leave them out, add an `exclude` list
 also needs the tests that read them to be left out or to skip). The README links to `docs/guide/*.md`;
 those files are not tracked in git, so check these links before you publish.
 
+## crates.io package
+
+`Cargo.toml` now has an `include` list, so the section above ("Files in the package") is out of date:
+the documents, `tools/`, `PLAN.md`, `AGENTS.md`, `deny.toml`, `spec/` and the C, WASM, Go, Perl and
+Python folders are no longer packed. The package holds the crate and the tests of its functions, not the
+tests of the repository. The gate step `crates.io package: file list and size` checks the list and the
+size. Its output line:
+
+    crates.io package: 41 files, archive 337585 bytes
+
+Extra paths in `include` (the `EXTRA` tuple of the gate step): none. The data files of the function
+tests are in `tests/fixtures/`, which `/tests/**` holds.
+
+Tests left out of the package (an entry `"!/tests/<file>.rs"` at the end of `include`), with the reason:
+
+- `tests/doc_examples.rs`: it checks the README and the guide pages under `docs/guide/` and their links
+  (`docs/`, `PLAN.md`, `spec/`). These are repository documents.
+- `tests/sverif.rs`: it builds the C library (`capi/`), runs the WASM, Python and Go bindings and a
+  Python tool under `tools/`. These folders are not in the package. Its data file
+  `tests/sverif/generated/fresh_points.tsv` is still under `/tests/**`; no packed test reads it.
+- `tests/validation_report.rs`: it compares `docs/validation-report.json`, a repository document.
+
+Trusted publishing, after the first publish by hand:
+
+1. crates.io: open the crate settings, Trusted Publishing, add GitHub with repository
+   `ricemath/ricemath-plates-shells-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments, add the environment `crates-io` with required reviewers.
+3. A later version: set `version` in `Cargo.toml`, run the gate, push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` checks, then publishes only when that version is not on crates.io.
+
+Proof in a copy of the packed folder (step 7 of the row, run once on 2026-12-07):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.85s``
+- `cargo test --offline` in a copy of `target/package/ricemath-plates-shells-0.1.0/` in a temporary
+  folder outside the repository (removed after the run), exit 0, last line:
+  `test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s`
+  (the doc tests; all 15 test targets passed).
+
 ## Open points of PLAN.md ("Not measured or not done in the seed")
 
 - The fixtures of the stub items were checked against a float mirror (numpy), not against Rust code. The

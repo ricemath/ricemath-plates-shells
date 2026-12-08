@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_plates_shells as plates
+import pyrmplatesshells as plates
 
 
 def main() -> None:
