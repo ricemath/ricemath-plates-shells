@@ -56,7 +56,7 @@ def test_maturin_build_settings() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform, and only the publish job uploads."""
+    """Given wheels.yml, when read, then maturin builds every platform; only publish uploads."""
     text = WORKFLOW.read_text(encoding="utf-8")
     expect(re.search(r"^\s*- uses: PyO3/maturin-action@[0-9a-f]{40} ", text, re.MULTILINE))
     rows = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+),", text))
