@@ -919,12 +919,22 @@ mod bindings {
             .output()
             .unwrap_or_else(|e| panic!("cannot start {command:?}: {e}"));
         let text = String::from_utf8_lossy(&output.stdout).into_owned();
+        // The child's error goes first: the command line with its environment is long, and a
+        // report that keeps only the start of the message must still show the reason.
         assert!(
             output.status.success(),
-            "{command:?} failed: {text}{}",
+            "child failed: {}{text}\ncommand: {command:?}",
             String::from_utf8_lossy(&output.stderr)
         );
         text
+    }
+
+    #[test]
+    #[should_panic(expected = "child failed: reason-from-stderr")]
+    fn failed_child_message_starts_with_its_stderr() {
+        let mut command = Command::new("python3");
+        command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
+        run(command);
     }
 
     fn build(args: &[&str]) {
