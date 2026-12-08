@@ -22,7 +22,7 @@ fn readme_block_2_example() {
 }
 
 #[test]
-fn readme_block_4_example() -> Result<(), Box<dyn core::error::Error>> {
+fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
     let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
@@ -308,10 +308,10 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split("## What you can compute")
+        .split("## What you can calculate")
         .nth(1)
         .ok_or("missing README task groups")?
-        .split("## Install")
+        .split("\n## ")
         .next()
         .ok_or("missing README task groups end")?;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
