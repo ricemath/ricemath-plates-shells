@@ -87,16 +87,16 @@ func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r
 		r.rows++
 		at := fmt.Sprintf("%s %s %s %s index=%d", name, function, method, c.label, c.index)
 		fail := func(format string, v ...any) { failures = append(failures, at+": "+fmt.Sprintf(format, v...)) }
-		got, err := f(c)
+		got, callErr := f(c)
 		if c.errName != "-" {
 			r.errorRows++
-			if !errorMatches(c.errName, err) {
-				fail("expected %s, got %v %v", c.errName, got, err)
+			if !errorMatches(c.errName, callErr) {
+				fail("expected %s, got %v %v", c.errName, got, callErr)
 			}
 			continue
 		}
-		if err != nil || c.index >= len(got) {
-			fail("expected %e, got error %v", c.o, err)
+		if callErr != nil || c.index >= len(got) {
+			fail("expected %e, got error %v", c.o, callErr)
 			continue
 		}
 		y := float64(got[c.index])

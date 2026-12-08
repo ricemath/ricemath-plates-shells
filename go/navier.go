@@ -48,7 +48,7 @@ func NavierPatch[T Float](plate *Plate[T], size [2]T, q T, patch [4]T, at [2]T, 
 // cmn=4p/a/b sin(m pi xi/a) sin(n pi eta/b), load=[xi,eta].
 // size,load,at,w are lengths, p force, moments force. InvalidInputError checks
 // size finite >0, p finite, load then at finite inside the plate, then terms >0.
-func NavierPoint[T Float](plate *Plate[T], size [2]T, p T, load [2]T, at [2]T, terms uint32) ([4]T, error) {
+func NavierPoint[T Float](plate *Plate[T], size [2]T, p T, load, at [2]T, terms uint32) ([4]T, error) {
 	if err := navierInputs(size, "p", p); err != nil {
 		return [4]T{}, err
 	}
