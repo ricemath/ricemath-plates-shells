@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "pyrmplatesshells"
+PACKAGE = ROOT / "python" / "pyrmathplatesshells"
 MANIFEST = ROOT / "python" / "pyo3" / "Cargo.toml"
 NATIVE = os.environ.get("RICEMATH_PLATES_SHELLS_PYO3")
 needs_native = pytest.mark.skipif(not NATIVE, reason="RICEMATH_PLATES_SHELLS_PYO3 is not set")
@@ -46,10 +46,10 @@ def copy_native(folder: Path) -> Path:
     expect(NATIVE)
     shutil.copytree(
         PACKAGE,
-        folder / "pyrmplatesshells",
+        folder / "pyrmathplatesshells",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    shutil.copy(str(NATIVE), folder / "pyrmplatesshells" / "_native_pyo3.abi3.so")
+    shutil.copy(str(NATIVE), folder / "pyrmathplatesshells" / "_native_pyo3.abi3.so")
     return folder
 
 
@@ -91,8 +91,8 @@ def test_pyo3_manifest_is_pinned_and_abi3() -> None:
 
 CLASSES = """
 import json
-import pyrmplatesshells
-from pyrmplatesshells import _errors, _native, _native_pyo3 as n
+import pyrmathplatesshells
+from pyrmathplatesshells import _errors, _native, _native_pyo3 as n
 names = ["PlatesShellsError", "InvalidInputError", "NullPointerError", "PanicError", "UnknownError"]
 out = {}
 for name in names:
@@ -133,7 +133,7 @@ STATUSES = (1, 2, 3, 4, 5, 255, 257, 513, 770, 1028)
 STATUS = f"""
 STATUSES = {STATUSES!r}
 import json
-from pyrmplatesshells import _errors, _native, _native_pyo3 as n
+from pyrmathplatesshells import _errors, _native, _native_pyo3 as n
 out = []
 for status in STATUSES:
     d = _native.ErrorDetail(code=status, field=b"nu", reason=b"must be in range")
@@ -166,8 +166,8 @@ def test_status_maps_to_the_same_error_class(with_native: Path) -> None:
 
 IMPORT = """
 import json
-import pyrmplatesshells as p
-from pyrmplatesshells import _errors
+import pyrmathplatesshells as p
+from pyrmathplatesshells import _errors
 print(json.dumps([getattr(_errors.native, "__name__", None), p.InvalidInputError.__module__,
                   _errors.ACTIVE.__name__]))
 """
@@ -177,21 +177,21 @@ def test_fallback_to_ctypes(tmp_path: Path) -> None:
     """When the pyo3 module is absent, the ctypes layer is in use."""
     shutil.copytree(
         PACKAGE,
-        tmp_path / "pyrmplatesshells",
+        tmp_path / "pyrmathplatesshells",
         ignore=shutil.ignore_patterns("__pycache__", "*.so"),
     )
     expect(
         run_python(tmp_path, IMPORT)
         == [
             None,
-            "pyrmplatesshells._errors",
-            "pyrmplatesshells._errors",
+            "pyrmathplatesshells._errors",
+            "pyrmathplatesshells._errors",
         ],
     )
 
 
 @needs_native
 def test_pyo3_module_preferred(with_native: Path) -> None:
-    """When the pyo3 module is built, pyrmplatesshells._native_pyo3 is the module in use."""
-    name = "pyrmplatesshells._native_pyo3"
+    """When the pyo3 module is built, pyrmathplatesshells._native_pyo3 is the module in use."""
+    name = "pyrmathplatesshells._native_pyo3"
     expect(run_python(with_native, IMPORT) == [name, name, name])

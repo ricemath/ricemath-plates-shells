@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmplatesshells as plates
+import pyrmathplatesshells as plates
 
 
 def main() -> None:

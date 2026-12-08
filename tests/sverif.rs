@@ -1025,7 +1025,7 @@ for (const f of [m.f64, m.f32]) {
 import os, sys
 os.environ['RICEMATH_PLATES_SHELLS_LIB'] = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
-import pyrmplatesshells as p
+import pyrmathplatesshells as p
 for f in (p.sphere_pressure, p.sphere_pressure_f32):
     try:
         f(1.0, -1.0)

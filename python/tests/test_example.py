@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmplatesshells as plates
+import pyrmathplatesshells as plates
 from test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -8,9 +8,9 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmplatesshells as plates
+import pyrmathplatesshells as plates
 import pytest
-from pyrmplatesshells import _native
+from pyrmathplatesshells import _native
 
 # Keep this contract independent of the native registry so a missing export fails the tests.
 PARAMETERS = {

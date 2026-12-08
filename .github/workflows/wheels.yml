@@ -1,6 +1,6 @@
 name: wheels
-# Builds the pyrmplatesshells platform wheels with maturin and keeps them as a workflow artifact.
-# Each wheel holds the pyo3 module pyrmplatesshells._native_pyo3 (abi3, CPython 3.11 and later)
+# Builds the pyrmathplatesshells platform wheels with maturin and keeps them as a workflow artifact.
+# Each wheel holds the pyo3 module pyrmathplatesshells._native_pyo3 (abi3, CPython 3.11 and later)
 # and the ctypes layer with the C library of capi/.
 # This workflow does not publish: it has no upload to PyPI and uses no secret.
 on:
@@ -36,8 +36,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-plates-shells-capi
-          mkdir -p python/pyrmplatesshells/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmplatesshells/_lib/
+          mkdir -p python/pyrmathplatesshells/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathplatesshells/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -48,12 +48,12 @@ jobs:
           before-script-linux: >-
             cargo build --release --locked --manifest-path ../Cargo.toml
             -p ricemath-plates-shells-capi &&
-            mkdir -p pyrmplatesshells/_lib &&
-            cp ../target/release/${{ matrix.lib }} pyrmplatesshells/_lib/
+            mkdir -p pyrmathplatesshells/_lib &&
+            cp ../target/release/${{ matrix.lib }} pyrmathplatesshells/_lib/
       - name: install the wheel and replay the fixtures through both layers
         shell: bash
         run: |
-          rm -rf python/pyrmplatesshells/_lib
+          rm -rf python/pyrmathplatesshells/_lib
           cargo run --release --locked -p ricemath-plates-shells-wasm --example fixture_results > fixture_results.tsv
           python -m venv wheel-venv
           if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi

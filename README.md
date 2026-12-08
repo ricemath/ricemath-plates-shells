@@ -149,9 +149,9 @@ precisions from Node or a browser. Neither package is published; see
 
 ## Python
 
-The package `pyrmplatesshells` in `python/` calls the C library through `ctypes`; see
+The package `pyrmathplatesshells` in `python/` calls the C library through `ctypes`; see
 [docs/python.md](docs/python.md) for install, setup, the API, threads and the checked example.
-The PyPI package is `pyrmplatesshells` (platform wheels that hold the C library).
+The PyPI package is `pyrmathplatesshells` (platform wheels that hold the C library).
 The Perl binding `Math::RiceMath::PlatesShells` uses FFI::Platypus; see [docs/perl.md](docs/perl.md).
 
 Licence: MIT OR Apache-2.0.

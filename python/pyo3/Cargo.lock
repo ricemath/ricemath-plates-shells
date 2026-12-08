@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmplatesshells-pyo3"
+name = "pyrmathplatesshells-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",

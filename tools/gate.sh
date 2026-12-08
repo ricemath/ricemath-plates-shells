@@ -193,6 +193,10 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -296,16 +300,16 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmplatesshells/_lib
-mkdir -p python/pyrmplatesshells/_lib
-cp target/release/libricemath_plates_shells_capi.so python/pyrmplatesshells/_lib/
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
+mkdir -p python/pyrmathplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
 (cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
-rm -rf python/pyrmplatesshells/_lib
-mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmplatesshells-*.whl' | sort)
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmplatesshells wheel, found ${#wheels[@]}"
+rm -rf python/pyrmathplatesshells/_lib
+mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
-  pyrmplatesshells-0.1.0-cp311-abi3-*.whl) ;;
-  *) fail "wheel ${wheels[0]} is not pyrmplatesshells-0.1.0-cp311-abi3-<platform>" ;;
+  pyrmathplatesshells-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.0-cp311-abi3-<platform>" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
