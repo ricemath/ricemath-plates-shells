@@ -1140,3 +1140,73 @@ All checks passed!
     Checking ricemath-plates-shells v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work)
     Checking once_cell v1.21.4
     Checking ricemath-plates-shells-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work/capi)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathplatesshells-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.17s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-plates-shells v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-plates-shells-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathplatesshells-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108593-d92eb1afb50e41bb88e6d91e7b4b7065/demand-5db3dc18384e4e1ea8724be7862fedbd-20261208-085641/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 11.10s
+
+== Python: package tests under pytest (ctypes over the C library, and the pyo3 module)
+......................................................s................. [ 93%]
+...ss                                                                    [100%]
+74 passed, 3 skipped in 3.42s
+
+== Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathplatesshells/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathplatesshells-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+........                                                                 [100%]
+8 passed in 0.50s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/PlatesShells.pm syntax OK
+perl/lib/Math/RiceMath/PlatesShells.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/PlatesShells/Error.pm source OK
+perl/lib/Math/RiceMath/PlatesShells/FFI.pm source OK
+perl/lib/Math/RiceMath/PlatesShells.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
