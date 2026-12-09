@@ -259,7 +259,7 @@ static void fixed_functions(void)
         CHECK(strcmp(rm_platesshells_error_kind_name(kind + 256 * 6), names[kind]) == 0);
     }
     CHECK(strcmp(rm_platesshells_error_kind_name(77), "unknown") == 0);
-    CHECK(strcmp(rm_platesshells_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_platesshells_version(), "0.1.1") == 0);
 }
 
 int main(void)

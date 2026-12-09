@@ -20,7 +20,7 @@ Before the first tag, add a trusted publisher on PyPI for the project `pyrmathpl
 
 1. Bump `version` in `python/pyproject.toml` (the tag must match it exactly).
 2. Merge the change to the main branch.
-3. Push the tag `py-v<version>` on the main branch, for example `py-v0.1.0`.
+3. Push the tag `py-v<version>` on the main branch, for example `py-v0.1.1`. The Python version follows the crate version: the first PyPI release is 0.1.1 and its tag is `py-v0.1.1`.
 4. The job `publish` checks that the version of `python/pyproject.toml` equals the tag without `py-v`,
    checks that every file in `dist` starts with `pyrmathplatesshells-`, and then uploads them with
    `pypa/gh-action-pypi-publish`.

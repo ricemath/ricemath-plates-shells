@@ -36,6 +36,11 @@ python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modul
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "python/pyproject.toml version equals the root Cargo.toml version"
+crate_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${GATE_CRATE_TOML:-Cargo.toml}" | head -n 1)
+py_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${GATE_PYPROJECT_TOML:-python/pyproject.toml}" | head -n 1)
+[[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -368,8 +373,8 @@ rm -rf python/pyrmathplatesshells/_lib
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
-  pyrmathplatesshells-0.1.0-cp311-abi3-*.whl) ;;
-  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.0-cp311-abi3-<platform>" ;;
+  pyrmathplatesshells-0.1.1-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.1-cp311-abi3-<platform>" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
