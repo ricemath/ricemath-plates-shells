@@ -8,8 +8,8 @@ compiled pyo3 module `pyrmathplatesshells._native_pyo3`: when it imports, the pa
 classes. The wheel also holds the ctypes layer and the C library of `capi/` in
 `pyrmathplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels with
 maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows (AMD64)
-and keeps them as an artifact; it does not upload them. The package also runs from the repository
-with the ctypes layer only.
+and keeps them as an artifact. On a `py-v*` tag the same workflow publishes them to PyPI. The package
+also runs from the repository with the ctypes layer only.
 
 ## Install
 
@@ -20,6 +20,9 @@ pip install pyrmathplatesshells
 ```python
 import pyrmathplatesshells
 ```
+
+The package needs Python 3.11 or later. The wheels are for Linux (x86_64, aarch64), macOS (x86_64,
+arm64) and Windows (AMD64). A wheel has no runtime dependency.
 
 To build a wheel from the repository (needs cargo and maturin), first copy the C library into the
 package, then run maturin in `python/` (`python/pyproject.toml` sets `bindings = "pyo3"`,
