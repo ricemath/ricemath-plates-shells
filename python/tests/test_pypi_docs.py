@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the documents that the PyPI page links complete, linked and runnable."""
 
