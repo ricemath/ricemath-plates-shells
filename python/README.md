@@ -16,6 +16,7 @@ The package needs Python 3.11 or later.
 The project builds wheels for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 A wheel has no runtime dependency.
 Each wheel holds the compiled library, so you do not need a compiler.
+Read the [install guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python-notes.md).
 
 ## Example
 

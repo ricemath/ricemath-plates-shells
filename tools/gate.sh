@@ -59,6 +59,10 @@ step "action pins: no known-bad pypa pin, every ref a full commit hash (standard
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm workflow: publish only on tag npm-v*, environment npm, dry run on manual run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes py-v* tags only, with trusted publishing"
 node --input-type=module <<'JS'
 import { existsSync, readFileSync } from 'node:fs';
