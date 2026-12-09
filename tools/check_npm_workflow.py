@@ -82,8 +82,7 @@ def job_problems(lines: list[str], start: int, end: int) -> tuple[list[tuple[int
             dispatch_dry_run = dispatch_dry_run or DISPATCH in condition
             continue
         if TAG_CONDITION not in condition or DISPATCH in condition:
-            problems.append((i + 1, "npm publish without --dry-run can run on workflow_dispatch "
-                                    "(the publish must run only when github.ref_type == 'tag')"))
+            problems.append((i + 1, "npm publish without --dry-run can run on workflow_dispatch"))
         if not env_is_npm:
             problems.append((i + 1, "the publish has no environment: npm"))
     return problems, dispatch_dry_run
@@ -118,8 +117,7 @@ def check_text(text: str) -> list[tuple[int, str]]:
     has_version = any(PKG_VERSION in line for line in lines)
     has_compare = any(TAG_EQUALS in line for line in lines)
     if not (has_version and has_compare):
-        problems.append((1, "the tag/version check is missing "
-                            "(compare the tag with npm-v plus the package.json version)"))
+        problems.append((1, "the tag/version check is missing: npm-v plus package.json version"))
     if not dispatch_dry_run:
         problems.append((1, "a manual run does not run npm publish --dry-run"))
     problems.extend(pin_problems(lines))
