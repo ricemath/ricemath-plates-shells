@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the npm publish workflow, .github/workflows/npm.yml.
 
 Standard library only. Usage:
@@ -14,103 +13,116 @@ Rules checked:
   - a manual run runs npm publish --dry-run;
   - every action is pinned by a 40-character commit sha.
 """
+
+from __future__ import annotations
+
 import re
 import sys
+from pathlib import Path
 
 PIN = re.compile(r"^[0-9a-f]{40}$")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 STEP = re.compile(r"^      - ")
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
+TAG_LINE = re.compile(r"^\s*tags:")
 TAG_CONDITION = "github.ref_type == 'tag'"
 DISPATCH = "workflow_dispatch"
 DRY_RUN = "--dry-run"
 PKG_VERSION = "require('./wasm/js/package.json').version"
 TAG_EQUALS = "npm-v${v}"
+PUBLISH_IF = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+ENVIRONMENT = "    environment: npm\n"
+TAG_PATTERN = "tags: ['npm-v*']"
+TAG_TEST = 'test "${TAG}" = "npm-v${v}"'
+CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2"
 
 
-def jobs_of(lines):
-    """Return (name, header_index, end_index) for each job under the jobs: key."""
+def jobs_of(lines: list[str]) -> list[tuple[str, int, int]]:
+    """Return the name, header line index and end index of each job."""
     if "jobs:" not in lines:
         return []
     start = lines.index("jobs:") + 1
-    headers = []
-    for i in range(start, len(lines)):
-        match = JOB.match(lines[i])
-        if match:
-            headers.append((match.group(1), i))
-    jobs = []
-    for k, (name, index) in enumerate(headers):
-        end = headers[k + 1][1] if k + 1 < len(headers) else len(lines)
-        jobs.append((name, index, end))
-    return jobs
+    headers = [(m.group(1), i) for i, line in enumerate(lines[start:], start)
+               if (m := JOB.match(line))]
+    ends = [index for _name, index in headers[1:]] + [len(lines)]
+    return [(name, index, end) for (name, index), end in zip(headers, ends, strict=True)]
 
 
-def check_text(text):
-    """Return a sorted list of (line_number, message) problems for a workflow text."""
-    lines = text.splitlines()
-    problems = []
+def scan_job(lines: list[str], start: int, end: int) -> tuple[str, bool, list[tuple[int, str]]]:
+    """Return the job if condition, whether the job uses environment npm, and its publish lines."""
+    job_if = ""
+    env_is_npm = False
+    step_if = ""
+    publishes: list[tuple[int, str]] = []
+    for i in range(start + 1, end):
+        line = lines[i]
+        if line.startswith("    if:"):
+            job_if = line.split(":", 1)[1].strip()
+        elif line.startswith("    environment:"):
+            value = line.split(":", 1)[1].strip()
+            following = lines[i + 1].strip() if i + 1 < end else ""
+            env_is_npm = value == "npm" or (value == "" and following == "name: npm")
+        if STEP.match(line):
+            step_if = ""
+        elif line.startswith("        if:"):
+            step_if = line.split(":", 1)[1].strip()
+        if "npm publish" in line and not line.strip().startswith("#"):
+            publishes.append((i, step_if))
+    return job_if, env_is_npm, publishes
 
-    def add(line_number, message):
-        problems.append((line_number, message))
 
-    tag_lines = [i for i, line in enumerate(lines) if re.match(r"^\s*tags:", line)]
+def job_problems(lines: list[str], start: int, end: int) -> tuple[list[tuple[int, str]], bool]:
+    """Return the problems of one job and whether it has a manual dry run."""
+    job_if, env_is_npm, publishes = scan_job(lines, start, end)
+    problems: list[tuple[int, str]] = []
+    dispatch_dry_run = False
+    for i, step_condition in publishes:
+        condition = f"{job_if} {step_condition}"
+        if DRY_RUN in lines[i]:
+            dispatch_dry_run = dispatch_dry_run or DISPATCH in condition
+            continue
+        if TAG_CONDITION not in condition or DISPATCH in condition:
+            problems.append((i + 1, "npm publish without --dry-run can run on workflow_dispatch "
+                                    "(the publish must run only when github.ref_type == 'tag')"))
+        if not env_is_npm:
+            problems.append((i + 1, "the publish has no environment: npm"))
+    return problems, dispatch_dry_run
+
+
+def tag_problems(lines: list[str]) -> list[tuple[int, str]]:
+    """Return a problem when the push tags are not exactly npm-v*."""
+    tag_lines = [i for i, line in enumerate(lines) if TAG_LINE.match(line)]
     tags = re.findall(r"['\"]([^'\"]+)['\"]", lines[tag_lines[0]]) if tag_lines else []
-    if tags != ["npm-v*"]:
-        add(tag_lines[0] + 1 if tag_lines else 1,
-            "tag pattern is not npm-v* (the push tags must be exactly npm-v*)")
+    if tags == ["npm-v*"]:
+        return []
+    line_number = tag_lines[0] + 1 if tag_lines else 1
+    return [(line_number, "tag pattern is not npm-v* (the push tags must be exactly npm-v*)")]
 
+
+def pin_problems(lines: list[str]) -> list[tuple[int, str]]:
+    """Return a problem for each action that is not pinned by a 40-character commit sha."""
+    uses = [(i + 1, m.group(1)) for i, line in enumerate(lines) if (m := USES.match(line))]
+    return [(number, f"action is not pinned by a 40-character commit sha: {value}")
+            for number, value in uses if not PIN.match(value.rpartition("@")[2])]
+
+
+def check_text(text: str) -> list[tuple[int, str]]:
+    """Return the sorted (line, message) problems of a workflow text."""
+    lines = text.splitlines()
+    problems = tag_problems(lines)
     dispatch_dry_run = False
     for _name, start, end in jobs_of(lines):
-        job_if = ""
-        env_is_npm = False
-        pending = []
-        step_if = ""
-        for i in range(start + 1, end):
-            line = lines[i]
-            if line.startswith("    if:"):
-                job_if = line.split(":", 1)[1].strip()
-            if line.startswith("    environment:"):
-                value = line.split(":", 1)[1].strip()
-                next_line = lines[i + 1].strip() if i + 1 < end else ""
-                env_is_npm = value == "npm" or (value == "" and next_line == "name: npm")
-            if STEP.match(line):
-                step_if = ""
-            if line.startswith("        if:"):
-                step_if = line.split(":", 1)[1].strip()
-            stripped = line.strip()
-            if stripped.startswith("#"):
-                continue
-            if "npm publish" in line:
-                pending.append((i, step_if))
-        for i, step_condition in pending:
-            condition = job_if + " " + step_condition
-            if DRY_RUN in lines[i]:
-                if DISPATCH in condition:
-                    dispatch_dry_run = True
-                continue
-            tag_only = TAG_CONDITION in condition and DISPATCH not in condition
-            if not tag_only:
-                add(i + 1, "npm publish without --dry-run can run on workflow_dispatch "
-                           "(the publish must run only when github.ref_type == 'tag')")
-            if not env_is_npm:
-                add(i + 1, "the publish has no environment: npm")
-
+        found, dry_run = job_problems(lines, start, end)
+        problems.extend(found)
+        dispatch_dry_run = dispatch_dry_run or dry_run
     has_version = any(PKG_VERSION in line for line in lines)
     has_compare = any(TAG_EQUALS in line for line in lines)
     if not (has_version and has_compare):
-        add(1, "the tag/version check is missing "
-               "(compare the tag with npm-v plus the package.json version)")
+        problems.append((1, "the tag/version check is missing "
+                            "(compare the tag with npm-v plus the package.json version)"))
     if not dispatch_dry_run:
-        add(1, "a manual run does not run npm publish --dry-run")
-
-    for i, line in enumerate(lines):
-        match = USES.match(line)
-        if match:
-            value = match.group(1)
-            ref = value.rsplit("@", 1)[-1] if "@" in value else ""
-            if not PIN.match(ref):
-                add(i + 1, f"action is not pinned by a 40-character commit sha: {value}")
-
+        problems.append((1, "a manual run does not run npm publish --dry-run"))
+    problems.extend(pin_problems(lines))
     return sorted(problems)
 
 
@@ -162,55 +174,46 @@ jobs:
 """
 
 
-def self_test():
+def self_test() -> int:
     """Run each failure case and the good file. Return 0 when all cases behave."""
     cases = [
         ("good file", GOOD, None),
-        ("publish can run on workflow_dispatch",
-         GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+        ("publish can run on workflow_dispatch", GOOD.replace(PUBLISH_IF, ""),
          "workflow_dispatch"),
-        ("publish has no environment: npm",
-         GOOD.replace("    environment: npm\n", ""),
+        ("publish has no environment: npm", GOOD.replace(ENVIRONMENT, ""),
          "environment: npm"),
-        ("tag pattern is not npm-v*",
-         GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
+        ("tag pattern is not npm-v*", GOOD.replace(TAG_PATTERN, "tags: ['v*']"),
          "tag pattern"),
-        ("tag/version check is missing",
-         GOOD.replace('test "${TAG}" = "npm-v${v}"', "true"),
+        ("tag/version check is missing", GOOD.replace(TAG_TEST, "true"),
          "tag/version check"),
-        ("action not pinned by sha",
-         GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-                      "actions/checkout@v4", 1),
+        ("action not pinned by sha", GOOD.replace(CHECKOUT, "actions/checkout@v4", 1),
          "not pinned"),
     ]
-    failures = []
+    failures: list[str] = []
     for name, text, expected in cases:
         problems = check_text(text)
         if expected is None:
             if problems:
                 failures.append(f"{name}: unexpected problems {problems}")
-            continue
-        matching = [p for p in problems if expected in p[1] and p[0] >= 1]
-        if not matching:
+        elif not [p for p in problems if expected in p[1] and p[0] >= 1]:
             failures.append(f"{name}: expected a problem containing {expected!r}, got {problems}")
+    for failure in failures:
+        print(f"self-test FAILED: {failure}", file=sys.stderr)
     if failures:
-        for failure in failures:
-            print(f"self-test FAILED: {failure}", file=sys.stderr)
         return 1
     print(f"self-test ok: {len(cases)} cases")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named in argv, or run the self-test. Return the exit status."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     if len(argv) != 2:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
     path = argv[1]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    problems = check_text(text)
+    problems = check_text(Path(path).read_text(encoding="utf-8"))
     for line_number, message in problems:
         print(f"{path}:{line_number}: {message}", file=sys.stderr)
     if problems:
