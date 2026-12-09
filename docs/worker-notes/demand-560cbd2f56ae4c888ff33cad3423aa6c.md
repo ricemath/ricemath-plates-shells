@@ -8,3 +8,4 @@ Why: plan 43 section 5; docs/tests only, no source change.
 - 2026-12-09T02:27:38Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-560cbd2f56ae4c888ff33cad3423aa6c.md, tests/sverif.rs.
 - 2026-12-09T02:28:39Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-560cbd2f56ae4c888ff33cad3423aa6c.md, tests/sverif.rs.
 - 2026-12-09T02:29:40Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-560cbd2f56ae4c888ff33cad3423aa6c.md, tests/sverif.rs.
+- Done: D5.13, D5.19, F1 closed; grade B; 6 R4 follow-ups; gate (plain command; env-prefix form was refused by permissions) ended GATE GREEN.

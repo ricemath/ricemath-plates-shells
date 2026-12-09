@@ -376,6 +376,7 @@ Base 6c7dc60. All commands run from the repository root. No line of source, spec
 | `go test -count=1 ./...` in go/ | ok, 3.169s |
 | `python3 -I -c 'import mpmath,numpy'` | imports (mpmath 1.3.0, numpy 2.3.5); the committed fresh points were not regenerated |
 | `cargo public-api --version` | `no such command`: stays SKIPPED (not installed); the API list is read from src/lib.rs |
+| `bash tools/gate.sh` | last line `GATE GREEN` |
 | `grep -rn '#\[ignore' tests src capi wasm` | no line (D7.5) |
 | F4: `grep -n Timoshenko PROVENANCE.md` | line 9: `read: none`; no inventory |
 | F5: `ls docs/mutants` | `1-float-levy.md`, `2-float-levy.md`, `3-float-levy.md`, `capi-1-take.md`. The third report lists the same four equivalent misses, its full sweep did not finish, and it covers float and levy only |
