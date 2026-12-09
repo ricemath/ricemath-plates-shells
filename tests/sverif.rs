@@ -1149,8 +1149,8 @@ fn fresh_points_c_binding_bits_equal_rust() {
 
 const PYTHON_RUNNER: &str = r#"
 import struct, sys
-import ricemath_plates_shells as rps
-from ricemath_plates_shells import Edge, Plate, _native
+import pyrmathplatesshells as rps
+from pyrmathplatesshells import Edge, Plate, _native
 TOKENS = {name: params.split() for name, params, _ in _native.CALLS}
 WIDTH = {"plate": 3, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4, "edge": 0}
 for line in open(sys.argv[1]):
