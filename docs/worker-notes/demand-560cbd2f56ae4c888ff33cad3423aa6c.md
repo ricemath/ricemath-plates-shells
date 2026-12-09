@@ -3,3 +3,4 @@ Why: plan 43 section 5; docs/tests only, no source change.
 - 31 sverif tests pass, 0 ignored (Go present); cargo public-api still absent.
 - D5.13 asks for the spec bound, existing Go test uses 4096*eps; adding a per-row k*eps*scale test.
 - 2026-12-09T02:24:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-560cbd2f56ae4c888ff33cad3423aa6c.md, tests/sverif.rs.
+- 2026-12-09T02:25:36Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-560cbd2f56ae4c888ff33cad3423aa6c.md, tests/sverif.rs.
