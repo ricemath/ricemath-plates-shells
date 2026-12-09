@@ -144,6 +144,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly module with a C ABI over the Rust core, and a JavaScript wrapper for it.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+JavaScript: `npm install @ricemath/plates-shells` (Node 22 or later).
 
 The package `pyrmathplatesshells` in `python/` calls the C library through `ctypes`; see
 [docs/python.md](docs/python.md) for install, setup, the API, threads and the checked example.
