@@ -26,6 +26,8 @@ CRITERIA:
 1. Given each of D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9, when its check is repeated, then report.md marks it yes with evidence or keeps the finding.
 2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
+NOTE SVERIF-FIX-R3-1: the Go binding does not give Rust bits on the fresh points (go/float.go uses the Go math library). The Go test bounds the difference; bit equality needs a source change, which needs an owner row.
+
 NOTE ON R3-2: tests for D5.8 and D5.19 are in `tests/sverif.rs`, module `bindings`. A failing live call that returns kind 2, 3 or 4 cannot be made, because the Rust core never returns those kinds; only the module's `status_name` for them is checked live. An owner row is needed if such a call must exist.
 
 NOTE ON R3-3: D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 were rechecked at 2e053e3 and all stay no (F4 to F8); the evidence is in the R3-3 section of `docs/sverif/report.md`. Each fix needs an owner row, because this row may change only the report and this file:
