@@ -55,6 +55,10 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
 }
 JS
 
+step "action pins: no known-bad pypa pin, every ref a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "wheels.yml publishes py-v* tags only, with trusted publishing"
 node --input-type=module <<'JS'
 import { existsSync, readFileSync } from 'node:fs';
