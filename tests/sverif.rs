@@ -899,7 +899,6 @@ fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     assert_eq!(replay_text::<f32>("f32", &text), (120, 0));
 }
 
-<<<<<<< HEAD
 // Fresh points (F9): each binding computes every distinct fresh call; its bits must equal Rust.
 /// Function, parameter tokens (argument column order), result struct suffix.
 const BINDING_CALLS: [(&str, &str, &str); 19] = [
@@ -1478,28 +1477,10 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Println("invalid_input", in.Name)
->>>>>>> origin/dev-001
 	}
 }
 "#;
 
-<<<<<<< HEAD
-#[test]
-fn fresh_points_go_binding_within_scaled_bound_of_rust() {
-    let (dir, root) = (binding_dir("go"), env!("CARGO_MANIFEST_DIR"));
-    let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
-    std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
-    let gomod = format!(
-        "module sverifrunner\ngo 1.24\nrequire {module} v0.0.0\nreplace {module} => {root}/go\n"
-    );
-    std::fs::write(dir.join("go.mod"), gomod).unwrap();
-    let envs = [
-        ("GOFLAGS", "-mod=mod"),
-        ("GOPROXY", "off"),
-        ("GOSUMDB", "off"),
-    ];
-    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
-=======
     #[test]
     fn negative_radius_is_rejected_by_all_four_bindings() {
         // Rust core: the reference outcome.
@@ -1583,5 +1564,4 @@ fn fresh_points_go_binding_within_scaled_bound_of_rust() {
         let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
         assert_eq!(go_probe(&removed), GO_REJECTED, "Go without HOME");
     }
->>>>>>> origin/dev-001
 }
