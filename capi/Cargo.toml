@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-plates-shells-capi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "C library over ricemath-plates-shells: stateless error codes, caller-owned error details, f64 and f32 functions."
