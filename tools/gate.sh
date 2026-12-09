@@ -36,11 +36,6 @@ python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modul
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
-step "python/pyproject.toml version equals the root Cargo.toml version"
-crate_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${GATE_CRATE_TOML:-Cargo.toml}" | head -n 1)
-py_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${GATE_PYPROJECT_TOML:-python/pyproject.toml}" | head -n 1)
-[[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
-
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -363,6 +358,13 @@ step "Python: package tests under pytest (ctypes over the C library, and the pyo
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "python/pyproject.toml version equals the root Cargo.toml version"
+version_re='^version = "(.*)"$'
+read_version() { local l; while IFS= read -r l; do if [[ $l =~ $version_re ]]; then printf '%s' "${BASH_REMATCH[1]}"; return; fi; done <"$1"; }
+crate_version=$(read_version "${GATE_CRATE_TOML:-Cargo.toml}")
+py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
+[[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
+
 step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
