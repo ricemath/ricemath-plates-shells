@@ -1,2 +1,3 @@
 - Plan: replace old pypa pin in .github/workflows/wheels.yml with v1.14.3 sha 7245906f; add tools/check_action_pins.py (--self-test) and call it from tools/gate.sh.
 - Then run tools/gate.sh; commit.
+- Running gate.

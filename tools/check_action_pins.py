@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the action pins of the workflow files (standard library only, offline).
 
 Fails when a workflow pins pypa/gh-action-pypi-publish to the commit aef6c9b6 (it does not
@@ -17,7 +16,7 @@ USES = re.compile(r"^\s*(?:-\s*)?uses\s*:\s*(\S+)")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of problems 'name:line: message' for one workflow text."""
     problems = []
     for number, line in enumerate(text.splitlines(), start=1):
@@ -37,7 +36,8 @@ def check_text(name, text):
     return problems
 
 
-def self_test():
+def self_test() -> int:
+    """Run the built-in cases: the bad pin, a short sha, and a correct file."""
     bad_pin = ("jobs:\n  p:\n    steps:\n"
                f"      - uses: pypa/gh-action-pypi-publish@{BAD_PYPI_PIN} # v1.14.3\n")
     short_sha = ("jobs:\n  b:\n    steps:\n"
@@ -58,7 +58,8 @@ def self_test():
     return 1 if failures else 0
 
 
-def main():
+def main() -> int:
+    """Check every workflow file; return the exit status."""
     if "--self-test" in sys.argv[1:]:
         status = self_test()
         if status == 0:
