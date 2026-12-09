@@ -1281,21 +1281,79 @@ func main() {
 }
 "#;
 
-#[test]
-fn fresh_points_go_binding_within_scaled_bound_of_rust() {
-    let (dir, root) = (binding_dir("go"), env!("CARGO_MANIFEST_DIR"));
+/// Writes the Go runner module into the work folder `name`.
+fn go_setup(name: &str) -> std::path::PathBuf {
+    let (dir, root) = (binding_dir(name), env!("CARGO_MANIFEST_DIR"));
     let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
     std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
     let gomod = format!(
         "module sverifrunner\ngo 1.24\nrequire {module} v0.0.0\nreplace {module} => {root}/go\n"
     );
     std::fs::write(dir.join("go.mod"), gomod).unwrap();
-    let envs = [
-        ("GOFLAGS", "-mod=mod"),
-        ("GOPROXY", "off"),
-        ("GOSUMDB", "off"),
-    ];
-    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
+    dir
+}
+
+const GO_ENVS: [(&str, &str); 3] = [
+    ("GOFLAGS", "-mod=mod"),
+    ("GOPROXY", "off"),
+    ("GOSUMDB", "off"),
+];
+
+#[test]
+fn fresh_points_go_binding_within_scaled_bound_of_rust() {
+    go_setup("go");
+    check("go", "go", &["run", "runner.go"], &GO_ENVS, GO_EPS_FACTOR);
+}
+
+/// D5.13 as written: every fresh row of Go is within the row bound `k * eps * scale` of Rust.
+#[test]
+fn fresh_points_go_binding_within_row_bound_of_rust() {
+    let dir = go_setup("go-row-bound");
+    let mut go = std::process::Command::new("go");
+    go.current_dir(&dir)
+        .envs(GO_ENVS)
+        .args(["run", "runner.go"])
+        .arg(dir.join("calls.tsv"));
+    let output = run(&mut go);
+    let cases = binding_cases();
+    assert_eq!(output.lines().count(), cases.len(), "go: line count");
+    let results: std::collections::BTreeMap<&str, (&str, &Vec<String>)> = (cases.iter())
+        .zip(output.lines())
+        .map(|(c, l)| (c.0.as_str(), (l, &c.1)))
+        .collect();
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    let (mut rows, mut bad) = (0, Vec::new());
+    for l in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = l.split('\t').collect();
+        if f[1] == "plate" {
+            continue;
+        }
+        let edge = i32::from(f[2] != "ss");
+        let key = format!("{}\t{}\t{edge}\t{}", f[0], f[1], f[3]);
+        let (line, rust) = results[key.as_str()];
+        let index: usize = f[4].parse().unwrap();
+        let go_value = line.split(',').nth(index).and_then(bits_value).unwrap();
+        let rust_value = bits_value(&rust[index]).unwrap();
+        let eps = [f64::EPSILON, f64::from(f32::EPSILON)][usize::from(f[0] == "f32")];
+        let bound = f[7].parse::<f64>().unwrap() * eps * f[6].parse::<f64>().unwrap();
+        rows += 1;
+        let difference = (go_value - rust_value).abs();
+        if go_value.is_nan() || difference > bound {
+            let ratio = difference / bound;
+            bad.push(format!("{} {} i{index}: {ratio:.1} x bound", f[0], f[1]));
+        }
+    }
+    assert!(rows > 3000, "fresh rows compared: {rows}");
+    assert!(
+        bad.is_empty(),
+        "{} of {rows} rows outside the bound:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 // D5.8 and D5.19: live Wasm statuses and the negative-radius matrix of the four bindings.
