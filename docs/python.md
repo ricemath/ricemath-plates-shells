@@ -2,8 +2,56 @@
 
 ## Status
 
-The package `ricemath_plates_shells` in `python/` is not published: there is no wheel and no upload to
-PyPI. It runs from the repository and needs the C library of `capi/`.
+The package `pyrmathplatesshells` in `python/` is built with maturin as platform wheels
+(`pyrmathplatesshells-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 and later). The wheel uses the
+compiled pyo3 module `pyrmathplatesshells._native_pyo3`: when it imports, the package raises its error
+classes. The wheel also holds the ctypes layer and the C library of `capi/` in
+`pyrmathplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels with
+maturin-action for Linux (x86_64, aarch64; manylinux), macOS (x86_64, arm64) and Windows (AMD64)
+and keeps them as an artifact; it does not upload them. The package also runs from the repository
+with the ctypes layer only.
+
+## Install
+
+```sh
+pip install pyrmathplatesshells
+```
+
+```python
+import pyrmathplatesshells
+```
+
+To build a wheel from the repository (needs cargo and maturin), first copy the C library into the
+package, then run maturin in `python/` (`python/pyproject.toml` sets `bindings = "pyo3"`,
+`module-name = "pyrmathplatesshells._native_pyo3"` and the abi3 feature):
+
+```sh
+cargo build --release --locked -p ricemath-plates-shells-capi
+mkdir -p python/pyrmathplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+```
+
+`tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment, checks that
+`pyrmathplatesshells._native_pyo3` is the module in use and replays the fixtures through it.
+
+## Call overhead: ctypes vs pyo3
+
+Both layers call the same Rust code and give equal bits. They differ only in the cost of one call
+from Python. The ctypes layer converts each argument and the result with `ctypes` at run time; the
+pyo3 module does the same work in compiled code, so its overhead per call is expected to be lower.
+To measure it on a host, install the wheel and compare one call of each layer with `timeit`:
+
+```sh
+python -m timeit -s "import pyrmathplatesshells as p; from pyrmathplatesshells import _functions as f" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "f.FUNCTIONS['circular_uniform'](**a)"
+python -m timeit -s "import pyrmathplatesshells as p; from pyrmathplatesshells import _native_pyo3 as n" \
+  -s "a = dict(plate=p.Plate(200e9, 0.01, 0.3), edge=p.Edge.Clamped, a=1.0, q=1e4, r=0.5)" \
+  "n.circular_uniform(**a)"
+```
+
+The numbers depend on the host. For small inputs the call overhead is most of the time.
 
 ## Why ctypes
 
@@ -19,9 +67,11 @@ cargo build --release -p ricemath-plates-shells-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_plates_shells_capi.so` (the `.dylib` or `.dll` name on
-other systems). Set `RICEMATH_PLATES_SHELLS_LIB` to the full path of a library to use another file. If
-no file exists, the import raises `LibraryNotFoundError`.
+The package loads the first library it finds, in this order: the full path in
+`RICEMATH_PLATES_SHELLS_LIB`, then `_lib/libricemath_plates_shells_capi.so` next to `_native.py` (an
+installed wheel), then `target/release/libricemath_plates_shells_capi.so` of the repository (the
+`.dylib` or `.dll` name on other systems). If `RICEMATH_PLATES_SHELLS_LIB` is set, only that file is
+used. If no file exists, the import raises `LibraryNotFoundError`, whose message names all three.
 
 ## API
 

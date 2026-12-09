@@ -4,9 +4,9 @@
 
 import ctypes as ct
 
+import pyrmathplatesshells as plates
 import pytest
-import ricemath_plates_shells as plates
-from ricemath_plates_shells import _errors, _native
+from pyrmathplatesshells import _errors, _native
 
 
 @pytest.mark.parametrize(

@@ -32,6 +32,7 @@ require_target wasm32-unknown-unknown
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -51,6 +52,54 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
       process.exitCode = 1;
     }
   }
+}
+JS
+
+step "wheels.yml publishes py-v* tags only, with trusted publishing"
+node --input-type=module <<'JS'
+import { existsSync, readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+// No file: nothing to check (the pinned-action step above covers the other workflows).
+if (!existsSync(file)) process.exit(0);
+const text = readFileSync(file, 'utf8');
+const problems = [];
+const need = (ok, message) => { if (!ok) problems.push(message); };
+const onBlock = text.match(/^on:\n([\s\S]*?)^permissions:/m);
+need(onBlock !== null, 'no on: block');
+if (onBlock) {
+  const tags = onBlock[1].match(/tags:\s*\[(.*?)\]/);
+  need(tags !== null && tags[1].trim() === '"py-v*"', 'push tags must be exactly py-v*');
+  need(/^\s*workflow_dispatch:/m.test(onBlock[1]), 'workflow_dispatch is missing');
+  need(!/"v\*"/.test(onBlock[1]), 'a v* tag trigger remains');
+}
+const jobs = text.split(/^  (?=[a-z_-]+:\n)/m).slice(1);
+const job = (name) => jobs.find((j) => j.startsWith(`${name}:`)) ?? '';
+const publish = job('publish');
+need(publish !== '', 'no publish job');
+need(/^    needs: wheels$/m.test(publish), 'publish must need the wheels job');
+need(/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)$/m.test(publish), 'publish must run only on refs/tags/py-v');
+need(/^      name: pypi$/m.test(publish), 'publish environment must be pypi');
+need(/^      url: https:\/\/pypi\.org\/p\/pyrmathplatesshells$/m.test(publish), 'publish environment url is wrong');
+need(/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v/.test(publish), 'publish must use pypa/gh-action-pypi-publish');
+need(/packages-dir: dist/.test(publish), 'publish must set packages-dir: dist');
+need(/python\/pyproject\.toml/.test(publish) && /GITHUB_REF_NAME#py-v/.test(publish), 'publish must check the version against the tag');
+need(/pattern: wheels-\*/.test(publish), 'publish must download the wheels-* artifacts');
+need(/pyrmathplatesshells-\*\)/.test(publish), 'publish must check the dist file names');
+for (const block of jobs) {
+  const name = block.split(':', 1)[0];
+  if (name !== 'publish' && /id-token:/.test(block)) problems.push(`job ${name} has id-token`);
+}
+need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must set id-token: write and contents: read');
+need(!/secrets\.|PYPI_|password/i.test(publish), 'publish must use no token or secret');
+for (const build of jobs.filter((j) => !j.startsWith('publish:'))) {
+  need(!/^\s*(?:-\s*)?uses\s*:.*gh-action-pypi-publish/m.test(build), 'the upload action must only be in publish');
+}
+for (const line of text.split(/\r?\n/)) {
+  if (/^\s*(?:-\s*)?uses\s*:/.test(line) && !/@[a-f0-9]{40} # \S/.test(line)) problems.push(`action not pinned to a 40-hex commit: ${line.trim()}`);
+}
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`gate: ERROR: ${file}: ${problem}`);
+  process.exitCode = 1;
 }
 JS
 
@@ -101,6 +150,64 @@ except (OSError, ValueError, TypeError) as error:
 print("release files: ok")
 PY
 
+step "crates.io package: file list and size"
+python3 -I <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+           "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list (a folder ends in "/"). Step 1 added none.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+try:
+    listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                             capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cannot run cargo package --list: {error}")
+if listing.returncode != 0:
+    fail(f"cargo package --list failed (exit {listing.returncode}): {listing.stderr.strip()}")
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -134,6 +241,10 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -227,10 +338,40 @@ diff -u target/wasm/example-expected.txt target/wasm/example.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
+require_tool maturin
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
+mkdir -p python/pyrmathplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
+(cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
+rm -rf python/pyrmathplatesshells/_lib
+mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
+case ${wheels[0]##*/} in
+  pyrmathplatesshells-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.0-cp311-abi3-<platform>" ;;
+esac
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
+mkdir -p target/wheel-run
+repo=$PWD
+(
+  cd target/wheel-run
+  # The wheel step must replay through the installed pyo3 module: a skip is an error here.
+  env -u RICEMATH_PLATES_SHELLS_LIB -u RICEMATH_PLATES_SHELLS_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
+    RICEMATH_PLATES_SHELLS_WHEEL="$repo/${wheels[0]}" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
+    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+    "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
+)
 
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

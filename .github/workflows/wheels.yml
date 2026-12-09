@@ -1,0 +1,113 @@
+name: wheels
+# Builds the pyrmathplatesshells platform wheels with maturin and keeps them as a workflow artifact.
+# Each wheel holds the pyo3 module pyrmathplatesshells._native_pyo3 (abi3, CPython 3.11 and later)
+# and the ctypes layer with the C library of capi/.
+# It builds the wheels and publishes them on a py-v* tag (job publish, PyPI trusted publishing: no token, no secret).
+# A tag v* (the Rust release) does not start this workflow.
+on:
+  push:
+    tags: ["py-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64, lib: libricemath_plates_shells_capi.so }
+          - { os: ubuntu-24.04-arm, arch: aarch64, lib: libricemath_plates_shells_capi.so }
+          - { os: macos-13, arch: x86_64, lib: libricemath_plates_shells_capi.dylib }
+          - { os: macos-14, arch: arm64, lib: libricemath_plates_shells_capi.dylib }
+          - { os: windows-2022, arch: AMD64, lib: ricemath_plates_shells_capi.dll }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable
+      # macOS and Windows: build the C library of the ctypes layer on the runner.
+      - name: C library for the ctypes layer
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-plates-shells-capi
+          mkdir -p python/pyrmathplatesshells/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathplatesshells/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: auto
+          # Linux: build the C library inside the manylinux container, so its glibc matches.
+          before-script-linux: >-
+            cargo build --release --locked --manifest-path ../Cargo.toml
+            -p ricemath-plates-shells-capi &&
+            mkdir -p pyrmathplatesshells/_lib &&
+            cp ../target/release/${{ matrix.lib }} pyrmathplatesshells/_lib/
+      - name: install the wheel and replay the fixtures through both layers
+        shell: bash
+        run: |
+          rm -rf python/pyrmathplatesshells/_lib
+          cargo run --release --locked -p ricemath-plates-shells-wasm --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps wheelhouse/*.whl
+          cd "$RUNNER_TEMP"
+          RICEMATH_PLATES_SHELLS_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
+            "$GITHUB_WORKSPACE/$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathplatesshells
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: the version of python/pyproject.toml equals the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#py-v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])' 2>/dev/null || true)
+          if [ -z "$version" ]; then version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1); fi
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject version '$version' does not equal tag '$tag'" >&2
+            exit 1
+          fi
+      - name: every file in dist is a pyrmathplatesshells file
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then echo "dist is empty" >&2; exit 1; fi
+          for f in "${files[@]}"; do
+            case "$(basename "$f")" in
+              pyrmathplatesshells-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist

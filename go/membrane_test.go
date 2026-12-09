@@ -43,9 +43,9 @@ func TestSpherePressureCylinderPressureLimits(t *testing.T) {
 		s, err := SpherePressure(p, 2)
 		check(t, err == nil, "sphere: %v", err)
 		for _, phi := range []float64{0, 0.7, 1.5} {
-			e, err := EllipsoidPressure(p, 2, 2, phi)
+			e, ellErr := EllipsoidPressure(p, 2, 2, phi)
 			for i, v := range e {
-				check(t, err == nil && math.Abs(v-s[i]) <= 4*float64(epsilon[float64]())*math.Abs(s[i]), "sphere limit: %v %v", e, err)
+				check(t, ellErr == nil && math.Abs(v-s[i]) <= 4*float64(epsilon[float64]())*math.Abs(s[i]), "sphere limit: %v %v", e, ellErr)
 			}
 		}
 		c, err := ConePressure(p, 0, 2)
