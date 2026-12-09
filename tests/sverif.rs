@@ -1278,7 +1278,27 @@ func main() {
 		edge := ps.EdgeSimplySupported
 		if p[2] == "1" { edge = ps.EdgeClamped }
 		if p[0] == "f32" { fmt.Println(run[float32](p[1], edge, a, true)) } else { fmt.Println(run[float64](p[1], edge, a, false)) }
-=======
+	}
+}
+"#;
+
+#[test]
+fn fresh_points_go_binding_within_scaled_bound_of_rust() {
+    let (dir, root) = (binding_dir("go"), env!("CARGO_MANIFEST_DIR"));
+    let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
+    std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
+    let gomod = format!(
+        "module sverifrunner\ngo 1.24\nrequire {module} v0.0.0\nreplace {module} => {root}/go\n"
+    );
+    std::fs::write(dir.join("go.mod"), gomod).unwrap();
+    let envs = [
+        ("GOFLAGS", "-mod=mod"),
+        ("GOPROXY", "off"),
+        ("GOSUMDB", "off"),
+    ];
+    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
+}
+
 // D5.8 and D5.19: live Wasm statuses and the negative-radius matrix of the four bindings.
 // Each binding is built or run by the test itself; sphere_pressure(1, -1) is the common probe.
 mod bindings {
