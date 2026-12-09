@@ -20,6 +20,7 @@ function runGate({ missing, target, rustupFails, module, component, workflow } =
     mkdirSync(bin);
     mkdirSync(join(dir, "tools"));
     writeFileSync(join(dir, "tools/gate.sh"), gate);
+    writeFileSync(join(dir, "tools/check_macos_runners.mjs"), readFileSync(join(root, "tools/check_macos_runners.mjs")));
     symlinkSync("/bin/dirname", join(bin, "dirname"));
     const scripts = {
       cargo: `if [ "$2" = --version ]; then
@@ -272,6 +273,40 @@ test("release workflow: tag trigger, trusted publishing, pinned actions, no secr
 test("CFF explicitly empty owner fields pass", () => {
   const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
   const result = runReleaseCheck({ "CITATION.cff": citation + '\norcid: ""\ndoi: ""\ndate-released: ""\n' });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+function runRunnerCheck(workflowText) {
+  const dir = mkdtempSync(join(tmpdir(), "plates-runners-"));
+  try {
+    mkdirSync(join(dir, ".github/workflows"), { recursive: true });
+    writeFileSync(join(dir, ".github/workflows/wheels.yml"), workflowText);
+    return spawnSync(process.execPath, [join(root, "tools/check_macos_runners.mjs"), dir], { encoding: "utf8" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("macos runner check: a workflow naming macos-13 or macos-14 fails", () => {
+  for (const name of ["macos-13", "macos-14"]) {
+    const result = runRunnerCheck(`runs-on: ${name}\n`);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /retired macOS runner/);
+  }
+});
+
+test("macos runner check: macos-15, macos-15-intel and macos-latest pass", () => {
+  for (const name of ["macos-15", "macos-15-intel", "macos-latest"]) {
+    const result = runRunnerCheck(`runs-on: ${name}\n`);
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
+});
+
+test("macos runner check: the real repository passes", () => {
+  const result = spawnSync(process.execPath, [join(root, "tools/check_macos_runners.mjs"), root], { encoding: "utf8" });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });

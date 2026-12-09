@@ -3,7 +3,7 @@
 ## Status
 
 The package `pyrmathplatesshells` in `python/` is built with maturin as platform wheels
-(`pyrmathplatesshells-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 and later). The wheel uses the
+(`pyrmathplatesshells-0.1.1-cp311-abi3-<platform>.whl`, CPython 3.11 and later). The wheel uses the
 compiled pyo3 module `pyrmathplatesshells._native_pyo3`: when it imports, the package raises its error
 classes. The wheel also holds the ctypes layer and the C library of `capi/` in
 `pyrmathplatesshells/_lib/`. The workflow `.github/workflows/wheels.yml` builds the wheels with
