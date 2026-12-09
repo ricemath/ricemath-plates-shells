@@ -1,11 +1,12 @@
 name: wheels
-# Builds the pyrmplatesshells platform wheels with maturin and keeps them as a workflow artifact.
-# Each wheel holds the pyo3 module pyrmplatesshells._native_pyo3 (abi3, CPython 3.11 and later)
+# Builds the pyrmathplatesshells platform wheels with maturin and keeps them as a workflow artifact.
+# Each wheel holds the pyo3 module pyrmathplatesshells._native_pyo3 (abi3, CPython 3.11 and later)
 # and the ctypes layer with the C library of capi/.
-# This workflow does not publish: it has no upload to PyPI and uses no secret.
+# It builds the wheels and publishes them on a py-v* tag (job publish, PyPI trusted publishing: no token, no secret).
+# A tag v* (the Rust release) does not start this workflow.
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,8 +37,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-plates-shells-capi
-          mkdir -p python/pyrmplatesshells/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmplatesshells/_lib/
+          mkdir -p python/pyrmathplatesshells/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathplatesshells/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -48,12 +49,12 @@ jobs:
           before-script-linux: >-
             cargo build --release --locked --manifest-path ../Cargo.toml
             -p ricemath-plates-shells-capi &&
-            mkdir -p pyrmplatesshells/_lib &&
-            cp ../target/release/${{ matrix.lib }} pyrmplatesshells/_lib/
+            mkdir -p pyrmathplatesshells/_lib &&
+            cp ../target/release/${{ matrix.lib }} pyrmathplatesshells/_lib/
       - name: install the wheel and replay the fixtures through both layers
         shell: bash
         run: |
-          rm -rf python/pyrmplatesshells/_lib
+          rm -rf python/pyrmathplatesshells/_lib
           cargo run --release --locked -p ricemath-plates-shells-wasm --example fixture_results > fixture_results.tsv
           python -m venv wheel-venv
           if [ "$RUNNER_OS" = Windows ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
@@ -66,3 +67,47 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}
           path: wheelhouse/*.whl
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathplatesshells
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: the version of python/pyproject.toml equals the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#py-v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])' 2>/dev/null || true)
+          if [ -z "$version" ]; then version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1); fi
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject version '$version' does not equal tag '$tag'" >&2
+            exit 1
+          fi
+      - name: every file in dist is a pyrmathplatesshells file
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then echo "dist is empty" >&2; exit 1; fi
+          for f in "${files[@]}"; do
+            case "$(basename "$f")" in
+              pyrmathplatesshells-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist

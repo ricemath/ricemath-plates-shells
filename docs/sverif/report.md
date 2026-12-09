@@ -4,15 +4,15 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 
 ## Findings
 
-- F1 (closed for D2.5, D2.21, D3, D4, D5, D7.1, D7.5; open for the rest): `cargo test --offline --test sverif` gives 23 passed, 0 ignored. Every D5 statement now has a yes/no assessment below. D1, D6 and the remaining D7 statements still need their listed checks. D5 validation gaps are recorded as F9, not counted as passing checks. R3 recheck: `cargo test --offline --test sverif` gives 23 passed, 0 ignored; mpmath 1.4.1 and numpy import from the sverif venv; `cargo public-api` stays SKIPPED (not installed).
+- F1 (closed): every statement of docs/sverif/dod.md now has a yes/no assessment in the table (D1, D6 and D7 by R2-2); `cargo test --offline --test sverif` gives 32 passed, 0 failed, 0 ignored. The statements still `no` are F4 to F9.
 - F2 (closed): built the C library and ran python/tests/test_status.py: 13 passed, including all four C error kinds, argument positions and copied details. The complete Python and Go binding suites were also run; see the D5 evidence below.
 - F3 (closed): D6.11 now passes: `grep -rn "/home/" tools src tests capi wasm go python README.md PLAN.md` prints no line after R2-1. No ignored test existed.
-- F4 (D1.8, evidence gap): no upstream book inventory is available, so upstream completeness cannot be established.
-- F5 (D7.9, evidence gap): mutation reports do not cover a sign or constant change in each scope function; equivalent misses and one C timeout are documented, not a zero-missed full-scope result.
-- F6 (D6.1, D6.3, documentation): per-function citations and explicit f32 computation rules are absent.
-- F7 (D6.9, documentation): PLAN.md still calls completed C, Python and Wasm bindings later work.
-- F8 (D7.4, verification statement): fixture bounds are enforced, but the universal tolerance statement also includes convergence/property checks with different bounds.
-- F9 (grade B, open, validation coverage): D5.5, D5.9, D5.13 and D5.17 lack binding comparisons on fresh points; D5.8 lacks live Wasm returns for kinds 2/3/4; D5.19 lacks the complete four-binding negative-radius matrix. A no for these statements means the whole claim is not proved, not that a computed value was wrong. No ignored test was enabled.
+- F4 (open, grade B; D1.8, evidence gap): no upstream book inventory is available, so upstream completeness cannot be established.
+- F5 (open, grade B; D7.9, evidence gap): mutation reports do not cover a sign or constant change in each scope function; equivalent misses and one C timeout are documented, not a zero-missed full-scope result.
+- F6 (open, grade B; D6.1, D6.3, documentation): per-function citations and explicit f32 computation rules are absent.
+- F7 (open, grade B; D6.9, documentation): PLAN.md still calls completed C, Python and Wasm bindings later work.
+- F8 (open, grade B; D7.4, verification statement): fixture bounds are enforced, but the universal tolerance statement also includes convergence/property checks with different bounds.
+- F9 (open, grade B, only for D5.8): D5.5, D5.9, D5.13, D5.17 and D5.19 are closed (yes in the table). D5.8 stays open: no live call returns kind 2, 3 or 4, and the wrapper is not driven with those statuses. No ignored test exists for it.
 - No wrong value was found. No finding of grade C, D or F.
 
 ## Statements
@@ -118,21 +118,21 @@ Base 124558e. Fresh points: 3438 rows, tools/sverif/fresh_points.py, mpmath 1.4.
 | D5.2 | yes | C smoke command B1: `702 checks`, exit 0; constants 0/1/2/3/4 in the header and capi/src/lib.rs; bad input and null pointers check status, field and reason. |
 | D5.3 | yes | B2: `4 passed; 0 failed; 0 ignored`; both fixture replays compare independently tabulated `1 + 256 * (position + 1)` and Rust error names with the C status/detail. |
 | D5.4 | yes | B2: f64 and f32 each `total=5565 replayed=5552 errors=1058 skipped=13`; the 13 standalone Plate rows have no C entry. C values equal Rust bits; the gate checks Rust against the same fixture bounds. |
-| D5.5 | no | B2 passes fixture comparisons, but capi/tests/replay.rs reads only tests/fixtures/cases{,_f32}.tsv. No fresh-point C/Rust bit comparison for all 19 functions was run (F9). |
+| D5.5 | yes | tests/sverif.rs::fresh_points_c_binding_bits_equal_rust builds the C library, runs a C program over the distinct fresh calls of tests/sverif/generated/fresh_points.tsv (both precisions, 19 functions) and compares every result bit with Rust. |
 | D5.6 | yes | B3: `types check: 3 value exports and 20 members`; READ wasm/js/plates-shells.d.ts: load, STATUS, PlatesShellsError; 19 operation methods plus call, shared by f64/f32. STATUS includes kinds 0 to 4 (also BAD_CALL=100). |
 | D5.7 | yes | READ wasm/js/plates-shells.d.ts result declarations: RoundResult=w,slope,mr,mt,shear; CylinderResult=w,slope,mx,qx; MembraneResult=n_meridian,n_hoop; MomentsResult=w,mx,my,mxy. B3 and B4 pass. |
-| D5.8 | no | B5: live NaN calls throw PlatesShellsError, status 257, code invalid_input, input p in both types. Constructor checks preserve kinds 1/2/3/4/100. R3-2 (`tests/sverif.rs`, `bindings::live_wasm_status_kinds_and_failures`) adds live module calls: `status_name` returns null_pointer, panic, unknown_error and bad_call for 2, 3, 4 and 100 (and for 2 + 256 * 3); live failing calls give 513 invalid_input radius in both types and 100 bad_call. No input makes the Rust core return kind 2, 3 or 4, so a failing call that returns those kinds cannot be made; the grade stays no for that part (F9). |
-| D5.9 | no | B4: `wasm replay: 11130 fixture rows with equal bits`, exit 0. The replay uses native results for the committed fixtures, not the fresh points; the fresh-point part remains unproved (F9). |
+| D5.8 | no | F9: R4 recheck: `bindings::live_wasm_status_kinds_and_failures` passes: live calls give 513 invalid_input radius and 100 bad_call in both types, and `status_name` names kinds 2, 3, 4 and 100. B5 records the NaN call (257 invalid_input p). No input makes the Rust core return kind 2, 3 or 4, and no test drives the wrapper with those statuses from a module call, so "raises PlatesShellsError for each status" is not shown for them. |
+| D5.9 | yes | tests/sverif.rs::fresh_points_wasm_binding_bits_equal_rust loads the Wasm module under Node, calls the 19 functions on the fresh calls in f64 and f32 and compares every result bit with Rust. |
 | D5.10 | yes | B6: TestEveryRustFunctionHasAGoFunction PASS; TestBindingReplayCoverage/f64 and /f32 PASS for all 19 functions; `go test -count=1 -v ./...`: PASS, package 4.635s. |
 | D5.11 | yes | B6: TestInvalidInputError and TestSpherePressureCylinderPressureConePressureEllipsoidPressureTorusPressureInvalidInputsAndCheckOrder PASS. go/membrane_test.go::assertInput checks errors.As to *InvalidInputError, Name, and errors.Is(err, ErrInvalidInput) on actual failing calls. |
 | D5.12 | yes | B6: `go test -count=1 -v ./...`: PASS, package 4.635s; TestBindingReplayCoverage passes all 19 functions in f64/f32 against both fixtures. READ go/: no import "C"; the gate checks the standard-library-only module. |
-| D5.13 | no | B6 passes oracle fixture bounds for both precisions; go/replay_test.go reads committed fixture files and does not compare fresh-point Go results with Rust results (F9). |
+| D5.13 | yes | R4 recheck: `tests/sverif.rs::fresh_points_go_binding_within_row_bound_of_rust` passes: all 3432 fresh function rows (f64 and f32) of the Go binding are within the row bound `k * eps * scale` of the Rust result. The statement asks for this bound, not for equal bits. |
 | D5.14 | yes | B7: test_public_stub_and_version `1 passed in 0.18s`; B8: `Python: 19 x 2 functions; 38 Rust signatures match; all requested types/errors exported`. READ python/ricemath_plates_shells/__init__.pyi and runtime __all__. |
 | D5.15 | yes | B8: inspect.signature for every public operation and _f32 form matched parameter names parsed from the corresponding Rust pub fn signature: `38 Rust signatures match` (parameter listing below). |
 | D5.16 | yes | B7: python/tests/test_status.py `13 passed in 0.59s`; kinds 1/2/3/4 x positions None/0/3 plus success. Tests check exact exception type, status, kind_name, name, reason, position and owned detail after C-buffer reuse. B9 also exercises real invalid-input C returns. |
-| D5.17 | no | B7 complete Python suite replays the native fixture results; those results contain committed fixture points only. Fresh-point Python/Rust equality remains unproved (F9). |
+| D5.17 | yes | tests/sverif.rs::fresh_points_python_binding_bits_equal_rust runs the Python package (ctypes over the C library) on the fresh calls in f64 and f32 and compares every result bit with Rust. |
 | D5.18 | yes | B1/B2 C=19 x 2 functions (38 operations plus 3 utilities); B3 Wasm=19 x 2 (20 members including call); B6 Go=19 generic operations x 2 types; B8 Python=19 x 2. Result ordering is checked by C offsets/bit replay, Wasm ordered Object.values replay, Go array replay, and Python ordered result-field replay; layouts are listed in B10. |
-| D5.19 | no | B5/B9: C, Python and Wasm reject NaN p, radius=-1 and terms=0 in f64/f32; statuses 257/513/1281, fields p/radius/terms. B6 Go checks NaN and terms=0, but its sphere tests use zero/NaN radius, not the same negative-radius probe. R3-2 adds `bindings::negative_radius_is_rejected_by_all_four_bindings` in `tests/sverif.rs`: sphere_pressure(1, -1) in f64 and f32 gives invalid_input with field radius in the Rust core, C (513), Python (513) and Wasm (513), and in Go (InvalidInputError, Name radius). The Go part needs the Go toolchain; it was not run on the machine of this change, because the machine has none, so the gate run is the proof (F9). |
+| D5.19 | yes | R4 recheck: `bindings::negative_radius_is_rejected_by_all_four_bindings` passes with the Go toolchain present (C, Python, Wasm and Go reject radius=-1 in f64 and f32 with field radius). NaN and terms=0: B5/B9 for C, Python and Wasm; `go test -count=1 ./...` in go/ passes (3.169s) with the Go checks of B6. |
 | D5.20 | yes | B8: `C version = crate version = Python version = 0.1.0`; B1 smoke and B7 test_public_stub_and_version also pass. READ src/lib.rs: VERSION is env!("CARGO_PKG_VERSION"), so the Cargo comparison checks crate VERSION. |
 | D6.1 | no | F6: READ all 20 function rustdoc blocks in src/: units and valid ranges are documented, but no full source/locator/read citation appears in each function doc and no explicit computation-in-the-caller-type sentence is provided. References to spec files and advice to use f64 do not satisfy that statement. Gate cargo doc with RUSTDOCFLAGS=-D warnings passed; that checks rustdoc validity, not these missing statements. |
 | D6.2 | yes | `nice -n 10 cargo test --offline --locked -j 2 --doc`: 21 passed, 0 failed, 0 ignored; one example for each of 19 operations, Plate::new and crate-level usage. Execution 0.04s; compilation plus execution 1.24s. |
@@ -365,3 +365,26 @@ spec or PLAN.md text was changed; each statement keeps its finding. No ignored t
 R3-3 outcome: 6 statements rechecked, 0 yes, 6 no; F4 to F8 stay open. Grade unchanged.
 
 SVERIF: B 2026-12-06 5246422
+
+## R4 recheck (after the R3 fix rows)
+
+Base 6c7dc60. All commands run from the repository root. No line of source, spec or PLAN.md changed.
+
+| Check | Output |
+|---|---|
+| `cargo test --offline --test sverif` | 32 passed; 0 failed; 0 ignored |
+| `go test -count=1 ./...` in go/ | ok, 3.169s |
+| `python3 -I -c 'import mpmath,numpy'` | imports (mpmath 1.3.0, numpy 2.3.5); the committed fresh points were not regenerated |
+| `cargo public-api --version` | `no such command`: stays SKIPPED (not installed); the API list is read from src/lib.rs |
+| `bash tools/gate.sh` | last line `GATE GREEN` |
+| `grep -rn '#\[ignore' tests src capi wasm` | no line (D7.5) |
+| F4: `grep -n Timoshenko PROVENANCE.md` | line 9: `read: none`; no inventory |
+| F5: `ls docs/mutants` | `1-float-levy.md`, `2-float-levy.md`, `3-float-levy.md`, `capi-1-take.md`. The third report lists the same four equivalent misses, its full sweep did not finish, and it covers float and levy only |
+| F6: `grep -rn -i "locator\|read: \|source:" src` and `grep -rn -i "computes in\|caller's type\|in the caller" src` | no line for either; 20 public functions |
+| F7: READ PLAN.md "Later (not 0.1)" (line 142) | still lists the Python package, C ABI and WebAssembly |
+| F8: `grep -n '1e-6\|1e-3' tests/validation_report.rs tests/levy.rs` | validation_report.rs:234-235 and levy.rs:74 unchanged. Also `tests/sverif.rs::fresh_points_go_binding_within_scaled_bound_of_rust` uses `4096 * eps * scale`; the new row-bound test is stricter |
+
+Outcome: F1 closed; D5.13 and D5.19 now yes; D5.8, D1.8, D6.1, D6.3, D6.9, D7.4 and D7.9 stay no
+(F4 to F9, grade B each). No wrong value was found.
+
+SVERIF: B 2026-12-08 6c7dc60

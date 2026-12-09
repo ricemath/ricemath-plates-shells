@@ -1,8 +1,8 @@
-//! The Python module `pyrmplatesshells._native_pyo3`: the exception classes of the package and
+//! The Python module `pyrmathplatesshells._native_pyo3`: the exception classes of the package and
 //! the map from a core error to the class that the ctypes layer raises for the same C status.
 //!
 //! The classes have the names, bases, fields and status numbers of
-//! `python/pyrmplatesshells/_errors.py`. A Python class with two bases (for example
+//! `python/pyrmathplatesshells/_errors.py`. A Python class with two bases (for example
 //! `PlatesShellsError` and `ValueError`) is made from Python source, so the class body below is
 //! Python text run once when the module loads.
 
@@ -112,7 +112,7 @@ pub(crate) fn to_pyerr(py: Python<'_>, error: &Error, params: &[&[&str]]) -> PyR
         _ => ("", "the library does not know this error"),
     };
     let code = error_code(error, params);
-    let classes = py.import("pyrmplatesshells._native_pyo3")?;
+    let classes = py.import("pyrmathplatesshells._native_pyo3")?;
     let value = classes
         .getattr("_error_for")?
         .call1((code, field, reason))?;
@@ -125,7 +125,7 @@ fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyRes
     if status == 0 {
         return Err(PyTypeError::new_err("status 0 is not a failure"));
     }
-    let classes = py.import("pyrmplatesshells._native_pyo3")?;
+    let classes = py.import("pyrmathplatesshells._native_pyo3")?;
     let value = classes
         .getattr("_error_for")?
         .call1((status, field, reason))?;
@@ -159,7 +159,7 @@ fn raise_invalid_input(
     )?)
 }
 
-/// The module `pyrmplatesshells._native_pyo3`.
+/// The module `pyrmathplatesshells._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -167,14 +167,14 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let classes = PyModule::from_code(
         py,
         CLASSES,
-        c"pyrmplatesshells/_native_pyo3_errors.py",
-        c"pyrmplatesshells._native_pyo3_errors",
+        c"pyrmathplatesshells/_native_pyo3_errors.py",
+        c"pyrmathplatesshells._native_pyo3_errors",
     )?;
     classes.add_function(wrap_pyfunction!(kind, &classes)?)?;
     classes.add_function(wrap_pyfunction!(kind_name, &classes)?)?;
     for name in NAMES {
         let class = classes.getattr(name)?;
-        class.setattr("__module__", "pyrmplatesshells._native_pyo3")?;
+        class.setattr("__module__", "pyrmathplatesshells._native_pyo3")?;
         m.add(name, class)?;
     }
     m.add("ERRORS", classes.getattr("ERRORS")?)?;

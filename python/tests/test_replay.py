@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-import pyrmplatesshells as plates
+import pyrmathplatesshells as plates
 import pytest
 
 # In wasm FUNCTION_NAMES order: public callable, integer scalar positions, argument widths.
@@ -42,7 +42,7 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[int, ...], tuple[int, ...]]] = {
 RESULTS_ENV = "RICEMATH_PLATES_SHELLS_RESULTS"
 PYO3_ENV = "RICEMATH_PLATES_SHELLS_PYO3"
 REQUIRE_ENV = "RICEMATH_PLATES_SHELLS_REQUIRE_PYO3"
-PYO3_NAME = "pyrmplatesshells._native_pyo3"
+PYO3_NAME = "pyrmathplatesshells._native_pyo3"
 COLUMNS = 8
 PLATE_WIDTH = 3
 MAX_DIFFERENCES = 10

@@ -4,9 +4,9 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmplatesshells"
+name = "pyrmathplatesshells"
 version = "0.1.0"
-description = "Thin plate and shell mechanics over ricemath-plates-shells (pyo3 module and ctypes layer)."
+description = "Deflection, moments and membrane forces of thin plates and shells, with a Rust core."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -27,17 +27,20 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
+Homepage = "https://github.com/ricemath/ricemath-plates-shells"
+Documentation = "https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-plates-shells"
+Issues = "https://github.com/ricemath/ricemath-plates-shells/issues"
 
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmplatesshells._native_pyo3"
+module-name = "pyrmathplatesshells._native_pyo3"
 python-source = "."
-python-packages = ["pyrmplatesshells"]
+python-packages = ["pyrmathplatesshells"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
-# The ctypes layer loads the C library of capi/ from pyrmplatesshells/_lib/. The build copies
+# The ctypes layer loads the C library of capi/ from pyrmathplatesshells/_lib/. The build copies
 # it there first (tools/gate.sh and .github/workflows/wheels.yml); python/.gitignore ignores it.
-include = [{ path = "pyrmplatesshells/_lib/*", format = "wheel" }]
-exclude = ["pyrmplatesshells/__pycache__/**"]
+include = [{ path = "pyrmathplatesshells/_lib/*", format = "wheel" }]
+exclude = ["pyrmathplatesshells/__pycache__/**"]

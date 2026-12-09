@@ -55,6 +55,58 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter(f => f.endsWi
 }
 JS
 
+step "action pins: no known-bad pypa pin, every ref a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "wheels.yml publishes py-v* tags only, with trusted publishing"
+node --input-type=module <<'JS'
+import { existsSync, readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+// No file: nothing to check (the pinned-action step above covers the other workflows).
+if (!existsSync(file)) process.exit(0);
+const text = readFileSync(file, 'utf8');
+const problems = [];
+const need = (ok, message) => { if (!ok) problems.push(message); };
+const onBlock = text.match(/^on:\n([\s\S]*?)^permissions:/m);
+need(onBlock !== null, 'no on: block');
+if (onBlock) {
+  const tags = onBlock[1].match(/tags:\s*\[(.*?)\]/);
+  need(tags !== null && tags[1].trim() === '"py-v*"', 'push tags must be exactly py-v*');
+  need(/^\s*workflow_dispatch:/m.test(onBlock[1]), 'workflow_dispatch is missing');
+  need(!/"v\*"/.test(onBlock[1]), 'a v* tag trigger remains');
+}
+const jobs = text.split(/^  (?=[a-z_-]+:\n)/m).slice(1);
+const job = (name) => jobs.find((j) => j.startsWith(`${name}:`)) ?? '';
+const publish = job('publish');
+need(publish !== '', 'no publish job');
+need(/^    needs: wheels$/m.test(publish), 'publish must need the wheels job');
+need(/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)$/m.test(publish), 'publish must run only on refs/tags/py-v');
+need(/^      name: pypi$/m.test(publish), 'publish environment must be pypi');
+need(/^      url: https:\/\/pypi\.org\/p\/pyrmathplatesshells$/m.test(publish), 'publish environment url is wrong');
+need(/pypa\/gh-action-pypi-publish@[a-f0-9]{40} # v/.test(publish), 'publish must use pypa/gh-action-pypi-publish');
+need(/packages-dir: dist/.test(publish), 'publish must set packages-dir: dist');
+need(/python\/pyproject\.toml/.test(publish) && /GITHUB_REF_NAME#py-v/.test(publish), 'publish must check the version against the tag');
+need(/pattern: wheels-\*/.test(publish), 'publish must download the wheels-* artifacts');
+need(/pyrmathplatesshells-\*\)/.test(publish), 'publish must check the dist file names');
+for (const block of jobs) {
+  const name = block.split(':', 1)[0];
+  if (name !== 'publish' && /id-token:/.test(block)) problems.push(`job ${name} has id-token`);
+}
+need(/^    permissions:\n      id-token: write\n      contents: read$/m.test(publish), 'publish must set id-token: write and contents: read');
+need(!/secrets\.|PYPI_|password/i.test(publish), 'publish must use no token or secret');
+for (const build of jobs.filter((j) => !j.startsWith('publish:'))) {
+  need(!/^\s*(?:-\s*)?uses\s*:.*gh-action-pypi-publish/m.test(build), 'the upload action must only be in publish');
+}
+for (const line of text.split(/\r?\n/)) {
+  if (/^\s*(?:-\s*)?uses\s*:/.test(line) && !/@[a-f0-9]{40} # \S/.test(line)) problems.push(`action not pinned to a 40-hex commit: ${line.trim()}`);
+}
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`gate: ERROR: ${file}: ${problem}`);
+  process.exitCode = 1;
+}
+JS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY'
 import json
@@ -193,6 +245,10 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -223,7 +279,8 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# Another run on the same machine holds the golangci-lint lock: wait for it, do not fail.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -296,16 +353,16 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmplatesshells/_lib
-mkdir -p python/pyrmplatesshells/_lib
-cp target/release/libricemath_plates_shells_capi.so python/pyrmplatesshells/_lib/
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
+mkdir -p python/pyrmathplatesshells/_lib
+cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
 (cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
-rm -rf python/pyrmplatesshells/_lib
-mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmplatesshells-*.whl' | sort)
-[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmplatesshells wheel, found ${#wheels[@]}"
+rm -rf python/pyrmathplatesshells/_lib
+mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
+[[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
-  pyrmplatesshells-0.1.0-cp311-abi3-*.whl) ;;
-  *) fail "wheel ${wheels[0]} is not pyrmplatesshells-0.1.0-cp311-abi3-<platform>" ;;
+  pyrmathplatesshells-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.0-cp311-abi3-<platform>" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"

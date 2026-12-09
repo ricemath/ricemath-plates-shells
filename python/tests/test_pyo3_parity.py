@@ -14,8 +14,8 @@ MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
 
 SCRIPT = """
 import array, inspect, json, math
-import pyrmplatesshells as p
-from pyrmplatesshells import _functions, _native_pyo3 as n
+import pyrmathplatesshells as p
+from pyrmathplatesshells import _functions, _native_pyo3 as n
 plate = p.Plate(200e9, 0.01, 0.3)
 values = {"edge": p.Edge.Clamped, "a": 1.0, "b": 0.4, "q": 1e4, "p": 1e3, "r": 0.5, "c": 0.3,
           "radius": 2.0, "loads": (10.0, 5.0), "x": 0.1, "g": 1e3, "s": 2.0, "phi": 0.5,
@@ -114,7 +114,7 @@ def test_stubs_match(parity: dict) -> None:
     env = {"PYTHONPATH": native, "MYPYPATH": native, "PATH": "/usr/bin"}
     run = {"capture_output": True, "text": True, "cwd": native, "env": env, "timeout": 55}
     done = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "pyrmplatesshells._native_pyo3"],
+        [sys.executable, "-m", "mypy.stubtest", "pyrmathplatesshells._native_pyo3"],
         check=False,
         **run,
     )
