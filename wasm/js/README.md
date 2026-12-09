@@ -27,7 +27,7 @@ try {
 `plates-shells.wasm` next to `plates-shells.js`.
 
 The functions, arguments, results and error codes are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-plates-shells-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-plates-shells/blob/HEAD/docs/wasm.md).
 
 ## Licence
 

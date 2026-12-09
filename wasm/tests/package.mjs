@@ -36,6 +36,16 @@ test('package.json is publishable and its version equals Cargo.toml', () => {
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+test('package.json repository fields name the root Cargo.toml repository', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository = "([^"]+)"/m)?.[1];
+  assert.ok(repository, 'Cargo.toml has no repository field');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'package.json "repository.url" must be "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage?.startsWith(repository), 'package.json "homepage" must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repository), 'package.json "bugs.url" must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'), 'package.json "keywords" must include "webassembly" and "wasm"');
+});
+
 /** First successful f64 line of the recorded results: function name index, arguments, result bits. */
 const recorded = () => {
   const file = join(root, 'target/wasm/fixture_results.tsv');
@@ -62,6 +72,10 @@ test('npm pack tarball installs, and load() with no argument matches the recorde
   writeFileSync(join(app, 'probe.mjs'), "export * from '@ricemath/plates-shells';\n");
   const wrapper = await import(pathToFileURL(join(app, 'probe.mjs')).href);
   const installed = join(app, 'node_modules/@ricemath/plates-shells');
+  for (const file of ['package.json', ...pkg.files]) {
+    const text = readFileSync(join(installed, file), 'utf8');
+    assert.ok(!text.includes('ricemath-plates-shells-rust'), `${file} in the packed tarball names ricemath-plates-shells-rust`);
+  }
 
   const line = recorded().split('\n').map(l => l.split('\t')).find(f => f[0] === 'R' && f[1] === 'f64' && f[6] === '0');
   assert.ok(line, 'no successful f64 line in the recorded results');
