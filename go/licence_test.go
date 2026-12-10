@@ -2,6 +2,7 @@ package platesshells
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -9,7 +10,7 @@ import (
 func TestLicenceFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
-			b, err := os.ReadFile(name)
+			b, err := fs.ReadFile(os.DirFS("."), name)
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
