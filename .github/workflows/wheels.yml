@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: "3.11"
       - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable
+        with:
+          toolchain: stable
       # macOS and Windows: build the C library of the ctypes layer on the runner.
       - name: C library for the ctypes layer
         if: runner.os != 'Linux'
@@ -50,7 +52,8 @@ jobs:
             cargo build --release --locked --manifest-path ../Cargo.toml
             -p ricemath-plates-shells-capi &&
             mkdir -p pyrmathplatesshells/_lib &&
-            cp ../target/release/${{ matrix.lib }} pyrmathplatesshells/_lib/
+            cp ../target/release/${{ matrix.lib }} pyrmathplatesshells/_lib/ &&
+            chmod a+rwx pyrmathplatesshells/_lib
       - name: install the wheel and replay the fixtures through both layers
         shell: bash
         run: |
