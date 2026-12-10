@@ -60,3 +60,9 @@ func repoDir(t *testing.T, rel string) fs.FS {
 	repoMissing(t, rel)
 	return nil
 }
+
+func TestRepoDirHoldsGoDoc(t *testing.T) {
+	if _, err := fs.Stat(repoDir(t, "docs"), "go.md"); err != nil {
+		t.Fatal(err)
+	}
+}
