@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -98,7 +99,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	b, err := os.ReadFile(name)
+	b, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,8 +137,9 @@ func TestReadmeExampleMatchesExampleTest(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimRight(first[1], "\n\t "), "\n") {
 		code.WriteString(strings.TrimPrefix(line, "\t") + "\n")
 	}
-	var want []string
-	for _, line := range strings.Split(strings.TrimSpace(first[2]), "\n") {
+	lines := strings.Split(strings.TrimSpace(first[2]), "\n")
+	want := make([]string, 0, len(lines))
+	for _, line := range lines {
 		want = append(want, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 	}
 	_, tail, ok := strings.Cut(readme, "```go\n")
