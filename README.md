@@ -154,7 +154,7 @@ The Perl binding `Math::RiceMath::PlatesShells` uses FFI::Platypus; see [docs/pe
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `platesshells`, standard library only).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/plates-shells@latest`. Documentation: https://pkg.go.dev/ricemath.com/plates-shells. See also [docs/go.md](docs/go.md).
 
 ### Perl
 
