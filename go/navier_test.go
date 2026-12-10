@@ -2,7 +2,6 @@ package platesshells
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"testing"
 )
