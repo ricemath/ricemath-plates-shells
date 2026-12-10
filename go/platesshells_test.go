@@ -41,7 +41,7 @@ func TestInvalidInputError(t *testing.T) {
 
 func TestReaderFixtures(t *testing.T) {
 	for _, name := range []string{"cases.tsv", "cases_f32.tsv"} {
-		tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+		tab, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}
