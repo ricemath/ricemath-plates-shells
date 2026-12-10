@@ -11,10 +11,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	docBytes, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	docBytes := repoFile(t, "docs/go.md")
 	sourceBytes, err := os.ReadFile("example_test.go")
 	if err != nil {
 		t.Fatal(err)
@@ -63,10 +60,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	docBytes, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
+	docBytes := repoFile(t, "docs/go.md")
 	doc := string(docBytes)
 	file, err := parser.ParseFile(token.NewFileSet(), "navier_test.go", nil, 0)
 	if err != nil {

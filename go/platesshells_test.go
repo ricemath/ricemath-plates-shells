@@ -10,14 +10,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-plates-shells-rust/go/internal/fixture"
+	"ricemath.com/plates-shells/internal/fixture"
 )
 
 func TestVersionMatchesCargo(t *testing.T) {
-	b, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	b := repoFile(t, "Cargo.toml")
 	m := regexp.MustCompile(`(?m)^version\s*=\s*"([^"]+)"`).FindSubmatch(b)
 	if len(m) < 2 || string(m[1]) != Version {
 		t.Fatalf("Version %q does not match Cargo.toml", Version)
@@ -44,7 +41,7 @@ func TestInvalidInputError(t *testing.T) {
 
 func TestReaderFixtures(t *testing.T) {
 	for _, name := range []string{"cases.tsv", "cases_f32.tsv"} {
-		tab, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+		tab, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -55,7 +52,7 @@ func TestReaderFixtures(t *testing.T) {
 			t.Fatalf("%s: bad columns %v", name, tab.Columns)
 		}
 	}
-	tab, err := fixture.Read("../tests/fixtures/cases.tsv")
+	tab, err := fixture.Read("testdata/fixtures/cases.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
