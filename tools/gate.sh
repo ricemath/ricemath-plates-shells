@@ -114,6 +114,10 @@ if (problems.length > 0) {
 }
 JS
 
+step "workflows: dtolnay/rust-toolchain by commit id has a toolchain input; Linux before script makes a folder only with a chmod (standard-library check)"
+python3 -I tools/check_wheels_workflow.py --self-test
+python3 -I tools/check_wheels_workflow.py .github/workflows
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY'
 import json
