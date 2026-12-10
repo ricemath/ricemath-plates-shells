@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Gate check for the workflow files: the Rust toolchain input and the Linux library folder.
 
 Two rules, read from .github/workflows/*.yml as text (standard library only):
@@ -14,17 +13,22 @@ import pathlib
 import re
 import sys
 
-TOOLCHAIN_USE = re.compile(r"^\s*(?:-\s*)?uses:\s*dtolnay/rust-toolchain@([0-9a-fA-F]{40})(?![0-9a-fA-F])")
+TOOLCHAIN_USE = re.compile(
+    r"^\s*(?:-\s*)?uses:\s*dtolnay/rust-toolchain@([0-9a-fA-F]{40})(?![0-9a-fA-F])"
+)
 TOOLCHAIN_INPUT = re.compile(r"^\s*toolchain:\s*\S")
 BEFORE_SCRIPT = re.compile(r"^(\s*)before-script-linux:\s*(.*?)\s*$")
 
 
-def indent_of(line):
+def indent_of(line: str) -> int:
+    """Return the number of leading spaces of a line."""
     return len(line) - len(line.lstrip(" "))
 
 
-def step_blocks_with_toolchain_use(lines):
-    """Yield (line number, block lines) for each step whose uses line pins dtolnay/rust-toolchain."""
+def check_toolchain_inputs(text: str) -> list[str]:
+    """Return a problem for each step that pins dtolnay/rust-toolchain by commit id with no input."""
+    lines = text.split("\n")
+    problems: list[str] = []
     for index, line in enumerate(lines):
         if not TOOLCHAIN_USE.match(line):
             continue
@@ -34,20 +38,17 @@ def step_blocks_with_toolchain_use(lines):
             if follow.strip() and indent_of(follow) <= dash_column:
                 break
             block.append(follow)
-        yield index + 1, block
-
-
-def check_toolchain_inputs(text):
-    problems = []
-    for number, block in step_blocks_with_toolchain_use(text.split("\n")):
-        if not any(TOOLCHAIN_INPUT.match(line) for line in block):
-            problems.append(f"line {number}: dtolnay/rust-toolchain@<commit id> step has no toolchain input")
+        if not any(TOOLCHAIN_INPUT.match(item) for item in block):
+            problems.append(
+                f"line {index + 1}: dtolnay/rust-toolchain by commit id has no toolchain input"
+            )
     return problems
 
 
-def before_script_values(text):
-    """Yield (line number, value) of each before-script-linux key, folded lines joined by spaces."""
+def before_script_values(text: str) -> list[tuple[int, str]]:
+    """Return (line number, value) of each before-script-linux key, folded lines joined."""
     lines = text.split("\n")
+    values: list[tuple[int, str]] = []
     for index, line in enumerate(lines):
         match = BEFORE_SCRIPT.match(line)
         if not match:
@@ -55,28 +56,29 @@ def before_script_values(text):
         key_indent = len(match.group(1))
         rest = match.group(2)
         if rest[:1] in (">", "|"):
-            parts = []
+            parts: list[str] = []
             for follow in lines[index + 1:]:
                 if follow.strip() and indent_of(follow) <= key_indent:
                     break
                 if follow.strip():
                     parts.append(follow.strip())
-            yield index + 1, " ".join(parts)
+            values.append((index + 1, " ".join(parts)))
         else:
-            yield index + 1, rest.strip("'\"")
+            values.append((index + 1, rest.strip("'\"")))
+    return values
 
 
-def check_linux_folders(text):
-    problems = []
+def check_linux_folders(text: str) -> list[str]:
+    """Return a problem for each folder made with mkdir that no chmod command names."""
+    problems: list[str] = []
     for number, value in before_script_values(text):
-        commands = [c.split() for c in re.split(r"&&|;", value)]
+        commands = [command.split() for command in re.split(r"&&|;", value)]
         for command in commands:
             if not command or command[0] != "mkdir":
                 continue
-            folders = [t for t in command[1:] if not t.startswith("-")]
-            for folder in folders:
+            for folder in (token for token in command[1:] if not token.startswith("-")):
                 chmod_named = any(
-                    cmd and cmd[0] == "chmod" and folder in cmd[1:] for cmd in commands
+                    item and item[0] == "chmod" and folder in item[1:] for item in commands
                 )
                 if not chmod_named:
                     problems.append(
@@ -86,20 +88,23 @@ def check_linux_folders(text):
     return problems
 
 
-def check_text(text):
+def check_text(text: str) -> list[str]:
+    """Return every problem found in one workflow file text."""
     return check_toolchain_inputs(text) + check_linux_folders(text)
 
 
-SELF_TESTS = [
-    (
-        "uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n",
-        True,
-    ),
+SELF_TESTS: list[tuple[str, bool]] = [
+    # (sample, True when the check must report a problem)
     (
         "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
         "        with:\n          toolchain: stable\n"
         "      - name: next\n        run: echo\n",
         False,
+    ),
+    (
+        "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
+        "      - name: next\n        run: echo\n",
+        True,
     ),
     (
         "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
@@ -130,16 +135,18 @@ SELF_TESTS = [
 ]
 
 
-def self_test():
-    failures = []
-    for index, (sample, should_fail) in enumerate(SELF_TESTS):
+def self_test() -> list[str]:
+    """Return the failures of the built-in cases; an empty list means all cases behave."""
+    failures: list[str] = []
+    for index, (sample, must_report) in enumerate(SELF_TESTS):
         found = check_text(sample)
-        if bool(found) != should_fail:
-            failures.append(f"self-test case {index}: expected problems={should_fail}, got {found}")
+        if bool(found) != must_report:
+            failures.append(f"self-test case {index}: expected problem={must_report}, got {found}")
     return failures
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test when asked, then check every workflow file in the folder."""
     if "--self-test" in argv:
         failures = self_test()
         for failure in failures:
@@ -147,12 +154,11 @@ def main(argv):
         if failures:
             return 1
         print("check_wheels_workflow self-test: ok")
-        argv = [a for a in argv if a != "--self-test"]
+        argv = [arg for arg in argv if arg != "--self-test"]
     folder = pathlib.Path(argv[0] if argv else ".github/workflows")
-    problems = []
+    problems: list[str] = []
     for path in sorted(folder.glob("*.yml")):
-        for problem in check_text(path.read_text(encoding="utf-8")):
-            problems.append(f"{path}: {problem}")
+        problems.extend(f"{path}: {problem}" for problem in check_text(path.read_text(encoding="utf-8")))
     for problem in problems:
         print(f"gate: ERROR: {problem}", file=sys.stderr)
     if problems:
