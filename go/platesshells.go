@@ -1,5 +1,3 @@
-// Package platesshells is a pure Go port of the Rust crate ricemath-plates-shells of this
-// repository. It uses the Go standard library only. The units are those of src/lib.rs.
 package platesshells
 
 // Version is the version of the Rust crate that this package ports.
