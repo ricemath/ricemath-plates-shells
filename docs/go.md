@@ -16,7 +16,7 @@ The pure Go package ports every numeric function of the Rust crate. It is not pu
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-plates-shells-rust/go` and the
+The module path is `ricemath.com/plates-shells` and the
 package name is `platesshells`. Use Go 1.24 or newer. The package uses only the Go
 standard library, with no third-party modules.
 
@@ -24,15 +24,15 @@ Nothing is published. Clone this repository, then use a local `replace` line in
 your application's `go.mod`, with the path adjusted to your clone:
 
 ```go
-require github.com/ricemath/ricemath-plates-shells-rust/go v0.0.0
+require ricemath.com/plates-shells v0.0.0
 
-replace github.com/ricemath/ricemath-plates-shells-rust/go => /path/to/clone/go
+replace ricemath.com/plates-shells => /path/to/clone/go
 ```
 
 Import it with:
 
 ```go
-import platesshells "github.com/ricemath/ricemath-plates-shells-rust/go"
+import platesshells "ricemath.com/plates-shells"
 ```
 
 ## API

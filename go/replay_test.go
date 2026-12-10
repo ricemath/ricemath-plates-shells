@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-plates-shells-rust/go/internal/fixture"
+	"ricemath.com/plates-shells/internal/fixture"
 )
 
 // kase is one fixture row, as Case of tests/common/mod.rs.
@@ -69,7 +69,7 @@ func replay[T Float](t *testing.T, function, method string, f func(*kase) ([]T, 
 
 func replayRows[T Float](function, method string, f func(*kase) ([]T, error)) (r report, failures []string, err error) {
 	name := map[bool]string{false: "cases.tsv", true: "cases_f32.tsv"}[is32[T]()]
-	tab, err := fixture.Read("../tests/fixtures/" + name)
+	tab, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		return r, nil, err
 	}

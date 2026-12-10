@@ -95,8 +95,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"spherical_dome_weight": SphericalDomeWeight[float64], "spherical_dome_snow": SphericalDomeSnow[float64], "conical_roof_weight": ConicalRoofWeight[float64], "levy_simply_supported": LevySimplySupported[float64], "levy_clamped": LevyClamped[float64],
 		"sphere_pressure": SpherePressure[float64], "cylinder_pressure": CylinderPressure[float64], "cone_pressure": ConePressure[float64], "ellipsoid_pressure": EllipsoidPressure[float64], "torus_pressure": TorusPressure[float64], "navier_uniform": NavierUniform[float64], "navier_patch": NavierPatch[float64], "navier_point": NavierPoint[float64],
 	}
-	data, err := os.ReadFile("../src/lib.rs")
-	check(t, err == nil, "read exports: %v", err)
+	data := repoFile(t, "src/lib.rs")
 	exports := map[string]bool{}
 	ident := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	for _, m := range regexp.MustCompile(`(?s)pub use\s+[A-Za-z_][A-Za-z_0-9]*::([^;]+);`).FindAllStringSubmatch(string(data), -1) {
