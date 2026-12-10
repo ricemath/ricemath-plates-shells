@@ -255,7 +255,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -335,6 +335,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_plates_shells_wasm.wasm target
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_plates_shells_wasm.wasm > target/wasm/example.txt

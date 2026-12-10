@@ -12,7 +12,19 @@
 `wasm/` is a plain C ABI over the Rust core, with no formulas or binding framework.
 The JavaScript wrapper provides named calls in both precisions.
 
+## Install from npm
+
+```sh
+npm install @ricemath/plates-shells
+```
+
+Use Node 22 or later. The package is an ES module only. The npm page is
+https://www.npmjs.com/package/@ricemath/plates-shells.
+The package holds the module and the JavaScript wrapper, so no build is needed.
+
 ## Build
+
+To build from source, follow the steps below.
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
 From the repository root, build the module with the already installed target:

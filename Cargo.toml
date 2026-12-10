@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["plate", "shell", "structural", "bending", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-plates-shells-rust"
+repository = "https://github.com/ricemath/ricemath-plates-shells"
 # The crates.io package: the crate and the tests of its functions. Entries with "!" leave out
 # tests that check the repository (they read files that the package does not hold).
 include = [
