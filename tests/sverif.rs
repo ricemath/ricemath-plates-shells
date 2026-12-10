@@ -1255,7 +1255,7 @@ fn go_runner() -> String {
 
 const GO_RUNNER: &str = r#"package main
 import ("fmt"; "math"; "os"; "strconv"; "strings"
-	ps "github.com/ricemath/ricemath-plates-shells-rust/go")
+	ps "ricemath.com/plates-shells")
 func join[T ps.Float](v []T, f32 bool) string {
 	p := make([]string, len(v))
 	for i, x := range v {
@@ -1284,7 +1284,7 @@ func main() {
 /// Writes the Go runner module into the work folder `name`.
 fn go_setup(name: &str) -> std::path::PathBuf {
     let (dir, root) = (binding_dir(name), env!("CARGO_MANIFEST_DIR"));
-    let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
+    let module = "ricemath.com/plates-shells";
     std::fs::write(dir.join("runner.go"), go_runner()).unwrap();
     let gomod = format!(
         "module sverifrunner\ngo 1.24\nrequire {module} v0.0.0\nreplace {module} => {root}/go\n"
@@ -1522,7 +1522,7 @@ import (
 	"fmt"
 	"os"
 
-	ps "github.com/ricemath/ricemath-plates-shells-rust/go"
+	ps "ricemath.com/plates-shells"
 )
 
 func main() {
@@ -1582,7 +1582,7 @@ func main() {
         };
         let go_dir = scratch().join(probe);
         std::fs::create_dir_all(&go_dir).unwrap();
-        let module = "github.com/ricemath/ricemath-plates-shells-rust/go";
+        let module = "ricemath.com/plates-shells";
         let go_mod = format!(
             "module probe\n\ngo 1.24\n\nrequire {module} v0.0.0\n\nreplace {module} => {ROOT}/go\n"
         );
