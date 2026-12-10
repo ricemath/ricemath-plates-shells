@@ -26,7 +26,7 @@ def indent_of(line: str) -> int:
 
 
 def check_toolchain_inputs(text: str) -> list[str]:
-    """Return a problem for each step that pins dtolnay/rust-toolchain by commit id with no input."""
+    """Return a problem for each dtolnay/rust-toolchain commit-id step with no input."""
     lines = text.split("\n")
     problems: list[str] = []
     for index, line in enumerate(lines):
@@ -93,43 +93,34 @@ def check_text(text: str) -> list[str]:
     return check_toolchain_inputs(text) + check_linux_folders(text)
 
 
+PIN = "dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921"
+RUST_USE = "      - uses: " + PIN + " # stable\n"
+BEFORE_HEAD = "          before-script-linux: >-\n"
 SELF_TESTS: list[tuple[str, bool]] = [
     # (sample, True when the check must report a problem)
     (
-        "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
-        "        with:\n          toolchain: stable\n"
-        "      - name: next\n        run: echo\n",
+        RUST_USE + "        with:\n          toolchain: stable\n"
+        + "      - name: next\n        run: echo\n",
+        False,
+    ),
+    (RUST_USE + "      - name: next\n        run: echo\n", True),
+    (RUST_USE + "      - name: next\n        with:\n          toolchain: stable\n", True),
+    (
+        BEFORE_HEAD + "            cargo build &&\n"
+        + "            mkdir -p pyrmathplatesshells/_lib &&\n"
+        + "            cp ../x pyrmathplatesshells/_lib/\n",
+        True,
+    ),
+    (
+        BEFORE_HEAD + "            cargo build &&\n"
+        + "            mkdir -p pyrmathplatesshells/_lib &&\n"
+        + "            cp ../x pyrmathplatesshells/_lib/ &&\n"
+        + "            chmod a+rwx pyrmathplatesshells/_lib\n",
         False,
     ),
     (
-        "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
-        "      - name: next\n        run: echo\n",
-        True,
-    ),
-    (
-        "      - uses: dtolnay/rust-toolchain@6d653acede28d24f02e3cd41383119e8b1b35921 # stable\n"
-        "      - name: next\n        with:\n          toolchain: stable\n",
-        True,
-    ),
-    (
-        "          before-script-linux: >-\n"
-        "            cargo build &&\n"
-        "            mkdir -p pyrmathplatesshells/_lib &&\n"
-        "            cp ../x pyrmathplatesshells/_lib/\n",
-        True,
-    ),
-    (
-        "          before-script-linux: >-\n"
-        "            cargo build &&\n"
-        "            mkdir -p pyrmathplatesshells/_lib &&\n"
-        "            cp ../x pyrmathplatesshells/_lib/ &&\n"
-        "            chmod a+rwx pyrmathplatesshells/_lib\n",
-        False,
-    ),
-    (
-        "          before-script-linux: >-\n"
-        "            mkdir -p pyrmathplatesshells/_lib &&\n"
-        "            chmod a+rwx other/folder\n",
+        BEFORE_HEAD + "            mkdir -p pyrmathplatesshells/_lib &&\n"
+        + "            chmod a+rwx other/folder\n",
         True,
     ),
 ]
@@ -158,7 +149,8 @@ def main(argv: list[str]) -> int:
     folder = pathlib.Path(argv[0] if argv else ".github/workflows")
     problems: list[str] = []
     for path in sorted(folder.glob("*.yml")):
-        problems.extend(f"{path}: {problem}" for problem in check_text(path.read_text(encoding="utf-8")))
+        text = path.read_text(encoding="utf-8")
+        problems.extend(f"{path}: {problem}" for problem in check_text(text))
     for problem in problems:
         print(f"gate: ERROR: {problem}", file=sys.stderr)
     if problems:
