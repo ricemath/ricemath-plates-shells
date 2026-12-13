@@ -25,3 +25,5 @@ The final gate run continues after passing the page checks and extracted-example
 The final gate passed standalone Go checks and C header, symbol, smoke, and documented-example checks. WebAssembly and the remaining bindings are being checked.
 WebAssembly replay and its documented examples passed. The gate is building the Python extension and checking its existing package tests.
 Python extension lint passed; its release build is still running. The requested page and tests are complete, with full-gate verification remaining.
+Python tests passed (84 passed, 3 skipped). The gate is checking the built wheel and the remaining Perl binding steps.
+The built Python wheel passed its eight replay tests. Perl syntax and lint checks passed; its existing test suite is running.
