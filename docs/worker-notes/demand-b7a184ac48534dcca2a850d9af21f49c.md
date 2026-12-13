@@ -14,3 +14,4 @@ Regenerated the example outputs after making the cylinder result readable. The f
 Clippy now passes without exceptions. The full gate has passed page, formatting, source, and C/JavaScript/Python lint checks. Final documentation review corrected the cylinder error names to m0 and q0.
 Final review is complete. Source and dependency files remain unchanged. The full gate is running the Rust workspace tests after all lint checks passed.
 The gate has passed the README structure tests and is continuing through the existing workspace regression tests; no additional edits are needed.
+The full Rust workspace tests and doctests passed. The gate is now checking no_std mode and will continue through the language bindings.
