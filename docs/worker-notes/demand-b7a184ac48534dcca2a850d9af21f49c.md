@@ -27,3 +27,4 @@ WebAssembly replay and its documented examples passed. The gate is building the 
 Python extension lint passed; its release build is still running. The requested page and tests are complete, with full-gate verification remaining.
 Python tests passed (84 passed, 3 skipped). The gate is checking the built wheel and the remaining Perl binding steps.
 The built Python wheel passed its eight replay tests. Perl syntax and lint checks passed; its existing test suite is running.
+Complete: all 20 API sections and 23 executable README examples are documented and checked. The full unchanged project gate exited 0 and ended with GATE GREEN, using a writable temporary cache and system Git.
