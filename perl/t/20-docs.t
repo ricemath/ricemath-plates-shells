@@ -8,7 +8,7 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 require Test2::V0;
 Test2::V0->import();
@@ -38,11 +38,11 @@ for my $index ( 0 .. $#examples ) {
     }
     my ( $handle, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$handle} $source or croak "Cannot write example: $OS_ERROR";
-    close $handle or croak "Cannot close example: $OS_ERROR";
+    close $handle           or croak "Cannot close example: $OS_ERROR";
     open my $child, '-|', $EXECUTABLE_NAME,
         '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $path
         or croak "Cannot run example: $OS_ERROR";
-    my $actual = do { local $INPUT_RECORD_SEPARATOR = undef; <$child> };
+    my $actual  = do { local $INPUT_RECORD_SEPARATOR = undef; <$child> };
     my $success = close $child;
     ok( $success, "Example $index exits successfully" );
     is( $actual, $expected, "Example $index output matches the page" );
@@ -65,8 +65,12 @@ for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
 
 # Given the page structure, when read in order, then installation precedes the function reference.
 my $previous = -1;
-for my $heading ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types',
-    'Accuracy', 'Release notes', 'Help', 'Technical notes' ) {
+for my $heading (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+    )
+{
     my $position = index $doc, "\n## $heading\n";
     ok( $position > $previous, "$heading exists in order" );
     $previous = $position;

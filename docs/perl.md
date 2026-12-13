@@ -122,7 +122,7 @@ if (!$success) {
 ```
 
 ```text
-TO_BE_COMPUTED
+radius: must be finite and greater than 0
 ```
 
 ## Functions
@@ -141,45 +141,25 @@ For these fields use finite `e > 0`, `h > 0`, and `-1 < nu ≤ 0.5`.
 The computed rigidity must be finite and positive.
 
 | Function | Use |
-
 |---|---|
-
 | [`circular_uniform`](#circular_uniform) and [`circular_uniform_f32`](#circular_uniform) | Tells you how a solid round plate bends when the same pressure pushes on all of it. |
-
 | [`circular_point`](#circular_point) and [`circular_point_f32`](#circular_point) | Tells you how a solid round plate bends when one force pushes on its centre. |
-
 | [`circular_patch`](#circular_patch) and [`circular_patch_f32`](#circular_patch) | Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. |
-
 | [`annular_uniform`](#annular_uniform) and [`annular_uniform_f32`](#annular_uniform) | Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. |
-
 | [`annular_inner_load`](#annular_inner_load) and [`annular_inner_load_f32`](#annular_inner_load) | Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. |
-
 | [`navier_uniform`](#navier_uniform) and [`navier_uniform_f32`](#navier_uniform) | Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. |
-
 | [`navier_patch`](#navier_patch) and [`navier_patch_f32`](#navier_patch) | Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. |
-
 | [`navier_point`](#navier_point) and [`navier_point_f32`](#navier_point) | Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. |
-
 | [`levy_simply_supported`](#levy_simply_supported) and [`levy_simply_supported_f32`](#levy_simply_supported) | Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. |
-
 | [`levy_clamped`](#levy_clamped) and [`levy_clamped_f32`](#levy_clamped) | Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. |
-
 | [`sphere_pressure`](#sphere_pressure) and [`sphere_pressure_f32`](#sphere_pressure) | Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. |
-
 | [`cylinder_pressure`](#cylinder_pressure) and [`cylinder_pressure_f32`](#cylinder_pressure) | Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. |
-
 | [`cone_pressure`](#cone_pressure) and [`cone_pressure_f32`](#cone_pressure) | Tells you the pull in the wall of a thin cone when the pressure inside pushes out. |
-
 | [`ellipsoid_pressure`](#ellipsoid_pressure) and [`ellipsoid_pressure_f32`](#ellipsoid_pressure) | Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. |
-
 | [`torus_pressure`](#torus_pressure) and [`torus_pressure_f32`](#torus_pressure) | Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. |
-
 | [`spherical_dome_weight`](#spherical_dome_weight) and [`spherical_dome_weight_f32`](#spherical_dome_weight) | Tells you the forces in the skin of a round dome that carries only its own weight. |
-
 | [`spherical_dome_snow`](#spherical_dome_snow) and [`spherical_dome_snow_f32`](#spherical_dome_snow) | Tells you the forces in the skin of a round dome that carries a load such as snow. |
-
 | [`conical_roof_weight`](#conical_roof_weight) and [`conical_roof_weight_f32`](#conical_roof_weight) | Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. |
-
 | [`cylinder_edge`](#cylinder_edge) and [`cylinder_edge_f32`](#cylinder_edge) | Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. |
 
 ### `circular_uniform`
@@ -227,7 +207,7 @@ printf "%.10g %.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mr}, $v->{m
 ```
 
 ```text
-TO_BE_COMPUTED
+0.02096191406 -0 4640.625 4640.625 -0
 ```
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
@@ -277,7 +257,7 @@ printf "%.10g %.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mr}, $v->{m
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0005854814999 -0.0004830742403 113.6522246 169.3564547 -318.3098862
 ```
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
@@ -328,7 +308,7 @@ printf "%.10g %.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mr}, $v->{m
 ```
 
 ```text
-TO_BE_COMPUTED
+0.00490483218 -0.001818360571 1376.563457 1431.250957 -1250
 ```
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
@@ -379,7 +359,7 @@ printf "%.10g %.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mr}, $v->{m
 ```
 
 ```text
-TO_BE_COMPUTED
+0.01560129236 -0.01984659615 2719.138123 4288.895762 -3437.5
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
@@ -430,7 +410,7 @@ printf "%.10g %.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mr}, $v->{m
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0005434806873 -0.0007873570502 47.57812767 152.0609221 -198.9436789
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
@@ -479,7 +459,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{mx}, $v->{my}, $v->{mxy};
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0008032985889 324.664939 199.4080644 -8.248835494e-31
 ```
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
@@ -529,7 +509,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{mx}, $v->{my}, $v->{mxy};
 ```
 
 ```text
-TO_BE_COMPUTED
+9.24296988e-05 55.24704403 46.04323734 -2.767323654e-31
 ```
 
 **Method:** It adds the terms of a double sine series with the load of the patch.
@@ -579,7 +559,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{mx}, $v->{my}, $v->{mxy};
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0002015882381 71.98034708 44.53757426 -17.32167972
 ```
 
 **Method:** It adds the terms of a double sine series with the load of one force.
@@ -628,7 +608,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{mx}, $v->{my}, $v->{mxy};
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0008032983048 324.6549226 199.3751956 0
 ```
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
@@ -677,7 +657,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{mx}, $v->{my}, $v->{mxy};
 ```
 
 ```text
-TO_BE_COMPUTED
+0.0005539506394 233.9359709 183.7819685 0
 ```
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
@@ -718,7 +698,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+100000 100000
 ```
 
 **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
@@ -759,7 +739,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+100000 200000
 ```
 
 **Method:** It uses the balance of forces of a thin cylinder with closed ends.
@@ -801,7 +781,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+113949.3927 227898.7855
 ```
 
 **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
@@ -844,7 +824,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+71379.62504 80494.36089
 ```
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
@@ -887,7 +867,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+93110.56476 50000
 ```
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
@@ -929,7 +909,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+-5325.997484 -3449.828135
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
@@ -971,7 +951,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+-5000 -2701.511529
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
@@ -1013,7 +993,7 @@ printf "%.10g %.10g\n", $v->{n_meridian}, $v->{n_hoop};
 ```
 
 ```text
-TO_BE_COMPUTED
+-1709.240891 -785.7340963
 ```
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
@@ -1061,7 +1041,7 @@ printf "%.10g %.10g %.10g %.10g\n", $v->{w}, $v->{slope}, $v->{mx}, $v->{qx};
 ```
 
 ```text
-TO_BE_COMPUTED
+3.91060445e-07 -4.733288954e-06 -4.390020441 -3.729422501
 ```
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
