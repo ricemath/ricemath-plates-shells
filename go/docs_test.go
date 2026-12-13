@@ -1,14 +1,19 @@
 package platesshells
 
 import (
-	"go/ast"
+	"context"
+ "fmt"
+ "go/ast"
 	"go/parser"
 	"go/token"
 	"io/fs"
 	"os"
+ "os/exec"
+ "path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+ "time"
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -111,8 +116,8 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	last := -1
 	for _, heading := range []string{
 		"# platesshells\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/plates-shells.svg)](https://pkg.go.dev/ricemath.com/plates-shells)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## License\n",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
 		at := strings.Index(readme, heading)
 		if at < 0 {
@@ -188,7 +193,7 @@ func TestGoDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -236,4 +241,59 @@ func TestNoReplaceLineInGoFolder(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Given the user page, when its examples run, then every printed result matches the page.
+func TestReadmeRunsEveryExample(t *testing.T) {
+ doc := readGoFile(t, "README.md")
+ blocks := regexp.MustCompile("(?s)```go\\n(.*?)```\\n\\s*```text\\n(.*?)```").FindAllStringSubmatch(doc, -1)
+ if len(blocks) != 22 { t.Fatalf("got %d executable examples, want 22", len(blocks)) }
+ var program strings.Builder
+ program.WriteString("package main\nimport (\"fmt\"; \"errors\"; platesshells \"ricemath.com/plates-shells\")\nfunc main() {\n")
+ for _, block := range blocks {
+  body := block[1]
+  if strings.HasPrefix(body, "package main") {
+   file, err := parser.ParseFile(token.NewFileSet(), "example.go", body, 0)
+   if err != nil { t.Fatal(err) }
+   for _, decl := range file.Decls {
+    if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "main" { body = body[int(fn.Body.Lbrace):int(fn.Body.Rbrace)-1] }
+   }
+  }
+  program.WriteString("func() {\n" + body + "\n}()\nfmt.Print(\"\\x1e\")\n")
+ }
+ program.WriteString("}\n")
+ path := filepath.Join(t.TempDir(), "main.go")
+ if err := os.WriteFile(path, []byte(program.String()), 0o600); err != nil { t.Fatal(err) }
+ ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+ defer cancel()
+ cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+ out, err := cmd.CombinedOutput()
+ if err != nil { t.Fatalf("run examples: %v\n%s", err, out) }
+ results := strings.Split(string(out), "\x1e")
+ if len(results) != len(blocks)+1 { t.Fatalf("got %d output groups", len(results)) }
+ for i, block := range blocks {
+  if results[i] != block[2] { t.Errorf("example %d: got %q, want %q", i+1, results[i], block[2]) }
+ }
+}
+
+// Given the public numeric API, when the page is read, then each section has all required parts.
+func TestReadmeFunctionSections(t *testing.T) {
+ doc := readGoFile(t, "README.md")
+ files, err := filepath.Glob("*.go")
+ if err != nil { t.Fatal(err) }
+ for _, path := range files {
+  if strings.HasSuffix(path, "_test.go") { continue }
+  file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+  if err != nil { t.Fatal(err) }
+  for _, decl := range file.Decls {
+   fn, ok := decl.(*ast.FuncDecl)
+   if !ok || fn.Type.TypeParams == nil || !fn.Name.IsExported() { continue }
+   _, body, found := strings.Cut(doc, "### `"+fn.Name.Name+"`\n")
+   if !found { t.Errorf("missing section %s", fn.Name.Name); continue }
+   body, _, _ = strings.Cut(body, "\n### ")
+   for _, part := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
+    if !strings.Contains(body, fmt.Sprintf("**%s:**", part)) { t.Errorf("%s lacks %s", fn.Name.Name, part) }
+   }
+  }
+ }
 }
