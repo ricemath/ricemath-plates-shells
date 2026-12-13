@@ -760,7 +760,7 @@ The package makes no other accuracy claim.
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-12 on npm):** the first release of the JavaScript and TypeScript package `@ricemath/plates-shells`. It wraps a WebAssembly module, has type definitions and a documented Node example. It has all 18 functions in `f64` and `f32`.
+- **0.1.1 (2026-12-12 on npm):** the first release of the JavaScript and TypeScript package `@ricemath/plates-shells`. It wraps a WebAssembly module, has type definitions and a documented Node example. It has all 19 functions in `f64` and `f32`.
 
 ## Help
 
