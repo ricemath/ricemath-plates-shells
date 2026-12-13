@@ -15,3 +15,4 @@ Clippy now passes without exceptions. The full gate has passed page, formatting,
 Final review is complete. Source and dependency files remain unchanged. The full gate is running the Rust workspace tests after all lint checks passed.
 The gate has passed the README structure tests and is continuing through the existing workspace regression tests; no additional edits are needed.
 The full Rust workspace tests and doctests passed. The gate is now checking no_std mode and will continue through the language bindings.
+The gate passed Rust, no_std, rustdoc, and embedded builds, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp.
