@@ -94,7 +94,8 @@ func main() {
 ```
 
 ```text
-TO_BE_COMPUTED
+Invalid input: true
+e: must be finite and greater than 0
 ```
 
 ## Functions
@@ -111,47 +112,26 @@ Navier moments near a point load can need many terms.
 `Version` names the version of the Rust API used by this package.
 
 | Function | Use |
-
 |---|---|
-
 | [`NewPlate`](#newplate) | Make a plate. |
-
 | [`CircularUniform`](#circularuniform) | Tells you how a solid round plate bends when the same pressure pushes on all of it. |
-
 | [`CircularPoint`](#circularpoint) | Tells you how a solid round plate bends when one force pushes on its centre. |
-
 | [`CircularPatch`](#circularpatch) | Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. |
-
 | [`AnnularUniform`](#annularuniform) | Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. |
-
 | [`AnnularInnerLoad`](#annularinnerload) | Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. |
-
 | [`NavierUniform`](#navieruniform) | Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. |
-
 | [`NavierPatch`](#navierpatch) | Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. |
-
 | [`NavierPoint`](#navierpoint) | Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. |
-
 | [`LevySimplySupported`](#levysimplysupported) | Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. |
-
 | [`LevyClamped`](#levyclamped) | Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. |
-
 | [`SpherePressure`](#spherepressure) | Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. |
-
 | [`CylinderPressure`](#cylinderpressure) | Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. |
-
 | [`ConePressure`](#conepressure) | Tells you the pull in the wall of a thin cone when the pressure inside pushes out. |
-
 | [`EllipsoidPressure`](#ellipsoidpressure) | Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. |
-
 | [`TorusPressure`](#toruspressure) | Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. |
-
 | [`SphericalDomeWeight`](#sphericaldomeweight) | Tells you the forces in the skin of a round dome that carries only its own weight. |
-
 | [`SphericalDomeSnow`](#sphericaldomesnow) | Tells you the forces in the skin of a round dome that carries a load such as snow. |
-
 | [`ConicalRoofWeight`](#conicalroofweight) | Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. |
-
 | [`CylinderEdge`](#cylinderedge) | Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. |
 
 ### `NewPlate`
@@ -185,7 +165,7 @@ fmt.Printf("D = %.10g N m\n", plate.D)
 ```
 
 ```text
-TO_BE_COMPUTED
+D = 153846.1538 N m
 ```
 
 **Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
@@ -235,7 +215,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.02096191406 -0 4640.625 4640.625 -0]
 ```
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
@@ -285,7 +265,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0005854814999 -0.0004830742403 113.6522246 169.3564547 -318.3098862]
 ```
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
@@ -336,7 +316,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.00490483218 -0.001818360571 1376.563457 1431.250957 -1250]
 ```
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
@@ -387,7 +367,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.01560129236 -0.01984659615 2719.138123 4288.895762 -3437.5]
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
@@ -438,7 +418,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0005434806873 -0.0007873570502 47.57812767 152.0609221 -198.9436789]
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
@@ -487,7 +467,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0008032985889 324.664939 199.4080644 -8.248835494e-31]
 ```
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
@@ -537,7 +517,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[9.24296988e-05 55.24704403 46.04323734 -2.767323654e-31]
 ```
 
 **Method:** It adds the terms of a double sine series with the load of the patch.
@@ -587,7 +567,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0002015882381 71.98034708 44.53757426 -17.32167972]
 ```
 
 **Method:** It adds the terms of a double sine series with the load of one force.
@@ -636,7 +616,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0008032983048 324.6549226 199.3751956 0]
 ```
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
@@ -685,7 +665,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[0.0005539506394 233.9359709 183.7819685 0]
 ```
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
@@ -725,7 +705,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[100000 100000]
 ```
 
 **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
@@ -765,7 +745,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[100000 200000]
 ```
 
 **Method:** It uses the balance of forces of a thin cylinder with closed ends.
@@ -806,7 +786,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[113949.3927 227898.7855]
 ```
 
 **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
@@ -848,7 +828,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[71379.62504 80494.36089]
 ```
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
@@ -890,7 +870,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[93110.56476 50000]
 ```
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
@@ -931,7 +911,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[-5325.997484 -3449.828135]
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
@@ -972,7 +952,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[-5000 -2701.511529]
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
@@ -1013,7 +993,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[-1709.240891 -785.7340963]
 ```
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
@@ -1061,7 +1041,7 @@ fmt.Printf("%.10g\n", v)
 ```
 
 ```text
-TO_BE_COMPUTED
+[3.91060445e-07 -4.733288954e-06 -4.390020441 -3.729422501]
 ```
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
