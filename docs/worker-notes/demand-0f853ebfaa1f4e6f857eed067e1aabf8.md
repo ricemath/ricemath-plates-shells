@@ -1,1 +1,2 @@
 Start: read AGENTS.md, current state of wasm/js/README.md and docs/c-api.md; improve both pages per task; add example test.
+- 2026-12-13T23:43:34Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: capi/tests/page.rs, docs/worker-notes/demand-0f853ebfaa1f4e6f857eed067e1aabf8.md.
