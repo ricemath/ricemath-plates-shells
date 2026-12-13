@@ -19,3 +19,4 @@ The gate passed Rust, no_std, rustdoc, and embedded builds, then staticcheck fai
 The gate retry is running with a writable tool cache. No repository configuration or source changes were needed for the cache issue.
 The gate retry passed Rust validation again and has reached Go checks with the writable cache; waiting for the remaining binding checks.
 Go staticcheck, golangci-lint, race tests, and benchmarks passed with the redirected cache. The gate is cross-building the remaining targets.
+The gate passed Go cross-builds, then the environment git shim returned an invalid archive. Verified that /usr/bin/git can read and archive the checkout. Rerunning the unchanged gate with real Git selected through a temporary PATH entry.
