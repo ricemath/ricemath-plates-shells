@@ -53,7 +53,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 ```
 
 ```output
-PENDING
+w=0.000507812 m, slope=-0.000, Mr=203.125, Mt=203.125 N m/m, Qr=-0.000 N/m
 ```
 
 A bad input gives an error. This complete program shows how to read it.
@@ -71,7 +71,7 @@ fn main() {
 ```
 
 ```output
-PENDING
+invalid input e: must be finite and greater than 0
 ```
 
 ## Functions
@@ -200,7 +200,7 @@ println!("D={:.3} N m", result.d);
 ```
 
 ```output
-PENDING
+D=19230.769 N m
 ```
 
 **Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
@@ -251,7 +251,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000508, -0.000000, 203.125000, 203.125000, -0.000000]
 ```
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
@@ -300,7 +300,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000597, -0.000984, 166.497500, 222.201730, -1591.549431]
 ```
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
@@ -351,7 +351,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000698, -0.000000, 216.317795, 216.317795, -0.000000]
 ```
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
@@ -402,7 +402,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000522, -0.001601, -0.000000, 280.173637, -0.000000]
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
@@ -453,7 +453,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000413, -0.002102, 40.512127, 134.757445, -530.516477]
 ```
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
@@ -503,7 +503,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.002112, 478.911380, 478.911380, -0.000000]
 ```
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
@@ -555,7 +555,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000226, 84.964435, 84.964435, -0.000000]
 ```
 
 **Method:** It adds the terms of a double sine series with the load of the patch.
@@ -607,7 +607,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000548, 156.183392, 204.795660, -0.000000]
 ```
 
 **Method:** It adds the terms of a double sine series with the load of one force.
@@ -657,7 +657,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.002112, 478.900176, 478.874710, 0.000000]
 ```
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
@@ -707,7 +707,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[0.000997, 243.910530, 332.459776, 0.000000]
 ```
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
@@ -750,7 +750,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[250000.000000, 250000.000000]
 ```
 
 **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
@@ -793,7 +793,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[250000.000000, 500000.000000]
 ```
 
 **Method:** It uses the balance of forces of a thin cylinder with closed ends.
@@ -838,7 +838,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[353553.390593, 707106.781187]
 ```
 
 **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
@@ -885,7 +885,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[632455.532034, -316227.766017]
 ```
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
@@ -932,7 +932,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[200000.000000, 100000.000000]
 ```
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
@@ -977,7 +977,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[-5857.864376, -1213.203436]
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
@@ -1022,7 +1022,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[-2500.000000, -0.000000]
 ```
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
@@ -1067,7 +1067,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[-7071.067812, -7071.067812]
 ```
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
@@ -1114,7 +1114,7 @@ println!("{result:.6?}");
 ```
 
 ```output
-PENDING
+[-0.000000, 0.000001, 0.179630, -0.869751]
 ```
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
@@ -1145,7 +1145,7 @@ println!("{n:.1} N/m");
 ```
 
 ```output
-PENDING
+100000.0 N/m
 ```
 
 ## Accuracy

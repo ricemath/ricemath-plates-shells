@@ -21,9 +21,16 @@ fn readme_starts_with_crate_name_and_description() -> Result<(), &'static str> {
     let languages = lines.find(|line| line.starts_with("**Languages:**"));
     assert!(languages.is_some(), "missing Languages line");
     let install = heading_position("## Install").ok_or("missing Install")?;
-    let intro = README.split("## Install").next().ok_or("missing introduction")?;
+    let intro = README
+        .split("## Install")
+        .next()
+        .ok_or("missing introduction")?;
     assert!(intro.contains("This library does the arithmetic of flat plates and thin shells."));
-    assert!(README.find("**Languages:**").is_some_and(|pos| pos < install));
+    assert!(
+        README
+            .find("**Languages:**")
+            .is_some_and(|pos| pos < install)
+    );
     Ok(())
 }
 
@@ -31,8 +38,17 @@ fn readme_starts_with_crate_name_and_description() -> Result<(), &'static str> {
 #[test]
 fn readme_sections_are_in_order() -> Result<(), &'static str> {
     let mut previous = 0;
-    for heading in ["## Install", "## Quick start", "## Functions", "## Errors",
-        "## Number types", "## Accuracy", "## Sources", "## Release notes", "## Help"] {
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
         let position = heading_position(heading).ok_or("missing user section")?;
         assert!(previous < position, "{heading} is out of order");
         previous = position;
@@ -66,7 +82,8 @@ fn every_function_has_a_complete_section() -> Result<(), &'static str> {
     let mut names = vec!["Plate::new"];
     for export in source.split("pub use ").skip(1) {
         let export = export.split(';').next().ok_or("missing export end")?;
-        if let Some((_, items)) = export.split_once("::{") {
+        if let Some((_, items)) = export.split_once("::") {
+            let items = items.trim().trim_start_matches('{');
             for name in items.trim_end_matches('}').split(',').map(str::trim) {
                 if name.chars().next().is_some_and(char::is_lowercase) {
                     names.push(name);
@@ -76,15 +93,34 @@ fn every_function_has_a_complete_section() -> Result<(), &'static str> {
     }
     for name in names {
         let header = format!("### `{name}`\n");
-        let section = README.split(&header).nth(1).ok_or("missing function section")?
-            .split("\n##").next().ok_or("missing function body")?;
-        for part in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**",
-            "**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |"] {
+        let section = README
+            .split(&header)
+            .nth(1)
+            .ok_or("missing function section")?
+            .split("\n##")
+            .next()
+            .ok_or("missing function body")?;
+        for part in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+            "| Name | Type | Unit | Meaning | Limits |",
+        ] {
             assert!(section.contains(part), "{name} lacks {part}");
         }
         let anchor = name.to_lowercase().replace(':', "");
-        assert!(README.contains(&format!("](#{anchor})")), "{name} has no index link");
-        assert!(section.contains("```rust\n"), "{name} has no runnable example");
+        assert!(
+            README.contains(&format!("](#{anchor})")),
+            "{name} has no index link"
+        );
+        assert!(
+            section.contains("```rust\n"),
+            "{name} has no runnable example"
+        );
     }
     Ok(())
 }
@@ -92,9 +128,16 @@ fn every_function_has_a_complete_section() -> Result<(), &'static str> {
 // Given the README, when its end is read, then dated releases, help and the standard footer exist.
 #[test]
 fn readme_has_releases_help_and_footer() {
-    for text in ["0.1.1 (2026-12-08)", "0.1.0 (2026-12-08)", "CHANGELOG.md)",
-        "https://github.com/ricemath/ricemath-plates-shells/issues", "justanyone.com",
-        "Copyright (c) 2026 Kevin J. Rice.", "MIT licence", "Apache Licence 2.0"] {
+    for text in [
+        "0.1.1 (2026-12-08)",
+        "0.1.0 (2026-12-08)",
+        "CHANGELOG.md)",
+        "https://github.com/ricemath/ricemath-plates-shells/issues",
+        "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice.",
+        "MIT licence",
+        "Apache Licence 2.0",
+    ] {
         assert!(README.contains(text), "missing {text}");
     }
     assert!(README.trim_end().ends_with("<!-- user-page -->"));

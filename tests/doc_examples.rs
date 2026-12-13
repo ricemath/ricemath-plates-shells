@@ -362,9 +362,9 @@ fn check_document_link(
     root: &std::path::Path,
     link: &str,
 ) -> Result<(), Box<dyn core::error::Error>> {
-    let link = if let Some(relative) = link.strip_prefix(
-        "https://github.com/ricemath/ricemath-plates-shells/blob/main/",
-    ) {
+    let link = if let Some(relative) =
+        link.strip_prefix("https://github.com/ricemath/ricemath-plates-shells/blob/main/")
+    {
         return check_document_link(&root.join("README.md"), root, relative);
     } else if link.starts_with("https://") {
         return Ok(());
@@ -409,7 +409,6 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
-
 // Given README examples, when their exact source runs, then stdout equals the following output block.
 #[test]
 fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
@@ -420,41 +419,84 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
     for (index, section) in readme.split("```rust\n").skip(1).enumerate() {
         let (code, after) = section.split_once("```").ok_or("unclosed Rust block")?;
         let after = after.trim_start();
-        let output = after.strip_prefix("```output\n").ok_or("missing example output")?
-            .split_once("```").ok_or("unclosed output block")?.0;
+        let output = after
+            .strip_prefix("```output\n")
+            .ok_or("missing example output")?
+            .split_once("```")
+            .ok_or("unclosed output block")?
+            .0;
         expected.push_str(output);
         let body = if code.contains("fn main()") {
             code.replace("fn main()", "pub fn main()")
         } else {
-            format!("pub fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{code}\nOk(())\n}}")
+            format!(
+                "pub fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{code}\nOk(())\n}}"
+            )
         };
         program.push_str(&format!("mod example_{index} {{\n{body}\n}}\n"));
-        calls.push_str(&format!("example_{index}::main();\n"));
+        let propagate = if code.contains("fn main() {") {
+            ""
+        } else {
+            "?"
+        };
+        calls.push_str(&format!("example_{index}::main(){propagate};\n"));
     }
-    // Each module can return either () or Result; this wrapper propagates errors in Result examples.
-    program.push_str(&format!("fn main() {{\n{calls}}}\n"));
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    program.push_str(&format!(
+        "fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{calls}Ok(())\n}}\n"
+    ));
     let temporary = std::env::temp_dir().join(format!("plates-readme-{}", std::process::id()));
     std::fs::create_dir_all(&temporary)?;
     let source = temporary.join("examples.rs");
     let binary = temporary.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&source, program)?;
-    let libraries = root.join("target/debug/deps");
-    let library = std::fs::read_dir(&libraries)?
+    let executable = std::env::current_exe()?;
+    let profile = executable
+        .ancestors()
+        .find(|path| path.join("build").is_dir())
+        .ok_or("missing build directory")?;
+    let mut directories = vec![profile.join("deps")];
+    for entry in std::fs::read_dir(profile.join("build"))? {
+        directories.push(entry?.path().join("out"));
+    }
+    let library = directories
+        .iter()
+        .filter_map(|directory| std::fs::read_dir(directory).ok())
+        .flatten()
         .filter_map(Result::ok)
         .map(|entry| entry.path())
-        .find(|path| path.file_name().and_then(std::ffi::OsStr::to_str)
-            .is_some_and(|name| name.starts_with("libricemath_plates_shells-") && name.ends_with(".rlib")))
+        .find(|path| {
+            path.file_name()
+                .and_then(std::ffi::OsStr::to_str)
+                .is_some_and(|name| {
+                    name.starts_with("libricemath_plates_shells-") && name.ends_with(".rlib")
+                })
+        })
         .ok_or("missing compiled crate")?;
-    let compiled = std::process::Command::new("rustc")
+    let mut compiler = std::process::Command::new("rustc");
+    for directory in directories.iter().filter(|path| path.is_dir()) {
+        compiler
+            .arg("-L")
+            .arg(format!("dependency={}", directory.display()));
+    }
+    let compiled = compiler
         .args(["--edition=2024", "--crate-name", "readme_examples"])
-        .arg(&source).arg("-o").arg(&binary)
-        .arg("--extern").arg(format!("ricemath_plates_shells={}", library.display()))
-        .arg("-L").arg(format!("dependency={}", libraries.display()))
+        .arg(&source)
+        .arg("-o")
+        .arg(&binary)
+        .arg("--extern")
+        .arg(format!("ricemath_plates_shells={}", library.display()))
         .output()?;
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let actual = std::process::Command::new(&binary).output()?;
-    assert!(actual.status.success(), "{}", String::from_utf8_lossy(&actual.stderr));
+    assert!(
+        actual.status.success(),
+        "{}",
+        String::from_utf8_lossy(&actual.stderr)
+    );
     assert_eq!(String::from_utf8(actual.stdout)?, expected);
     std::fs::remove_dir_all(temporary)?;
     Ok(())
