@@ -23,3 +23,4 @@ The gate passed Go cross-builds, then the environment git shim returned an inval
 The gate is rerunning with writable caches and the installed Git executable. All task changes remain limited to the README, provenance, documentation tests, and required work notes.
 The final gate run continues after passing the page checks and extracted-example tests again. Waiting for the remaining unchanged project checks.
 The final gate passed standalone Go checks and C header, symbol, smoke, and documented-example checks. WebAssembly and the remaining bindings are being checked.
+WebAssembly replay and its documented examples passed. The gate is building the Python extension and checking its existing package tests.
