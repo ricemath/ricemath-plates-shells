@@ -155,7 +155,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.circular_point(plates.Plate(210e9, 0.01, 0.3), plates.Edge.SimplySupported, 0.5, 1000.0, 0.25)
+  result = plates.circular_point(
+      plates.Plate(210e9, 0.01, 0.3), plates.Edge.SimplySupported, 0.5, 1000.0, 0.25
+  )
   print(result)
   ```
 
@@ -191,7 +193,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.circular_patch(plates.Plate(210e9, 0.01, 0.3), plates.Edge.Clamped, 0.5, 1e4, 0.2, 0.1)
+  result = plates.circular_patch(
+      plates.Plate(210e9, 0.01, 0.3), plates.Edge.Clamped, 0.5, 1e4, 0.2, 0.1
+  )
   print(result)
   ```
 
@@ -227,7 +231,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.annular_uniform(plates.Plate(210e9, 0.01, 0.3), plates.Edge.SimplySupported, 0.5, 0.1, 1e4, 0.3)
+  result = plates.annular_uniform(
+      plates.Plate(210e9, 0.01, 0.3), plates.Edge.SimplySupported, 0.5, 0.1, 1e4, 0.3
+  )
   print(result)
   ```
 
@@ -263,7 +269,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.annular_inner_load(plates.Plate(210e9, 0.01, 0.3), plates.Edge.Clamped, 0.5, 0.1, 1000.0, 0.3)
+  result = plates.annular_inner_load(
+      plates.Plate(210e9, 0.01, 0.3), plates.Edge.Clamped, 0.5, 0.1, 1000.0, 0.3
+  )
   print(result)
   ```
 
@@ -343,7 +351,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.navier_patch(plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1e4, (1.0, 0.5, 0.4, 0.2), (1.0, 0.5), 25)
+  result = plates.navier_patch(
+      plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1e4, (1.0, 0.5, 0.4, 0.2), (1.0, 0.5), 25
+  )
   print(result)
   ```
 
@@ -379,7 +389,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.navier_point(plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1000.0, (1.0, 0.5), (0.5, 0.5), 25)
+  result = plates.navier_point(
+      plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1000.0, (1.0, 0.5), (0.5, 0.5), 25
+  )
   print(result)
   ```
 
@@ -414,7 +426,9 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   ```python
   import pyrmathplatesshells as plates
 
-  result = plates.levy_simply_supported(plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1e4, (1.0, 0.0), 25)
+  result = plates.levy_simply_supported(
+      plates.Plate(210e9, 0.01, 0.3), (2.0, 1.0), 1e4, (1.0, 0.0), 25
+  )
   print(result)
   ```
 
