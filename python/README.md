@@ -833,14 +833,14 @@ A tuple with the wrong number of values raises `ValueError`. A value that cannot
 
 A function raises an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails.
 
-| Class | Built-in base class | Meaning |
-|---|---|---|
-| `PlatesShellsError` | `Exception` | the base of the classes below |
-| `InvalidInputError` | `ValueError` | an input is not finite or is outside its limits |
-| `NullPointerError` | `ValueError` | the library got a missing value |
-| `PanicError` | `ArithmeticError` | the library stopped on an internal fault |
-| `UnknownError` | `ArithmeticError` | the library gave an unknown fault |
-| `LibraryNotFoundError` | `OSError` | the compiled library file was not found |
+| Class | Built-in base class | Meaning | What to do |
+|---|---|---|---|
+| `PlatesShellsError` | `Exception` | the base of the classes below | Catch this class to handle any package calculation error. |
+| `InvalidInputError` | `ValueError` | an input is not finite or is outside its limits | Read `name` and `reason`. Correct the named input to its table limits. |
+| `NullPointerError` | `ValueError` | the library got a missing value | Report the call and package version on the issues page. |
+| `PanicError` | `ArithmeticError` | the library stopped on an internal fault | Report the call and package version on the issues page. |
+| `UnknownError` | `ArithmeticError` | the library gave an unknown fault | Report the call and package version on the issues page. |
+| `LibraryNotFoundError` | `OSError` | the compiled library file was not found | Reinstall a wheel for your platform. |
 
 The five classes from `PlatesShellsError` to `UnknownError` have these attributes: `status`, `kind`, `kind_name`, `name` (the argument), `reason` and `position` (the place of the argument, from 0).
 
