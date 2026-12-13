@@ -15,49 +15,29 @@ fn heading_position(heading: &str) -> Option<usize> {
 
 // Given the README, when read, then the crate name is the title and an introduction follows it.
 #[test]
-fn readme_starts_with_crate_name_and_description() {
+fn readme_starts_with_crate_name_and_description() -> Result<(), &'static str> {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-plates-shells"));
-    let intro = lines
-        .skip_while(|line| line.trim().is_empty())
-        .take_while(|line| !line.trim().is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    assert!(
-        !intro.starts_with('#'),
-        "an introduction must follow the title"
-    );
-    assert!(
-        intro.contains("calculates"),
-        "the introduction tells what the crate calculates"
-    );
+    let languages = lines.find(|line| line.starts_with("**Languages:**"));
+    assert!(languages.is_some(), "missing Languages line");
+    let install = heading_position("## Install").ok_or("missing Install")?;
+    let intro = README.split("## Install").next().ok_or("missing introduction")?;
+    assert!(intro.contains("This library does the arithmetic of flat plates and thin shells."));
+    assert!(README.find("**Languages:**").is_some_and(|pos| pos < install));
+    Ok(())
 }
 
-// Given the README, when its headings are read, then Install, Example and Citations come in this order.
+// Given the README, when its headings are read, then the user sections occur in the required order.
 #[test]
 fn readme_sections_are_in_order() -> Result<(), &'static str> {
-    let install = heading_position("## Install").ok_or("missing ## Install")?;
-    let example = heading_position("## Example").ok_or("missing ## Example")?;
-    let citations =
-        heading_position("## Citations and licence").ok_or("missing ## Citations and licence")?;
-    assert!(install < example, "## Install must come before ## Example");
-    assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
-    );
-    let add = README
-        .find("cargo add ricemath-plates-shells")
-        .ok_or("missing cargo add")?;
-    assert!(
-        install < add && add < example,
-        "cargo add must be in ## Install"
-    );
-    if let Some(languages) = heading_position("## Other languages") {
-        assert!(
-            example < languages,
-            "## Other languages must come after ## Example"
-        );
+    let mut previous = 0;
+    for heading in ["## Install", "## Quick start", "## Functions", "## Errors",
+        "## Number types", "## Accuracy", "## Sources", "## Release notes", "## Help"] {
+        let position = heading_position(heading).ok_or("missing user section")?;
+        assert!(previous < position, "{heading} is out of order");
+        previous = position;
     }
+    assert!(README.contains("cargo add ricemath-plates-shells"));
     Ok(())
 }
 
@@ -79,47 +59,45 @@ fn readme_has_no_repository_work_text() {
     }
 }
 
-// Given the README, when Other languages is read, then each language has a header, a status and a link.
+// Given the public API, when the README is read, then each function has a complete linked section.
 #[test]
-fn readme_lists_each_language_with_status_and_link() -> Result<(), &'static str> {
-    let start = heading_position("## Other languages").ok_or("missing ## Other languages")?;
-    let section = README.get(start..).ok_or("bad section start")?;
-    let section = section
-        .split("\n## ")
-        .next()
-        .ok_or("missing section body")?;
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-    ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let position = section
-            .lines()
-            .scan(0, |offset, line| {
-                let here = *offset;
-                *offset += line.len() + 1;
-                Some((here, line))
-            })
-            .find(|(_, line)| *line == header)
-            .map(|(here, _)| here)
-            .ok_or("missing language header")?;
-        assert!(last <= position, "{header} is out of order");
-        last = position;
-        let body = section.get(position + header.len()..).ok_or("bad body")?;
-        let body = body.split("\n### ").next().ok_or("missing body")?;
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link to {document}"
-        );
+fn every_function_has_a_complete_section() -> Result<(), &'static str> {
+    let source = include_str!("../src/lib.rs");
+    let mut names = vec!["Plate::new"];
+    for export in source.split("pub use ").skip(1) {
+        let export = export.split(';').next().ok_or("missing export end")?;
+        if let Some((_, items)) = export.split_once("::{") {
+            for name in items.trim_end_matches('}').split(',').map(str::trim) {
+                if name.chars().next().is_some_and(char::is_lowercase) {
+                    names.push(name);
+                }
+            }
+        }
+    }
+    for name in names {
+        let header = format!("### `{name}`\n");
+        let section = README.split(&header).nth(1).ok_or("missing function section")?
+            .split("\n##").next().ok_or("missing function body")?;
+        for part in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**",
+            "**Errors:**", "**Example:**", "**Method:**", "| Name | Type | Unit | Meaning | Limits |"] {
+            assert!(section.contains(part), "{name} lacks {part}");
+        }
+        let anchor = name.to_lowercase().replace(':', "");
+        assert!(README.contains(&format!("](#{anchor})")), "{name} has no index link");
+        assert!(section.contains("```rust\n"), "{name} has no runnable example");
     }
     Ok(())
+}
+
+// Given the README, when its end is read, then dated releases, help and the standard footer exist.
+#[test]
+fn readme_has_releases_help_and_footer() {
+    for text in ["0.1.1 (2026-12-08)", "0.1.0 (2026-12-08)", "CHANGELOG.md)",
+        "https://github.com/ricemath/ricemath-plates-shells/issues", "justanyone.com",
+        "Copyright (c) 2026 Kevin J. Rice.", "MIT licence", "Apache Licence 2.0"] {
+        assert!(README.contains(text), "missing {text}");
+    }
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(!README.contains("## Other languages"));
+    assert!(!README.contains("not yet published"));
 }
