@@ -1299,10 +1299,30 @@ const GO_ENVS: [(&str, &str); 3] = [
     ("GOSUMDB", "off"),
 ];
 
+/// Go needs a build cache and a `GOPATH`; a runner without `HOME` gets them under `target/`.
+fn go_envs() -> Vec<(String, String)> {
+    let mut envs: Vec<(String, String)> = GO_ENVS
+        .iter()
+        .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
+        .collect();
+    envs.push(("GOTOOLCHAIN".into(), "local".into()));
+    let set = |n: &str| std::env::var_os(n).is_some_and(|v| !v.is_empty());
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-go-home");
+    if !set("GOCACHE") && !set("HOME") && !set("XDG_CACHE_HOME") {
+        envs.push(("GOCACHE".into(), root.join("cache").display().to_string()));
+    }
+    if !set("GOPATH") && !set("HOME") {
+        envs.push(("GOPATH".into(), root.join("path").display().to_string()));
+    }
+    envs
+}
+
 #[test]
 fn fresh_points_go_binding_within_scaled_bound_of_rust() {
     go_setup("go");
-    check("go", "go", &["run", "runner.go"], &GO_ENVS, GO_EPS_FACTOR);
+    let envs = go_envs();
+    let envs: Vec<(&str, &str)> = envs.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
 }
 
 /// D5.13 as written: every fresh row of Go is within the row bound `k * eps * scale` of Rust.
@@ -1311,7 +1331,7 @@ fn fresh_points_go_binding_within_row_bound_of_rust() {
     let dir = go_setup("go-row-bound");
     let mut go = std::process::Command::new("go");
     go.current_dir(&dir)
-        .envs(GO_ENVS)
+        .envs(go_envs())
         .args(["run", "runner.go"])
         .arg(dir.join("calls.tsv"));
     let output = run(&mut go);
