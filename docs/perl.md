@@ -1153,7 +1153,7 @@ applicable scope. Unnamed exceptions or exceptions without a reason fail the
 gate. This example and its tests need no exceptions.
 
 `perl/t/20-docs.t` checks the example's source and output against this document
-and checks that the API table names every optional export. An output mismatch
+and checks complete function sections for every optional export. An output mismatch
 reports the document line. `perl/t/21-dist.t` copies `perl/` to a temporary
 directory, checks the manifest and runs `perl Makefile.PL`, `make distcheck`
 and `make dist`. It verifies a nonempty tarball and cleans up the temporary
