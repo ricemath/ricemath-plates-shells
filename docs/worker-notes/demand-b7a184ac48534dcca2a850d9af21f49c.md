@@ -11,3 +11,4 @@ Executing all README programs in one Rust compilation; output blocks are generat
 Captured real output for all 23 examples. Focused tests found a removed guide anchor and a library-discovery assumption; restored the anchor and made the runner discover actual build artifacts. Started the full project gate.
 All 26 focused tests pass, including all 23 extracted programs in about four seconds. Clippy found naming, formatting, and function-length issues in the new runner; split it into small helpers without lint exceptions.
 Regenerated the example outputs after making the cylinder result readable. The focused tests had passed; the final lint and full gate are now running after the runner refactor.
+Clippy now passes without exceptions. The full gate has passed page, formatting, source, and C/JavaScript/Python lint checks. Final documentation review corrected the cylinder error names to m0 and q0.

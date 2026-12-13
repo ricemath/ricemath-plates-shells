@@ -162,6 +162,8 @@ The intervals `[a, b]`, `(a, b)` and `(a, b]` include both ends, neither end, an
 pub fn new(e: T, h: T, nu: T) -> Result<Self, Error>
 ```
 
+This is the constructor in `impl<T: Float> Plate<T>`. Here `Self` means `Plate<T>`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1102,7 +1104,8 @@ The entries are `w` (m), `slope = dw/dx` (rad), `mx` (axial bending moment, N m/
 | Error `name` | Cause | What to correct |
 |---|---|---|
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
-| `"loads"` | Value is outside the limits in the input table. | Supply `loads` within those limits. |
+| `"m0"` | The first entry of `loads` is not finite. | Supply a finite edge moment. |
+| `"q0"` | The second entry of `loads` is not finite. | Supply a finite edge shear force. |
 | `"x"` | Value is outside the limits in the input table. | Supply `x` within those limits. |
 | `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
@@ -1164,7 +1167,6 @@ The table reports errors in scaled rounding units, not percentages.
 One unit is the number type's machine epsilon times a scale for the calculation.
 The scale is the sum of the absolute values of the formula terms.
 For series, sine and cosine factors are replaced by 1 in this scale.
-A zero scale uses 1 instead.
 This measures rounding in the stated partial sum. It does not measure the series terms you leave out.
 The largest error is below 8 units except for `cylinder_edge`: 80.2 for `f64` and 59.0 for `f32`.
 The index gives the largest error per function, across edge methods.

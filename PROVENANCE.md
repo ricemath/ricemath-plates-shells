@@ -36,5 +36,5 @@ of Numerical Recipes while writing this repository. Nothing was downloaded.
 | Source | Locator | Read | Use |
 |---|---|---|---|
 | Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells* | missing | none | Named by the specifications for the plate and shell methods; no book text was read. |
-| mpmath 1.4.1 | missing | none (source code) | Computed reference values only. |
-| numpy 2.5.5 | missing | none (source code) | Computed mirror and comparison values only. |
+| mpmath 1.4.1 | missing | none | Computed reference values only; library source text was not read. |
+| numpy 2.5.5 | missing | none | Computed mirror and comparison values only; library source text was not read. |
