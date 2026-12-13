@@ -1,32 +1,29 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
 ## Unreleased
 
-- `python/`: ctypes package over the C library, fixture replay, thread test and a documented example checked by pytest (not published).
+Nothing yet.
 
-- `wasm/`: WebAssembly module, private JavaScript wrapper, type checks, fixture replay and a documented Node example checked by the gate.
+## 0.1.1 (2026-12-08)
 
-- `capi/`: C99 library with 41 exported functions, error details, replay and thread tests, and a documented example checked with static and shared linking.
+Rust crate `ricemath-plates-shells` on crates.io. The Python package `pyrmathplatesshells` on PyPI and the JavaScript package `@ricemath/plates-shells` on npm have the version 0.1.1 from 2026-12-12.
 
-## 0.1.0 (not yet published)
+- The library now has a C interface. It has 41 exported functions, error details, and an example that you can link in a static or a shared way.
+- The Python package wraps the C library. It has a documented example.
+- The JavaScript and TypeScript package wraps a WebAssembly module. It has type definitions and a documented Node example.
+- The Perl module and the Go package are in the repository. Build them from a checkout, as `docs/perl.md` and `docs/go.md` show. They are not in a package registry.
 
-- Release 0.1: every item of the plan is in the crate and at the crate root: `circular_point`,
-  `circular_patch`, `annular_uniform`, `annular_inner_load`, `navier_uniform`, `navier_patch`,
-  `navier_point`, `levy_simply_supported`, `levy_clamped`, `sphere_pressure`, `cylinder_pressure`,
-  `cone_pressure`, `ellipsoid_pressure`, `torus_pressure`, `spherical_dome_weight`,
-  `spherical_dome_snow`, `conical_roof_weight` and `cylinder_edge`.
-- Validation report: `docs/validation-report.json` (50 lines, f64 and f32) with the measured worst
-  difference of each item to the mpmath reference.
-- README table of the items with the stated range and the measured error; release checklist for the
-  owner in `docs/release-checklist-0.1.md`. `publish = false` is kept until the owner publishes.
+## 0.1.0 (2026-12-08)
 
-- Repository seeded (gate with lint standard v1, rules, licences, plan).
-- Shared API: the sealed `Float` trait (f32, f64, libm, `ln_ratio`), `Error`, `Plate` (E, h, nu and
-  the flexural rigidity D) and `Edge` (simply supported, clamped).
-- `circular_uniform`: the solid circular plate under a uniform load (deflection, slope, bending
-  moments, shear; stable forms near the edge), with unit tests and the replay of every fixture row
-  (f64 and f32).
-- Stub modules and specs for the circular plate under point and patch loads, the annular plate, the
-  Navier and Levy series of rectangular plates, the membrane forces of shells under pressure, of domes
-  under weight and snow, and the edge bending of a long cylinder; fixtures for all of them from an mpmath
-  oracle and an independent mpmath route; fixture, spec and lint checks in the gate.
+First release of the Rust crate on crates.io.
+
+- Plates: `circular_uniform`, `circular_point` and `circular_patch` for solid round plates. `annular_uniform` and `annular_inner_load` for ring plates.
+- Rectangular plates: `navier_uniform`, `navier_patch` and `navier_point` (four simply supported edges), and `levy_simply_supported` and `levy_clamped`.
+- Shells under inner pressure: `sphere_pressure`, `cylinder_pressure`, `cone_pressure`, `ellipsoid_pressure` and `torus_pressure`.
+- Domes and roofs: `spherical_dome_weight`, `spherical_dome_snow` and `conical_roof_weight`.
+- Cylinder wall: `cylinder_edge` for the bending near the end of a long thin cylinder.
+- Shared types: `Plate` (Young's modulus, thickness, Poisson's ratio and the flexural rigidity), `Edge` (simply supported or clamped) and `Error`. All functions work with `f32` and `f64`.
+- Validation report: `docs/validation-report.json` lists the largest measured difference of each function to a high-precision reference, for `f32` and `f64`.
+- The only dependency of the library is `libm`.
