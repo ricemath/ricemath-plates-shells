@@ -24,6 +24,8 @@ Read the [install guide](https://github.com/ricemath/ricemath-plates-shells/blob
 
 ## Quick start
 
+Deflection is how far a point moves out of the plate plane. A bending moment is a turning effort per unit length. A radial moment acts along a radius. A clamped edge cannot move or turn.
+
 This program calculates the centre deflection and the radial moment of a clamped round plate under an even pressure:
 
 ```python
@@ -85,6 +87,10 @@ Each function returns a frozen dataclass (a small read-only record). Each functi
 | [`conical_roof_weight`](#conical_roof_weight) | Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. |
 | [`cylinder_edge`](#cylinder_edge) | Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. |
 
+A simply supported edge cannot move down, but it can turn. A slope tells how steeply the surface tilts. A shear force tries to cut the plate across. A membrane force acts along a shell skin. A meridian runs from the top to the base. A hoop runs around the shell.
+
+A finite number is neither NaN (not a number) nor infinity. Angles use radians. A half turn is `math.pi` radians.
+
 The tables show the type of each input. `Plate` and `Edge` are in [Number types](#number-types).
 
 ### `circular_uniform`
@@ -96,7 +102,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | `Edge.SimplySupported` or `Edge.Clamped` |
   | `a` | `float` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
   | `q` | `float` | force per area | the pressure, in force on each area. | It must be finite. A positive value pushes in the direction of positive deflection. |
@@ -115,6 +121,8 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | `shear` | force per length | shear force |
 
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. It fails when a result is too large for the number type. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0. An invalid `edge` raises the same error; use one of the two `Edge` values.
+
 - **Example:**
 
   ```python
@@ -141,7 +149,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | `Edge.SimplySupported` or `Edge.Clamped` |
   | `a` | `float` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
   | `p` | `float` | force | the total force at the centre, in a force unit. | It must be finite. |
@@ -150,6 +158,8 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 - **Result:** a `Result5`. It has five fields: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
   The fields of `Result5` are in the first section that uses it.
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0. An invalid `edge` raises the same error; use one of the two `Edge` values.
+
 - **Example:**
 
   ```python
@@ -178,7 +188,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | `Edge.SimplySupported` or `Edge.Clamped` |
   | `a` | `float` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
   | `q` | `float` | force per area | the pressure on the disk, in force on each area. | It must be finite. |
@@ -188,6 +198,8 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 - **Result:** a `Result5`. It has five fields: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
   The fields of `Result5` are in the first section that uses it.
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0. An invalid `edge` raises the same error; use one of the two `Edge` values.
+
 - **Example:**
 
   ```python
@@ -216,7 +228,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `edge` | `Edge` | none | how the outer rim is held: simply supported or clamped. | `Edge.SimplySupported` or `Edge.Clamped` |
   | `a` | `float` | length | the outer radius, in a length unit. | It must be finite and more than 0. |
   | `b` | `float` | length | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -226,6 +238,8 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 - **Result:** a `Result5`. It has five fields: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
   The fields of `Result5` are in the first section that uses it.
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0. An invalid `edge` raises the same error; use one of the two `Edge` values.
+
 - **Example:**
 
   ```python
@@ -254,7 +268,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `edge` | `Edge` | none | how the outer rim is held: simply supported or clamped. | `Edge.SimplySupported` or `Edge.Clamped` |
   | `a` | `float` | length | the outer radius, in a length unit. | It must be finite and more than 0. |
   | `b` | `float` | length | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -264,6 +278,8 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 - **Result:** a `Result5`. It has five fields: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
   The fields of `Result5` are in the first section that uses it.
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0. An invalid `edge` raises the same error; use one of the two `Edge` values.
+
 - **Example:**
 
   ```python
@@ -292,11 +308,11 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `size` | `tuple[float, float]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
   | `q` | `float` | force per area | the pressure, in force on each area. | It must be finite. |
-  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The origin is at one corner. The point must be inside the plate. |
-  | `terms` | `int` | count | how many terms of the series to add. | It must be 1 or more. More terms give a better answer. |
+  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The origin is at one corner. Both coordinates must be finite: `0 <= x <= a`, `0 <= y <= b`. |
+  | `terms` | `int` | count | the largest index in the series sum. | It must be from 1 to 4294967295. More terms give a better answer. |
 
 - **Result:** a `RectangularResult`. It has four fields: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 
@@ -309,7 +325,11 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | `my` | moment per length | bending moment in y |
   | `mxy` | moment per length | twisting moment |
 
-- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: a side length in `size` is not finite or is not more than 0. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -336,16 +356,20 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `size` | `tuple[float, float]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
   | `q` | `float` | force per area | the pressure on the patch, in force on each area. | It must be finite. |
-  | `patch` | `tuple[float, float, float, float]` | length | four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. | The sides must be more than 0. The whole patch must be inside the plate. |
-  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The origin is at one corner. The point must be inside the plate. |
-  | `terms` | `int` | count | how many terms of the series to add. | It must be 1 or more. |
+  | `patch` | `tuple[float, float, float, float]` | length | four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. | All four values must be finite. The sides must be more than 0. The whole patch must be inside the plate, including its boundary. |
+  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The origin is at one corner. Both coordinates must be finite: `0 <= x <= a`, `0 <= y <= b`. |
+  | `terms` | `int` | count | the largest index in the series sum. | It must be from 1 to 4294967295. |
 
 - **Result:** a `RectangularResult`. It has four fields: `[deflection, moment in x, moment in y, twisting moment]` at the point.
   The fields of `RectangularResult` are in the first section that uses it.
-- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: a side length in `size` is not finite or is not more than 0. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -374,16 +398,20 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `size` | `tuple[float, float]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
   | `p` | `float` | force | the force, in a force unit. | It must be finite. It is a force and not a pressure. |
-  | `load` | `tuple[float, float]` | length | the point `[x, y]` where the force acts. | It must be inside the plate. |
-  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | It must be inside the plate. |
-  | `terms` | `int` | count | how many terms of the series to add. | It must be 1 or more. Use many terms near the load. |
+  | `load` | `tuple[float, float]` | length | the point `[x, y]` where the force acts. | Both coordinates must be finite: `0 <= x <= a`, `0 <= y <= b`. |
+  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | Both coordinates must be finite: `0 <= x <= a`, `0 <= y <= b`. |
+  | `terms` | `int` | count | the largest index in the series sum. | It must be from 1 to 4294967295. Use many terms near the load. |
 
 - **Result:** a `RectangularResult`. It has four fields: `[deflection, moment in x, moment in y, twisting moment]` at the point.
   The fields of `RectangularResult` are in the first section that uses it.
-- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: a side length in `size` is not finite or is not more than 0. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -412,15 +440,19 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `size` | `tuple[float, float]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
   | `q` | `float` | force per area | the pressure, in force on each area. | It must be finite. |
-  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
-  | `terms` | `int` | count | how many terms of the series to add. | It must be 1 or more. |
+  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | Both coordinates must be finite. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
+  | `terms` | `int` | count | the largest index in the series sum. | It must be from 1 to 4294967295. |
 
 - **Result:** a `RectangularResult`. It has four fields: `[deflection, moment in x, moment in y, twisting moment]` at the point.
   The fields of `RectangularResult` are in the first section that uses it.
-- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: a side length in `size` is not finite or is not more than 0. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -449,15 +481,19 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `size` | `tuple[float, float]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`. |
   | `q` | `float` | force per area | the pressure, in force on each area. | It must be finite. |
-  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
-  | `terms` | `int` | count | how many terms of the series to add. | It must be 1 or more. |
+  | `at` | `tuple[float, float]` | length | the point `[x, y]` where you want the result. | Both coordinates must be finite. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
+  | `terms` | `int` | count | the largest index in the series sum. | It must be from 1 to 4294967295. |
 
 - **Result:** a `RectangularResult`. It has four fields: `[deflection, moment in x, moment in y, twisting moment]` at the point.
   The fields of `RectangularResult` are in the first section that uses it.
-- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+- **Errors:** `InvalidInputError` (also a `ValueError`). Cause: a side length in `size` is not finite or is not more than 0. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -556,7 +592,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `p` | `float` | force per area | the inner pressure, in force on each area. | It must be finite. |
-  | `alpha` | `float` | radians | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). |
+  | `alpha` | `float` | radians | the half angle at the tip of the cone, in radians. | It must be finite and from 0 up to, but not including, `math.pi / 2` (a quarter turn). |
   | `r0` | `float` | length | the radius of the ring where you want the result, in a length unit. | It must be finite and more than 0. Do not give the slant length. |
 
 - **Result:** a `Result2`. It has two fields: `[meridian force, hoop force]`, in force on each length.
@@ -591,7 +627,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | `p` | `float` | force per area | the inner pressure, in force on each area. | It must be finite. |
   | `a` | `float` | length | the radius at the equator, in a length unit. | It must be finite and more than 0. |
   | `b` | `float` | length | the half height from the equator to a pole, in the same length unit. | It must be finite and more than 0. |
-  | `phi` | `float` | radians | the angle between the wall normal and the axis, in radians. | It must be from 0 to about 3.14159. |
+  | `phi` | `float` | radians | the angle between the wall normal and the axis, in radians. | It must be finite and from 0 to `math.pi` (a half turn). |
 
 - **Result:** a `Result2`. It has two fields: `[meridian force, hoop force]`, in force on each length.
   The fields of `Result2` are in the first section that uses it.
@@ -658,7 +694,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   |---|---|---|---|---|
   | `g` | `float` | force per area | the weight of the dome skin on each area, in a force unit on each area. | It must be finite. A weight that pulls down is positive. |
   | `radius` | `float` | length | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-  | `phi` | `float` | radians | the angle from the top of the dome, in radians. | It must be from 0 up to, but not including, 3.14159. |
+  | `phi` | `float` | radians | the angle from the top of the dome, in radians. | It must be finite and from 0 up to, but not including, `math.pi` (a half turn). |
 
 - **Result:** a `Result2`. It has two fields: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
   The fields of `Result2` are in the first section that uses it.
@@ -723,7 +759,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `g` | `float` | force per area | the weight of the roof skin on each area, in a force unit on each area. | It must be finite. |
-  | `alpha` | `float` | radians | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground. |
+  | `alpha` | `float` | radians | the half angle at the tip of the cone, in radians. | It must be finite and from 0 up to, but not including, `math.pi / 2` (a quarter turn). It is not the angle to the ground. |
   | `s` | `float` | length | the distance from the tip along the roof surface, in a length unit. | It must be finite and not negative. |
 
 - **Result:** a `Result2`. It has two fields: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
@@ -755,7 +791,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `plate` | `Plate` | none | the plate: material and thickness. | `e` and `h` more than 0, `nu` from -1 up to 0.5 |
+  | `plate` | `Plate` | none | the plate: material and thickness. | all finite; `e > 0`, `h > 0`, `-1 < nu <= 0.5` |
   | `radius` | `float` | length | the radius of the pipe, in a length unit. | It must be finite and more than 0. |
   | `loads` | `tuple[float, float]` | moment per length; force per length | two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. | Both must be finite. |
   | `x` | `float` | length | the distance from the loaded end along the pipe, in the same length unit. | It must be finite and not negative. |
@@ -772,6 +808,10 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
   | `qx` | force per length | shear force |
 
 - **Errors:** `InvalidInputError` (also a `ValueError`). Cause: `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct: change the input that `error.name` names, so that it is inside the limits of the table.
+An invalid plate raises `InvalidInputError` (`ValueError`); correct `e`, `h` or `nu` to the table limits. The computed stiffness must also be finite and more than 0.
+
+A tuple with the wrong number of values raises `ValueError`. A value that cannot supply numbers can raise `TypeError`. Use the tuple types and lengths in the table.
+
 - **Example:**
 
   ```python
@@ -791,7 +831,7 @@ The tables show the type of each input. `Plate` and `Edge` are in [Number types]
 
 ## Errors
 
-A function raises an error when an input is NaN, infinite or outside its domain. It checks the inputs in the order of its arguments and names the first input that fails.
+A function raises an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails.
 
 | Class | Built-in base class | Meaning |
 |---|---|---|
@@ -802,7 +842,11 @@ A function raises an error when an input is NaN, infinite or outside its domain.
 | `UnknownError` | `ArithmeticError` | the library gave an unknown fault |
 | `LibraryNotFoundError` | `OSError` | the compiled library file was not found |
 
-Every error has these attributes: `status`, `kind`, `kind_name`, `name` (the argument), `reason` and `position` (the place of the argument, from 0).
+The five classes from `PlatesShellsError` to `UnknownError` have these attributes: `status`, `kind`, `kind_name`, `name` (the argument), `reason` and `position` (the place of the argument, from 0).
+
+LibraryNotFoundError has no detail attributes. It can occur during import. Reinstall a wheel for your platform. If the problem continues, use the Python guide below.
+
+Wrong argument names or missing arguments raise `TypeError`. A tuple with the wrong length raises `ValueError`. Supply the arguments and tuple lengths in the call table. These built-in errors have no package detail attributes.
 
 ```python
 import pyrmathplatesshells as plates
@@ -823,26 +867,28 @@ must be in [0, pi / 2)
 True
 ```
 
-The [Python guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python.md) tells how the package loads the library and how to build it from source.
+The [Python guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/python.md) has build instructions and technical details.
 
 ## Number types
 
-- Every number is a Python `float`. The result classes hold `float` values.
-- `Plate(e, h, nu)` holds the material and the thickness of a plate: `e` is Young's modulus (a pressure), `h` is the thickness (a length) and `nu` is Poisson's ratio (no unit). All three are `float`.
+- Scalar inputs and result fields use Python `float`. Counts and edge choices use integers. The default functions calculate with 64-bit numbers.
+- `Plate(e, h, nu)` holds the material and the thickness of a plate: `e` is Young's modulus, which measures material stiffness in pressure units. `h` is the thickness, in length units. `nu` is Poisson's ratio, which describes how the material gets thinner when stretched. It has no unit. All three are `float`. Plate stores inputs without checking them. The function that uses the plate checks them. Use finite `e > 0`, `h > 0` and `-1 < nu <= 0.5`. The computed resistance to bending must be finite and more than 0.
 - `Edge` is an integer enumeration: `Edge.SimplySupported` is 0 and `Edge.Clamped` is 1.
 - A pair (`size`, `at`, `load`, `loads`) is a tuple of two floats. `patch` is a tuple of four floats.
-- `terms` is an `int`.
+- `terms` is an `int` from 1 to 4294967295. It sets the largest series index. Navier sums indices in both directions. Uniform and patch loads use odd indices only. Levy uses odd indices in one direction. The result is a partial sum. Increase `terms` and compare results to check convergence, especially for moments near a point load.
 - A function with the suffix `_f32` passes the numbers to the library as 32-bit numbers. The result is still a Python `float`.
 
 ## Accuracy
 
-The project compares the results with two references: mpmath at 60 digits and numpy in `float64`. Neither reference uses this package or its Rust core.
+The project compares closed formulas and the same partial series sums with mpmath at 60 digits. It also compares Navier sums with numpy in `float64`. Neither reference uses this package or its core.
 
-- The largest difference is less than 8 units of rounding of the number type in all compared cases.
-- The exception is `cylinder_edge`: 80.2 units for `float` and 59.0 units for the `_f32` twin.
+The error measure divides the absolute difference by `epsilon * scale`. Here, epsilon is the spacing above 1 for the number type. The scale is the sum of the absolute formula terms. For a series, the scale uses 1 for each sine and cosine. This measure also works when terms cancel and the result is near zero.
+
+- The largest difference is less than 8 in this measure in all compared cases.
+- The exception is `cylinder_edge`: 80.2 for the default 64-bit form and at most 59.0 for the `_f32` twin.
 - The package returns the same bits as its Rust core.
 
-The [validation report](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/validation-report.json) has all values. The project makes no other accuracy claim.
+The [validation report](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/validation-report.json) has all values. These checks measure rounding for the chosen sums. They do not measure the difference between a partial sum and the full series, or the fit of thin-plate and thin-shell theory to a real part.
 
 ## Release notes
 
