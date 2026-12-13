@@ -7,6 +7,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"ricemath.com/plates-shells/internal/fixture"
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -274,7 +277,8 @@ func TestReadmeRunsEveryExample(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+	cmd := exec.CommandContext(ctx, "go", "run", "-p=2")
+	cmd.Args = append(cmd.Args, path)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("run examples: %v\n%s", err, out)
@@ -323,4 +327,45 @@ func TestReadmeFunctionSections(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Given the reference rows, when replayed, then the page gives the measured largest error.
+func TestReadmeAccuracy(t *testing.T) {
+	doc := readGoFile(t, "README.md")
+	for _, summary := range []string{readmeAccuracy[float64](t), readmeAccuracy[float32](t)} {
+		if !strings.Contains(doc, summary) {
+			t.Errorf("README.md must contain %q", summary)
+		}
+	}
+}
+
+func readmeAccuracy[T Float](t *testing.T) string {
+	t.Helper()
+	table, err := fixture.Read("testdata/fixtures/cases.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := make(map[[2]string]bool)
+	worst := 0.0
+	for _, row := range table.Rows {
+		key := [2]string{row[0], row[1]}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		call := bindingRow[T]
+		if key[0] == "plate" {
+			call = plateRow[T]
+		}
+		report, failures, err := replayRows(key[0], key[1], call)
+		if err != nil || len(failures) != 0 {
+			t.Fatalf("replay %v: %v %v", key, err, failures)
+		}
+		worst = math.Max(worst, report.worst)
+	}
+	precision := "double"
+	if is32[T]() {
+		precision = "single"
+	}
+	return fmt.Sprintf("%.2f for %s precision", worst, precision)
 }
