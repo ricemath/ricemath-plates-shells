@@ -90,6 +90,6 @@ Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The 
 - https://pkg.go.dev/ricemath.com/plates-shells
 - https://github.com/ricemath/ricemath-plates-shells/blob/HEAD/docs/go.md
 
-## Licence
+## License
 
 MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
