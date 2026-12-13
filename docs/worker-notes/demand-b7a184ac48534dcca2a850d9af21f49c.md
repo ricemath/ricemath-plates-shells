@@ -10,3 +10,4 @@ README now passes the shared page checker. Updated guide checks for absolute lin
 Executing all README programs in one Rust compilation; output blocks are generated from stdout rather than entered by hand. Focused tests now cover page structure, complete function sections, guide links, and executable examples.
 Captured real output for all 23 examples. Focused tests found a removed guide anchor and a library-discovery assumption; restored the anchor and made the runner discover actual build artifacts. Started the full project gate.
 All 26 focused tests pass, including all 23 extracted programs in about four seconds. Clippy found naming, formatting, and function-length issues in the new runner; split it into small helpers without lint exceptions.
+Regenerated the example outputs after making the cylinder result readable. The focused tests had passed; the final lint and full gate are now running after the runner refactor.
