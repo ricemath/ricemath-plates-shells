@@ -16,3 +16,4 @@ Final review is complete. Source and dependency files remain unchanged. The full
 The gate has passed the README structure tests and is continuing through the existing workspace regression tests; no additional edits are needed.
 The full Rust workspace tests and doctests passed. The gate is now checking no_std mode and will continue through the language bindings.
 The gate passed Rust, no_std, rustdoc, and embedded builds, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp.
+The gate retry is running with a writable tool cache. No repository configuration or source changes were needed for the cache issue.
