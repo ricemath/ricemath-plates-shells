@@ -24,3 +24,4 @@ The gate is rerunning with writable caches and the installed Git executable. All
 The final gate run continues after passing the page checks and extracted-example tests again. Waiting for the remaining unchanged project checks.
 The final gate passed standalone Go checks and C header, symbol, smoke, and documented-example checks. WebAssembly and the remaining bindings are being checked.
 WebAssembly replay and its documented examples passed. The gate is building the Python extension and checking its existing package tests.
+Python extension lint passed; its release build is still running. The requested page and tests are complete, with full-gate verification remaining.
