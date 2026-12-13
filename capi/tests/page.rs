@@ -1,5 +1,6 @@
 //! Page test: every C example of docs/c-api.md is compiled and run, and its output is compared with the page.
 
+use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,7 +10,7 @@ const LIB: &str = "libricemath_plates_shells_capi.a";
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("repository root")
+        .unwrap()
         .to_path_buf()
 }
 
@@ -33,7 +34,7 @@ fn library(root: &Path) -> PathBuf {
         ])
         .current_dir(root)
         .status()
-        .expect("run cargo");
+        .unwrap();
     assert!(status.success(), "cargo build failed");
     let path = target.join("release").join(LIB);
     assert!(path.exists(), "no static library at {}", path.display());
@@ -46,18 +47,15 @@ fn examples(page: &str) -> Vec<(String, String)> {
     let mut rest = page;
     while let Some(i) = rest.find("```c\n") {
         let after = &rest[i + 5..];
-        let end = after.find("\n```").expect("end of c block");
+        let end = after.find("\n```").unwrap();
         let code = &after[..end];
         let tail = &after[end + 4..];
         rest = tail;
         if !code.contains("printf(") {
             continue;
         }
-        let text = tail
-            .trim_start()
-            .strip_prefix("```text\n")
-            .expect("a text block after the c block");
-        let stop = text.find("\n```").expect("end of text block");
+        let text = tail.trim_start().strip_prefix("```text\n").unwrap();
+        let stop = text.find("\n```").unwrap();
         out.push((code.to_string(), text[..stop].to_string()));
     }
     out
@@ -66,15 +64,9 @@ fn examples(page: &str) -> Vec<(String, String)> {
 #[test]
 fn c_examples_of_the_page_print_the_text_of_the_page() {
     let root = root();
-    let page = fs::read_to_string(root.join("docs/c-api.md")).expect("read page");
-    let functions = page
-        .split("\n## Functions\n")
-        .nth(1)
-        .expect("Functions section");
-    let section = functions
-        .split("\n## Number types\n")
-        .next()
-        .expect("sections");
+    let page = fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+    let functions = page.split("\n## Functions\n").nth(1).unwrap();
+    let section = functions.split("\n## Number types\n").next().unwrap();
     let pairs = examples(section);
     assert!(
         pairs.len() >= 20,
@@ -86,15 +78,15 @@ fn c_examples_of_the_page_print_the_text_of_the_page() {
     );
     let mut expected = Vec::new();
     for (code, out) in &pairs {
-        program.push_str(&format!("{{\n{code}\n}}\n"));
+        let _ = writeln!(program, "{{\n{code}\n}}");
         expected.extend(out.lines().map(str::to_string));
     }
     program.push_str("  return 0;\n}\n");
     let dir = std::env::temp_dir().join(format!("capi-page-{}", std::process::id()));
-    fs::create_dir_all(&dir).expect("temporary folder");
+    fs::create_dir_all(&dir).unwrap();
     let source = dir.join("page.c");
     let binary = dir.join("page");
-    fs::write(&source, program).expect("write c file");
+    fs::write(&source, program).unwrap();
     let lib = library(&root);
     let build = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -104,13 +96,13 @@ fn c_examples_of_the_page_print_the_text_of_the_page() {
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&binary)
         .output()
-        .expect("run cc");
+        .unwrap();
     assert!(
         build.status.success(),
         "{}",
         String::from_utf8_lossy(&build.stderr)
     );
-    let run = Command::new(&binary).output().expect("run example");
+    let run = Command::new(&binary).output().unwrap();
     assert!(run.status.success());
     let got: Vec<String> = String::from_utf8_lossy(&run.stdout)
         .lines()
@@ -123,14 +115,13 @@ fn c_examples_of_the_page_print_the_text_of_the_page() {
 #[test]
 fn the_page_lists_each_numeric_function_of_the_header() {
     let root = root();
-    let page = fs::read_to_string(root.join("docs/c-api.md")).expect("read page");
-    let header =
-        fs::read_to_string(root.join("capi/include/ricemath_platesshells.h")).expect("read header");
+    let page = fs::read_to_string(root.join("docs/c-api.md")).unwrap();
+    let header = fs::read_to_string(root.join("capi/include/ricemath_platesshells.h")).unwrap();
     for line in header
         .lines()
         .filter(|l| l.starts_with("int32_t rm_platesshells_"))
     {
-        let name = line["int32_t ".len()..].split('(').next().expect("name");
+        let name = line["int32_t ".len()..].split('(').next().unwrap();
         if name.ends_with("_f32") || name == "rm_platesshells_error_kind" {
             continue;
         }
