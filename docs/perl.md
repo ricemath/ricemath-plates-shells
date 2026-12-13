@@ -190,7 +190,7 @@ Single precision: `Math::RiceMath::PlatesShells::circular_uniform_f32($plate, $e
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. It fails when a result is too large for the number type. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
 

@@ -27,7 +27,9 @@ sub read_text {
 my $root = File::Spec->catdir( $Bin, '..', '..' );
 my $doc  = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my @examples;
-while ( $doc =~ /```perl\n(.*?)^```\n(?:\s*<!--[^\n]+-->\n)?\s*```text\n(.*?)^```/xmsg ) {
+my $code_block   = qr/```perl\n(.*?)^```\n/xms;
+my $output_block = qr/(?:\s*<!--[^\n]+-->\n)?\s*```text\n(.*?)^```/xms;
+while ( $doc =~ /$code_block$output_block/xmsg ) {
     push @examples, [ $1, $2 ];
 }
 is( scalar @examples, 21, 'Every function and both quick starts have runnable examples' );

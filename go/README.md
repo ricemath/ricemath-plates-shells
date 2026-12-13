@@ -198,11 +198,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. It fails when a result is too large for the number type. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -251,8 +249,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -303,8 +299,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 The plate must also pass the material checks described above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -353,8 +347,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -405,8 +397,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 The plate must also pass the material checks described above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -453,8 +443,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -504,8 +492,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 The plate must also pass the material checks described above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -554,8 +540,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 The plate must also pass the material checks described above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -602,8 +586,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -652,8 +634,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 The plate must also pass the material checks described above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -694,8 +674,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -733,8 +711,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `1` | N/m | hoop force per length |
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -774,8 +750,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `1` | N/m | hoop force per length |
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order. Correct the named field to the limits above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -817,8 +791,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -859,8 +831,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order. Correct the named field to the limits above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -899,8 +869,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `1` | N/m | hoop force per length |
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -941,8 +909,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
 
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
-
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
 ```go
@@ -981,8 +947,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `1` | N/m | hoop force per length |
 
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order. Correct the named field to the limits above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -1027,8 +991,6 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 **Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct the named field to the limits above.
 
 The plate must also pass the material checks described above.
-
-A nonfinite computed result also gives `*InvalidInputError`. Reduce the load or use a larger number range.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
