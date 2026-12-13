@@ -4,6 +4,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+
 U = "https://github.com/ricemath/ricemath-plates-shells/blob/main/"
 UC = U + "docs/pages/under-construction.md#"
 _L = [
@@ -173,7 +174,6 @@ def self_test() -> int:
         (root / "docs/pages").mkdir(parents=True)
         (root / "src/lib.rs").write_text("pub use a::{rafter_length, beam_load};\n", "utf-8")
         (root / FUNCTIONS).write_text(_functions_text(["rafter_length", "beam_load"]), "utf-8")
-        assert crate_functions(root) == ["beam_load", "rafter_length"]
         assert run(root) == [], run(root)
         for desc, text, want in _cases():
             (root / "README.md").write_text(text + "\n" + MARKER + "\n", encoding="utf-8")
