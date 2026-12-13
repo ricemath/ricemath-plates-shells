@@ -1,6 +1,7 @@
 //! Page test: every C example of docs/c-api.md is compiled and run, and its output is compared with the page.
+#![cfg(test)]
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
