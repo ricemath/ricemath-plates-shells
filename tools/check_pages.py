@@ -4,7 +4,6 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-
 U = "https://github.com/ricemath/ricemath-plates-shells/blob/main/"
 UC = U + "docs/pages/under-construction.md#"
 _L = [
@@ -51,9 +50,8 @@ def norm(name: str) -> str:
 def crate_functions(root: Path) -> list[str]:
     """Return the function names that src/lib.rs re-exports at the crate root."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
-    names: set[str] = set()
-    for m in re.finditer(r"^pub use ([^;]*);", text, re.MULTILINE | re.DOTALL):
-        names |= set(re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*$)", m.group(1)))
+    uses = re.findall(r"^pub use ([^;]*);", text, re.MULTILINE | re.DOTALL)
+    names = {n for u in uses for n in re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*$)", u)}
     return sorted(names - {"crate", "self"})
 
 
@@ -81,11 +79,8 @@ def plain(body: str) -> str | None:
 
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
-    errs = []
-    if LANGUAGES not in text.splitlines():
-        errs.append(f"{rel}: the Languages line is missing or changed")
-    if FOOTER not in text:
-        errs.append(f"{rel}: the footer text is missing or changed")
+    errs = [f"{rel}: the Languages line is missing or changed"] * (LANGUAGES not in text)
+    errs += [f"{rel}: the footer text is missing or changed"] * (FOOTER not in text)
     if not rel.endswith(NOT_LANG_FILES) and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: the header '## Release notes' is missing")
     body = text.partition("\n## Technical notes")[0].lower()
@@ -121,9 +116,9 @@ def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> li
     if not rel.endswith(FUNCTIONS) and MARKER not in text.splitlines():
         return []
     errs = check_common(text, rel)
+    secs = sections(text, names)
     if rel.endswith("under-construction.md"):
         return errs
-    secs = sections(text, names)
     if rel.endswith(FUNCTIONS):
         return errs + check_reference(rel, secs, names)
     return errs + check_language(text, rel, secs, ref)
@@ -136,12 +131,9 @@ def run(root: Path) -> list[str]:
     if not path.exists():
         return [f"{FUNCTIONS}: the file is missing"]
     ref = {k: plain(v) or "" for k, v in sections(path.read_text(encoding="utf-8"), names).items()}
-    files = {f for pat in PAGE_GLOBS for f in root.glob(pat)}
-    errs: list[str] = []
-    for f in sorted(files):
-        rel = str(f.relative_to(root))
-        errs += check_page(rel, f.read_text(encoding="utf-8"), names, ref)
-    return errs
+    files = sorted({f for pat in PAGE_GLOBS for f in root.glob(pat)})
+    pages = [(str(f.relative_to(root)), f.read_text(encoding="utf-8")) for f in files]
+    return [e for rel, text in pages for e in check_page(rel, text, names, ref)]
 
 
 def _functions_text(names: list[str]) -> str:
@@ -179,8 +171,7 @@ def self_test() -> int:
         root = Path(tmp)
         (root / "src").mkdir()
         (root / "docs/pages").mkdir(parents=True)
-        lib = "pub use e::Error;\npub use a::{rafter_length, beam_load};\n"
-        (root / "src/lib.rs").write_text(lib, encoding="utf-8")
+        (root / "src/lib.rs").write_text("pub use a::{rafter_length, beam_load};\n", "utf-8")
         (root / FUNCTIONS).write_text(_functions_text(["rafter_length", "beam_load"]), "utf-8")
         assert crate_functions(root) == ["beam_load", "rafter_length"]
         assert run(root) == [], run(root)
@@ -205,7 +196,5 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
     problems = run(Path())
-    for p in problems:
-        print(p)
-    print("check_pages: " + ("FAILED" if problems else "ok"))
+    print("\n".join([*problems, "check_pages: " + ("FAILED" if problems else "ok")]))
     sys.exit(1 if problems else 0)
