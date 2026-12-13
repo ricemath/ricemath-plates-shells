@@ -409,9 +409,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
-// Given README examples, when their exact source runs, then stdout equals the following output block.
-#[test]
-fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+fn readme_example_program() -> Result<(String, String), Box<dyn core::error::Error>> {
+    use core::fmt::Write as _;
+
     let readme = include_str!("../README.md");
     let mut program = String::new();
     let mut expected = String::new();
@@ -433,22 +433,46 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
                 "pub fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{code}\nOk(())\n}}"
             )
         };
-        program.push_str(&format!("mod example_{index} {{\n{body}\n}}\n"));
+        writeln!(program, "mod example_{index} {{\n{body}\n}}")?;
         let propagate = if code.contains("fn main() {") {
             ""
         } else {
             "?"
         };
-        calls.push_str(&format!("example_{index}::main(){propagate};\n"));
+        writeln!(calls, "example_{index}::main(){propagate};")?;
     }
-    program.push_str(&format!(
-        "fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{calls}Ok(())\n}}\n"
-    ));
+    writeln!(
+        program,
+        "fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{calls}Ok(())\n}}"
+    )?;
+    Ok((program, expected))
+}
+
+// Given README examples, when their exact source runs, then stdout equals the following output block.
+#[test]
+fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    let (program, expected) = readme_example_program()?;
     let temporary = std::env::temp_dir().join(format!("plates-readme-{}", std::process::id()));
     std::fs::create_dir_all(&temporary)?;
     let source = temporary.join("examples.rs");
     let binary = temporary.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
     std::fs::write(&source, program)?;
+    compile_readme_examples(&source, &binary)?;
+    let actual = std::process::Command::new(&binary).output()?;
+    assert!(
+        actual.status.success(),
+        "{}",
+        String::from_utf8_lossy(&actual.stderr)
+    );
+    assert_eq!(String::from_utf8(actual.stdout)?, expected);
+    std::fs::remove_dir_all(temporary)?;
+    Ok(())
+}
+
+fn compile_readme_examples(
+    source: &std::path::Path,
+    binary: &std::path::Path,
+) -> Result<(), Box<dyn core::error::Error>> {
     let executable = std::env::current_exe()?;
     let profile = executable
         .ancestors()
@@ -488,26 +512,18 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
             .arg("-L")
             .arg(format!("dependency={}", directory.display()));
     }
-    let compiled = compiler
+    let compilation = compiler
         .args(["--edition=2024", "--crate-name", "readme_examples"])
-        .arg(&source)
+        .arg(source)
         .arg("-o")
-        .arg(&binary)
+        .arg(binary)
         .arg("--extern")
         .arg(format!("ricemath_plates_shells={}", library.display()))
         .output()?;
     assert!(
-        compiled.status.success(),
+        compilation.status.success(),
         "{}",
-        String::from_utf8_lossy(&compiled.stderr)
+        String::from_utf8_lossy(&compilation.stderr)
     );
-    let actual = std::process::Command::new(&binary).output()?;
-    assert!(
-        actual.status.success(),
-        "{}",
-        String::from_utf8_lossy(&actual.stderr)
-    );
-    assert_eq!(String::from_utf8(actual.stdout)?, expected);
-    std::fs::remove_dir_all(temporary)?;
     Ok(())
 }

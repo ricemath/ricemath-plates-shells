@@ -35,6 +35,7 @@ Import the items you need, for example `use ricemath_plates_shells::{Edge, Plate
 ## Quick start
 
 Calculate the centre deflection of a clamped steel plate under uniform pressure.
+A clamped rim cannot move or turn. Uniform pressure is the same at every point.
 Use newtons (N) and metres (m) in these examples.
 Pressure is in N/m². A bending moment per unit length is in N m/m.
 Angles are in radians.
@@ -190,7 +191,7 @@ Use a fallback arm when you match this enum, so that later variants are accepted
 | `"e"` | Value is outside the limits in the input table. | Supply `e` within those limits. |
 | `"h"` | Value is outside the limits in the input table. | Supply `h` within those limits. |
 | `"nu"` | Value is outside the limits in the input table. | Supply `nu` within those limits. |
-| `"h"` | Rigidity is zero or not finite. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"h"` | Rigidity is zero or not finite. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -227,7 +228,7 @@ pub fn circular_uniform<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, r: T
 | `q` | `T` | N/m² | The pressure, in force on each area. It must be finite. A positive value pushes in the direction of positive deflection. | Finite; either sign |
 | `r` | `T` | m | The distance from the centre where you want the result, in the same length unit. It must be from 0 to `a`. | Finite; [0, a] |
 
-**Result:** `Ok([T; 5])`. five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+**Result:** `Ok([T; 5])`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
 The entries are `w` (m), `slope = dw/dr` (rad), `mr` (radial moment, N m/m), `mt` (tangential moment, N m/m), and `qr` (radial shear, N/m).
 Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r + nu w'')`; `qr` follows radial equilibrium.
 
@@ -240,7 +241,7 @@ Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r 
 | `"a"` | Value is outside the limits in the input table. | Supply `a` within those limits. |
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"r"` | Value is outside the limits in the input table. | Supply `r` within those limits. |
-| `"a"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"a"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -278,7 +279,7 @@ pub fn circular_point<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, r: T) 
 | `p` | `T` | N | The total force at the centre, in a force unit. It must be finite. | Finite; either sign |
 | `r` | `T` | m | The distance from the centre where you want the result, in the same length unit. It must be more than 0 and not more than `a`. | Finite; (0, a] |
 
-**Result:** `Ok([T; 5])`. five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+**Result:** `Ok([T; 5])`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
 The entries are `w` (m), `slope = dw/dr` (rad), `mr` (radial moment, N m/m), `mt` (tangential moment, N m/m), and `qr` (radial shear, N/m).
 Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r + nu w'')`; `qr` follows radial equilibrium.
 
@@ -289,7 +290,7 @@ Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r 
 | `"a"` | Value is outside the limits in the input table. | Supply `a` within those limits. |
 | `"p"` | Value is outside the limits in the input table. | Supply `p` within those limits. |
 | `"r"` | Value is outside the limits in the input table. | Supply `r` within those limits. |
-| `"r"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"r"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -328,7 +329,7 @@ pub fn circular_patch<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, c: T, 
 | `c` | `T` | m | The radius of the loaded disk, in the same length unit. It must be more than 0 and not more than `a`. | Finite; (0, a] |
 | `r` | `T` | m | The distance from the centre where you want the result, in the same length unit. It must be from 0 to `a`. | Finite; [0, a] |
 
-**Result:** `Ok([T; 5])`. five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+**Result:** `Ok([T; 5])`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
 The entries are `w` (m), `slope = dw/dr` (rad), `mr` (radial moment, N m/m), `mt` (tangential moment, N m/m), and `qr` (radial shear, N/m).
 Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r + nu w'')`; `qr` follows radial equilibrium.
 
@@ -340,7 +341,7 @@ Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r 
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"c"` | Value is outside the limits in the input table. | Supply `c` within those limits. |
 | `"r"` | Value is outside the limits in the input table. | Supply `r` within those limits. |
-| `"q"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"q"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -379,7 +380,7 @@ pub fn annular_uniform<T: Float>(plate: &Plate<T>, edge: Edge, a: T, b: T, q: T,
 | `q` | `T` | N/m² | The pressure, in force on each area. It must be finite. | Finite; either sign |
 | `r` | `T` | m | The distance from the centre where you want the result. It must be from `b` to `a`. | Finite; [b, a] |
 
-**Result:** `Ok([T; 5])`. five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+**Result:** `Ok([T; 5])`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
 The entries are `w` (m), `slope = dw/dr` (rad), `mr` (radial moment, N m/m), `mt` (tangential moment, N m/m), and `qr` (radial shear, N/m).
 Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r + nu w'')`; `qr` follows radial equilibrium.
 
@@ -391,7 +392,7 @@ Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r 
 | `"b"` | Value is outside the limits in the input table. | Supply `b` within those limits. |
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"r"` | Value is outside the limits in the input table. | Supply `r` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -430,7 +431,7 @@ pub fn annular_inner_load<T: Float>(plate: &Plate<T>, edge: Edge, a: T, b: T, p:
 | `p` | `T` | N | The total force on the whole inner edge, in a force unit. It must be finite. Do not give a force for each length. | Finite; either sign |
 | `r` | `T` | m | The distance from the centre where you want the result. It must be from `b` to `a`. | Finite; [b, a] |
 
-**Result:** `Ok([T; 5])`. five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+**Result:** `Ok([T; 5])`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
 The entries are `w` (m), `slope = dw/dr` (rad), `mr` (radial moment, N m/m), `mt` (tangential moment, N m/m), and `qr` (radial shear, N/m).
 Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r + nu w'')`; `qr` follows radial equilibrium.
 
@@ -442,7 +443,7 @@ Positive `w` follows a positive load. `mr = -D (w'' + nu w'/r)`, `mt = -D (w'/r 
 | `"b"` | Value is outside the limits in the input table. | Supply `b` within those limits. |
 | `"p"` | Value is outside the limits in the input table. | Supply `p` within those limits. |
 | `"r"` | Value is outside the limits in the input table. | Supply `r` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -480,7 +481,7 @@ pub fn navier_uniform<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2]
 | `at` | `[T; 2]` | m | The point `[x, y]` where you want the result. The origin is at one corner. The point must be inside the plate. | Finite; x in [0, a]; y in [0, b] |
 | `terms` | `u32` | None | How many terms of the series to add. It must be 1 or more. More terms give a better answer. | 1 to u32::MAX |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 The entries are `w` (m), `mx` and `my` (moments about the plate directions, N m/m), and `mxy` (twisting moment, N m/m).
 Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy + nu w_xx)`, and `mxy = -D (1 - nu) w_xy`; subscripts mean derivatives.
 
@@ -492,7 +493,7 @@ Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"at"` | Value is outside the limits in the input table. | Supply `at` within those limits. |
 | `"terms"` | Value is outside the limits in the input table. | Supply `terms` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -531,7 +532,7 @@ pub fn navier_patch<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, patch: [T; 4
 | `at` | `[T; 2]` | m | The point `[x, y]` where you want the result. The origin is at one corner. The point must be inside the plate. | Finite; x in [0, a]; y in [0, b] |
 | `terms` | `u32` | None | How many terms of the series to add. It must be 1 or more. | 1 to u32::MAX |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 The entries are `w` (m), `mx` and `my` (moments about the plate directions, N m/m), and `mxy` (twisting moment, N m/m).
 Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy + nu w_xx)`, and `mxy = -D (1 - nu) w_xy`; subscripts mean derivatives.
 
@@ -544,7 +545,7 @@ Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy
 | `"patch"` | Value is outside the limits in the input table. | Supply `patch` within those limits. |
 | `"at"` | Value is outside the limits in the input table. | Supply `at` within those limits. |
 | `"terms"` | Value is outside the limits in the input table. | Supply `terms` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -583,7 +584,7 @@ pub fn navier_point<T: Float>(plate: &Plate<T>, size: [T; 2], p: T, load: [T; 2]
 | `at` | `[T; 2]` | m | The point `[x, y]` where you want the result. It must be inside the plate. | Finite; x in [0, a]; y in [0, b] |
 | `terms` | `u32` | None | How many terms of the series to add. It must be 1 or more. Use many terms near the load. | 1 to u32::MAX |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 The entries are `w` (m), `mx` and `my` (moments about the plate directions, N m/m), and `mxy` (twisting moment, N m/m).
 Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy + nu w_xx)`, and `mxy = -D (1 - nu) w_xy`; subscripts mean derivatives.
 
@@ -596,7 +597,7 @@ Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy
 | `"load"` | Value is outside the limits in the input table. | Supply `load` within those limits. |
 | `"at"` | Value is outside the limits in the input table. | Supply `at` within those limits. |
 | `"terms"` | Value is outside the limits in the input table. | Supply `terms` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -634,7 +635,7 @@ pub fn levy_simply_supported<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at:
 | `at` | `[T; 2]` | m | The point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. | Finite; x in [0, a]; y in [-b/2, b/2] |
 | `terms` | `u32` | None | How many terms of the series to add. It must be 1 or more. | 1 to u32::MAX |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 The entries are `w` (m), `mx` and `my` (moments about the plate directions, N m/m), and `mxy` (twisting moment, N m/m).
 Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy + nu w_xx)`, and `mxy = -D (1 - nu) w_xy`; subscripts mean derivatives.
 
@@ -646,7 +647,7 @@ Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"at"` | Value is outside the limits in the input table. | Supply `at` within those limits. |
 | `"terms"` | Value is outside the limits in the input table. | Supply `terms` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -684,7 +685,7 @@ pub fn levy_clamped<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2], 
 | `at` | `[T; 2]` | m | The point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. | Finite; x in [0, a]; y in [-b/2, b/2] |
 | `terms` | `u32` | None | How many terms of the series to add. It must be 1 or more. | 1 to u32::MAX |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
 The entries are `w` (m), `mx` and `my` (moments about the plate directions, N m/m), and `mxy` (twisting moment, N m/m).
 Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy + nu w_xx)`, and `mxy = -D (1 - nu) w_xy`; subscripts mean derivatives.
 
@@ -696,7 +697,7 @@ Positive `w` follows a positive load. `mx = -D (w_xx + nu w_yy)`, `my = -D (w_yy
 | `"q"` | Value is outside the limits in the input table. | Supply `q` within those limits. |
 | `"at"` | Value is outside the limits in the input table. | Supply `at` within those limits. |
 | `"terms"` | Value is outside the limits in the input table. | Supply `terms` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -731,7 +732,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
 | `p` | `T` | N/m² | The inner pressure, in force on each area. It must be finite. | Finite; either sign |
 | `radius` | `T` | m | The radius of the ball, in a length unit. It must be finite and more than 0. | Finite; > 0 |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length. For a ball they are equal.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length. For a ball they are equal.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -740,7 +741,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 |---|---|---|
 | `"p"` | Value is outside the limits in the input table. | Supply `p` within those limits. |
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -774,7 +775,7 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
 | `p` | `T` | N/m² | The inner pressure, in force on each area. It must be finite. | Finite; either sign |
 | `radius` | `T` | m | The radius of the cylinder, in a length unit. It must be finite and more than 0. Do not give the diameter. | Finite; > 0 |
 
-**Result:** `Ok([T; 2])`. two numbers: `[axial force, hoop force]`, in force on each length. The hoop force is twice the axial force.
+**Result:** `Ok([T; 2])`. Two numbers: `[axial force, hoop force]`, in force on each length. The hoop force is twice the axial force.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -783,7 +784,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 |---|---|---|
 | `"p"` | Value is outside the limits in the input table. | Supply `p` within those limits. |
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -818,7 +819,7 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error>
 | `alpha` | `T` | rad | The half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708). | Finite; [0, pi/2) |
 | `r0` | `T` | m | The radius of the ring where you want the result, in a length unit. It must be finite and more than 0. Do not give the slant length. | Finite; > 0 |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -828,7 +829,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"p"` | Value is outside the limits in the input table. | Supply `p` within those limits. |
 | `"alpha"` | Value is outside the limits in the input table. | Supply `alpha` within those limits. |
 | `"r0"` | Value is outside the limits in the input table. | Supply `r0` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -864,7 +865,7 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 | `b` | `T` | m | The half height from the equator to a pole, in the same length unit. It must be finite and more than 0. | Finite; > 0 |
 | `phi` | `T` | rad | The angle between the wall normal and the axis, in radians. It must be from 0 to about 3.14159. | Finite; [0, pi] |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -875,7 +876,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"a"` | Value is outside the limits in the input table. | Supply `a` within those limits. |
 | `"b"` | Value is outside the limits in the input table. | Supply `b` within those limits. |
 | `"phi"` | Value is outside the limits in the input table. | Supply `phi` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -911,7 +912,7 @@ pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Err
 | `r0` | `T` | m | The distance from the axis of the ring to the centre of the tube, in the same length unit. It must be finite and more than `a`. | Finite; > a |
 | `phi` | `T` | rad | The angle round the tube, in radians. It must be finite. | Finite; any angle |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -922,7 +923,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"a"` | Value is outside the limits in the input table. | Supply `a` within those limits. |
 | `"r0"` | Value is outside the limits in the input table. | Supply `r0` within those limits. |
 | `"phi"` | Value is outside the limits in the input table. | Supply `phi` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -957,7 +958,7 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 | `radius` | `T` | m | The radius of the sphere, in a length unit. It must be finite and more than 0. | Finite; > 0 |
 | `phi` | `T` | rad | The angle from the top of the dome, in radians. It must be from 0 up to, but not including, 3.14159. | Finite; [0, pi) |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -967,7 +968,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"g"` | Value is outside the limits in the input table. | Supply `g` within those limits. |
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
 | `"phi"` | Value is outside the limits in the input table. | Supply `phi` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -1002,7 +1003,7 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 | `radius` | `T` | m | The radius of the sphere, in a length unit. It must be finite and more than 0. | Finite; > 0 |
 | `phi` | `T` | rad | The angle from the top of the dome, in radians. It must be from 0 to 1.5708 (a quarter turn). | Finite; [0, pi/2] |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -1012,7 +1013,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"s"` | Value is outside the limits in the input table. | Supply `s` within those limits. |
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
 | `"phi"` | Value is outside the limits in the input table. | Supply `phi` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -1047,7 +1048,7 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
 | `alpha` | `T` | rad | The half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground. | Finite; [0, pi/2) |
 | `s` | `T` | m | The distance from the tip along the roof surface, in a length unit. It must be finite and not negative. | Finite; >= 0 |
 
-**Result:** `Ok([T; 2])`. two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+**Result:** `Ok([T; 2])`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
 Both entries have unit N/m. Positive means tension (pull); negative means compression (push).
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -1057,7 +1058,7 @@ Both entries have unit N/m. Positive means tension (pull); negative means compre
 | `"g"` | Value is outside the limits in the input table. | Supply `g` within those limits. |
 | `"alpha"` | Value is outside the limits in the input table. | Supply `alpha` within those limits. |
 | `"s"` | Value is outside the limits in the input table. | Supply `s` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -1093,7 +1094,7 @@ pub fn cylinder_edge<T: Float>(plate: &Plate<T>, radius: T, loads: [T; 2], x: T)
 | `loads` | `[T; 2]` | [N m/m, N/m] | Two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. Both must be finite. | Both finite; either sign |
 | `x` | `T` | m | The distance from the loaded end along the pipe, in the same length unit. It must be finite and not negative. | Finite; >= 0 |
 
-**Result:** `Ok([T; 4])`. four numbers: `[deflection, slope, bending moment, shear force]` at the distance `x`. The bending dies out as `x` grows.
+**Result:** `Ok([T; 4])`. Four numbers: `[deflection, slope, bending moment, shear force]` at the distance `x`. The bending dies out as `x` grows.
 The entries are `w` (m), `slope = dw/dx` (rad), `mx` (axial bending moment, N m/m), and `qx` (axial shear, N/m). At `x = 0`, `mx = m0` and `qx = q0`.
 
 **Errors:** `Error::InvalidInput { name, reason }`. Checks follow the input order.
@@ -1103,7 +1104,7 @@ The entries are `w` (m), `slope = dw/dx` (rad), `mx` (axial bending moment, N m/
 | `"radius"` | Value is outside the limits in the input table. | Supply `radius` within those limits. |
 | `"loads"` | Value is outside the limits in the input table. | Supply `loads` within those limits. |
 | `"x"` | Value is outside the limits in the input table. | Supply `x` within those limits. |
-| `"result"` | Calculation exceeds the finite range. | Use consistent units with smaller intermediate values, or use `f64`. |
+| `"result"` | Calculation exceeds the finite range. | Change the unit scale to avoid overflow or values that round to zero, or use `f64`. |
 
 **Example:**
 
@@ -1111,12 +1112,12 @@ The entries are `w` (m), `slope = dw/dx` (rad), `mx` (axial bending moment, N m/
 use ricemath_plates_shells::{Plate, cylinder_edge};
 
 let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-let result = cylinder_edge(&plate, 1.0, [100.0, -200.0], 0.5)?;
-println!("{result:.6?}");
+let [w, slope, mx, qx] = cylinder_edge(&plate, 1.0, [100.0, -200.0], 0.5)?;
+println!("w={w:.6e} m, slope={slope:.6e} rad, Mx={mx:.6} N m/m, Qx={qx:.6} N/m");
 ```
 
 ```output
-[-0.000000, 0.000001, 0.179630, -0.869751]
+w=-1.761896e-8 m, slope=5.898141e-7 rad, Mx=0.179630 N m/m, Qx=-0.869751 N/m
 ```
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
@@ -1183,7 +1184,7 @@ See [provenance](https://github.com/ricemath/ricemath-plates-shells/blob/main/PR
 
 ### 0.1.1 (2026-12-08)
 
-Rust crate release on crates.io. There is no change to the Rust calculation API in this release.
+Rust crate release on crates.io.
 
 ### 0.1.0 (2026-12-08)
 

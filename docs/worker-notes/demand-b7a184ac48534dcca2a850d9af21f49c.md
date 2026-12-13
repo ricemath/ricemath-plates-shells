@@ -9,3 +9,4 @@ The new page tests failed against the old README as expected. Built all 20 funct
 README now passes the shared page checker. Updated guide checks for absolute links and added a single compilation test that extracts all README examples and compares stdout.
 Executing all README programs in one Rust compilation; output blocks are generated from stdout rather than entered by hand. Focused tests now cover page structure, complete function sections, guide links, and executable examples.
 Captured real output for all 23 examples. Focused tests found a removed guide anchor and a library-discovery assumption; restored the anchor and made the runner discover actual build artifacts. Started the full project gate.
+All 26 focused tests pass, including all 23 extracted programs in about four seconds. Clippy found naming, formatting, and function-length issues in the new runner; split it into small helpers without lint exceptions.
