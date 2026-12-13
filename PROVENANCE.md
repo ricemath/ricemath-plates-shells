@@ -30,3 +30,11 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or
 of Numerical Recipes while writing this repository. Nothing was downloaded.
+
+## Citation details
+
+| Source | Locator | Read | Use |
+|---|---|---|---|
+| Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells* | missing | none | Named by the specifications for the plate and shell methods; no book text was read. |
+| mpmath 1.4.1 | missing | none (source code) | Computed reference values only. |
+| numpy 2.5.5 | missing | none (source code) | Computed mirror and comparison values only. |
