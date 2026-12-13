@@ -454,24 +454,34 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
         .ancestors()
         .find(|path| path.join("build").is_dir())
         .ok_or("missing build directory")?;
-    let mut directories = vec![profile.join("deps")];
-    for entry in std::fs::read_dir(profile.join("build"))? {
-        directories.push(entry?.path().join("out"));
+    let mut pending = vec![profile.join("deps"), profile.join("build")];
+    let mut libraries = Vec::new();
+    while let Some(directory) = pending.pop() {
+        if !directory.is_dir() {
+            continue;
+        }
+        for entry in std::fs::read_dir(directory)? {
+            let path = entry?.path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "rlib")
+            {
+                libraries.push(path);
+            }
+        }
     }
-    let library = directories
+    let library = libraries
         .iter()
-        .filter_map(|directory| std::fs::read_dir(directory).ok())
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
         .find(|path| {
             path.file_name()
                 .and_then(std::ffi::OsStr::to_str)
-                .is_some_and(|name| {
-                    name.starts_with("libricemath_plates_shells-") && name.ends_with(".rlib")
-                })
+                .is_some_and(|name| name.starts_with("libricemath_plates_shells-"))
         })
-        .ok_or_else(|| format!("missing compiled crate in {directories:?}; executable {executable:?}"))?;
+        .ok_or("missing compiled crate")?;
+    let directories: std::collections::BTreeSet<_> =
+        libraries.iter().filter_map(|path| path.parent()).collect();
     let mut compiler = std::process::Command::new("rustc");
     for directory in directories.iter().filter(|path| path.is_dir()) {
         compiler
