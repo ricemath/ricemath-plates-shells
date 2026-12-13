@@ -2,8 +2,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Keep the PyPI page (python/README.md) runnable and written for Python users."""
 
+import ast
 import os
 import re
+import runpy
 import subprocess
 import sys
 import textwrap
@@ -111,8 +113,6 @@ def test_plate_limits_and_error_guidance() -> None:
 
 def test_signatures_and_function_examples() -> None:
     """Given the public stubs, when compared, then every function has its call and example."""
-    import ast
-
     stub = ast.parse((ROOT / "python/pyrmathplatesshells/__init__.pyi").read_text(encoding="utf-8"))
     for node in stub.body:
         if not isinstance(node, ast.FunctionDef) or node.name.endswith("_f32"):
@@ -127,12 +127,12 @@ def test_signatures_and_function_examples() -> None:
 
 def test_page_footer_and_reference_words() -> None:
     """Given the page, when checked, then its footer and plain words match the shared page rules."""
-    import runpy
-
     checker = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     reference = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     require(README.splitlines()[2] == checker["LANGUAGES"], "Languages line differs")
     require(README.rstrip().endswith(checker["FOOTER"]), "footer must end the page")
     names = [checker["norm"](name) for name in checker["crate_functions"](ROOT)]
-    ref = {key: checker["plain"](body) for key, body in checker["sections"](reference, names).items()}
+    ref = {
+        key: checker["plain"](body) for key, body in checker["sections"](reference, names).items()
+    }
     require(not checker["check_page"]("python/README.md", README, names, ref), "page check failed")
