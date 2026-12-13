@@ -13,3 +13,4 @@ All 26 focused tests pass, including all 23 extracted programs in about four sec
 Regenerated the example outputs after making the cylinder result readable. The focused tests had passed; the final lint and full gate are now running after the runner refactor.
 Clippy now passes without exceptions. The full gate has passed page, formatting, source, and C/JavaScript/Python lint checks. Final documentation review corrected the cylinder error names to m0 and q0.
 Final review is complete. Source and dependency files remain unchanged. The full gate is running the Rust workspace tests after all lint checks passed.
+The gate has passed the README structure tests and is continuing through the existing workspace regression tests; no additional edits are needed.
