@@ -128,6 +128,8 @@ radius: must be finite and greater than 0
 ## Functions
 
 Use one consistent unit system. The tables use newtons (N), metres (m), and pascals (Pa).
+Here `π` is pi, the angle of a half turn in radians.
+Every numeric input must be finite. NaN and infinity are not valid inputs.
 The unit `1` means no unit. A positive deflection follows a positive load.
 A positive membrane force is a pull. A negative membrane force is a push.
 Series return the requested partial sum. Check convergence by increasing `terms`.
@@ -174,7 +176,7 @@ Single precision: `Math::RiceMath::PlatesShells::circular_uniform_f32($plate, $e
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `integer` | 1 | how the rim is held: simply supported or clamped. | 0 (simply supported) or 1 (clamped). |
 | `a` | `number` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `q` | `number` | Pa = N/m² | the pressure, in force on each area. | It must be finite. A positive value pushes in the direction of positive deflection. |
@@ -190,9 +192,11 @@ Single precision: `Math::RiceMath::PlatesShells::circular_uniform_f32($plate, $e
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
+
+An edge code other than 0 or 1 also raises `Error::InvalidInput`; select one of these codes.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -224,7 +228,7 @@ Single precision: `Math::RiceMath::PlatesShells::circular_point_f32($plate, $edg
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `integer` | 1 | how the rim is held: simply supported or clamped. | 0 (simply supported) or 1 (clamped). |
 | `a` | `number` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `p` | `number` | N | the total force at the centre, in a force unit. | It must be finite. |
@@ -240,9 +244,11 @@ Single precision: `Math::RiceMath::PlatesShells::circular_point_f32($plate, $edg
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
+
+An edge code other than 0 or 1 also raises `Error::InvalidInput`; select one of these codes.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -274,7 +280,7 @@ Single precision: `Math::RiceMath::PlatesShells::circular_patch_f32($plate, $edg
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `integer` | 1 | how the rim is held: simply supported or clamped. | 0 (simply supported) or 1 (clamped). |
 | `a` | `number` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `q` | `number` | Pa = N/m² | the pressure on the disk, in force on each area. | It must be finite. |
@@ -291,9 +297,11 @@ Single precision: `Math::RiceMath::PlatesShells::circular_patch_f32($plate, $edg
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
+
+An edge code other than 0 or 1 also raises `Error::InvalidInput`; select one of these codes.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -325,7 +333,7 @@ Single precision: `Math::RiceMath::PlatesShells::annular_uniform_f32($plate, $ed
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `integer` | 1 | how the outer rim is held: simply supported or clamped. | 0 (simply supported) or 1 (clamped). |
 | `a` | `number` | m | the outer radius, in a length unit. | It must be finite and more than 0. |
 | `b` | `number` | m | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -342,9 +350,11 @@ Single precision: `Math::RiceMath::PlatesShells::annular_uniform_f32($plate, $ed
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
+
+An edge code other than 0 or 1 also raises `Error::InvalidInput`; select one of these codes.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -376,7 +386,7 @@ Single precision: `Math::RiceMath::PlatesShells::annular_inner_load_f32($plate, 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `integer` | 1 | how the outer rim is held: simply supported or clamped. | 0 (simply supported) or 1 (clamped). |
 | `a` | `number` | m | the outer radius, in a length unit. | It must be finite and more than 0. |
 | `b` | `number` | m | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -393,9 +403,11 @@ Single precision: `Math::RiceMath::PlatesShells::annular_inner_load_f32($plate, 
 | `mt` | N | tangential moment per length |
 | `shear` | N/m | radial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
+
+An edge code other than 0 or 1 also raises `Error::InvalidInput`; select one of these codes.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -427,7 +439,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_uniform_f32($plate, $siz
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `array reference (2)` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `number` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `array reference (2)` | m | the point `[x, y]` where you want the result. The origin is at one corner. | Finite; 0 ≤ x ≤ a and 0 ≤ y ≤ b. |
@@ -442,7 +454,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_uniform_f32($plate, $siz
 | `my` | N | y moment per length |
 | `mxy` | N | twisting moment per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 
@@ -476,7 +488,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_patch_f32($plate, $size,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `array reference (2)` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `number` | Pa = N/m² | the pressure on the patch, in force on each area. | It must be finite. |
 | `patch` | `array reference (4)` | m | four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. | The sides must be more than 0. The whole patch must be inside the plate. |
@@ -492,7 +504,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_patch_f32($plate, $size,
 | `my` | N | y moment per length |
 | `mxy` | N | twisting moment per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 
@@ -526,7 +538,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_point_f32($plate, $size,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `array reference (2)` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `p` | `number` | N | the force, in a force unit. | It must be finite. It is a force and not a pressure. |
 | `load` | `array reference (2)` | m | the point `[x, y]` where the force acts. | Finite; 0 ≤ x ≤ a and 0 ≤ y ≤ b. |
@@ -542,7 +554,7 @@ Single precision: `Math::RiceMath::PlatesShells::navier_point_f32($plate, $size,
 | `my` | N | y moment per length |
 | `mxy` | N | twisting moment per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 
@@ -576,7 +588,7 @@ Single precision: `Math::RiceMath::PlatesShells::levy_simply_supported_f32($plat
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `array reference (2)` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `number` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `array reference (2)` | m | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
@@ -591,7 +603,7 @@ Single precision: `Math::RiceMath::PlatesShells::levy_simply_supported_f32($plat
 | `my` | N | y moment per length |
 | `mxy` | N | twisting moment per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 
@@ -625,7 +637,7 @@ Single precision: `Math::RiceMath::PlatesShells::levy_clamped_f32($plate, $size,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `array reference (2)` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`. |
 | `q` | `number` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `array reference (2)` | m | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
@@ -640,7 +652,7 @@ Single precision: `Math::RiceMath::PlatesShells::levy_clamped_f32($plate, $size,
 | `my` | N | y moment per length |
 | `mxy` | N | twisting moment per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 
@@ -684,7 +696,7 @@ Single precision: `Math::RiceMath::PlatesShells::sphere_pressure_f32($p, $radius
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -725,7 +737,7 @@ Single precision: `Math::RiceMath::PlatesShells::cylinder_pressure_f32($p, $radi
 | `n_meridian` | N/m | axial force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -757,7 +769,7 @@ Single precision: `Math::RiceMath::PlatesShells::cone_pressure_f32($p, $alpha, $
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p` | `number` | Pa = N/m² | the inner pressure, in force on each area. | It must be finite. |
-| `alpha` | `number` | rad | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). |
+| `alpha` | `number` | rad | the half angle at the tip of the cone, in radians. | It must be in `0 ≤ alpha < π/2`. |
 | `r0` | `number` | m | the radius of the ring where you want the result, in a length unit. | It must be finite and more than 0. Do not give the slant length. |
 
 **Result:** A new hash reference. Each field is a numeric scalar. Hash order is not specified.
@@ -767,7 +779,7 @@ Single precision: `Math::RiceMath::PlatesShells::cone_pressure_f32($p, $alpha, $
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -801,7 +813,7 @@ Single precision: `Math::RiceMath::PlatesShells::ellipsoid_pressure_f32($p, $a, 
 | `p` | `number` | Pa = N/m² | the inner pressure, in force on each area. | It must be finite. |
 | `a` | `number` | m | the radius at the equator, in a length unit. | It must be finite and more than 0. |
 | `b` | `number` | m | the half height from the equator to a pole, in the same length unit. | It must be finite and more than 0. |
-| `phi` | `number` | rad | the angle between the wall normal and the axis, in radians. | It must be from 0 to about 3.14159. |
+| `phi` | `number` | rad | the angle between the wall normal and the axis, in radians. | It must be in `0 ≤ phi ≤ π`. |
 
 **Result:** A new hash reference. Each field is a numeric scalar. Hash order is not specified.
 
@@ -810,7 +822,7 @@ Single precision: `Math::RiceMath::PlatesShells::ellipsoid_pressure_f32($p, $a, 
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -853,7 +865,7 @@ Single precision: `Math::RiceMath::PlatesShells::torus_pressure_f32($p, $a, $r0,
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -886,7 +898,7 @@ Single precision: `Math::RiceMath::PlatesShells::spherical_dome_weight_f32($g, $
 |---|---|---|---|---|
 | `g` | `number` | Pa = N/m² | the weight of the dome skin on each area, in a force unit on each area. | It must be finite. A weight that pulls down is positive. |
 | `radius` | `number` | m | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `number` | rad | the angle from the top of the dome, in radians. | It must be from 0 up to, but not including, 3.14159. |
+| `phi` | `number` | rad | the angle from the top of the dome, in radians. | It must be in `0 ≤ phi < π`. |
 
 **Result:** A new hash reference. Each field is a numeric scalar. Hash order is not specified.
 
@@ -895,7 +907,7 @@ Single precision: `Math::RiceMath::PlatesShells::spherical_dome_weight_f32($g, $
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -928,7 +940,7 @@ Single precision: `Math::RiceMath::PlatesShells::spherical_dome_snow_f32($s, $ra
 |---|---|---|---|---|
 | `s` | `number` | Pa = N/m² | the load on each area of the ground, in a force unit on each area. | It must be finite. |
 | `radius` | `number` | m | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `number` | rad | the angle from the top of the dome, in radians. | It must be from 0 to 1.5708 (a quarter turn). |
+| `phi` | `number` | rad | the angle from the top of the dome, in radians. | It must be in `0 ≤ phi ≤ π/2`. |
 
 **Result:** A new hash reference. Each field is a numeric scalar. Hash order is not specified.
 
@@ -937,7 +949,7 @@ Single precision: `Math::RiceMath::PlatesShells::spherical_dome_snow_f32($s, $ra
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -969,7 +981,7 @@ Single precision: `Math::RiceMath::PlatesShells::conical_roof_weight_f32($g, $al
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `g` | `number` | Pa = N/m² | the weight of the roof skin on each area, in a force unit on each area. | It must be finite. |
-| `alpha` | `number` | rad | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground. |
+| `alpha` | `number` | rad | the half angle at the tip of the cone, in radians. | It must be in `0 ≤ alpha < π/2`. It is not the angle to the ground. |
 | `s` | `number` | m | the distance from the tip along the roof surface, in a length unit. | It must be finite and not negative. |
 
 **Result:** A new hash reference. Each field is a numeric scalar. Hash order is not specified.
@@ -979,7 +991,7 @@ Single precision: `Math::RiceMath::PlatesShells::conical_roof_weight_f32($g, $al
 | `n_meridian` | N/m | meridian force per length |
 | `n_hoop` | N/m | hoop force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order. Correct the input named by `field` to the limits above.
 
 A missing shared library raises `Error::LibraryNotFound`; build it or set its path.
 An incorrect argument count raises a Perl usage error; supply the listed arguments.
@@ -1010,7 +1022,7 @@ Single precision: `Math::RiceMath::PlatesShells::cylinder_edge_f32($plate, $radi
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `hash reference` | mixed; see below | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `hash reference` | E: Pa; h: m; nu: 1 | Material: `{ e => E, h => h, nu => nu }`. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `radius` | `number` | m | the radius of the pipe, in a length unit. | It must be finite and more than 0. |
 | `loads` | `array reference (2)` | [N, N/m] | two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. | Both numbers finite. |
 | `x` | `number` | m | the distance from the loaded end along the pipe, in the same length unit. | It must be finite and not negative. |
@@ -1024,7 +1036,7 @@ Single precision: `Math::RiceMath::PlatesShells::cylinder_edge_f32($plate, $radi
 | `mx` | N | axial moment per length |
 | `qx` | N/m | axial shear force per length |
 
-**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct the named field to the limits above.
+**Errors:** `Math::RiceMath::PlatesShells::Error::InvalidInput`. It fails when `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct the input named by `field` to the limits above.
 
 The plate must also pass the material checks described above.
 

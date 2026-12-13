@@ -101,6 +101,8 @@ e: must be finite and greater than 0
 ## Functions
 
 Use one consistent unit system. The tables use newtons (N), metres (m), and pascals (Pa).
+Here `π` is pi, the angle of a half turn in radians.
+Every numeric input must be finite. NaN and infinity are not valid inputs.
 The unit `1` means no unit. A positive deflection follows a positive load.
 A positive membrane force is a pull. A negative membrane force is a push.
 Series return the requested partial sum. Check convergence by increasing `terms`.
@@ -154,7 +156,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 `E` is Young's modulus (Pa). `H` is thickness (m).
 `Nu` is Poisson's ratio (1). `D` is flexural rigidity (N·m).
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `e` or `h` is not finite or is not more than 0. It also fails when `nu` is not finite or is outside the range. It fails when the rigidity is too large or too small for the number type. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `e` or `h` is not finite or is not more than 0. It also fails when `nu` is not finite or is outside the range. It fails when the rigidity is too large or too small for the number type. This error names `h`; use a thickness and modulus that give finite positive rigidity. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -182,7 +184,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `Edge` | 1 | how the rim is held: simply supported or clamped. | EdgeSimplySupported or EdgeClamped. |
 | `a` | `T` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `q` | `T` | Pa = N/m² | the pressure, in force on each area. | It must be finite. A positive value pushes in the direction of positive deflection. |
@@ -198,9 +200,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -230,7 +232,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `Edge` | 1 | how the rim is held: simply supported or clamped. | EdgeSimplySupported or EdgeClamped. |
 | `a` | `T` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `p` | `T` | N | the total force at the centre, in a force unit. | It must be finite. |
@@ -246,9 +248,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -278,7 +280,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `Edge` | 1 | how the rim is held: simply supported or clamped. | EdgeSimplySupported or EdgeClamped. |
 | `a` | `T` | m | the radius of the plate, in a length unit. | It must be finite and more than 0. |
 | `q` | `T` | Pa = N/m² | the pressure on the disk, in force on each area. | It must be finite. |
@@ -295,9 +297,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -327,7 +329,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `Edge` | 1 | how the outer rim is held: simply supported or clamped. | EdgeSimplySupported or EdgeClamped. |
 | `a` | `T` | m | the outer radius, in a length unit. | It must be finite and more than 0. |
 | `b` | `T` | m | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -344,9 +346,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -376,7 +378,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `edge` | `Edge` | 1 | how the outer rim is held: simply supported or clamped. | EdgeSimplySupported or EdgeClamped. |
 | `a` | `T` | m | the outer radius, in a length unit. | It must be finite and more than 0. |
 | `b` | `T` | m | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
@@ -393,9 +395,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `3` | N | tangential moment per length |
 | `4` | N/m | radial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -425,7 +427,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `[2]T` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `T` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `[2]T` | m | the point `[x, y]` where you want the result. The origin is at one corner. | Finite; 0 ≤ x ≤ a and 0 ≤ y ≤ b. |
@@ -440,9 +442,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | y moment per length |
 | `3` | N | twisting moment per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -472,7 +474,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `[2]T` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `T` | Pa = N/m² | the pressure on the patch, in force on each area. | It must be finite. |
 | `patch` | `[4]T` | m | four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. | The sides must be more than 0. The whole patch must be inside the plate. |
@@ -488,9 +490,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | y moment per length |
 | `3` | N | twisting moment per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -520,7 +522,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `[2]T` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `p` | `T` | N | the force, in a force unit. | It must be finite. It is a force and not a pressure. |
 | `load` | `[2]T` | m | the point `[x, y]` where the force acts. | Finite; 0 ≤ x ≤ a and 0 ≤ y ≤ b. |
@@ -536,9 +538,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | y moment per length |
 | `3` | N | twisting moment per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -568,7 +570,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `[2]T` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
 | `q` | `T` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `[2]T` | m | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
@@ -583,9 +585,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | y moment per length |
 | `3` | N | twisting moment per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -615,7 +617,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `size` | `[2]T` | m | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`. |
 | `q` | `T` | Pa = N/m² | the pressure, in force on each area. | It must be finite. |
 | `at` | `[2]T` | m | the point `[x, y]` where you want the result. | The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. |
@@ -630,9 +632,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | y moment per length |
 | `3` | N | twisting moment per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -672,7 +674,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -710,7 +712,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | axial force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `p` is not finite. It also fails when `radius` is not finite or not more than 0. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -739,7 +741,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `p` | `T` | Pa = N/m² | the inner pressure, in force on each area. | It must be finite. |
-| `alpha` | `T` | rad | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). |
+| `alpha` | `T` | rad | the half angle at the tip of the cone, in radians. | It must be in `0 ≤ alpha < π/2`. |
 | `r0` | `T` | m | the radius of the ring where you want the result, in a length unit. | It must be finite and more than 0. Do not give the slant length. |
 
 **Result:** `[2]T` and a nil error on success. Array order follows this table.
@@ -749,7 +751,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -780,7 +782,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `p` | `T` | Pa = N/m² | the inner pressure, in force on each area. | It must be finite. |
 | `a` | `T` | m | the radius at the equator, in a length unit. | It must be finite and more than 0. |
 | `b` | `T` | m | the half height from the equator to a pole, in the same length unit. | It must be finite and more than 0. |
-| `phi` | `T` | rad | the angle between the wall normal and the axis, in radians. | It must be from 0 to about 3.14159. |
+| `phi` | `T` | rad | the angle between the wall normal and the axis, in radians. | It must be in `0 ≤ phi ≤ π`. |
 
 **Result:** `[2]T` and a nil error on success. Array order follows this table.
 
@@ -789,7 +791,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -829,7 +831,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -859,7 +861,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 |---|---|---|---|---|
 | `g` | `T` | Pa = N/m² | the weight of the dome skin on each area, in a force unit on each area. | It must be finite. A weight that pulls down is positive. |
 | `radius` | `T` | m | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `T` | rad | the angle from the top of the dome, in radians. | It must be from 0 up to, but not including, 3.14159. |
+| `phi` | `T` | rad | the angle from the top of the dome, in radians. | It must be in `0 ≤ phi < π`. |
 
 **Result:** `[2]T` and a nil error on success. Array order follows this table.
 
@@ -868,7 +870,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -898,7 +900,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 |---|---|---|---|---|
 | `s` | `T` | Pa = N/m² | the load on each area of the ground, in a force unit on each area. | It must be finite. |
 | `radius` | `T` | m | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `T` | rad | the angle from the top of the dome, in radians. | It must be from 0 to 1.5708 (a quarter turn). |
+| `phi` | `T` | rad | the angle from the top of the dome, in radians. | It must be in `0 ≤ phi ≤ π/2`. |
 
 **Result:** `[2]T` and a nil error on success. Array order follows this table.
 
@@ -907,7 +909,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -936,7 +938,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `g` | `T` | Pa = N/m² | the weight of the roof skin on each area, in a force unit on each area. | It must be finite. |
-| `alpha` | `T` | rad | the half angle at the tip of the cone, in radians. | It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground. |
+| `alpha` | `T` | rad | the half angle at the tip of the cone, in radians. | It must be in `0 ≤ alpha < π/2`. It is not the angle to the ground. |
 | `s` | `T` | m | the distance from the tip along the roof surface, in a length unit. | It must be finite and not negative. |
 
 **Result:** `[2]T` and a nil error on success. Array order follows this table.
@@ -946,7 +948,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `0` | N/m | meridian force per length |
 | `1` | N/m | hoop force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order. Correct the field named by `Name` to the limits above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -974,7 +976,7 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `plate` | `*Plate[T]` | mixed; see below | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
+| `plate` | `*Plate[T]` | E: Pa; h: m; nu: 1 | Material and thickness; use NewPlate first. | E and h finite and > 0; -1 < nu ≤ 0.5; finite positive rigidity. |
 | `radius` | `T` | m | the radius of the pipe, in a length unit. | It must be finite and more than 0. |
 | `loads` | `[2]T` | [N, N/m] | two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. | Both numbers finite. |
 | `x` | `T` | m | the distance from the loaded end along the pipe, in the same length unit. | It must be finite and not negative. |
@@ -988,9 +990,9 @@ Use `T = float64` for double precision or `T = float32` for single precision.
 | `2` | N | axial moment per length |
 | `3` | N/m | axial shear force per length |
 
-**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct the named field to the limits above.
+**Errors:** `*InvalidInputError`, which matches `ErrInvalidInput` with `errors.Is`. It fails when `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative. Correct the field named by `Name` to the limits above.
 
-The plate must also pass the material checks described above.
+Pass a non-nil plate made by `NewPlate`. Its material fields must pass the checks above.
 
 **Example:** Use `fmt` and the `platesshells` import from Quick start.
 
@@ -1037,9 +1039,12 @@ The reference arithmetic uses 60 decimal digits. Rectangular Navier sums also
 have a separate double-precision comparison. Tests compare the same partial
 sum, so these bounds measure arithmetic error, not the terms left out of a series.
 
-The Go tests use the measured bounds for both number types.
-No separate largest measured Go error is recorded. All tested values must stay
-within their row bounds. Go results can differ from Rust in the last bits.
+The largest measured error is 81.35 for double precision and
+57.74 for single precision, in units of machine precision times the result scale.
+Both maxima are for cylinder edge bending. The scale is the sum of absolute
+contributions in the formula. It gives a useful bound when terms nearly cancel.
+All tested values stay within their measured bounds. These are measured results,
+not a guarantee for every possible input. Go can differ from Rust in the last bits.
 
 ## Release notes
 
