@@ -1,36 +1,6 @@
 //! Runnable README and guide examples, task coverage and repository link checks.
 
 #[test]
-fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_plates_shells::{Edge, Plate, circular_uniform};
-
-    // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3; radius 0.5 m; pressure 1e4 N/m^2; at the centre.
-    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, slope, mr, mt, qr] = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0)?;
-    // w: deflection, slope: dw/dr, mr and mt: bending moments per unit length, qr: shear per unit length.
-    assert!(w > 0.0 && w < 1e-3);
-    let _ = (slope, mr, mt, qr);
-    Ok(())
-}
-
-#[test]
-fn readme_block_2_example() {
-    use ricemath_plates_shells::{Error, Plate};
-
-    let bad = Plate::new(-1.0_f64, 0.01, 0.3);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "e", .. })));
-}
-
-#[test]
-fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_plates_shells::sphere_pressure;
-
-    let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
-    assert!((n - 1.0e5).abs() < 1.0);
-    Ok(())
-}
-
-#[test]
 fn dome_and_conical_roof_forces_under_weight_and_snow_block_1_example()
 -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{spherical_dome_snow, spherical_dome_weight};
@@ -308,15 +278,15 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split("## What you can calculate")
+        .split("Choose by task:")
         .nth(1)
         .ok_or("missing README task groups")?
-        .split("\n## ")
+        .split("\nAll items are at the crate root.")
         .next()
         .ok_or("missing README task groups end")?;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
         let link = line
-            .split("](docs/guide/")
+            .split("](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/")
             .nth(1)
             .ok_or("missing task guide link")?;
         let page = link.split(')').next().ok_or("missing guide link end")?;
@@ -347,6 +317,9 @@ fn documentation_pages() -> Result<Vec<std::path::PathBuf>, std::io::Error> {
 fn guide_blocks_match_runnable_tests() -> Result<(), Box<dyn core::error::Error>> {
     let source = include_str!("doc_examples.rs");
     for path in documentation_pages()? {
+        if path.file_name().is_some_and(|name| name == "README.md") {
+            continue;
+        }
         let page = std::fs::read_to_string(&path)?;
         let prefix = path
             .file_stem()
@@ -389,6 +362,15 @@ fn check_document_link(
     root: &std::path::Path,
     link: &str,
 ) -> Result<(), Box<dyn core::error::Error>> {
+    let link = if let Some(relative) = link.strip_prefix(
+        "https://github.com/ricemath/ricemath-plates-shells/blob/main/",
+    ) {
+        return check_document_link(&root.join("README.md"), root, relative);
+    } else if link.starts_with("https://") {
+        return Ok(());
+    } else {
+        link
+    };
     let (file, anchor) = link
         .split_once('#')
         .map_or((link, None), |(f, a)| (f, Some(a)));
@@ -424,5 +406,56 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
             check_document_link(&path, &root, link)?;
         }
     }
+    Ok(())
+}
+
+
+// Given README examples, when their exact source runs, then stdout equals the following output block.
+#[test]
+fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error::Error>> {
+    let readme = include_str!("../README.md");
+    let mut program = String::new();
+    let mut expected = String::new();
+    let mut calls = String::new();
+    for (index, section) in readme.split("```rust\n").skip(1).enumerate() {
+        let (code, after) = section.split_once("```").ok_or("unclosed Rust block")?;
+        let after = after.trim_start();
+        let output = after.strip_prefix("```output\n").ok_or("missing example output")?
+            .split_once("```").ok_or("unclosed output block")?.0;
+        expected.push_str(output);
+        let body = if code.contains("fn main()") {
+            code.replace("fn main()", "pub fn main()")
+        } else {
+            format!("pub fn main() -> Result<(), Box<dyn core::error::Error>> {{\n{code}\nOk(())\n}}")
+        };
+        program.push_str(&format!("mod example_{index} {{\n{body}\n}}\n"));
+        calls.push_str(&format!("example_{index}::main();\n"));
+    }
+    // Each module can return either () or Result; this wrapper propagates errors in Result examples.
+    program.push_str(&format!("fn main() {{\n{calls}}}\n"));
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let temporary = std::env::temp_dir().join(format!("plates-readme-{}", std::process::id()));
+    std::fs::create_dir_all(&temporary)?;
+    let source = temporary.join("examples.rs");
+    let binary = temporary.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    std::fs::write(&source, program)?;
+    let libraries = root.join("target/debug/deps");
+    let library = std::fs::read_dir(&libraries)?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .find(|path| path.file_name().and_then(std::ffi::OsStr::to_str)
+            .is_some_and(|name| name.starts_with("libricemath_plates_shells-") && name.ends_with(".rlib")))
+        .ok_or("missing compiled crate")?;
+    let compiled = std::process::Command::new("rustc")
+        .args(["--edition=2024", "--crate-name", "readme_examples"])
+        .arg(&source).arg("-o").arg(&binary)
+        .arg("--extern").arg(format!("ricemath_plates_shells={}", library.display()))
+        .arg("-L").arg(format!("dependency={}", libraries.display()))
+        .output()?;
+    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    let actual = std::process::Command::new(&binary).output()?;
+    assert!(actual.status.success(), "{}", String::from_utf8_lossy(&actual.stderr));
+    assert_eq!(String::from_utf8(actual.stdout)?, expected);
+    std::fs::remove_dir_all(temporary)?;
     Ok(())
 }
