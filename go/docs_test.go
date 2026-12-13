@@ -112,7 +112,7 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	for _, heading := range []string{
 		"# platesshells\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/plates-shells.svg)](https://pkg.go.dev/ricemath.com/plates-shells)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## License\n",
 	} {
 		at := strings.Index(readme, heading)
 		if at < 0 {
