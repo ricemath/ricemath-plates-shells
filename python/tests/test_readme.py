@@ -100,6 +100,22 @@ def test_pyproject_uses_the_readme() -> None:
     require(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
     keys = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
     require(keys <= set(project["urls"]), "missing project URL")
+    base = "https://github.com/ricemath/ricemath-plates-shells"
+    expected = {
+        "Homepage": base,
+        "Documentation": base + "/blob/main/docs/python.md",
+        "Repository": base,
+        "Issues": base + "/issues",
+        "Changelog": base + "/blob/main/CHANGELOG.md",
+    }
+    for key, url in expected.items():
+        require(project["urls"][key] == url, f"wrong {key} URL")
+    require(bool(project["keywords"]), "missing search keywords")
+    classifiers = project["classifiers"]
+    require(any(c.startswith("Intended Audience ::") for c in classifiers), "missing audience")
+    require(any(c.startswith("Topic ::") for c in classifiers), "missing topic")
+    require("Programming Language :: Python :: 3.11" in classifiers, "missing Python version")
+    require(not any(c.startswith("License ::") for c in classifiers), "use the licence expression")
 
 
 def test_plate_limits_and_error_guidance() -> None:

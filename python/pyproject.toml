@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathplatesshells"
 version = "0.1.1"
-description = "Calculate how thin plates and shells bend and what forces act in them."
+description = "Calculate how flat plates and curved shells bend and what forces act in them."
 keywords = ["plate", "shell", "deflection", "bending moment", "membrane force", "Kirchhoff", "structural mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
