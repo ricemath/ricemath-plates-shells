@@ -18,3 +18,4 @@ The full Rust workspace tests and doctests passed. The gate is now checking no_s
 The gate passed Rust, no_std, rustdoc, and embedded builds, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp.
 The gate retry is running with a writable tool cache. No repository configuration or source changes were needed for the cache issue.
 The gate retry passed Rust validation again and has reached Go checks with the writable cache; waiting for the remaining binding checks.
+Go staticcheck, golangci-lint, race tests, and benchmarks passed with the redirected cache. The gate is cross-building the remaining targets.
