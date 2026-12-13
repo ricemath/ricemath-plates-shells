@@ -74,6 +74,8 @@ fn main() {
 invalid input e: must be finite and greater than 0
 ```
 
+<a id="function-index"></a>
+
 ## Functions
 
 Choose by task:

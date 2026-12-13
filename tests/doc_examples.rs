@@ -471,7 +471,7 @@ fn readme_examples_print_documented_results() -> Result<(), Box<dyn core::error:
                     name.starts_with("libricemath_plates_shells-") && name.ends_with(".rlib")
                 })
         })
-        .ok_or("missing compiled crate")?;
+        .ok_or_else(|| format!("missing compiled crate in {directories:?}; executable {executable:?}"))?;
     let mut compiler = std::process::Command::new("rustc");
     for directory in directories.iter().filter(|path| path.is_dir()) {
         compiler
