@@ -1,0 +1,20 @@
+function result = spherical_dome_snow(s, radius, phi)
+%SPHERICAL_DOME_SNOW Spherical dome membrane forces under snow per horizontal area.
+%   result = ricemath.platesshells.spherical_dome_snow(s, radius, phi)
+%
+% Inputs (real arrays; scalar inputs broadcast, the shape of an array input is kept;
+% single input calls the single precision export and gives single):
+%   s: length or load per area (consistent units)
+%   radius: length (consistent units)
+%   phi: angle in radian
+%
+% Outputs:
+%   result: struct with the fields n_meridian, n_hoop (the C field names).
+%
+% Errors:
+%   ricemath:platesshells:<kind> with the field and reason of the C error detail,
+%   where kind is invalid_input, null_pointer, panic or unknown_error.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_platesshells_call('spherical_dome_snow', s, radius, phi);
+end
