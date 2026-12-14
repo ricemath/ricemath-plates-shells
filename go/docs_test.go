@@ -195,6 +195,9 @@ func TestGoDocLinks(t *testing.T) {
 				t.Errorf("%s: link %q is not relative to go/ or https", name, target)
 				continue
 			}
+			if strings.HasPrefix(target, "#") {
+				continue
+			}
 			if _, err := os.Stat(strings.SplitN(target, "#", 2)[0]); err != nil {
 				t.Errorf("%s: link %q: %v", name, target, err)
 			}
