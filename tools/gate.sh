@@ -452,6 +452,29 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test"
+(
+  repo="$PWD"
+  src_tmp=$(mktemp -d)
+  out_tmp=$(mktemp -d)
+  # Temporary build trees are outside the checkout and are left for the runner to clean.
+  cp -R perl/. "$src_tmp/"
+  cd "$src_tmp"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  tar -xzf Math-RiceMath-PlatesShells-v0.1.1.tar.gz -C "$out_tmp"
+  cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.1
+  perl Makefile.PL
+  unset RICEMATH_PLATES_SHELLS_RESULTS
+  case "$(uname -s)" in
+    Darwin) native_name=libricemath_plates_shells_capi.dylib ;;
+    MINGW*|MSYS*|CYGWIN*) native_name=ricemath_plates_shells_capi.dll ;;
+    *) native_name=libricemath_plates_shells_capi.so ;;
+  esac
+  RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/$native_name" make test
+)
+
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
 step "Excel: functions.json matches the JSDoc"

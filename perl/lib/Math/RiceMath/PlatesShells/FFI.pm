@@ -7,24 +7,13 @@ use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
+use Math::RiceMath::PlatesShells;
 use Math::RiceMath::PlatesShells::Error;
 my $prefix = __PACKAGE__;
 
 sub library {
-    my $root = dirname( abs_path(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
-    my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_plates_shells_capi.$suffix" );
-    my $override = $ENV{RICEMATH_PLATES_SHELLS_LIB};
-    my $path     = $override // $default;
-    if ( !-f $path ) {
-        Math::RiceMath::PlatesShells::Error::LibraryNotFound->throw(
-                  message => 'Library not found: RICEMATH_PLATES_SHELLS_LIB='
-                . ( $override // '(unset)' )
-                . "; repository default=$default" );
-    }
-    my $new = FFI::Platypus->new( api => 2 );
+    my $path = Math::RiceMath::PlatesShells::find_library();
+    my $new  = FFI::Platypus->new( api => 2 );
     $new->lib($path);
     return $new;
 }

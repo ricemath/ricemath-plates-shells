@@ -4,9 +4,13 @@ use strict;
 use warnings;
 use Carp    qw(croak);
 use English qw(-no_match_vars);
+use File::Spec;
 use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required' )
+    if !-e File::Spec->catdir( $Bin, '..', '..', '.git' )
+    && !defined $ENV{RICEMATH_PLATES_SHELLS_RESULTS};
 require Math::RiceMath::PlatesShells;
 require Math::RiceMath::PlatesShells::FFI;
 
@@ -15,7 +19,8 @@ require Math::RiceMath::PlatesShells::FFI;
     local $ENV{RICEMATH_PLATES_SHELLS_LIB} = "$Bin/no-library";
     my $error = dies( sub { Math::RiceMath::PlatesShells::FFI::library() } );
     isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::LibraryNotFound'] );
-    like( "$error", qr/no-library .* target\/release/xms, 'Both library paths reported' );
+    like( "$error", qr/RICEMATH_PLATES_SHELLS_LIB=.*no-library/xms,
+        'Invalid override is reported' );
 }
 
 # Given presence bits, when decoding, then expose only marked numeric details.
