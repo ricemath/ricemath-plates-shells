@@ -19,3 +19,4 @@ Gate passed Go static analysis, race tests, and cross builds, then failed extrac
 The launcher git shim emits an invalid binary tar stream. Checking the system git archive directly; the repository gate itself does not need a Go source change.
 Confirmed system /usr/bin/git produces a valid 45-member archive while the launcher shim produces a bad checksum. Restarted full gate with a read-only archive command override and writable caches; no source workaround added.
 Third gate run has reached the standalone Go archive step with the corrected read-only Git command; all preceding checks pass. Continuing through binding and Perl distribution checks.
+Gate passed standalone Go, C smoke (702 checks), and WebAssembly replay (11130 fixture rows). Python bindings are compiling before the final Perl stages.
