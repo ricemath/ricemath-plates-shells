@@ -73,7 +73,8 @@ my $validator = CPAN::Meta::Validator->new($meta);
 ok( $validator->is_valid(), 'META.json validates' ) or diag( $validator->errors() );
 is( $meta->{'meta-spec'}{version}, 2, 'Metadata uses meta-spec 2' );
 is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'Metadata author' );
-is( $meta->{license},              [qw(mit apache_2_0)],                  'Metadata licenses' );
+my %licenses = map { $_ => 1 } @{ $meta->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'Metadata licenses' );
 my $project = 'https://github.com/ricemath/ricemath-plates-shells';
 is( $meta->{resources},
     {   homepage   => "$project/blob/HEAD/docs/perl.md",

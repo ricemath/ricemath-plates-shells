@@ -6,3 +6,4 @@ Reproduced smoke-test regex lint and formatting failures; fixed standalone repla
 Focused Perl lint and smoke tests pass. Initial formatting command lacked PERL5LIB; restored the affected test contents and reran formatting successfully. Standalone archive verification is running.
 Standalone extraction reproduced MANIFEST parsing failures from MakeMaker metadata comments; fixed parsing and added loader-priority and CPAN metadata validation tests. Full gate remains in progress.
 Extended focused checks found test mocks violated private-helper lint and distmeta writes metadata inside the dist directory. Switched mocks to optional module interfaces and corrected the metadata path.
+Metadata validates against spec 2; MakeMaker repeats the primary license during merge, so the test verifies the set of declared licenses. Rechecking standalone tests with and without an installed native library.
