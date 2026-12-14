@@ -33,7 +33,25 @@ import platesshells "ricemath.com/plates-shells"
 This program makes a steel plate, and it calculates a round plate under an even pressure:
 
 ```go
-import platesshells "ricemath.com/plates-shells"
+package main
+
+import (
+	"fmt"
+
+	platesshells "ricemath.com/plates-shells"
+)
+
+func main() {
+	plate, err := platesshells.NewPlate(210e9, 0.02, 0.3)
+	if err != nil {
+		panic(err)
+	}
+	v, err := platesshells.CircularUniform(plate, platesshells.EdgeSimplySupported, 1.5, 10000, 0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("CircularUniform [w slope mr mt qr]: %.10g\n", v)
+}
 ```
 
 ```text
