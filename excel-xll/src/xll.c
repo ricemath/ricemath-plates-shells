@@ -1,5 +1,8 @@
 /* Native Excel functions; all numerical work belongs to the C library. */
 #include "xll_abi.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "ricemath_platesshells.h"
 #include <string.h>
 
@@ -60,7 +63,7 @@ int WINAPI xlAutoOpen(void) {
     if (host == NULL) { return 0; }
     FARPROC callback = GetProcAddress(host, "MdCallBack12");
     _Static_assert(sizeof(callback) == sizeof(excel), "Windows function pointer size");
-    memcpy(&excel, &callback, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&callback, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

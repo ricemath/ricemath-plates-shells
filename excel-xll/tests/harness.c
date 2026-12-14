@@ -1,5 +1,8 @@
 /* Windows host: registration contract and bitwise C ABI equivalence. */
 #include "xll_abi.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "ricemath_platesshells.h"
 #include <stdio.h>
 #include <string.h>
@@ -43,27 +46,15 @@ static void compare(const XLOPER12 *result, const RmPlatesshellsResult5 *expecte
     if (result == NULL || result->xltype != xltypeMulti || result->val.array.rows != 1 || result->val.array.columns != 5 || result->val.array.lparray == NULL) { check(0); return; }
     for (size_t i = 0; i < 5; ++i) {
         check(result->val.array.lparray[i].xltype == xltypeNum);
-        check(memcmp(&result->val.array.lparray[i].val.num, &values[i], sizeof(double)) == 0);
+        uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+        memcpy(&actual_bits, &result->val.array.lparray[i].val.num, sizeof(actual_bits));
+        memcpy(&expected_bits, &values[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
-int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]);
-    if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    int (WINAPI *open_addin)(void) = NULL;
-    int (WINAPI *close_addin)(void) = NULL;
-    FARPROC open_proc = GetProcAddress(module, "xlAutoOpen"), close_proc = GetProcAddress(module, "xlAutoClose");
-    memcpy(&open_addin, &open_proc, sizeof(open_addin)); memcpy(&close_addin, &close_proc, sizeof(close_addin));
-    if (open_addin == NULL || close_addin == NULL) { return 1; }
-    check(open_addin() == 1);
+static void exercise(size_t i, FARPROC proc) {
     const RmPlatesshellsPlate plate = {2e11, 0.01, 0.3};
-    const char *const exports[] = {"xll_circular_uniform", "xll_annular_uniform", "xll_annular_inner_load", "xll_circular_point"};
-    for (size_t i = 0; i < 4; ++i) {
-        FARPROC proc = GetProcAddress(module, exports[i]);
-        check(registrations[i] == 1 && proc != NULL);
-        if (proc == NULL) { continue; }
-        Round round = NULL; Ring ring = NULL;
-        memcpy(&round, &proc, sizeof(round)); memcpy(&ring, &proc, sizeof(ring));
+    Round round = NULL; Ring ring = NULL;
+        memcpy((void *)&round, (const void *)&proc, sizeof(round)); memcpy((void *)&ring, (const void *)&proc, sizeof(ring));
         for (int edge = 0; edge < 2; ++edge) {
             RmPlatesshellsResult5 expected = {0};
             XLOPER12 *result;
@@ -78,6 +69,24 @@ int main(int argc, char **argv) {
             }
             check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum);
         }
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    HMODULE module = LoadLibraryA(argv[1]);
+    if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
+    int (WINAPI *open_addin)(void) = NULL;
+    int (WINAPI *close_addin)(void) = NULL;
+    FARPROC open_proc = GetProcAddress(module, "xlAutoOpen");
+    FARPROC close_proc = GetProcAddress(module, "xlAutoClose");
+    memcpy((void *)&open_addin, (const void *)&open_proc, sizeof(open_addin)); memcpy((void *)&close_addin, (const void *)&close_proc, sizeof(close_addin));
+    if (open_addin == NULL || close_addin == NULL) { return 1; }
+    check(open_addin() == 1);
+    const char *const exports[] = {"xll_circular_uniform", "xll_annular_uniform", "xll_annular_inner_load", "xll_circular_point"};
+    for (size_t i = 0; i < 4; ++i) {
+        FARPROC proc = GetProcAddress(module, exports[i]);
+        check(registrations[i] == 1 && proc != NULL);
+        if (proc == NULL) { continue; }
+        exercise(i, proc);
     }
     check(close_addin() == 1);
     check(FreeLibrary(module) != 0);
