@@ -6,7 +6,7 @@ import type { RoundResult } from "../../wasm/js/plates-shells.js";
 import { call, engine, setEngine } from "../src/engine.ts";
 import { annular, annular_inner_load, circular, circular_load } from "../src/functions.ts";
 
-const wasmPath = process.env["RICEMATH_PLATES_SHELLS_WASM"];
+const wasmPath = process.env.RICEMATH_PLATES_SHELLS_WASM;
 
 function bits(rows: number[][]): string[] {
   return rows.flat().map((n) => new BigUint64Array(new Float64Array([n]).buffer).join(""));
