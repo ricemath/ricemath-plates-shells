@@ -45,7 +45,10 @@ fn valid(text: &str) -> bool {
         && build.contains("cargo build --offline --locked --release")
         && build.contains("ricemath_platesshells.h")
         && build.contains("LICENSE-MIT LICENSE-APACHE NOTICE")
-        && release.lines().any(|line| line == RELEASE_IF)
+        && release
+            .lines()
+            .filter(|line| line.starts_with("    if:"))
+            .eq([RELEASE_IF])
         && release.contains("    needs: build\n")
         && release.contains("    permissions:\n      contents: write\n")
         && release.contains("sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt")
