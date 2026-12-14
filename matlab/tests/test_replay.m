@@ -31,16 +31,13 @@ end
 %!endfunction
 
 %!function values = to_doubles(hexes)
-%!  values = zeros(1, numel(hexes));
-%!  for k = 1:numel(hexes)
-%!    values(k) = hex2num(hexes{k});
-%!  end
+%!  values = hex2num(char(hexes))';
 %!endfunction
 
 %!function text = bits_of(values)
 %!  text = '-';
 %!  if ! isempty(values)
-%!    text = strjoin(cellfun(@num2hex, num2cell(double(values)), 'UniformOutput', false), ',');
+%!    text = strjoin(cellstr(num2hex(double(values(:))))', ',');
 %!  end
 %!endfunction
 

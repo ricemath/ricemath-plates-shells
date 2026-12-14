@@ -44,6 +44,7 @@ function err = detail_of(kind, text)
     if isempty(code)
         code = numel(kinds);
     end
+    text = regexprep(text, '^ricemath_platesshells_mex: ', '');
     tok = regexp(text, '^(.*?): (.*) \(argument index (-?\d+)\)$', 'tokens', 'once');
     err = struct('status', code, 'kind_name', kind, 'message', text);
     if isempty(tok)
