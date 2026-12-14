@@ -69,11 +69,12 @@ fn fixture_rows_f64_and_f32() {
 }
 
 fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
+    let n = u32::try_from(n).unwrap();
     let p = (0..n)
-        .map(|i| T::from_f64(1.0e3 + 7.0 * i as f64))
+        .map(|i| T::from_f64(1.0e3 + 7.0 * f64::from(i)))
         .collect();
     let r = (0..n)
-        .map(|i| T::from_f64(0.25 + 0.013 * i as f64))
+        .map(|i| T::from_f64(0.25 + 0.013 * f64::from(i)))
         .collect();
     (p, r)
 }
@@ -130,7 +131,13 @@ fn length_errors_write_nothing() {
         assert_eq!(sphere_pressure_batch(&p, &r, &mut out), Err(e));
         assert_eq!(cylinder_pressure_batch(&p, &r, &mut out), Err(e));
         assert_eq!(out, before);
-        assert!(!e.to_string().is_empty());
+        assert_eq!(
+            e.to_string(),
+            "length 3 does not match length 3".replace(
+                "3 does not match length 3",
+                &format!("{} does not match length 3", if rl == 3 { ol } else { rl })
+            )
+        );
     }
 }
 
