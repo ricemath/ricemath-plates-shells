@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { load } from "../../wasm/js/plates-shells.js";
+import { load, PlatesShellsError } from "../../wasm/js/plates-shells.js";
 import type { RoundResult } from "../../wasm/js/plates-shells.js";
-import { call, engine, setEngine } from "../src/engine.ts";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import { annular, annular_inner_load, circular, circular_load } from "../src/functions.ts";
 
 const wasmPath = process.env.RICEMATH_PLATES_SHELLS_WASM;
@@ -59,4 +59,31 @@ await test("an invalid input throws #NUM! naming the input", async (): Promise<v
       }),
     TypeError,
   );
+});
+
+await test("error kinds and the custom factory preserve Excel codes and details", (): void => {
+  const seen: string[] = [];
+  setErrorFactory((code, message): Error => {
+    seen.push(code);
+    return new RangeError(`${code} ${message}`);
+  });
+  try {
+    for (const [kind, code] of [
+      ["invalid_input", "#NUM!"],
+      ["no_value", "#NUM!"],
+      ["panic", "#VALUE!"],
+    ] as const) {
+      assert.throws(
+        () =>
+          call(() => {
+            throw new PlatesShellsError(999, kind, "r", "detail");
+          }),
+        (error: unknown): boolean =>
+          error instanceof RangeError && error.message === `${code} ${kind} (r): detail`,
+      );
+    }
+    assert.deepEqual(seen, ["#NUM!", "#NUM!", "#VALUE!"]);
+  } finally {
+    setErrorFactory((code, message): Error => new Error(`${code} ${message}`));
+  }
 });

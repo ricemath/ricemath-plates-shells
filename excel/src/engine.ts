@@ -1,4 +1,4 @@
-import { PlatesShellsError, STATUS } from "../../wasm/js/plates-shells.js";
+import { PlatesShellsError } from "../../wasm/js/plates-shells.js";
 import type { PlatesShells } from "../../wasm/js/plates-shells.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
@@ -32,7 +32,7 @@ export function call<T>(fn: () => T): T {
     if (error instanceof PlatesShellsError) {
       const input = error.input === "" ? "" : ` (${error.input})`;
       const text = `${error.code}${input}: ${error.reason}`;
-      if (error.status === STATUS.INVALID_INPUT) throw factory("#NUM!", text);
+      if (error.code === "invalid_input" || error.code === "no_value") throw factory("#NUM!", text);
       throw factory("#VALUE!", text);
     }
     throw error;
