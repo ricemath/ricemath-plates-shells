@@ -73,13 +73,12 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
 
     # Given the workflow, when read, then it triggers on v*, perl-v* and workflow_dispatch.
     like( $yaml, qr/tags:\s*\[/xms,             'Workflow has a tag trigger list' );
-    like( $yaml, qr/'v[*]'/xms,                 'Workflow triggers on v* tags' );
-    like( $yaml, qr/'perl-v[*]'/xms,            'Workflow triggers on perl-v* tags' );
+    like( $yaml, qr/'v[*]'.*'perl-v[*]'/xs,     'Workflow triggers on both tag patterns' );
     like( $yaml, qr/^\s*workflow_dispatch:/xms, 'Workflow supports workflow_dispatch' );
 
     # Given the workflow, when read, then it builds the C library and tests the unpacked tarball.
-    like( $yaml, qr/cargo\s+build\s+--locked/xms,    'Workflow builds the C library' );
-    like( $yaml, qr/ricemath-plates-shells-capi/xms, 'Workflow names the C library crate' );
+    like( $yaml, qr/cargo\s+build\s+--locked.*ricemath-plates-shells-capi/xs,
+        'Workflow builds the C library crate' );
     like( $yaml, qr/tar\s+-xzf/xms,                  'Workflow unpacks the tarball' );
     like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms,
         'Workflow sets the library path for the test' );
