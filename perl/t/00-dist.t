@@ -62,4 +62,26 @@ if ( -f $cargo_file ) {
 }
 ok( version::is_strict($Math::RiceMath::PlatesShells::VERSION), 'Version is strict' );
 
+# Repo-only: the CPAN publish workflow lives outside perl/, so skip it in the dist tarball.
+my $repo_root = File::Spec->catdir( $dist, '..' );
+if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
+    my $workflow = File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
+    # Given .github/workflows/cpan.yml, when read, then the file exists.
+    ok( -f $workflow, 'CPAN workflow exists' );
+    my $yaml = -f $workflow ? read_text($workflow) : q{};
+    # Given the workflow, when read, then it triggers on v*, perl-v* and workflow_dispatch.
+    like( $yaml, qr/tags:\s*\[\s*'v[*]',\s*'perl-v[*]'\s*\]/xms, 'Workflow triggers on v* and perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, 'Workflow supports workflow_dispatch' );
+    # Given the workflow, when read, then it builds the C library and tests the unpacked tarball.
+    like( $yaml, qr/cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-plates-shells-capi/xms, 'Workflow builds the C library' );
+    like( $yaml, qr/tar\s+-xzf/xms, 'Workflow unpacks the tarball' );
+    like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms, 'Workflow sets the library path for the test' );
+    # Given the workflow, when read, then it checks MetaCPAN for duplicates before upload.
+    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-PlatesShells-}xms, 'Workflow checks MetaCPAN for duplicates' );
+    # Given the workflow, when read, then cpan-upload runs in environment cpan on tag pushes only.
+    like( $yaml, qr/environment:\s*cpan/xms, 'Publish job uses environment cpan' );
+    like( $yaml, qr/github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms, 'Publish runs on v tag pushes only' );
+    like( $yaml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms, 'Publish uses cpan-upload with PAUSE secrets' );
+}
+
 done_testing();
