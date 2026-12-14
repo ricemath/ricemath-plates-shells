@@ -844,6 +844,10 @@ A lint exception uses `## no critic (Policy::Name) -- reason` on the smallest sc
 
 `perl/t/20-docs.t` checks the example program and its output against this page. It runs each `perl example` block of this page and compares its output with the text block after it. It also checks that the function index names every export. `perl/t/21-dist.t` copies `perl/` to a temporary folder, checks the manifest, and runs `perl Makefile.PL`, `make distcheck` and `make dist`.
 
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
