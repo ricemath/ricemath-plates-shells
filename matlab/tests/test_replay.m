@@ -54,7 +54,8 @@ end
 %! names = bound_names();
 %! widths = bound_widths();
 %! total = cellfun(@(r) numel(r{3}), rows);
-%! all_values = hex2num(char(strsplit(strjoin(cellfun(@(r) r{3}, rows, 'UniformOutput', false), ','), ',')))';
+%! joined = strjoin(cellfun(@(r) r{3}, rows, 'UniformOutput', false), ',');
+%! all_values = hex2num(char(strsplit(joined, ',')))';
 %! seen = false(2, numel(names));
 %! diffs = {};
 %! tic();
@@ -87,7 +88,8 @@ end
 %!       got_field = err.field;
 %!     end
 %!   end
-%!   if got_status != str2double(row{5}) || ! strcmp(got_field, row{6}) || ! strcmp(got_bits, row{4})
+%!   same = got_status == str2double(row{5}) && strcmp(got_field, row{6});
+%!   if ! same || ! strcmp(got_bits, row{4})
 %!     diffs{end + 1} = sprintf('line %d, %s: status %d/%s, field %s/%s, bits %s/%s', k, ...
 %!                              names{id}, got_status, row{5}, got_field, row{6}, got_bits, row{4});
 %!   end
