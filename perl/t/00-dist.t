@@ -76,18 +76,15 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
     my $workflow =
       File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
 
-    # Given .github/workflows/cpan.yml, when read, then the file exists.
     ok( -f $workflow, 'CPAN workflow exists' );
     my $yaml = -f $workflow ? read_text($workflow) : q{};
 
-# Given the workflow, when read, then it triggers on v*, perl-v* and workflow_dispatch.
     like( $yaml, qr/tags:\s*\[/xms, 'Workflow has a tag trigger list' );
     like( $yaml, qr/'v[*]'.*'perl-v[*]'/xs,
         'Workflow triggers on both tag patterns' );
     like( $yaml, qr/^\s*workflow_dispatch:/xms,
         'Workflow supports workflow_dispatch' );
 
-# Given the workflow, when read, then it builds the C library and tests the unpacked tarball.
     like(
         $yaml,
         qr/cargo\s+build\s+--locked.*ricemath-plates-shells-capi/xs,
@@ -100,7 +97,6 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
         'Workflow sets the library path for the test'
     );
 
-# Given the workflow, when read, then it checks MetaCPAN for duplicates before upload.
     like(
         $yaml,
         qr{fastapi[.]metacpan[.]org/v1/release/}xms,
