@@ -456,6 +456,10 @@ for (const [name, dependency] of [...aptTools, ...goTools, ["tsc", "typescript@5
       error => error.message.includes(`setup must provide ${name}`));
   });
 }
+test("Given apt packages, when setup runs, then apt installs no recommended packages", () => {
+  assert.ok(setupCalls.some(call => call.includes("apt-get") && call.includes("install") &&
+    call.includes("--no-install-recommends")), "setup must install apt packages without recommends");
+});
 test("Given a new gate tool, when prerequisites are checked, then missing setup is reported", () => {
   assert.throws(() => assertToolSetup(setupCalls, ci,
     gate.replace("for tool in ", "for tool in new-gate-tool ")),
