@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
+_Static_assert(xlGetName == 0x4009 && xlFree == 0x4000 && xlCoerce == 0x4002, "Excel special function numbers");
 static unsigned registrations[4];
 static int failures;
 static const char *const ids[] = {"CIRCULAR", "ANNULAR", "ANNULAR_INNER_LOAD", "CIRCULAR_LOAD"};
