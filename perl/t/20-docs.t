@@ -47,7 +47,7 @@ if ( defined $expected ) {
 }
 
 # Given all optional exports, when the API table is read, then every name is documented.
-my ($api) = $doc =~ /^\#\# [ ]API\n(.*?)^\#\#/xms;
+my ($api) = $doc =~ /^\#\# [ ]Functions\n(.*?)^\#\# [ ]Errors/xms;
 for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
     like( $api // q{}, qr/`\Q$name\E`/xms, "API documents $name" );
 }
