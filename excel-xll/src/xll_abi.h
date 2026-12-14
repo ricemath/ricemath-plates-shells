@@ -1,7 +1,6 @@
 /* Own declarations for the Excel C interface, Windows x64 only. No SDK header. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64
@@ -42,8 +41,10 @@ _Static_assert(sizeof(XLOPER12) == 32, "Excel x64 operand size");
 #define xlGetName (xlSpecial | 9)
 #define xlfRegister 149
 #define xlfUnregister 201
-typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
-__declspec(dllexport) int WINAPI xlAutoOpen(void);
-__declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+/* The host callback uses count/arguments/result; Excel12v reorders them. */
+typedef int (__stdcall *ExcelCallback12)(int, int, XLOPER12 **, XLOPER12 *);
+int __stdcall Excel12v(int function, XLOPER12 *result, int count, XLOPER12 **args);
+__declspec(dllexport) int __stdcall xlAutoOpen(void);
+__declspec(dllexport) int __stdcall xlAutoClose(void);
+__declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
 #endif

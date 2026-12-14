@@ -1,6 +1,6 @@
 /* Windows host: registration contract and bitwise C ABI equivalence. */
-#include "xll_abi.h"
 #include <windows.h>
+#include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>
 #include "ricemath_platesshells.h"

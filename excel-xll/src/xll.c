@@ -1,6 +1,6 @@
 /* Native Excel functions; all numerical work belongs to the C library. */
-#include "xll_abi.h"
 #include <windows.h>
+#include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>
 #include "ricemath_platesshells.h"
