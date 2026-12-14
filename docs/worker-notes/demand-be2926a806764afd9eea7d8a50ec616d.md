@@ -6,3 +6,4 @@ The three focused Perl files passed 52 assertions; the full gate has reached C l
 Rust, C lint, and no_std checks passed; the gate is running the Go checks before the Perl distribution checks.
 Go and Python checks passed; PyO3 builds are running. Final license wrapping removes 123 lines, leaving room for these required notes within the budget.
 The wheel build and replay passed; the gate has reached Perl syntax, POD, and distribution validation.
+Completed: gate exited 0 with GATE GREEN, including 766 checkout Perl assertions and 35 standalone tarball assertions; full license wording and paragraphs remain unchanged.
