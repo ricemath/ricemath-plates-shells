@@ -45,61 +45,58 @@ end
 %! path = getenv('RICEMATH_PLATES_SHELLS_RESULTS');
 %! assert(! isempty(path), 'RICEMATH_PLATES_SHELLS_RESULTS is not set');
 %! assert(exist(path, 'file'), 2, ['RICEMATH_PLATES_SHELLS_RESULTS names no file: ' path]);
-%! lines = strsplit(strtrim(fileread(path)), "\n");
+%! text = fileread(path);
+%! rows = regexp(text, '^R\t(f32|f64)\t(\d+)\t[^\t]*\t([^\t]*)\t([^\t]*)\t(\d+)\t([^\t\n]*)$', ...
+%!               'tokens', 'lineanchors');
+%! ended = regexp(text, '^END (\d+)$', 'tokens', 'lineanchors');
+%! assert(numel(ended), 1, 'one END line is needed');
+%! assert(numel(strfind(text, sprintf('\nR\t'))) + (text(1) == 'R'), numel(rows), 'R column count');
 %! names = bound_names();
 %! widths = bound_widths();
+%! total = cellfun(@(r) numel(r{3}), rows);
+%! all_values = hex2num(char(strsplit(strjoin(cellfun(@(r) r{3}, rows, 'UniformOutput', false), ','), ',')))';
 %! seen = false(2, numel(names));
-%! count = 0;
-%! ended = -1;
 %! diffs = {};
 %! tic();
-%! for k = 1:numel(lines)
-%!   line = lines{k};
-%!   if strncmp(line, 'END ', 4)
-%!     ended = str2double(line(5:end));
-%!     continue;
-%!   end
-%!   assert(ended, -1, 'data after END');
-%!   f = strsplit(line, "\t");
-%!   assert(numel(f), 8, 'R column count');
-%!   assert(f{1}, 'R');
-%!   single_in = strcmp(f{2}, 'f32');
-%!   id = str2double(f{3}) + 1;
-%!   flat = to_doubles(strsplit(f{5}, ','));
+%! at = 0;
+%! for k = 1:numel(rows)
+%!   row = rows{k};
+%!   single_in = row{1}(2) == '3';
+%!   id = str2double(row{2}) + 1;
+%!   n = (total(k) + 1) / 17;
+%!   flat = all_values(at + (1:n));
+%!   at = at + n;
 %!   if single_in
 %!     flat = single(flat);
 %!   end
 %!   args = split_args(flat, widths{id});
-%!   expected_status = str2double(f{7});
-%!   expected_field = f{8};
 %!   [r, err] = ricemath_platesshells_call(names{id}, args{:});
 %!   got_status = 0;
 %!   got_field = '-';
 %!   got_bits = '-';
 %!   if isempty(err)
 %!     parts = struct2cell(r);
-%!     got_bits = bits_of(cell2mat(cellfun(@(x) double(x(:))', parts', 'UniformOutput', false)));
+%!     values = [];
+%!     for j = 1:numel(parts)
+%!       values = [values, double(parts{j}(:))'];
+%!     end
+%!     got_bits = bits_of(values);
 %!   else
 %!     got_status = err.status;
-%!     got_field = '-';
 %!     if isfield(err, 'field')
 %!       got_field = err.field;
 %!     end
 %!   end
-%!   % The Rust core replays through the wasm order of the output fields: one value each.
-%!   if got_status != expected_status || ! strcmp(got_field, expected_field) || ...
-%!      ! strcmp(got_bits, f{6})
-%!     diffs{end + 1} = sprintf('line %d, %s: status %d/%d, field %s/%s, bits %s/%s', k, ...
-%!                              names{id}, got_status, expected_status, got_field, ...
-%!                              expected_field, got_bits, f{6});
+%!   if got_status != str2double(row{5}) || ! strcmp(got_field, row{6}) || ! strcmp(got_bits, row{4})
+%!     diffs{end + 1} = sprintf('line %d, %s: status %d/%s, field %s/%s, bits %s/%s', k, ...
+%!                              names{id}, got_status, row{5}, got_field, row{6}, got_bits, row{4});
 %!   end
 %!   seen(1 + single_in, id) = true;
-%!   count = count + 1;
 %! end
-%! printf('replayed %d lines, %d differences, %.1f s\n', count, numel(diffs), toc());
+%! printf('replayed %d lines, %d differences, %.1f s\n', numel(rows), numel(diffs), toc());
 %! for k = 1:min(10, numel(diffs))
 %!   printf('%s\n', diffs{k});
 %! end
 %! assert(numel(diffs), 0);
-%! assert(count, ended, 'the count differs from END');
+%! assert(numel(rows), str2double(ended{1}{1}), 'the count differs from END');
 %! assert(all(seen(:)), 'a bound function has no line');
