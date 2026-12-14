@@ -48,8 +48,9 @@ is( [ Math::RiceMath::PlatesShells::library_filenames('linux') ],
     local $ENV{RICEMATH_PLATES_SHELLS_LIB} = q{};
     local $INC{'Alien/RiceMath.pm'}        = __FILE__;
     local $INC{'FFI/CheckLib.pm'}          = __FILE__;
-    local *Alien::RiceMath::dynamic_libs   = sub { return $path };
-    local *FFI::CheckLib::find_lib         = sub {return};
+    local *Alien::RiceMath::dynamic_libs
+        = sub { return ( File::Spec->catfile( $temp, 'missing' ), $path ) };
+    local *FFI::CheckLib::find_lib = sub {return};
     is( Math::RiceMath::PlatesShells::find_library(), $path, 'Optional Alien location' );
     local *Alien::RiceMath::dynamic_libs = sub {return};
     local *FFI::CheckLib::find_lib       = sub { return $path };

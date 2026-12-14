@@ -97,7 +97,7 @@ sub _path_dirs {
 sub _alien_path {
     my $found = eval {
         require Alien::RiceMath;
-        my @libs = Alien::RiceMath->dynamic_libs;
+        my @libs = grep { defined $_ && -f $_ } Alien::RiceMath->dynamic_libs;
         $libs[0];
     };
     return $found if defined $found && -f $found;
@@ -123,13 +123,15 @@ sub find_library {
     }
     my $path = _alien_path();
     return $path if defined $path;
-    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-PlatesShells' ) }
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-PlatesShells' ) }
         grep { !ref } @INC;
     $path = _first_in( \@share, \@names );
     return $path if defined $path;
     $path = _checklib_path();
     return $path if defined $path;
-    $path = _first_in( [ _path_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names );
+    $path
+        = _first_in( [ _path_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names );
     return $path if defined $path;
     my $root = abs_path(__FILE__);
     $root = dirname($root) for 1 .. 5;

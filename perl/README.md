@@ -15,4 +15,4 @@ Set `RICEMATH_PLATES_SHELLS_LIB` to the path of the shared library.
     my $out = circular_uniform({e => 2e11, h => 0.02, nu => 0.3}, 0, 1, 1000, 0);
     print $out->{w}, "\n";
 
-See docs/perl.md for the full API.
+See the [Perl API document](https://github.com/ricemath/ricemath-plates-shells/blob/HEAD/docs/perl.md).
