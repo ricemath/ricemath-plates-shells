@@ -367,6 +367,52 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+## Many inputs in one call
+
+These functions are in the Rust library only. The pages of the other languages do not have them.
+
+### `sphere_pressure_batch`
+
+**In plain words:** Runs `sphere_pressure` for many pairs of inputs in one call. Each result has the same bits as the single call.
+
+**Inputs:**
+- `p`: a slice of inner pressures. Each must be finite.
+- `radius`: a slice of radii. Each must be finite and more than 0.
+- `out`: a slice for the results. The three slices must have the same length.
+
+**Result:** `out[i]` holds `[meridian force, hoop force]` or the error of the single call for lane `i`.
+
+**It fails when:** the three slices have different lengths. Then nothing is written.
+
+**Method:** It does the same operations as `sphere_pressure`, in chunks of at most 64 lanes.
+
+### `cylinder_pressure_batch`
+
+**In plain words:** Runs `cylinder_pressure` for many pairs of inputs in one call. Each result has the same bits as the single call.
+
+**Inputs:**
+- `p`: a slice of inner pressures. Each must be finite.
+- `radius`: a slice of radii. Each must be finite and more than 0.
+- `out`: a slice for the results. The three slices must have the same length.
+
+**Result:** `out[i]` holds `[axial force, hoop force]` or the error of the single call for lane `i`.
+
+**It fails when:** the three slices have different lengths. Then nothing is written.
+
+**Method:** It does the same operations as `cylinder_pressure`, in chunks of at most 64 lanes.
+
+### `batch_kernel`
+
+**In plain words:** Tells you which lane code runs. Today it gives `"scalar"`.
+
+**Inputs:** none.
+
+**Result:** the name of the kernel, as text.
+
+**It fails when:** it does not fail.
+
+**Method:** It returns a fixed name.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
