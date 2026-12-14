@@ -26,3 +26,4 @@ Complete Perl gate section passed: syntax, POD, lint, formatting, 766 in-reposit
 Final full gate is passing the Rust suites. All requested Perl implementation changes are complete and the isolated Perl gate already passed; waiting for the final all-project result.
 Final full gate passed Rust, no_std, Go (including standalone), C, and WebAssembly stages. Python packaging and final Perl checks remain in progress.
 Final Python tests passed (87 passed, 3 skipped; wheel 8 passed). Gate reached Perl syntax/POD successfully and is completing Perl lint, replay, and standalone CPAN checks.
+COMPLETE: Full tools/gate.sh exited 0 and ended GATE GREEN. Perl suite passed 766 assertions and standalone tarball passed 35 assertions. Gate required a writable XDG_CACHE_HOME and system Git for read-only archive because the launcher shim corrupts binary output. No publishing, dependency changes, fixture edits, or Git writes performed.
