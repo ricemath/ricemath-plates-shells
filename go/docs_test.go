@@ -142,8 +142,7 @@ func TestReadmeExampleMatchesExampleTest(t *testing.T) {
 	for _, line := range lines {
 		want = append(want, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 	}
-	_, quick, _ := strings.Cut(readme, "\n## Quick start\n")
-	_, tail, ok := strings.Cut(quick, "```go\n")
+	_, tail, ok := strings.Cut(readme, "\n## Quick start\n\nThis program makes a steel plate, and it calculates a round plate under an even pressure:\n\n```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
 	}
