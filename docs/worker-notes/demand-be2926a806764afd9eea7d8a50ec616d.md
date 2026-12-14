@@ -21,3 +21,4 @@ Confirmed system /usr/bin/git produces a valid 45-member archive while the launc
 Third gate run has reached the standalone Go archive step with the corrected read-only Git command; all preceding checks pass. Continuing through binding and Perl distribution checks.
 Gate passed standalone Go, C smoke (702 checks), and WebAssembly replay (11130 fixture rows). Python bindings are compiling before the final Perl stages.
 Python package tests passed: 87 passed, 3 skipped. Gate is building the Python wheel, then will run Perl syntax, POD, lint, formatting, replay, and standalone distribution checks.
+Gate passed wheel tests (8 passed), Perl syntax, POD, and lint; stopped at retained Makefile.PL formatting. Applied perltidy to every Perl source and running the full Perl gate section before the final full gate rerun.
