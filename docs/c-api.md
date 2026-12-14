@@ -33,6 +33,50 @@ cc -std=c99 -I capi/include capi/examples/example.c \
 ./target/example-shared
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-plates-shells/releases).
+The C archive workflow builds these targets:
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64 | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64 | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+The name is `ricemath-plates-shells-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-plates-shells-capi-<version>-<target>.zip`.
+Each archive has one folder with the same base name.
+The folder holds the C99 header in `include/` and the libraries in `lib/`.
+It also holds `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Unix archives hold a shared library and a static library.
+Windows archives hold a DLL, its `.dll.lib` import library, and a `.lib` static library.
+Use a compiler and system libraries that match the target.
+Linux archives use the system libraries of Ubuntu 24.04.
+The macOS deployment target is 11.0.
+
+Download the archives and `SHA256SUMS.txt` from the same release.
+Put all five archives and `SHA256SUMS.txt` in one folder.
+Run this command in that folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK` before you extract it.
+A checksum detects a changed download.
+It does not prove who made the archive.
+Use the header and library from the same archive.
+The link commands in Install show the Linux flags.
+Use the library path from the extracted folder.
+
+A `v<version>` or `c-v<version>` tag push can attach these files to a release.
+The tag version must match both Cargo manifests.
+A manual workflow run only builds and checks the archives.
+It does not create or update a release.
+
 ## Quick start
 
 The program [example.c](https://github.com/ricemath/ricemath-plates-shells/blob/main/capi/examples/example.c) gets four results (circular plate, rectangular plate, dome, and a `float` call) and then shows one failed call with its full error detail. The gate builds it against both libraries and compares its output with this block. Values print with `%.15g` for `double` and `%.6g` for `float`.
