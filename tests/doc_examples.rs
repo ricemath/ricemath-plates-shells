@@ -43,8 +43,8 @@ fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3.
         let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-        // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at the centre (r = 0).
-        let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
+        // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
+        let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
         println!("deflection {w:.6e}");
         println!("slope {slope:.6e}");
         println!("radial moment {mr:.6e}");
@@ -92,8 +92,8 @@ fn readme_block_4_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // Radius 0.5 m, pressure 1e4 N/m^2, at the centre (r = 0).
-    let r = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0)?;
+    // Radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
+    let r = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.25)?;
     for v in r {
         println!("{v:.6e}");
     }
@@ -167,8 +167,8 @@ fn readme_block_9_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_uniform};
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // Plate 1.0 m by 0.8 m, pressure 1e4 N/m^2, result at the centre, 25 terms.
-    let r = navier_uniform(&p, [1.0, 0.8], 1e4, [0.5, 0.4], 25)?;
+    // Plate 1.0 m by 0.8 m, pressure 1e4 N/m^2, result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_uniform(&p, [1.0, 0.8], 1e4, [0.3, 0.2], 25)?;
     for v in r {
         println!("{v:.6e}");
     }
@@ -182,8 +182,8 @@ fn readme_block_10_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_patch};
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at the centre, 25 terms.
-    let r = navier_patch(&p, [1.0, 0.8], 1e4, [0.5, 0.4, 0.2, 0.2], [0.5, 0.4], 25)?;
+    // Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_patch(&p, [1.0, 0.8], 1e4, [0.5, 0.4, 0.2, 0.2], [0.3, 0.2], 25)?;
     for v in r {
         println!("{v:.6e}");
     }
@@ -197,8 +197,8 @@ fn readme_block_11_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_point};
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // Force 1000 N at the centre; result at the centre, 25 terms.
-    let r = navier_point(&p, [1.0, 0.8], 1e3, [0.5, 0.4], [0.5, 0.4], 25)?;
+    // Force 1000 N at the centre; result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_point(&p, [1.0, 0.8], 1e3, [0.5, 0.4], [0.3, 0.2], 25)?;
     for v in r {
         println!("{v:.6e}");
     }
@@ -213,7 +213,7 @@ fn readme_block_12_example() -> Result<(), Box<dyn core::error::Error>> {
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
     // x runs from 0 to a; y runs from -b/2 to b/2. Result at the centre, 10 terms.
-    let r = levy_simply_supported(&p, [1.0, 0.8], 1e4, [0.5, 0.0], 10)?;
+    let r = levy_simply_supported(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
     for v in r {
         println!("{v:.6e}");
     }
@@ -228,7 +228,7 @@ fn readme_block_13_example() -> Result<(), Box<dyn core::error::Error>> {
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
     // The edges y = -0.4 m and y = 0.4 m are clamped. Result at the centre, 10 terms.
-    let r = levy_clamped(&p, [1.0, 0.8], 1e4, [0.5, 0.0], 10)?;
+    let r = levy_clamped(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
     for v in r {
         println!("{v:.6e}");
     }
