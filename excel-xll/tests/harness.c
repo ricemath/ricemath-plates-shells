@@ -54,10 +54,18 @@ static void compare(const XLOPER12 *result, const RmPlatesshellsResult5 *expecte
         memcpy(&expected_bits, &values[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
+static void invalid_edges(size_t index, Round round, Ring ring) {
+    const double edges[] = {-1, 0.5, 2, 9007199254740994.0};
+    for (size_t i = 0; i < sizeof(edges) / sizeof(edges[0]); ++i) {
+        const XLOPER12 *value = (index == 0 || index == 3) ? round(2e11, 0.01, 0.3, edges[i], 1, 50, 0.6) : ring(2e11, 0.01, 0.3, edges[i], 1, 0.3, 50, 0.6);
+        check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
+    }
+}
 static void exercise(size_t i, FARPROC proc) {
     const RmPlatesshellsPlate plate = {2e11, 0.01, 0.3};
     Round round = NULL; Ring ring = NULL;
         memcpy((void *)&round, (const void *)&proc, sizeof(round)); memcpy((void *)&ring, (const void *)&proc, sizeof(ring));
+        invalid_edges(i, round, ring);
         for (int edge = 0; edge < 2; ++edge) {
             RmPlatesshellsResult5 expected = {0};
             const XLOPER12 *result;
