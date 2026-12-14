@@ -27,8 +27,9 @@ is( [ Math::RiceMath::PlatesShells::library_filenames('linux') ],
     local $ENV{RICEMATH_PLATES_SHELLS_LIB} = '/nonexistent/ricemath/lib.so';
     my $error = dies( sub { Math::RiceMath::PlatesShells::find_library() } );
     like( "$error", qr/RICEMATH_PLATES_SHELLS_LIB/xms, 'Error names the variable' );
-    like( "$error", qr{https://github[.]com/ricemath/ricemath-plates-shells/releases}xms,
-        'Error names the release URL' );
+    isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::LibraryNotFound'] );
+    my $releases = 'https://github.com/ricemath/ricemath-plates-shells/releases';
+    like( "$error", qr/\Q$releases\E/xms, 'Error names the release URL' );
 }
 
 # Given a native library, when public functions run, then they return results.

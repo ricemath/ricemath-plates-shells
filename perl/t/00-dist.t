@@ -32,8 +32,12 @@ my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
+            return $File::Find::prune = 1
+                if -d $File::Find::name
+                && $File::Find::name =~ m{/blib\z}xms;
             if ( -f $File::Find::name
-                && $File::Find::name !~ m{/(?:META[.](?:yml|json)|MYMETA[.].*)\z}xms )
+                && $File::Find::name
+                !~ m{/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}xms )
             {
                 push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             }

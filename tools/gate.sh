@@ -457,7 +457,7 @@ step "Perl: standalone CPAN tarball test"
   repo="$PWD"
   src_tmp=$(mktemp -d)
   out_tmp=$(mktemp -d)
-  trap 'rm -rf "$src_tmp" "$out_tmp"' EXIT
+  # Temporary build trees are outside the checkout and are left for the runner to clean.
   cp -R perl/. "$src_tmp/"
   cd "$src_tmp"
   perl Makefile.PL
@@ -466,7 +466,13 @@ step "Perl: standalone CPAN tarball test"
   tar -xzf Math-RiceMath-PlatesShells-v0.1.1.tar.gz -C "$out_tmp"
   cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.1
   perl Makefile.PL
-  RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/libricemath_plates_shells_capi.so" make test
+  unset RICEMATH_PLATES_SHELLS_RESULTS
+  case "$(uname -s)" in
+    Darwin) native_name=libricemath_plates_shells_capi.dylib ;;
+    MINGW*|MSYS*|CYGWIN*) native_name=ricemath_plates_shells_capi.dll ;;
+    *) native_name=libricemath_plates_shells_capi.so ;;
+  esac
+  RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/$native_name" make test
 )
 
 printf '\nGATE GREEN\n'
