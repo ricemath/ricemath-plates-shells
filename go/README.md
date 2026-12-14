@@ -33,25 +33,7 @@ import platesshells "ricemath.com/plates-shells"
 This program makes a steel plate, and it calculates a round plate under an even pressure:
 
 ```go
-package main
-
-import (
-	"fmt"
-
-	platesshells "ricemath.com/plates-shells"
-)
-
-func main() {
-	plate, err := platesshells.NewPlate(210e9, 0.02, 0.3)
-	if err != nil {
-		panic(err)
-	}
-	v, err := platesshells.CircularUniform(plate, platesshells.EdgeSimplySupported, 1.5, 10000, 0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("CircularUniform [w slope mr mt qr]: %.10g\n", v)
-}
+import platesshells "ricemath.com/plates-shells"
 ```
 
 ```text
@@ -123,6 +105,7 @@ The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make
 ### `NewPlate`
 
 - **In plain words:** Makes the description of a plate from its material and its thickness. You need it first, because the plate functions take it as an input.
+
 - **Call:** `NewPlate[T Float](e, h, nu T) (*Plate[T], error)`. Use `float32` for single precision.
 - **Inputs:**
 
@@ -152,6 +135,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `CircularUniform`
 
 - **In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
+
 - **Call:** `CircularUniform[T Float](plate *Plate[T], edge Edge, a, q, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -188,6 +172,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `CircularPoint`
 
 - **In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
+
 - **Call:** `CircularPoint[T Float](plate *Plate[T], edge Edge, a, p, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -224,6 +209,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `CircularPatch`
 
 - **In plain words:** Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. Use it when the load covers the middle of the plate and not all of it.
+
 - **Call:** `CircularPatch[T Float](plate *Plate[T], edge Edge, a, q, c, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -261,6 +247,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `AnnularUniform`
 
 - **In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
+
 - **Call:** `AnnularUniform[T Float](plate *Plate[T], edge Edge, a, b, q, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -298,6 +285,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `AnnularInnerLoad`
 
 - **In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
+
 - **Call:** `AnnularInnerLoad[T Float](plate *Plate[T], edge Edge, a, b, p, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -335,6 +323,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `NavierUniform`
 
 - **In plain words:** Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. Use it for a floor panel or a window pane under an even load.
+
 - **Call:** `NavierUniform[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -371,6 +360,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `NavierPatch`
 
 - **In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
+
 - **Call:** `NavierPatch[T Float](plate *Plate[T], size [2]T, q T, patch [4]T, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -408,6 +398,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `NavierPoint`
 
 - **In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
+
 - **Call:** `NavierPoint[T Float](plate *Plate[T], size [2]T, p T, load, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -445,6 +436,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `LevySimplySupported`
 
 - **In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
+
 - **Call:** `LevySimplySupported[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -481,6 +473,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `LevyClamped`
 
 - **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
+
 - **Call:** `LevyClamped[T Float](plate *Plate[T], size [2]T, q T, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -517,6 +510,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `SpherePressure`
 
 - **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
+
 - **Call:** `SpherePressure[T Float](p, radius T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -546,6 +540,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `CylinderPressure`
 
 - **In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
+
 - **Call:** `CylinderPressure[T Float](p, radius T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -575,6 +570,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `ConePressure`
 
 - **In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
+
 - **Call:** `ConePressure[T Float](p, alpha, r0 T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -605,6 +601,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `EllipsoidPressure`
 
 - **In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
+
 - **Call:** `EllipsoidPressure[T Float](p, a, b, phi T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -636,6 +633,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `TorusPressure`
 
 - **In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
+
 - **Call:** `TorusPressure[T Float](p, a, r0, phi T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -667,6 +665,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `SphericalDomeWeight`
 
 - **In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
+
 - **Call:** `SphericalDomeWeight[T Float](g, radius, phi T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -697,6 +696,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `SphericalDomeSnow`
 
 - **In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
+
 - **Call:** `SphericalDomeSnow[T Float](s, radius, phi T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -727,6 +727,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `ConicalRoofWeight`
 
 - **In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
+
 - **Call:** `ConicalRoofWeight[T Float](g, alpha, s T) ([2]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
@@ -757,6 +758,7 @@ fmt.Printf("%.10g\n", plate.D)
 ### `CylinderEdge`
 
 - **In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
+
 - **Call:** `CylinderEdge[T Float](plate *Plate[T], radius T, loads [2]T, x T) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
 
