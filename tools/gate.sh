@@ -269,6 +269,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "Go binding test environment without HOME"
+cargo test --offline --locked $J -p ricemath-plates-shells --test sverif go_environment_without_home -- --exact
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
