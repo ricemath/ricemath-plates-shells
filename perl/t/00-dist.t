@@ -77,9 +77,12 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
     like( $yaml, qr/^\s*workflow_dispatch:/xms, 'Workflow supports workflow_dispatch' );
 
     # Given the workflow, when read, then it builds the C library and tests the unpacked tarball.
-    like( $yaml, qr/cargo\s+build\s+--locked.*ricemath-plates-shells-capi/xs,
-        'Workflow builds the C library crate' );
-    like( $yaml, qr/tar\s+-xzf/xms,                  'Workflow unpacks the tarball' );
+    like(
+        $yaml,
+        qr/cargo\s+build\s+--locked.*ricemath-plates-shells-capi/xs,
+        'Workflow builds the C library crate'
+    );
+    like( $yaml, qr/tar\s+-xzf/xms, 'Workflow unpacks the tarball' );
     like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms,
         'Workflow sets the library path for the test' );
 
