@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/plates-shells.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, results } from "./lib/fixtures.ts";
-
 await test("every f64 member has a custom function and every result row replays", async (): Promise<void> => {
   const path = process.env.RICEMATH_PLATES_SHELLS_RESULTS;
   assert.ok(path, "RICEMATH_PLATES_SHELLS_RESULTS is not set");
@@ -23,6 +22,7 @@ await test("every f64 member has a custom function and every result row replays"
   for (const member of Object.keys(lib.f64).filter((name) => name !== "call")) {
     assert.ok(custom.has(bindings.get(member) ?? ""), `missing custom function: ${member}`);
   }
+  assert.equal(bindings.size, custom.size, "one custom function per wrapper member");
   const rows = results(path);
   const cases = fixtures("cases.tsv");
   assert.equal(fixtures("cases_f32.tsv").length, cases.length);
@@ -35,15 +35,10 @@ await test("every f64 member has a custom function and every result row replays"
     const fn = custom.get(bindings.get(member) ?? "");
     assert.ok(fn, `missing custom function: ${member}`);
     assert.equal(row.label, cases[index]);
-    if (row.status === 0)
-      assert.deepEqual(
-        fn(...row.args)
-          .flat()
-          .map(bits),
-        row.output,
-        row.label,
-      );
-    else {
+    if (row.status === 0) {
+      const actual = fn(...row.args).flat();
+      assert.deepEqual(actual.map(bits), row.output, row.label);
+    } else {
       const code = (row.status & 255) === 1 ? "#NUM!" : "#VALUE!";
       assert.throws(
         () => fn(...row.args),

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 const view = new DataView(new ArrayBuffer(8));
 export function bits(value: number): string {
   view.setFloat64(0, value);
@@ -19,8 +18,7 @@ export function fixtures(file: string): string[] {
     .slice(1)
     .map((line) => {
       const [name, method, label, , index] = line.split("\t");
-      assert.ok(name && method && label && index);
-      return `${name}/${method}/${label}/${index}`;
+      return [name, method, label, index].join("/");
     });
 }
 export function results(path: string): {

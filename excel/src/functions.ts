@@ -107,7 +107,7 @@ export function circular_load(
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
  * @param edge Edge number: 0 simply supported, 1 clamped.
- * @param a Radius or x side (length), finite > 0.
+ * @param a Radius (length), finite > 0.
  * @param q Pressure (force/area), finite.
  * @param c Loaded disk radius (length), in (0, a].
  * @param r Evaluation radius (length), in [0, a].
@@ -187,8 +187,8 @@ export function conical_roof_weight(g: number, alpha: number, s: number): number
  * @param e Young's modulus (force/area), finite > 0.
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a X side (length), finite > 0.
+ * @param b Y side (length), finite > 0.
  * @param q Pressure (force/area), finite.
  * @param x Evaluation x (length), finite in [0, a].
  * @param y Evaluation y from middle (length), in [-b/2, b/2].
@@ -206,10 +206,7 @@ export function levy_simply_supported(
   y: number,
   terms: number,
 ): number[][] {
-  const { w, mx, my, mxy } = call(() =>
-    engine().f64.levySimplySupported(e, h, nu, a, b, q, x, y, terms),
-  );
-  return [[w, mx, my, mxy]];
+  return row(call(() => engine().f64.levySimplySupported(e, h, nu, a, b, q, x, y, terms)));
 }
 /**
  * Uniform pressure with the two y edges clamped, Levy sum.
@@ -217,8 +214,8 @@ export function levy_simply_supported(
  * @param e Young's modulus (force/area), finite > 0.
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a X side (length), finite > 0.
+ * @param b Y side (length), finite > 0.
  * @param q Pressure (force/area), finite.
  * @param x Evaluation x (length), finite in [0, a].
  * @param y Evaluation y from middle (length), in [-b/2, b/2].
@@ -273,8 +270,8 @@ export function cone_pressure(p: number, alpha: number, r0: number): number[][] 
  * Ellipsoid membrane forces under internal pressure.
  * @customfunction ELLIPSOID_PRESSURE
  * @param p Pressure (force/area), finite.
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a Equatorial semi-axis (length), finite > 0.
+ * @param b Polar semi-axis (length), finite > 0.
  * @param phi Normal angle (rad), finite in [0, pi].
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
@@ -285,7 +282,7 @@ export function ellipsoid_pressure(p: number, a: number, b: number, phi: number)
  * Torus membrane forces under internal pressure.
  * @customfunction TORUS_PRESSURE
  * @param p Pressure (force/area), finite.
- * @param a Radius or x side (length), finite > 0.
+ * @param a Tube radius (length), finite > 0.
  * @param r0 Tube centre radius (length), finite > a.
  * @param phi Normal angle (rad), finite.
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
@@ -299,8 +296,8 @@ export function torus_pressure(p: number, a: number, r0: number, phi: number): n
  * @param e Young's modulus (force/area), finite > 0.
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a X side (length), finite > 0.
+ * @param b Y side (length), finite > 0.
  * @param q Pressure (force/area), finite.
  * @param x Evaluation x (length), finite in [0, a].
  * @param y Evaluation y (length), finite in [0, b].
@@ -326,8 +323,8 @@ export function navier_uniform(
  * @param e Young's modulus (force/area), finite > 0.
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a X side (length), finite > 0.
+ * @param b Y side (length), finite > 0.
  * @param q Pressure (force/area), finite.
  * @param xi Load centre x (length), inside the plate.
  * @param eta Load centre y (length), inside the plate.
@@ -353,10 +350,7 @@ export function navier_patch(
   y: number,
   terms: number,
 ): number[][] {
-  const { w, mx, my, mxy } = call(() =>
-    engine().f64.navierPatch(e, h, nu, a, b, q, xi, eta, u, v, x, y, terms),
-  );
-  return [[w, mx, my, mxy]];
+  return row(call(() => engine().f64.navierPatch(e, h, nu, a, b, q, xi, eta, u, v, x, y, terms)));
 }
 /**
  * Point force on a simply supported plate, Navier sum.
@@ -364,8 +358,8 @@ export function navier_patch(
  * @param e Young's modulus (force/area), finite > 0.
  * @param h Thickness (length), finite > 0.
  * @param nu Poisson's ratio, finite in (-1, 0.5].
- * @param a Radius or x side (length), finite > 0.
- * @param b Polar semi-axis or y side (length), finite > 0.
+ * @param a X side (length), finite > 0.
+ * @param b Y side (length), finite > 0.
  * @param p Point force (force), finite.
  * @param xi Load centre x (length), inside the plate.
  * @param eta Load centre y (length), inside the plate.
@@ -387,8 +381,5 @@ export function navier_point(
   y: number,
   terms: number,
 ): number[][] {
-  const { w, mx, my, mxy } = call(() =>
-    engine().f64.navierPoint(e, h, nu, a, b, p, xi, eta, x, y, terms),
-  );
-  return [[w, mx, my, mxy]];
+  return row(call(() => engine().f64.navierPoint(e, h, nu, a, b, p, xi, eta, x, y, terms)));
 }
