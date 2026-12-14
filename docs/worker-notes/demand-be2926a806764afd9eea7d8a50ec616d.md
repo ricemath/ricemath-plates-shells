@@ -16,3 +16,5 @@ Restarted the complete gate with XDG_CACHE_HOME in target/gate-cache to satisfy 
 Gate rerun is passing Rust and no_std checks with writable caches. Waiting for Go, C, Python, WebAssembly, and final Perl/standalone stages; no further source changes planned.
 Gate rerun passed Rust tests, documentation, and microcontroller compilation; Go static analysis is now running with the writable cache. Focused Perl suite remains green.
 Gate passed Go static analysis, race tests, and cross builds, then failed extracting git archive for the standalone Go step. Investigating archive output before choosing a minimal authorized gate fix.
+The launcher git shim emits an invalid binary tar stream. Checking the system git archive directly; the repository gate itself does not need a Go source change.
+Confirmed system /usr/bin/git produces a valid 45-member archive while the launcher shim produces a bad checksum. Restarted full gate with a read-only archive command override and writable caches; no source workaround added.
