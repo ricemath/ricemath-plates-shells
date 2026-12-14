@@ -5,3 +5,4 @@ Focused distribution and loader tests pass; reflowed the full bundled license wi
 The three focused Perl files passed 52 assertions; the full gate has reached C lint. License reflow removes 112 lines and retains all paragraphs.
 Rust, C lint, and no_std checks passed; the gate is running the Go checks before the Perl distribution checks.
 Go and Python checks passed; PyO3 builds are running. Final license wrapping removes 123 lines, leaving room for these required notes within the budget.
+The wheel build and replay passed; the gate has reached Perl syntax, POD, and distribution validation.
