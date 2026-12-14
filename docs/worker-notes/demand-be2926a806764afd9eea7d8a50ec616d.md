@@ -13,3 +13,4 @@ Final review added full bundled Apache license text and a working README documen
 Full gate has passed documentation and the microcontroller build and is checking Go. Standalone smoke and metadata test changes remain within the authorized file set; no fixtures or dependencies changed.
 Full gate stopped at staticcheck because its default cache is outside writable roots. This is an environment permission failure; rerun the unchanged gate with cache directories redirected into target/.
 Restarted the complete gate with XDG_CACHE_HOME in target/gate-cache to satisfy sandbox permissions. Focused tests pass with the stale Alien candidate case and full bundled licenses.
+Gate rerun is passing Rust and no_std checks with writable caches. Waiting for Go, C, Python, WebAssembly, and final Perl/standalone stages; no further source changes planned.
