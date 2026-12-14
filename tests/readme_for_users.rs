@@ -18,6 +18,11 @@ fn heading_position(heading: &str) -> Option<usize> {
 fn readme_starts_with_crate_name_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-plates-shells"));
+    let second = lines.by_ref().find(|line| !line.trim().is_empty());
+    assert!(
+        second.is_some_and(|line| line.starts_with("**Languages:**")),
+        "the Languages line follows the title"
+    );
     let intro = lines
         .skip_while(|line| line.trim().is_empty())
         .take_while(|line| !line.trim().is_empty())
@@ -28,37 +33,88 @@ fn readme_starts_with_crate_name_and_description() {
         "an introduction must follow the title"
     );
     assert!(
-        intro.contains("calculates"),
+        intro.contains("arithmetic of flat plates"),
         "the introduction tells what the crate calculates"
     );
 }
 
-// Given the README, when its headings are read, then Install, Example and Citations come in this order.
+// Given the README, when its headings are read, then they come in the planned order.
 #[test]
 fn readme_sections_are_in_order() -> Result<(), &'static str> {
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let here = heading_position(heading).ok_or("missing heading")?;
+        assert!(last <= here, "{heading} is out of order");
+        last = here;
+    }
+    let languages = README
+        .find("**Languages:**")
+        .ok_or("missing Languages line")?;
     let install = heading_position("## Install").ok_or("missing ## Install")?;
-    let example = heading_position("## Example").ok_or("missing ## Example")?;
-    let citations =
-        heading_position("## Citations and licence").ok_or("missing ## Citations and licence")?;
-    assert!(install < example, "## Install must come before ## Example");
     assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
+        languages < install,
+        "the Languages line comes before Install"
     );
     let add = README
         .find("cargo add ricemath-plates-shells")
         .ok_or("missing cargo add")?;
+    let quick = heading_position("## Quick start").ok_or("missing ## Quick start")?;
     assert!(
-        install < add && add < example,
+        install < add && add < quick,
         "cargo add must be in ## Install"
     );
-    if let Some(languages) = heading_position("## Other languages") {
+    assert!(
+        heading_position("## Other languages").is_none(),
+        "## Other languages is replaced by the Languages line"
+    );
+    Ok(())
+}
+
+// Given the README, when the function sections are read, then each has the planned parts.
+#[test]
+fn readme_function_sections_have_all_parts() {
+    let functions = README.split("\n## Functions\n").nth(1).unwrap_or_default();
+    let functions = functions.split("\n## Errors\n").next().unwrap_or_default();
+    let sections: Vec<&str> = functions.split("\n### `").skip(1).collect();
+    assert_eq!(sections.len(), 20, "Plate::new and 19 functions");
+    for section in sections {
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{part} is missing in {section:.40}");
+        }
+    }
+}
+
+// Given the README, when its links are read, then each link is absolute or a # link.
+#[test]
+fn readme_links_are_absolute_or_in_page() {
+    for part in README.split("](").skip(1) {
+        let link = part.split(')').next().unwrap_or_default();
         assert!(
-            example < languages,
-            "## Other languages must come after ## Example"
+            link.starts_with('#')
+                || link.starts_with("https://github.com/ricemath/ricemath-plates-shells/")
+                || link.starts_with("https://justanyone.com"),
+            "link {link:?} is not absolute"
         );
     }
-    Ok(())
 }
 
 // Given the README, when searched, then it has no text about the work on the repository.
@@ -77,49 +133,4 @@ fn readme_has_no_repository_work_text() {
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
     }
-}
-
-// Given the README, when Other languages is read, then each language has a header, a status and a link.
-#[test]
-fn readme_lists_each_language_with_status_and_link() -> Result<(), &'static str> {
-    let start = heading_position("## Other languages").ok_or("missing ## Other languages")?;
-    let section = README.get(start..).ok_or("bad section start")?;
-    let section = section
-        .split("\n## ")
-        .next()
-        .ok_or("missing section body")?;
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-    ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let position = section
-            .lines()
-            .scan(0, |offset, line| {
-                let here = *offset;
-                *offset += line.len() + 1;
-                Some((here, line))
-            })
-            .find(|(_, line)| *line == header)
-            .map(|(here, _)| here)
-            .ok_or("missing language header")?;
-        assert!(last <= position, "{header} is out of order");
-        last = position;
-        let body = section.get(position + header.len()..).ok_or("bad body")?;
-        let body = body.split("\n### ").next().ok_or("missing body")?;
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link to {document}"
-        );
-    }
-    Ok(())
 }

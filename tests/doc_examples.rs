@@ -1,32 +1,397 @@
 //! Runnable README and guide examples, task coverage and repository link checks.
 
+use core::cell::RefCell;
+
+thread_local! {
+    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+// Each README example prints with `println!`. This macro keeps the text, so a test can compare it with the README.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        PRINTED.with(|p| {
+            let mut p = p.borrow_mut();
+            p.push_str(&format!($($arg)*));
+            p.push('\n');
+        })
+    };
+}
+
+// The printed result that the README shows after its n-th Rust block (n counts from 1).
+fn readme_output(n: usize) -> Result<String, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let section = readme
+        .split("```rust\n")
+        .nth(n)
+        .ok_or("missing README Rust block")?;
+    let (_, after) = section
+        .split_once("```text\n")
+        .ok_or("missing printed result")?;
+    let text = after.split("```").next().ok_or("missing result end")?;
+    Ok(text.to_string())
+}
+
+fn printed() -> String {
+    PRINTED.with(|p| p.borrow().clone())
+}
+
 #[test]
 fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 
-    // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3; radius 0.5 m; pressure 1e4 N/m^2; at the centre.
-    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-    let [w, slope, mr, mt, qr] = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.0)?;
-    // w: deflection, slope: dw/dr, mr and mt: bending moments per unit length, qr: shear per unit length.
-    assert!(w > 0.0 && w < 1e-3);
-    let _ = (slope, mr, mt, qr);
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3.
+        let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+        // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
+        let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
+        println!("deflection {w:.6e}");
+        println!("slope {slope:.6e}");
+        println!("radial moment {mr:.6e}");
+        println!("tangential moment {mt:.6e}");
+        println!("shear force {qr:.6e}");
+        Ok(())
+    }
+    main()?;
+    let want = readme_output(1)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 1");
     Ok(())
 }
 
 #[test]
-fn readme_block_2_example() {
-    use ricemath_plates_shells::{Error, Plate};
+fn readme_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::Plate;
 
-    let bad = Plate::new(-1.0_f64, 0.01, 0.3);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "e", .. })));
+    fn main() {
+        // The thickness is 0. This is not allowed.
+        match Plate::new(210e9_f64, 0.0, 0.3) {
+            Ok(plate) => println!("rigidity {}", plate.d),
+            Err(error) => println!("{error}"),
+        }
+    }
+    main();
+    let want = readme_output(2)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 2");
+    Ok(())
 }
 
 #[test]
 fn readme_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::Plate;
+
+    // Steel: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3.
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    println!("{:.6e}", p.d);
+    let want = readme_output(3)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 3");
+    Ok(())
+}
+
+#[test]
+fn readme_block_4_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
+    let r = circular_uniform(&p, Edge::Clamped, 0.5, 1e4, 0.25)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(4)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 4");
+    Ok(())
+}
+
+#[test]
+fn readme_block_5_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, circular_point};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Radius 0.5 m, force 2000 N at the centre, result at r = 0.25 m.
+    let r = circular_point(&p, Edge::SimplySupported, 0.5, 2e3, 0.25)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(5)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 5");
+    Ok(())
+}
+
+#[test]
+fn readme_block_6_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, circular_patch};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Radius 0.5 m, pressure 1e4 N/m^2 on a disk of radius 0.2 m, result at r = 0.1 m.
+    let r = circular_patch(&p, Edge::Clamped, 0.5, 1e4, 0.2, 0.1)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(6)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 6");
+    Ok(())
+}
+
+#[test]
+fn readme_block_7_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, annular_uniform};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Outer radius 0.5 m, inner radius 0.1 m, pressure 1e4 N/m^2, result at r = 0.3 m.
+    let r = annular_uniform(&p, Edge::SimplySupported, 0.5, 0.1, 1e4, 0.3)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(7)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 7");
+    Ok(())
+}
+
+#[test]
+fn readme_block_8_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, annular_inner_load};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Outer radius 0.5 m, inner radius 0.1 m, total force 1000 N, result at r = 0.3 m.
+    let r = annular_inner_load(&p, Edge::Clamped, 0.5, 0.1, 1e3, 0.3)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(8)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 8");
+    Ok(())
+}
+
+#[test]
+fn readme_block_9_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, navier_uniform};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Plate 1.0 m by 0.8 m, pressure 1e4 N/m^2, result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_uniform(&p, [1.0, 0.8], 1e4, [0.3, 0.2], 25)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(9)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 9");
+    Ok(())
+}
+
+#[test]
+fn readme_block_10_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, navier_patch};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_patch(&p, [1.0, 0.8], 1e4, [0.5, 0.4, 0.2, 0.2], [0.3, 0.2], 25)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(10)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 10");
+    Ok(())
+}
+
+#[test]
+fn readme_block_11_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, navier_point};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // Force 1000 N at the centre; result at x = 0.3 m, y = 0.2 m, 25 terms.
+    let r = navier_point(&p, [1.0, 0.8], 1e3, [0.5, 0.4], [0.3, 0.2], 25)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(11)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 11");
+    Ok(())
+}
+
+#[test]
+fn readme_block_12_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, levy_simply_supported};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // x runs from 0 to a; y runs from -b/2 to b/2. Result at the centre, 10 terms.
+    let r = levy_simply_supported(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(12)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 12");
+    Ok(())
+}
+
+#[test]
+fn readme_block_13_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, levy_clamped};
+
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    // The edges y = -0.4 m and y = 0.4 m are clamped. Result at the centre, 10 terms.
+    let r = levy_clamped(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(13)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 13");
+    Ok(())
+}
+
+#[test]
+fn readme_block_14_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
-    let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
-    assert!((n - 1.0e5).abs() < 1.0);
+    // Pressure 1e6 N/m^2, radius 0.5 m.
+    let r = sphere_pressure(1e6_f64, 0.5)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(14)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 14");
+    Ok(())
+}
+
+#[test]
+fn readme_block_15_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::cylinder_pressure;
+
+    // Pressure 1e6 N/m^2, radius 0.5 m.
+    let r = cylinder_pressure(1e6_f64, 0.5)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(15)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 15");
+    Ok(())
+}
+
+#[test]
+fn readme_block_16_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::cone_pressure;
+
+    // Pressure 1e5 N/m^2, half angle 0.5 rad, ring radius 1.0 m.
+    let r = cone_pressure(1e5_f64, 0.5, 1.0)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(16)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 16");
+    Ok(())
+}
+
+#[test]
+fn readme_block_17_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::ellipsoid_pressure;
+
+    // Pressure 1e5 N/m^2, a = 1.0 m, b = 0.5 m, phi = 1.0 rad.
+    let r = ellipsoid_pressure(1e5_f64, 1.0, 0.5, 1.0)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(17)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 17");
+    Ok(())
+}
+
+#[test]
+fn readme_block_18_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::torus_pressure;
+
+    // Pressure 1e5 N/m^2, tube radius 0.2 m, ring radius 1.0 m, phi = 1.0 rad.
+    let r = torus_pressure(1e5_f64, 0.2, 1.0, 1.0)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(18)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 18");
+    Ok(())
+}
+
+#[test]
+fn readme_block_19_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::spherical_dome_weight;
+
+    // Weight 2e3 N/m^2, radius 5 m, 0.7 rad from the top.
+    let r = spherical_dome_weight(2e3_f64, 5.0, 0.7)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(19)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 19");
+    Ok(())
+}
+
+#[test]
+fn readme_block_20_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::spherical_dome_snow;
+
+    // Snow 1e3 N/m^2 on the plan area, radius 5 m, 0.7 rad from the top.
+    let r = spherical_dome_snow(1e3_f64, 5.0, 0.7)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(20)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 20");
+    Ok(())
+}
+
+#[test]
+fn readme_block_21_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::conical_roof_weight;
+
+    // Weight 2e3 N/m^2, half angle 0.6 rad, 5 m from the tip.
+    let r = conical_roof_weight(2e3_f64, 0.6, 5.0)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(21)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 21");
+    Ok(())
+}
+
+#[test]
+fn readme_block_22_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Plate, cylinder_edge};
+
+    // Steel wall 0.01 m thick; radius 1.0 m; edge moment 100 N m/m, edge shear 0.
+    let p = Plate::new(210e9_f64, 0.01, 0.3)?;
+    let r = cylinder_edge(&p, 1.0, [100.0, 0.0], 0.05)?;
+    for v in r {
+        println!("{v:.6e}");
+    }
+    let want = readme_output(22)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 22");
+    Ok(())
+}
+
+#[test]
+fn readme_block_23_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Error, Plate};
+
+    fn main() {
+        let bad = Plate::new(-1.0_f64, 0.01, 0.3);
+        assert!(matches!(bad, Err(Error::InvalidInput { name: "e", .. })));
+        println!("the error names the input e");
+    }
+    main();
+    let want = readme_output(23)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 23");
+    Ok(())
+}
+
+#[test]
+fn readme_block_24_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::sphere_pressure;
+
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        // The type of the inputs selects the type of the result: f32 here.
+        let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
+        println!("{n:.1}");
+        Ok(())
+    }
+    main()?;
+    let want = readme_output(24)?;
+    assert_eq!(printed().trim_end(), want.trim_end(), "block 24");
     Ok(())
 }
 
@@ -308,7 +673,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split("## What you can calculate")
+        .split("Guides with more detail:")
         .nth(1)
         .ok_or("missing README task groups")?
         .split("\n## ")
@@ -316,7 +681,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .ok_or("missing README task groups end")?;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
         let link = line
-            .split("](docs/guide/")
+            .split("/blob/main/docs/guide/")
             .nth(1)
             .ok_or("missing task guide link")?;
         let page = link.split(')').next().ok_or("missing guide link end")?;
@@ -421,6 +786,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let page = std::fs::read_to_string(&path)?;
         for section in page.split("](").skip(1) {
             let link = section.split(')').next().ok_or("missing link end")?;
+            if link.starts_with("https://") {
+                continue;
+            }
             check_document_link(&path, &root, link)?;
         }
     }
