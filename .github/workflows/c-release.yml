@@ -92,7 +92,9 @@ jobs:
       - name: Pack and verify the archive
         run: |
           set -euo pipefail
-          python - <<'PYTHON'
+          python_bin=python3
+          if [ "$RUNNER_OS" = Windows ]; then python_bin=python; fi
+          "$python_bin" - <<'PYTHON'
           import gzip
           import os
           from pathlib import Path
