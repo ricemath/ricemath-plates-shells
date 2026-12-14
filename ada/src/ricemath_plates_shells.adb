@@ -15,10 +15,14 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Ok =>
+         when Ok            =>
             return "";
+
          when Invalid_Input =>
-            return "invalid input " & E.Name (1 .. E.Name_Length) & ": "
+            return
+              "invalid input "
+              & E.Name (1 .. E.Name_Length)
+              & ": "
               & E.Reason (1 .. E.Reason_Length);
       end case;
    end Message;

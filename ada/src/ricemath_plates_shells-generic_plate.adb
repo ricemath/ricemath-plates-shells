@@ -2,7 +2,8 @@ package body Ricemath_Plates_Shells.Generic_Plate
   with SPARK_Mode => Off  --  float arithmetic
 is
 
-   function Finite (V : Real) return Boolean is (V'Valid);
+   function Finite (V : Real) return Boolean
+   is (V'Valid);
 
    function New_Plate (E, H, Nu : Real) return Plate_Result is
       Twelve : constant Real := 12.0;
