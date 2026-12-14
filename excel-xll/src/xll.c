@@ -6,7 +6,10 @@
 #include "ricemath_platesshells.h"
 #include <string.h>
 
-static Excel12v excel;
+static ExcelCallback12 excel;
+int WINAPI Excel12v(int function, XLOPER12 *result, int count, XLOPER12 **args) {
+    return excel == NULL ? 32 : excel(function, count, args, result);
+}
 static _Thread_local XLOPER12 output;
 static _Thread_local XLOPER12 cells[5];
 static XLOPER12 *error_result(int32_t error) {
@@ -66,7 +69,7 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&excel, (const void *)&callback, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         const char *texts[] = {rows[i].procedure, rows[i].type, rows[i].name, rows[i].arguments, "1", "ricemath platesshells", "", "", rows[i].help};
@@ -74,10 +77,10 @@ int WINAPI xlAutoOpen(void) {
         for (size_t j = 0; j < 9; ++j) { text_operand(&operands[j], buffers[j], texts[j]); args[j + 1] = &operands[j]; }
         operands[4].xltype = xltypeNum; operands[4].val.num = 1;
         XLOPER12 registered = {0};
-        if (excel(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
+        if (Excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
     }
     XLOPER12 *release[] = {&module};
-    if (excel(xlFree, NULL, 1, release) != xlretSuccess) { ok = 0; }
+    if (Excel12v(xlFree, NULL, 1, release) != xlretSuccess) { ok = 0; }
     return ok;
 }
 int WINAPI xlAutoClose(void) { return 1; }

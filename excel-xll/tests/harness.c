@@ -17,8 +17,8 @@ static int equal_text(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (function == xlGetName && result != NULL) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
     if (function == xlFree) { return xlretSuccess; }
