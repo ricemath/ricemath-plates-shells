@@ -394,3 +394,70 @@ for (const dependency of [...pythonPackages, "python3-venv"]) {
       error => error.message.includes(`setup must install ${dependency}`));
   });
 }
+
+// These commands come with ubuntu-24.04. Setup supplies the other gate tools.
+const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mktemp",
+  "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
+  "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
+const aptTools = new Map([
+  ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
+  ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
+  ["FFI::Platypus", "libffi-platypus-perl"], ["Test2::V0", "libtest2-suite-perl"],
+]);
+const goTools = new Map([
+  ["gofumpt", "mvdan.cc/gofumpt@v0.8.0"],
+  ["goimports", "golang.org/x/tools/cmd/goimports@v0.31.0"],
+  ["staticcheck", "honnef.co/go/tools/cmd/staticcheck@v0.8.2"],
+  ["golangci-lint", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
+]);
+function assertToolSetup(calls, workflow, gateText = gate) {
+  const need = (name, ok) => assert.ok(ok, `setup must provide ${name}`);
+  for (const [name, dependency] of aptTools) {
+    need(name, calls.some(call => call.includes("apt-get") && call.includes("install") &&
+      call.includes(dependency)));
+  }
+  for (const [name, dependency] of goTools) {
+    need(name, calls.some(call => call[0] === "go" && call[1] === "install" &&
+      call[2] === dependency));
+  }
+  need("tsc", calls.some(call => call.includes("npm") && call.includes("install") &&
+    call.includes("typescript@5.9.3")));
+  for (const target of targets) {
+    need(target, calls.some(call => call[0] === "rustup" && call[1] === "target" &&
+      call[2] === "add" && call.includes(target)));
+  }
+  for (const [name, pattern] of [
+    ["cargo", /toolchain: 1\.100\.1/], ["rustup", /uses: dtolnay\/rust-toolchain@/],
+    ["rustfmt", /components: clippy, rustfmt/], ["clippy", /components: clippy, rustfmt/],
+    ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
+  ]) need(name, pattern.test(workflow));
+  const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(),
+    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin"]);
+  const required = gateText.match(/for tool in ([^;]+); do/);
+  assert.ok(required, "gate must declare its tool prerequisites");
+  for (const name of [...required[1].split(/\s+/),
+    ...Array.from(gateText.matchAll(/^require_tool ([\w-]+)$/gm), match => match[1])]) {
+    need(name, provided.has(name));
+  }
+}
+
+const setupCalls = runSetup(setup, locks);
+for (const workflowName of ["ci.yml", "release.yml"]) {
+  const workflow = readFileSync(join(root, ".github/workflows", workflowName), "utf8");
+  test(`Given gate prerequisites, when ${workflowName} setup is checked, then each is supplied`, () => {
+    assertToolSetup(setupCalls, workflow);
+  });
+}
+const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+for (const [name, dependency] of [...aptTools, ...goTools, ["tsc", "typescript@5.9.3"]]) {
+  test(`Given ${name} removed from setup, when prerequisites are checked, then ${name} is named`, () => {
+    const changed = setupCalls.map(call => call.filter(arg => arg !== dependency));
+    assert.throws(() => assertToolSetup(changed, ci),
+      error => error.message.includes(`setup must provide ${name}`));
+  });
+}
+test("Given a new gate tool, when prerequisites are checked, then missing setup is reported", () => {
+  assert.throws(() => assertToolSetup(setupCalls, ci,
+    gate.replace("for tool in ", "for tool in new-gate-tool ")),
+  /setup must provide new-gate-tool/);
+});
