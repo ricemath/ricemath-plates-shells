@@ -41,6 +41,20 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the lane kernel in use: `"scalar"`.
+///
+/// # Usage
+///
+/// Call it to see which lane code runs the batch functions. Today it is always `"scalar"`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_plates_shells::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure_batch`]: a batch function that uses this kernel.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
@@ -69,6 +83,11 @@ fn check_lengths<T>(
 /// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
 /// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
 ///
+/// # Usage
+///
+/// Use it to run the scalar function for many inputs in one call. Give three slices of one
+/// length. Each lane has the same bits as the scalar function.
+///
 /// # Examples
 ///
 /// ```
@@ -77,6 +96,11 @@ fn check_lengths<T>(
 /// sphere_pressure_batch(&[4.0_f64, 1.0], &[2.0, 2.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok([4.0, 4.0]));
 /// ```
+///
+/// # See also
+///
+/// - [`cylinder_pressure_batch`]: the batch form for the other shell.
+/// - [`sphere_pressure`](crate::sphere_pressure): the scalar function.
 pub fn sphere_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
@@ -95,6 +119,11 @@ pub fn sphere_pressure_batch<T: Float>(
 /// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
 /// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
 ///
+/// # Usage
+///
+/// Use it to run the scalar function for many inputs in one call. Give three slices of one
+/// length. Each lane has the same bits as the scalar function.
+///
 /// # Examples
 ///
 /// ```
@@ -103,6 +132,11 @@ pub fn sphere_pressure_batch<T: Float>(
 /// cylinder_pressure_batch(&[4.0_f64], &[2.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok([4.0, 8.0]));
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure_batch`]: the batch form for the other shell.
+/// - [`cylinder_pressure`](crate::cylinder_pressure): the scalar function.
 pub fn cylinder_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
