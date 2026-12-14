@@ -4,6 +4,10 @@ use 5.020;
 use strict;
 use warnings;
 
+use Carp qw(croak);
+use File::Spec;
+use File::Temp qw(tempdir);
+
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::PlatesShells;
@@ -30,6 +34,34 @@ is( [ Math::RiceMath::PlatesShells::library_filenames('linux') ],
     isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::LibraryNotFound'] );
     my $releases = 'https://github.com/ricemath/ricemath-plates-shells/releases';
     like( "$error", qr/\Q$releases\E/xms, 'Error names the release URL' );
+}
+
+# Given competing locations, when discovery runs, then it returns the first existing file.
+{
+    my $temp   = tempdir( CLEANUP => 1 );
+    my ($name) = Math::RiceMath::PlatesShells::library_filenames();
+    my $path   = File::Spec->catfile( $temp, $name );
+    open my $handle, '>', $path or croak 'Cannot create test library';
+    close $handle or croak 'Cannot close test library';
+    local $ENV{RICEMATH_PLATES_SHELLS_LIB} = $path;
+    is( Math::RiceMath::PlatesShells::find_library(), $path, 'Override takes priority' );
+    local $ENV{RICEMATH_PLATES_SHELLS_LIB} = q{};
+    local *Math::RiceMath::PlatesShells::_alien_path = sub { return $path };
+    is( Math::RiceMath::PlatesShells::find_library(), $path, 'Optional Alien location' );
+    local *Math::RiceMath::PlatesShells::_alien_path    = sub {return};
+    local *Math::RiceMath::PlatesShells::_checklib_path = sub { return $path };
+    is( Math::RiceMath::PlatesShells::find_library(), $path, 'Optional CheckLib location' );
+    local *Math::RiceMath::PlatesShells::_checklib_path = sub {return};
+    local $ENV{LD_LIBRARY_PATH} = $temp;
+    is( Math::RiceMath::PlatesShells::find_library(), $path, 'Core environment scan' );
+    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-PlatesShells' );
+    require File::Path;
+    File::Path::make_path($share);
+    my $shared = File::Spec->catfile( $share, $name );
+    open $handle, '>', $shared or croak 'Cannot create shared test library';
+    close $handle or croak 'Cannot close shared test library';
+    local @INC = ( $temp, @INC );
+    is( Math::RiceMath::PlatesShells::find_library(), $shared, 'Share precedes system paths' );
 }
 
 # Given a native library, when public functions run, then they return results.

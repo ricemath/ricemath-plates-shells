@@ -63,7 +63,26 @@ is( [ ExtUtils::Manifest::manicheck() ], [], 'MANIFEST has no missing files' );
 is( [ ExtUtils::Manifest::filecheck() ], [], 'MANIFEST has no unlisted files' );
 run( $EXECUTABLE_NAME, 'Makefile.PL' );
 run( $make,            'distcheck' );
-run( $make,            'dist' );
+run( $make,            'distmeta' );
+
+# Given distribution metadata, when validated, then meta-spec 2 and release resources agree.
+require CPAN::Meta;
+require CPAN::Meta::Validator;
+my $meta      = CPAN::Meta->load_file('META.json')->as_struct;
+my $validator = CPAN::Meta::Validator->new($meta);
+ok( $validator->is_valid(), 'META.json validates' ) or diag( $validator->errors() );
+is( $meta->{'meta-spec'}{version}, 2, 'Metadata uses meta-spec 2' );
+is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'Metadata author' );
+is( $meta->{license},              [qw(mit apache_2_0)],                  'Metadata licenses' );
+my $project = 'https://github.com/ricemath/ricemath-plates-shells';
+is( $meta->{resources},
+    {   homepage   => "$project/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$project.git", web => $project },
+        bugtracker => { web  => "$project/issues" },
+    },
+    'Metadata resources'
+);
+run( $make, 'dist' );
 my @archives = glob 'Math-RiceMath-PlatesShells-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'One distribution tarball was made' );
 

@@ -27,7 +27,9 @@ sub read_text {
     return $text;
 }
 
-my @manifest = split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms }
+    map { ( split /\s+/xms, $_ )[0] }
+    split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
     {   no_chdir => 1,
