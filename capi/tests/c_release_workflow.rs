@@ -13,22 +13,29 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn workflow() -> Result<String, std::io::Error> {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
 }
 
 fn valid(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let pinned = text.lines().filter_map(|line| {
-        line.trim().strip_prefix("- uses:").or_else(|| line.trim().strip_prefix("uses:"))
-    }).all(|action| {
-        action.split_once('@').is_some_and(|(_, tail)| {
-            tail.split_whitespace().next().is_some_and(|sha| {
-                sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
-            })
+    let pinned = text
+        .lines()
+        .filter_map(|line| {
+            line.trim()
+                .strip_prefix("- uses:")
+                .or_else(|| line.trim().strip_prefix("uses:"))
         })
-    });
+        .all(|action| {
+            action.split_once('@').is_some_and(|(_, tail)| {
+                tail.split_whitespace().next().is_some_and(|sha| {
+                    sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+                })
+            })
+        });
     pinned
         && build.contains("tags: ['v*', 'c-v*']")
         && build.contains("  workflow_dispatch:\n")
@@ -66,7 +73,10 @@ fn manual_release_and_missing_action_pin_are_rejected() -> Result<(), std::io::E
     ] {
         assert!(!valid(&text.replace(RELEASE_IF, condition)));
     }
-    for line in text.lines().filter(|line| line.trim().starts_with("- uses:")) {
+    for line in text
+        .lines()
+        .filter(|line| line.trim().starts_with("- uses:"))
+    {
         let Some((action, _)) = line.split_once('@') else {
             return Err(std::io::Error::other("missing action pin"));
         };
@@ -83,7 +93,10 @@ fn page_explains_prebuilt_archives_and_checksum_verification() -> Result<(), std
         "https://github.com/ricemath/ricemath-plates-shells/releases",
         "ricemath-plates-shells-capi-<version>-<target>",
         "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(text.contains(required), "missing {required}");
     }
     Ok(())
