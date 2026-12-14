@@ -2,6 +2,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
+#include <stringapiset.h>
 #include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -74,7 +75,9 @@ static void exercise(size_t i, FARPROC proc) {
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    wchar_t path[32768];
+    if (MultiByteToWideChar(65001, 8, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void) = NULL;
     int (WINAPI *close_addin)(void) = NULL;
