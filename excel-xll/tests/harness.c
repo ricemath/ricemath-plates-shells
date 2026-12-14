@@ -9,6 +9,7 @@
 #include "ricemath_platesshells.h"
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 
 _Static_assert(xlGetName == 0x4009 && xlFree == 0x4000 && xlCoerce == 0x4002, "Excel special function numbers");
 static unsigned registrations[4];
