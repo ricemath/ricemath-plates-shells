@@ -8,7 +8,17 @@ This module is the Perl version of the library. It calls the C library of this r
 
 ## Install
 
-The module is not on CPAN. It is in this repository only, so build it from a checkout. You need Perl 5.20 or later on Linux or macOS, the Rust tools (`cargo`) and the Perl module FFI::Platypus 2.00 or later. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
+The module is on CPAN as `Math::RiceMath::PlatesShells`. Read the [MetaCPAN page](https://metacpan.org/pod/Math::RiceMath::PlatesShells) for the release notes.
+
+You need the C library too. It is not inside the CPAN distribution. Download a prebuilt library from the [releases page](https://github.com/ricemath/ricemath-plates-shells/releases). Then set `RICEMATH_PLATES_SHELLS_LIB` to its full path, or install the library in a system directory:
+
+```sh
+cpanm Math::RiceMath::PlatesShells
+```
+
+You need Perl 5.20 or later on Linux or macOS and the Perl module FFI::Platypus 2.00 or later. `cpanm` installs FFI::Platypus for you.
+
+To build from source, you need the Rust tools (`cargo`) too. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-plates-shells
