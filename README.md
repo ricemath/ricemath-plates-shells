@@ -72,7 +72,11 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 Printed result:
 
 ```text
-PENDING
+deflection 2.856445e-4
+slope -1.523437e-3
+radial moment 7.421875e1
+tangential moment 1.289062e2
+shear force -1.250000e3
 ```
 
 This complete program shows an error. A plate cannot have a thickness of 0, so `Plate::new` gives an error and the program prints it:
@@ -92,7 +96,7 @@ fn main() {
 Printed result:
 
 ```text
-PENDING
+invalid input h: must be finite and greater than 0
 ```
 
 ## Functions
@@ -183,7 +187,7 @@ println!("{:.6e}", p.d);
 Printed result:
 
 ```text
-PENDING
+1.923077e4
 ```
 
 - **Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
@@ -238,7 +242,11 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+2.856445e-4
+-1.523437e-3
+7.421875e1
+1.289062e2
+-1.250000e3
 ```
 
 - **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
@@ -291,7 +299,11 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+8.055048e-4
+-3.025681e-3
+1.434131e2
+2.548216e2
+-1.273240e3
 ```
 
 - **Method:** It uses the closed formulas for a force at the centre of a round plate.
@@ -346,7 +358,11 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+2.143018e-4
+-4.647712e-4
+1.036928e2
+1.124428e2
+-5.000000e2
 ```
 
 - **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
@@ -401,7 +417,11 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+1.339898e-3
+-6.173992e-3
+2.806061e2
+4.443314e2
+-1.333333e3
 ```
 
 - **Method:** It uses the closed formulas of a ring plate with a free inner edge.
@@ -456,7 +476,11 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+8.186908e-5
+-7.623658e-4
+-4.173258e1
+3.195156e1
+-5.305165e2
 ```
 
 - **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
@@ -509,7 +533,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+7.647514e-4
+2.189539e2
+2.834117e2
+-8.157279e1
 ```
 
 - **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
@@ -564,7 +591,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+8.512431e-5
+1.858715e1
+2.479709e1
+-1.485440e1
 ```
 
 - **Method:** It adds the terms of a double sine series with the load of the patch.
@@ -619,7 +649,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+2.199589e-4
+4.607196e1
+6.203688e1
+-3.969642e1
 ```
 
 - **Method:** It adds the terms of a double sine series with the load of one force.
@@ -672,7 +705,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+9.861843e-4
+2.755620e2
+3.392055e2
+4.345057e1
 ```
 
 - **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
@@ -725,7 +761,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+3.665222e-4
+1.197258e2
+1.799440e2
+2.427710e1
 ```
 
 - **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
@@ -768,7 +807,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+2.500000e5
+2.500000e5
 ```
 
 - **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
@@ -811,7 +851,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+2.500000e5
+5.000000e5
 ```
 
 - **Method:** It uses the balance of forces of a thin cylinder with closed ends.
@@ -859,7 +900,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+5.697470e4
+1.139494e5
 ```
 
 - **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
@@ -909,7 +951,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+5.657560e4
+-6.360344e4
 ```
 
 - **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
@@ -959,7 +1002,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+1.855949e4
+1.000000e4
 ```
 
 - **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
@@ -1007,7 +1051,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+-5.666229e3
+-1.982193e3
 ```
 
 - **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
@@ -1055,7 +1100,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+-2.500000e3
+-4.249179e2
 ```
 
 - **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
@@ -1103,7 +1149,8 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+-6.058142e3
+-3.862927e3
 ```
 
 - **Method:** It uses the balance of forces of a thin cone with no bending.
@@ -1154,7 +1201,10 @@ for v in r {
 Printed result:
 
 ```text
-PENDING
+-1.664245e-6
+1.702902e-4
+7.361322e1
+-8.102837e2
 ```
 
 - **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
@@ -1178,7 +1228,7 @@ fn main() {
 Printed result:
 
 ```text
-PENDING
+the error names the input e
 ```
 
 ## Number types
@@ -1199,7 +1249,7 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 Printed result:
 
 ```text
-PENDING
+100000.0
 ```
 
 ## Accuracy
