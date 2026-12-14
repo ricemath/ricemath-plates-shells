@@ -18,3 +18,4 @@ Gate rerun passed Rust tests, documentation, and microcontroller compilation; Go
 Gate passed Go static analysis, race tests, and cross builds, then failed extracting git archive for the standalone Go step. Investigating archive output before choosing a minimal authorized gate fix.
 The launcher git shim emits an invalid binary tar stream. Checking the system git archive directly; the repository gate itself does not need a Go source change.
 Confirmed system /usr/bin/git produces a valid 45-member archive while the launcher shim produces a bad checksum. Restarted full gate with a read-only archive command override and writable caches; no source workaround added.
+Third gate run has reached the standalone Go archive step with the corrected read-only Git command; all preceding checks pass. Continuing through binding and Perl distribution checks.
