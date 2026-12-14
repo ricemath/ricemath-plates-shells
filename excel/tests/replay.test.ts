@@ -35,12 +35,24 @@ await test("every f64 member has a custom function and every result row replays"
     const fn = custom.get(bindings.get(member) ?? "");
     assert.ok(fn, `missing custom function: ${member}`);
     assert.equal(row.label, cases[index]);
-    if (row.status === 0) assert.deepEqual(fn(...row.args).flat().map(bits), row.output, row.label);
+    if (row.status === 0)
+      assert.deepEqual(
+        fn(...row.args)
+          .flat()
+          .map(bits),
+        row.output,
+        row.label,
+      );
     else {
       const code = (row.status & 255) === 1 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...row.args), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(code) &&
-        (row.field === "-" || error.message.includes(`(${row.field})`)), row.label);
+      assert.throws(
+        () => fn(...row.args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(code) &&
+          (row.field === "-" || error.message.includes(`(${row.field})`)),
+        row.label,
+      );
     }
     seen.add(member);
   }

@@ -13,14 +13,22 @@ function number(hex: string): number {
 }
 export function fixtures(file: string): string[] {
   return readFileSync(new URL(`../../../tests/fixtures/${file}`, import.meta.url), "utf8")
-    .trimEnd().split("\n").filter((line) => !line.startsWith("#")).slice(1)
+    .trimEnd()
+    .split("\n")
+    .filter((line) => !line.startsWith("#"))
+    .slice(1)
     .map((line) => {
       const [name, method, label, , index] = line.split("\t");
       return `${name}/${method}/${label}/${index}`;
     });
 }
 export function results(path: string): {
-  id: number; label: string; args: number[]; output: string[]; status: number; field: string;
+  id: number;
+  label: string;
+  args: number[];
+  output: string[];
+  status: number;
+  field: string;
 }[] {
   const lines = readFileSync(path, "utf8").trimEnd().split("\n");
   assert.equal(lines.pop(), `END ${lines.length}`);
@@ -34,7 +42,15 @@ export function results(path: string): {
     if (precision !== "f64") return [];
     const values = output === "-" ? [] : output.split(",");
     values.forEach(number);
-    return [{ id: Number(id), label, args: input === "-" ? [] : input.split(",").map(number),
-      output: values, status: Number(status), field }];
+    return [
+      {
+        id: Number(id),
+        label,
+        args: input === "-" ? [] : input.split(",").map(number),
+        output: values,
+        status: Number(status),
+        field,
+      },
+    ];
   });
 }
