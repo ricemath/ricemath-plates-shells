@@ -3,7 +3,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const tools = process.env['RICEMATH_JS_TOOLS'] ?? join(homedir(), '.local/share/ricemath-js-tools');
+const tools =
+  process.env['RICEMATH_JS_TOOLS'] ?? join(homedir(), '.local/share/ricemath-js-tools');
 const require = createRequire(join(tools, 'package.json'));
 const tseslint = require('typescript-eslint');
 const here = dirname(fileURLToPath(import.meta.url));
