@@ -58,8 +58,9 @@ static const struct { const char *procedure; const char *type; const char *name;
 #undef UDF
 };
 static void text_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') { buffer[length + 1] = (XCHAR)(unsigned char)text[length]; ++length; }
+    size_t length = strlen(text);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer;
 }
 int WINAPI xlAutoOpen(void) {
@@ -76,7 +77,7 @@ int WINAPI xlAutoOpen(void) {
         const char *texts[] = {rows[i].procedure, rows[i].type, rows[i].name, rows[i].arguments, "1", "ricemath platesshells", "", "", rows[i].help};
         XCHAR buffers[9][256] = {{0}}; XLOPER12 operands[9] = {0}; XLOPER12 *args[10] = {&module};
         for (size_t j = 0; j < 9; ++j) { text_operand(&operands[j], buffers[j], texts[j]); args[j + 1] = &operands[j]; }
-        operands[4].xltype = xltypeNum; operands[4].val.num = 1;
+        XLOPER12 function_type = {.val.num = 1, .xltype = xltypeNum}; args[5] = &function_type;
         XLOPER12 registered = {0};
         if (Excel12v(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
     }

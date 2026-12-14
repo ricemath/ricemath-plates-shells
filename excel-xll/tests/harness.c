@@ -59,7 +59,7 @@ static void exercise(size_t i, FARPROC proc) {
         memcpy((void *)&round, (const void *)&proc, sizeof(round)); memcpy((void *)&ring, (const void *)&proc, sizeof(ring));
         for (int edge = 0; edge < 2; ++edge) {
             RmPlatesshellsResult5 expected = {0};
-            XLOPER12 *result;
+            const XLOPER12 *result;
             if (i == 0 || i == 3) {
                 int32_t status = i == 0 ? rm_platesshells_circular_uniform(&plate, edge, 1, 50, 0.6, &expected, NULL) : rm_platesshells_circular_point(&plate, edge, 1, 50, 0.6, &expected, NULL);
                 check(status == 0); result = round(plate.e, plate.h, plate.nu, edge, 1, 50, 0.6); compare(result, &expected);
