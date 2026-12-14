@@ -1,6 +1,6 @@
 //! Runnable README and guide examples, task coverage and repository link checks.
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
@@ -40,7 +40,7 @@ fn printed() -> String {
 fn readme_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 
-    fn main() -> Result<(), Box<dyn std::error::Error>> {
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
         // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3.
         let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
         // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
@@ -383,7 +383,7 @@ fn readme_block_23_example() -> Result<(), Box<dyn core::error::Error>> {
 fn readme_block_24_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
-    fn main() -> Result<(), Box<dyn std::error::Error>> {
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
         // The type of the inputs selects the type of the result: f32 here.
         let [n, _] = sphere_pressure(1.0e5_f32, 2.0)?;
         println!("{n:.1}");
