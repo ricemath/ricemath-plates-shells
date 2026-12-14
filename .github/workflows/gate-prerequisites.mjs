@@ -338,7 +338,7 @@ if (command === "git") {
         `#!/bin/bash\nexec "$REAL_NODE" "$RECORDER" ${command} "$@"\n`, { mode: 0o755 });
     }
     const result = spawnSync("/bin/bash", [join(folder, "gate-setup.sh")], {
-      env: { PATH: bin, REAL_NODE: process.execPath, RECORDER: recorder,
+      env: { HOME: dir, PATH: bin, REAL_NODE: process.execPath, RECORDER: recorder,
         SETUP_LOCKS: JSON.stringify(locks) }, encoding: "utf8", timeout: 5000,
     });
     assert.ifError(result.error);
@@ -413,6 +413,10 @@ const goTools = new Map([
   ["staticcheck", "honnef.co/go/tools/cmd/staticcheck@v0.8.2"],
   ["golangci-lint", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
 ]);
+const jsTools = new Map([
+  ["eslint", "eslint@9.39.5"], ["prettier", "prettier@3.10.1"],
+  ["typescript-eslint", "typescript-eslint@8.74.0"], ["@types/node", "@types/node@22.20.7"],
+]);
 function assertToolSetup(calls, workflow, gateText = gate) {
   const need = (name, ok) => assert.ok(ok, `setup must provide ${name}`);
   for (const [name, dependency] of aptTools) {
@@ -425,6 +429,10 @@ function assertToolSetup(calls, workflow, gateText = gate) {
   }
   need("tsc", calls.some(call => call.includes("npm") && call.includes("install") &&
     call.includes("typescript@5.9.3")));
+  for (const [name, dependency] of jsTools) {
+    need(name, calls.some(call => call.includes("npm") && call.includes("install") &&
+      call.includes("--prefix") && call.includes(dependency)));
+  }
   for (const target of targets) {
     need(target, calls.some(call => call[0] === "rustup" && call[1] === "target" &&
       call[2] === "add" && call.includes(target)));
@@ -434,7 +442,7 @@ function assertToolSetup(calls, workflow, gateText = gate) {
     ["rustfmt", /components: clippy, rustfmt/], ["clippy", /components: clippy, rustfmt/],
     ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
   ]) need(name, pattern.test(workflow));
-  const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(),
+  const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(), ...jsTools.keys(),
     "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin"]);
   const required = gateText.match(/for tool in ([^;]+); do/);
   assert.ok(required, "gate must declare its tool prerequisites");
@@ -452,7 +460,7 @@ for (const workflowName of ["ci.yml", "release.yml"]) {
   });
 }
 const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-for (const [name, dependency] of [...aptTools, ...goTools, ["tsc", "typescript@5.9.3"]]) {
+for (const [name, dependency] of [...aptTools, ...goTools, ...jsTools, ["tsc", "typescript@5.9.3"]]) {
   test(`Given ${name} removed from setup, when prerequisites are checked, then ${name} is named`, () => {
     const changed = setupCalls.map(call => call.filter(arg => arg !== dependency));
     assert.throws(() => assertToolSetup(changed, ci),
