@@ -35,7 +35,7 @@ ricemath-plates-shells = "0.1"
 
 Import the items that you use. All items are at the crate root:
 
-```rust
+```rust,ignore
 use ricemath_plates_shells::{Edge, Error, Plate, circular_uniform};
 ```
 
@@ -148,7 +148,7 @@ Guides with more detail:
 
 - **Call:**
 
-```rust
+```rust,ignore
 impl<T: Float> Plate<T> {
     pub fn new(e: T, h: T, nu: T) -> Result<Plate<T>, Error>
 }
@@ -194,7 +194,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -249,7 +249,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn circular_point<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -302,7 +302,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn circular_patch<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -357,7 +357,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn annular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -412,7 +412,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn annular_inner_load<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -467,7 +467,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -520,7 +520,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -575,7 +575,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -630,7 +630,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -683,7 +683,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn levy_clamped<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -736,7 +736,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
 ```
 
@@ -779,7 +779,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
 ```
 
@@ -822,7 +822,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn cone_pressure<T: Float>(
     p: T,
     alpha: T,
@@ -870,7 +870,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn ellipsoid_pressure<T: Float>(
     p: T,
     a: T,
@@ -920,7 +920,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn torus_pressure<T: Float>(
     p: T,
     a: T,
@@ -970,7 +970,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn spherical_dome_weight<T: Float>(
     g: T,
     radius: T,
@@ -1018,7 +1018,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn spherical_dome_snow<T: Float>(
     s: T,
     radius: T,
@@ -1066,7 +1066,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn conical_roof_weight<T: Float>(
     g: T,
     alpha: T,
@@ -1114,7 +1114,7 @@ PENDING
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,
     radius: T,

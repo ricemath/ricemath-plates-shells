@@ -673,7 +673,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
     let readme = std::fs::read_to_string(root.join("README.md"))?;
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     let groups = readme
-        .split("## What you can calculate")
+        .split("Guides with more detail:")
         .nth(1)
         .ok_or("missing README task groups")?
         .split("\n## ")
@@ -681,7 +681,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .ok_or("missing README task groups end")?;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
         let link = line
-            .split("](docs/guide/")
+            .split("/blob/main/docs/guide/")
             .nth(1)
             .ok_or("missing task guide link")?;
         let page = link.split(')').next().ok_or("missing guide link end")?;
@@ -786,6 +786,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         let page = std::fs::read_to_string(&path)?;
         for section in page.split("](").skip(1) {
             let link = section.split(')').next().ok_or("missing link end")?;
+            if link.starts_with("https://") {
+                continue;
+            }
             check_document_link(&path, &root, link)?;
         }
     }
