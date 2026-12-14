@@ -1301,12 +1301,16 @@ const GO_ENVS: [(&str, &str); 3] = [
 
 /// Go needs a build cache and a `GOPATH`; a runner without `HOME` gets them under `target/`.
 fn go_envs() -> Vec<(String, String)> {
+    go_envs_for(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()))
+}
+
+/// Select defaults from the environment that the Go child will actually receive.
+fn go_envs_for(set: impl Fn(&str) -> bool) -> Vec<(String, String)> {
     let mut envs: Vec<(String, String)> = GO_ENVS
         .iter()
         .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
         .collect();
     envs.push(("GOTOOLCHAIN".into(), "local".into()));
-    let set = |n: &str| std::env::var_os(n).is_some_and(|v| !v.is_empty());
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-go-home");
     if !set("GOCACHE") && !set("HOME") && !set("XDG_CACHE_HOME") {
         envs.push(("GOCACHE".into(), root.join("cache").display().to_string()));
@@ -1336,17 +1340,41 @@ fn go_environment_reports_directories() {
 fn go_environment_without_home() {
     let mut child = std::process::Command::new("go");
     child.args(["env", "GOCACHE", "GOPATH"]);
-    for name in ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"] {
+    let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
+    for name in removed {
         child.env_remove(name);
     }
     child.env("GOENV", "off").env("GOWORK", "off");
-    child.envs(go_envs());
+    child.envs(go_envs_for(|name| {
+        !removed.contains(&name) && std::env::var_os(name).is_some_and(|value| !value.is_empty())
+    }));
     let output = run(&mut child);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-go-home");
     assert_eq!(
         output.lines().collect::<Vec<_>>(),
-        [root.join("cache").display().to_string(), root.join("path").display().to_string()]
+        [
+            root.join("cache").display().to_string(),
+            root.join("path").display().to_string()
+        ]
     );
+}
+
+#[test]
+fn go_environment_preserves_configured_directories() {
+    for present in [
+        vec!["HOME"],
+        vec!["GOCACHE", "GOPATH"],
+        vec!["XDG_CACHE_HOME", "GOPATH"],
+    ] {
+        let envs = go_envs_for(|name| present.contains(&name));
+        assert!(
+            envs.iter()
+                .all(|(name, _)| name != "GOCACHE" && name != "GOPATH")
+        );
+    }
+    let envs = go_envs_for(|name| name == "XDG_CACHE_HOME");
+    assert!(envs.iter().any(|(name, _)| name == "GOPATH"));
+    assert!(envs.iter().all(|(name, _)| name != "GOCACHE"));
 }
 
 #[test]
