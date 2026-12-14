@@ -452,4 +452,52 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool node
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --erasableSyntaxOnly --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- [^ ]'; then
+  fail "eslint-disable without a rule and a reason (see lines above)"
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  require_tool node
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+[ -f target/wasm/ricemath_plates_shells_wasm.wasm ] || fail "required target file target/wasm/ricemath_plates_shells_wasm.wasm is missing"
+RICEMATH_PLATES_SHELLS_WASM="$PWD/target/wasm/ricemath_plates_shells_wasm.wasm" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
 printf '\nGATE GREEN\n'
