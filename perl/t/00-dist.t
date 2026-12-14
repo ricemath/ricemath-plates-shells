@@ -66,26 +66,49 @@ ok( version::is_strict($Math::RiceMath::PlatesShells::VERSION), 'Version is stri
 my $repo_root = File::Spec->catdir( $dist, '..' );
 if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
     my $workflow = File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
+
     # Given .github/workflows/cpan.yml, when read, then the file exists.
     ok( -f $workflow, 'CPAN workflow exists' );
     my $yaml = -f $workflow ? read_text($workflow) : q{};
+
     # Given the workflow, when read, then it triggers on v*, perl-v* and workflow_dispatch.
-    like( $yaml, qr/tags:\s*\[/xms, 'Workflow has a tag trigger list' );
-    like( $yaml, qr/'v[*]'/xms, 'Workflow triggers on v* tags' );
-    like( $yaml, qr/'perl-v[*]'/xms, 'Workflow triggers on perl-v* tags' );
+    like( $yaml, qr/tags:\s*\[/xms,             'Workflow has a tag trigger list' );
+    like( $yaml, qr/'v[*]'/xms,                 'Workflow triggers on v* tags' );
+    like( $yaml, qr/'perl-v[*]'/xms,            'Workflow triggers on perl-v* tags' );
     like( $yaml, qr/^\s*workflow_dispatch:/xms, 'Workflow supports workflow_dispatch' );
+
     # Given the workflow, when read, then it builds the C library and tests the unpacked tarball.
-    like( $yaml, qr/cargo\s+build\s+--locked/xms, 'Workflow builds the C library' );
+    like( $yaml, qr/cargo\s+build\s+--locked/xms,    'Workflow builds the C library' );
     like( $yaml, qr/ricemath-plates-shells-capi/xms, 'Workflow names the C library crate' );
-    like( $yaml, qr/tar\s+-xzf/xms, 'Workflow unpacks the tarball' );
-    like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms, 'Workflow sets the library path for the test' );
+    like( $yaml, qr/tar\s+-xzf/xms,                  'Workflow unpacks the tarball' );
+    like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms,
+        'Workflow sets the library path for the test' );
+
     # Given the workflow, when read, then it checks MetaCPAN for duplicates before upload.
-    like( $yaml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-PlatesShells-}xms, 'Workflow checks MetaCPAN for duplicates' );
+    like(
+        $yaml,
+        qr{fastapi[.]metacpan[.]org/v1/release/}xms,
+        'Workflow checks the MetaCPAN release API'
+    );
+    like(
+        $yaml,
+        qr/Math-RiceMath-PlatesShells-/xms,
+        'Workflow checks this distribution on MetaCPAN'
+    );
+
     # Given the workflow, when read, then cpan-upload runs in environment cpan on tag pushes only.
-    like( $yaml, qr/environment:\s*cpan/xms, 'Publish job uses environment cpan' );
+    like( $yaml, qr/environment:\s*cpan/xms,               'Publish job uses environment cpan' );
     like( $yaml, qr/github[.]event_name\s*==\s*'push'/xms, 'Publish requires a push event' );
-    like( $yaml, qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms, 'Publish requires a v tag ref' );
-    like( $yaml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms, 'Publish uses cpan-upload with PAUSE secrets' );
+    like(
+        $yaml,
+        qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms,
+        'Publish requires a v tag ref'
+    );
+    like(
+        $yaml,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+        'Publish uses cpan-upload with PAUSE secrets'
+    );
 }
 
 done_testing();
