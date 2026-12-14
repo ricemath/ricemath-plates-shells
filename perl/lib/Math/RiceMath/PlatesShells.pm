@@ -4,9 +4,12 @@ use 5.020;
 use strict;
 use warnings;
 
-use Exporter qw(import);
+use Cwd            qw(abs_path);
+use Exporter       qw(import);
+use File::Basename qw(dirname);
+use File::Spec;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my @functions = (
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
@@ -49,6 +52,90 @@ for my $row (@functions) {
         };
         push @EXPORT_OK, $name . $suffix;
     }
+}
+
+my $releases = 'https://github.com/ricemath/ricemath-plates-shells/releases';
+
+sub library_filenames {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_plates_shells_capi.dll libricemath_plates_shells_capi.dll)
+        if $os eq 'MSWin32';
+    return ('libricemath_plates_shells_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_plates_shells_capi.so');
+}
+
+sub _not_found {
+    my ($detail) = @_;
+    require Math::RiceMath::PlatesShells::Error;
+    return Math::RiceMath::PlatesShells::Error::LibraryNotFound->throw(
+              message => 'Library not found: set RICEMATH_PLATES_SHELLS_LIB to the path of '
+            . join( q{ or }, library_filenames() )
+            . ". $detail Prebuilt archives: $releases" );
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _path_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? ';' : ':';
+    my @vars = qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @vars, 'PATH' if $os eq 'MSWin32';
+    return map { split /\Q$sep\E/xms, $ENV{$_} // q{} } @vars;
+}
+
+sub _alien_path {
+    my $found = eval {
+        require Alien::RiceMath;
+        my @libs = Alien::RiceMath->dynamic_libs;
+        $libs[0];
+    };
+    return $found if defined $found && -f $found;
+    return;
+}
+
+sub _checklib_path {
+    my $found = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_plates_shells_capi' );
+    };
+    return $found if defined $found && -f $found;
+    return;
+}
+
+sub find_library {
+    my $os    = $^O;
+    my @names = library_filenames($os);
+    my $env   = $ENV{RICEMATH_PLATES_SHELLS_LIB};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        return _not_found("RICEMATH_PLATES_SHELLS_LIB=$env does not exist.");
+    }
+    my $path = _alien_path();
+    return $path if defined $path;
+    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-PlatesShells' ) }
+        grep { !ref } @INC;
+    $path = _first_in( \@share, \@names );
+    return $path if defined $path;
+    $path = _checklib_path();
+    return $path if defined $path;
+    $path = _first_in( [ _path_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names );
+    return $path if defined $path;
+    my $root = abs_path(__FILE__);
+    $root = dirname($root) for 1 .. 5;
+    $path = _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $path if defined $path;
+    return _not_found('No native library was found.');
 }
 
 1;

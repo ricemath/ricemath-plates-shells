@@ -31,7 +31,9 @@ my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
-            if ( -f $File::Find::name ) {
+            if ( -f $File::Find::name
+                && $File::Find::name !~ m{/(?:META[.](?:yml|json)|MYMETA[.].*)\z}xms )
+            {
                 push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             }
         },
@@ -45,8 +47,12 @@ for my $file (@manifest) {
 
 require Math::RiceMath::PlatesShells;
 pass('Module loads');
-my $cargo = read_text( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
-my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) " /xms;
-is( $Math::RiceMath::PlatesShells::VERSION, $version, 'Version equals Cargo.toml' );
+my $cargo_file = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_file ) {
+    my ($version) = read_text($cargo_file) =~ /^version \s* = \s* " ([^"]+) " /xms;
+    ( my $have = $Math::RiceMath::PlatesShells::VERSION ) =~ s/\Av//xms;
+    is( $have, $version, 'Version equals Cargo.toml' );
+}
+ok( version::is_strict($Math::RiceMath::PlatesShells::VERSION), 'Version is strict' );
 
 done_testing();

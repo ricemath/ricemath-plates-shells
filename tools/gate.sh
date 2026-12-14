@@ -452,4 +452,21 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test"
+(
+  repo="$PWD"
+  src_tmp=$(mktemp -d)
+  out_tmp=$(mktemp -d)
+  trap 'rm -rf "$src_tmp" "$out_tmp"' EXIT
+  cp -R perl/. "$src_tmp/"
+  cd "$src_tmp"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  tar -xzf Math-RiceMath-PlatesShells-v0.1.1.tar.gz -C "$out_tmp"
+  cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.1
+  perl Makefile.PL
+  RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/libricemath_plates_shells_capi.so" make test
+)
+
 printf '\nGATE GREEN\n'

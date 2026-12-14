@@ -16,6 +16,8 @@ use FindBin    qw($Bin);
 
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' )
+    if !-d File::Spec->catdir( $Bin, '..', '..', '.git' );
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
@@ -62,7 +64,7 @@ is( [ ExtUtils::Manifest::filecheck() ], [], 'MANIFEST has no unlisted files' );
 run( $EXECUTABLE_NAME, 'Makefile.PL' );
 run( $make,            'distcheck' );
 run( $make,            'dist' );
-my @archives = glob 'Math-RiceMath-PlatesShells-*.tar.gz';
+my @archives = glob 'Math-RiceMath-PlatesShells-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'One distribution tarball was made' );
 
 for my $archive (@archives) {
