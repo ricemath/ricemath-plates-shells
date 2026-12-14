@@ -1,6 +1,7 @@
 /* Native Excel functions; all numerical work belongs to the C library. */
 #include "xll_abi.h"
 #include "ricemath_platesshells.h"
+#include <string.h>
 
 static Excel12v excel;
 static _Thread_local XLOPER12 output;
@@ -57,7 +58,9 @@ static void text_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
 int WINAPI xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     if (host == NULL) { return 0; }
-    excel = (Excel12v)GetProcAddress(host, "MdCallBack12");
+    FARPROC callback = GetProcAddress(host, "MdCallBack12");
+    _Static_assert(sizeof(callback) == sizeof(excel), "Windows function pointer size");
+    memcpy(&excel, &callback, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

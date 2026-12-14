@@ -50,8 +50,10 @@ int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     HMODULE module = LoadLibraryA(argv[1]);
     if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    int (WINAPI *open_addin)(void) = (int (WINAPI *)(void))GetProcAddress(module, "xlAutoOpen");
-    int (WINAPI *close_addin)(void) = (int (WINAPI *)(void))GetProcAddress(module, "xlAutoClose");
+    int (WINAPI *open_addin)(void) = NULL;
+    int (WINAPI *close_addin)(void) = NULL;
+    FARPROC open_proc = GetProcAddress(module, "xlAutoOpen"), close_proc = GetProcAddress(module, "xlAutoClose");
+    memcpy(&open_addin, &open_proc, sizeof(open_addin)); memcpy(&close_addin, &close_proc, sizeof(close_addin));
     if (open_addin == NULL || close_addin == NULL) { return 1; }
     check(open_addin() == 1);
     const RmPlatesshellsPlate plate = {2e11, 0.01, 0.3};
@@ -60,17 +62,19 @@ int main(int argc, char **argv) {
         FARPROC proc = GetProcAddress(module, exports[i]);
         check(registrations[i] == 1 && proc != NULL);
         if (proc == NULL) { continue; }
+        Round round = NULL; Ring ring = NULL;
+        memcpy(&round, &proc, sizeof(round)); memcpy(&ring, &proc, sizeof(ring));
         for (int edge = 0; edge < 2; ++edge) {
             RmPlatesshellsResult5 expected = {0};
             XLOPER12 *result;
             if (i == 0 || i == 3) {
                 int32_t status = i == 0 ? rm_platesshells_circular_uniform(&plate, edge, 1, 50, 0.6, &expected, NULL) : rm_platesshells_circular_point(&plate, edge, 1, 50, 0.6, &expected, NULL);
-                check(status == 0); result = ((Round)proc)(plate.e, plate.h, plate.nu, edge, 1, 50, 0.6); compare(result, &expected);
-                result = ((Round)proc)(plate.e, plate.h, plate.nu, 0.5, 1, 50, 0.6);
+                check(status == 0); result = round(plate.e, plate.h, plate.nu, edge, 1, 50, 0.6); compare(result, &expected);
+                result = round(plate.e, plate.h, plate.nu, 0.5, 1, 50, 0.6);
             } else {
                 int32_t status = i == 1 ? rm_platesshells_annular_uniform(&plate, edge, 1, 0.3, 50, 0.6, &expected, NULL) : rm_platesshells_annular_inner_load(&plate, edge, 1, 0.3, 50, 0.6, &expected, NULL);
-                check(status == 0); result = ((Ring)proc)(plate.e, plate.h, plate.nu, edge, 1, 0.3, 50, 0.6); compare(result, &expected);
-                result = ((Ring)proc)(-1, plate.h, plate.nu, edge, 1, 0.3, 50, 0.6);
+                check(status == 0); result = ring(plate.e, plate.h, plate.nu, edge, 1, 0.3, 50, 0.6); compare(result, &expected);
+                result = ring(-1, plate.h, plate.nu, edge, 1, 0.3, 50, 0.6);
             }
             check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum);
         }
