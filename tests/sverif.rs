@@ -1318,6 +1318,38 @@ fn go_envs() -> Vec<(String, String)> {
 }
 
 #[test]
+fn go_environment_reports_directories() {
+    let mut go = std::process::Command::new("go");
+    let output = run(go.envs(go_envs()).args(["env", "GOCACHE", "GOPATH"]));
+    let paths: Vec<_> = output.lines().collect();
+    assert_eq!(paths.len(), 2, "Go cache and workspace directories");
+    for path in paths {
+        assert!(
+            std::path::Path::new(path).is_absolute(),
+            "Go needs an absolute directory, got {path:?}"
+        );
+    }
+}
+
+/// Remove variables only from the Go child so parallel tests keep their environment.
+#[test]
+fn go_environment_without_home() {
+    let mut child = std::process::Command::new("go");
+    child.args(["env", "GOCACHE", "GOPATH"]);
+    for name in ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"] {
+        child.env_remove(name);
+    }
+    child.env("GOENV", "off").env("GOWORK", "off");
+    child.envs(go_envs());
+    let output = run(&mut child);
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/sverif-go-home");
+    assert_eq!(
+        output.lines().collect::<Vec<_>>(),
+        [root.join("cache").display().to_string(), root.join("path").display().to_string()]
+    );
+}
+
+#[test]
 fn fresh_points_go_binding_within_scaled_bound_of_rust() {
     go_setup("go");
     let envs = go_envs();
