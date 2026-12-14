@@ -3,12 +3,11 @@ name: batch
 module: batch
 status: implemented
 row: PLATES-SIMD-1-BATCH-API-SCALAR-KERNELS
-items: [sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, BatchError]
+items: [sphere_pressure_batch, cylinder_pressure_batch, batch_kernel]
 signatures: |
   pub fn sphere_pressure_batch<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
   pub fn cylinder_pressure_batch<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
   pub const fn batch_kernel() -> &'static str
-  pub struct BatchError
 summary: "batch forms of sphere_pressure and cylinder_pressure; each lane has the bits or the error of the scalar function"
 fixture: cases.tsv sphere_pressure
 formula: "lane i: the scalar function of p[i] and radius[i]; the same operations in the same order, no fused multiply-add"
