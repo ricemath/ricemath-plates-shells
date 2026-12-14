@@ -38,8 +38,6 @@ is
    function Message (E : Error) return String;
 
    --  The plate of the Rust crate, generic over the float type.
-   generic over the float type.
-
    generic
       type Real is digits <>;
    package Generic_Plate with
