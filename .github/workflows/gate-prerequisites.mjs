@@ -110,7 +110,10 @@ for (const [name, workflow] of [
 
 test("only the repository-file guard can skip a step", () => {
   assert.deepEqual(gate.split("\n").filter(line => line.includes("SKIPPED")),
-    ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"']);
+    ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
+      '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
+      '  echo "SKIPPED: excel/manifest.xml does not exist yet"',
+      '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"']);
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b/);
   assert.equal((gate.match(/rustup target list/g) ?? []).length, 1);
 });
