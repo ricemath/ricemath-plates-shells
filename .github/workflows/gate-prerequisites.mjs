@@ -310,3 +310,158 @@ test("macos runner check: the real repository passes", () => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+// Execute setup with recorders. No installer or network command runs in this test.
+function runSetup(setup, locks) {
+  const dir = mkdtempSync(join(tmpdir(), "plates-setup-"));
+  try {
+    const folder = join(dir, ".github/workflows");
+    const bin = join(dir, "bin");
+    mkdirSync(folder, { recursive: true });
+    mkdirSync(bin);
+    writeFileSync(join(folder, "gate-setup.sh"), setup);
+    symlinkSync("/bin/dirname", join(bin, "dirname"));
+    const recorder = join(dir, "record.mjs");
+    writeFileSync(recorder, `
+const [command, ...args] = process.argv.slice(2);
+if (command === "git") {
+  process.stdout.write(JSON.parse(process.env.SETUP_LOCKS).join("\\0") + "\\0");
+} else {
+  console.log(JSON.stringify([command, ...args]));
+}
+`);
+    for (const command of ["sudo", "rustup", "python3", "go", "cargo", "git"]) {
+      writeFileSync(join(bin, command),
+        `#!/bin/bash\nexec "$REAL_NODE" "$RECORDER" ${command} "$@"\n`, { mode: 0o755 });
+    }
+    const result = spawnSync("/bin/bash", [join(folder, "gate-setup.sh")], {
+      env: { PATH: bin, REAL_NODE: process.execPath, RECORDER: recorder,
+        SETUP_LOCKS: JSON.stringify(locks) }, encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout.trim().split("\n").map(line => JSON.parse(line));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+const lockList = spawnSync("git", ["ls-files", "-z", "Cargo.lock", "**/Cargo.lock"], {
+  cwd: root, encoding: "utf8", timeout: 5000,
+});
+assert.equal(lockList.status, 0, lockList.stderr);
+const locks = lockList.stdout.split("\0").filter(Boolean);
+
+function assertFetches(calls, paths) {
+  for (const lock of paths) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    assert.ok(calls.some(call => call[0] === "cargo" && call[1] === "fetch" &&
+      call.includes("--locked") && call[call.indexOf("--manifest-path") + 1] === manifest),
+    `setup must fetch ${lock}`);
+  }
+}
+
+test("Given every Cargo.lock, when setup runs, then each manifest is fetched locked", () => {
+  assert.ok(locks.includes("python/pyo3/Cargo.lock"));
+  assertFetches(runSetup(setup, locks), locks);
+});
+
+test("Given a new nested lockfile, when setup runs, then it is fetched too", () => {
+  const paths = [...locks, "nested package/Cargo.lock"];
+  assertFetches(runSetup(setup, paths), paths);
+});
+
+const pythonPackages = ["ruff==0.17.6", "pytest==9.2.0", "maturin==1.16.0",
+  "setuptools==78.1.1", "wheel==0.46.3"];
+function assertPythonSetup(calls) {
+  for (const dependency of pythonPackages) {
+    assert.ok(calls.some(call => call[0] === "python3" && call.includes("pip") &&
+      call.includes("install") && call.includes(dependency)), `setup must install ${dependency}`);
+  }
+  assert.ok(calls.some(call => call.includes("apt-get") && call.includes("install") &&
+    call.includes("python3-venv")), "setup must install python3-venv");
+}
+
+test("Given the wheel gate, when setup runs, then Python prerequisites are installed", () => {
+  assertPythonSetup(runSetup(setup, locks));
+});
+
+for (const dependency of [...pythonPackages, "python3-venv"]) {
+  test(`Given ${dependency} removed, when setup is checked, then it names the omission`, () => {
+    const changed = setup.replace(dependency, "");
+    assert.throws(() => assertPythonSetup(runSetup(changed, locks)),
+      error => error.message.includes(`setup must install ${dependency}`));
+  });
+}
+
+// These commands come with ubuntu-24.04. Setup supplies the other gate tools.
+const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mktemp",
+  "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
+  "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
+const aptTools = new Map([
+  ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
+  ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
+  ["FFI::Platypus", "libffi-platypus-perl"], ["Test2::V0", "libtest2-suite-perl"],
+]);
+const goTools = new Map([
+  ["gofumpt", "mvdan.cc/gofumpt@v0.8.0"],
+  ["goimports", "golang.org/x/tools/cmd/goimports@v0.31.0"],
+  ["staticcheck", "honnef.co/go/tools/cmd/staticcheck@v0.8.2"],
+  ["golangci-lint", "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"],
+]);
+function assertToolSetup(calls, workflow, gateText = gate) {
+  const need = (name, ok) => assert.ok(ok, `setup must provide ${name}`);
+  for (const [name, dependency] of aptTools) {
+    need(name, calls.some(call => call.includes("apt-get") && call.includes("install") &&
+      call.includes(dependency)));
+  }
+  for (const [name, dependency] of goTools) {
+    need(name, calls.some(call => call[0] === "go" && call[1] === "install" &&
+      call[2] === dependency));
+  }
+  need("tsc", calls.some(call => call.includes("npm") && call.includes("install") &&
+    call.includes("typescript@5.9.3")));
+  for (const target of targets) {
+    need(target, calls.some(call => call[0] === "rustup" && call[1] === "target" &&
+      call[2] === "add" && call.includes(target)));
+  }
+  for (const [name, pattern] of [
+    ["cargo", /toolchain: 1\.100\.1/], ["rustup", /uses: dtolnay\/rust-toolchain@/],
+    ["rustfmt", /components: clippy, rustfmt/], ["clippy", /components: clippy, rustfmt/],
+    ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
+  ]) need(name, pattern.test(workflow));
+  const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(),
+    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin"]);
+  const required = gateText.match(/for tool in ([^;]+); do/);
+  assert.ok(required, "gate must declare its tool prerequisites");
+  for (const name of [...required[1].split(/\s+/),
+    ...Array.from(gateText.matchAll(/^require_tool ([\w-]+)$/gm), match => match[1])]) {
+    need(name, provided.has(name));
+  }
+}
+
+const setupCalls = runSetup(setup, locks);
+for (const workflowName of ["ci.yml", "release.yml"]) {
+  const workflow = readFileSync(join(root, ".github/workflows", workflowName), "utf8");
+  test(`Given gate prerequisites, when ${workflowName} setup is checked, then each is supplied`, () => {
+    assertToolSetup(setupCalls, workflow);
+  });
+}
+const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+for (const [name, dependency] of [...aptTools, ...goTools, ["tsc", "typescript@5.9.3"]]) {
+  test(`Given ${name} removed from setup, when prerequisites are checked, then ${name} is named`, () => {
+    const changed = setupCalls.map(call => call.filter(arg => arg !== dependency));
+    assert.throws(() => assertToolSetup(changed, ci),
+      error => error.message.includes(`setup must provide ${name}`));
+  });
+}
+test("Given apt packages, when setup runs, then apt installs no recommended packages", () => {
+  assert.ok(setupCalls.some(call => call.includes("apt-get") && call.includes("install") &&
+    call.includes("--no-install-recommends")), "setup must install apt packages without recommends");
+});
+test("Given a new gate tool, when prerequisites are checked, then missing setup is reported", () => {
+  assert.throws(() => assertToolSetup(setupCalls, ci,
+    gate.replace("for tool in ", "for tool in new-gate-tool ")),
+  /setup must provide new-gate-tool/);
+});
