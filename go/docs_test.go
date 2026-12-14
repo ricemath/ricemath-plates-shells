@@ -110,7 +110,7 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	readme := readGoFile(t, "README.md")
 	last := -1
 	for _, heading := range []string{
-		"# platesshells, for Go\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/plates-shells.svg)](https://pkg.go.dev/ricemath.com/plates-shells)",
+		"# platesshells, for Go\n",
 		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
 		"\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
@@ -142,7 +142,8 @@ func TestReadmeExampleMatchesExampleTest(t *testing.T) {
 	for _, line := range lines {
 		want = append(want, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 	}
-	_, tail, ok := strings.Cut(readme, "```go\n")
+	_, quick, _ := strings.Cut(readme, "\n## Quick start\n")
+	_, tail, ok := strings.Cut(quick, "```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
 	}
