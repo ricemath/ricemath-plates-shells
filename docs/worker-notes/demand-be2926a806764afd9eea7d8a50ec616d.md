@@ -12,3 +12,4 @@ All focused distribution, loader, metadata, Perl lint, and formatting checks pas
 Final review added full bundled Apache license text and a working README documentation link. A new stale-first-Alien-path test failed as expected; loader now selects the first existing Alien path. Revalidating focused checks.
 Full gate has passed documentation and the microcontroller build and is checking Go. Standalone smoke and metadata test changes remain within the authorized file set; no fixtures or dependencies changed.
 Full gate stopped at staticcheck because its default cache is outside writable roots. This is an environment permission failure; rerun the unchanged gate with cache directories redirected into target/.
+Restarted the complete gate with XDG_CACHE_HOME in target/gate-cache to satisfy sandbox permissions. Focused tests pass with the stale Alien candidate case and full bundled licenses.
