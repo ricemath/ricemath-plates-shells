@@ -1,7 +1,7 @@
-import { PlatesShellsError, STATUS } from '../../wasm/js/plates-shells.js';
-import type { PlatesShells } from '../../wasm/js/plates-shells.js';
+import { PlatesShellsError, STATUS } from "../../wasm/js/plates-shells.js";
+import type { PlatesShells } from "../../wasm/js/plates-shells.js";
 
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 
@@ -15,7 +15,7 @@ export function setEngine(value: PlatesShells): void {
 
 /** The loaded wrapper; throws before `setEngine`. */
 export function engine(): PlatesShells {
-  if (current === undefined) throw new Error('engine is not set: call setEngine first');
+  if (current === undefined) throw new Error("engine is not set: call setEngine first");
   return current;
 }
 
@@ -30,10 +30,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (error instanceof PlatesShellsError) {
-      const input = error.input === '' ? '' : ` (${error.input})`;
+      const input = error.input === "" ? "" : ` (${error.input})`;
       const text = `${error.code}${input}: ${error.reason}`;
-      if (error.status === STATUS.INVALID_INPUT) throw factory('#NUM!', text);
-      throw factory('#VALUE!', text);
+      if (error.status === STATUS.INVALID_INPUT) throw factory("#NUM!", text);
+      throw factory("#VALUE!", text);
     }
     throw error;
   }

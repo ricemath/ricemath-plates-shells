@@ -1,27 +1,27 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
-import { load } from '../../wasm/js/plates-shells.js';
-import type { RoundResult } from '../../wasm/js/plates-shells.js';
-import { call, engine, setEngine } from '../src/engine.ts';
-import { annular, annular_inner_load, circular, circular_load } from '../src/functions.ts';
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/plates-shells.js";
+import type { RoundResult } from "../../wasm/js/plates-shells.js";
+import { call, engine, setEngine } from "../src/engine.ts";
+import { annular, annular_inner_load, circular, circular_load } from "../src/functions.ts";
 
-const wasmPath = process.env['RICEMATH_PLATES_SHELLS_WASM'];
+const wasmPath = process.env["RICEMATH_PLATES_SHELLS_WASM"];
 
 function bits(rows: number[][]): string[] {
-  return rows.flat().map((n) => new BigUint64Array(new Float64Array([n]).buffer).join(''));
+  return rows.flat().map((n) => new BigUint64Array(new Float64Array([n]).buffer).join(""));
 }
 
 function expected(r: RoundResult): number[][] {
   return [[r.w, r.slope, r.mr, r.mt, r.shear]];
 }
 
-await test('engine() before setEngine throws', (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
-await test('functions equal the wrapper f64 members bit for bit', async (): Promise<void> => {
-  assert.ok(wasmPath, 'RICEMATH_PLATES_SHELLS_WASM is not set');
+await test("functions equal the wrapper f64 members bit for bit", async (): Promise<void> => {
+  assert.ok(wasmPath, "RICEMATH_PLATES_SHELLS_WASM is not set");
   const lib = await load(await readFile(wasmPath));
   setEngine(lib);
   const f = lib.f64;
@@ -44,8 +44,8 @@ await test('functions equal the wrapper f64 members bit for bit', async (): Prom
   );
 });
 
-await test('an invalid input throws #NUM! naming the input', async (): Promise<void> => {
-  assert.ok(wasmPath, 'RICEMATH_PLATES_SHELLS_WASM is not set');
+await test("an invalid input throws #NUM! naming the input", async (): Promise<void> => {
+  assert.ok(wasmPath, "RICEMATH_PLATES_SHELLS_WASM is not set");
   setEngine(await load(await readFile(wasmPath)));
   assert.throws(() => circular(200e9, 0.01, 0.3, 1, -1, 1000, 0.5), /#NUM!.*\(a\)/);
   assert.equal(
@@ -55,7 +55,7 @@ await test('an invalid input throws #NUM! naming the input', async (): Promise<v
   assert.throws(
     () =>
       call(() => {
-        throw new TypeError('x');
+        throw new TypeError("x");
       }),
     TypeError,
   );

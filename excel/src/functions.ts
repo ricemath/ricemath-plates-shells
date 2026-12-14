@@ -1,5 +1,5 @@
-import { call, engine } from './engine.ts';
-import type { RoundResult } from '../../wasm/js/plates-shells.js';
+import { call, engine } from "./engine.ts";
+import type { RoundResult } from "../../wasm/js/plates-shells.js";
 
 function row(r: RoundResult): number[][] {
   return [[r.w, r.slope, r.mr, r.mt, r.shear]];
