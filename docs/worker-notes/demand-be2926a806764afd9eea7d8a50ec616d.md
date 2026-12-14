@@ -5,3 +5,4 @@ Run focused Perl checks and the full project gate before handoff.
 Reproduced smoke-test regex lint and formatting failures; fixed standalone replay skips and generated build-file filtering before focused verification.
 Focused Perl lint and smoke tests pass. Initial formatting command lacked PERL5LIB; restored the affected test contents and reran formatting successfully. Standalone archive verification is running.
 Standalone extraction reproduced MANIFEST parsing failures from MakeMaker metadata comments; fixed parsing and added loader-priority and CPAN metadata validation tests. Full gate remains in progress.
+Extended focused checks found test mocks violated private-helper lint and distmeta writes metadata inside the dist directory. Switched mocks to optional module interfaces and corrected the metadata path.
