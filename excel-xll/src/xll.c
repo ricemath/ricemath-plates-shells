@@ -1,5 +1,6 @@
 /* Native Excel functions; all numerical work belongs to the C library. */
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>

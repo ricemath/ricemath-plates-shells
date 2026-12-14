@@ -1,5 +1,7 @@
 /* Windows host: registration contract and bitwise C ABI equivalence. */
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
 #include "xll_abi.h"
 #include <stddef.h>
 #include <stdint.h>
