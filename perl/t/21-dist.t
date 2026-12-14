@@ -68,7 +68,7 @@ run( $make,            'distmeta' );
 # Given distribution metadata, when validated, then meta-spec 2 and release resources agree.
 require CPAN::Meta;
 require CPAN::Meta::Validator;
-my $meta      = CPAN::Meta->load_file('META.json')->as_struct;
+my $meta      = CPAN::Meta->load_file('Math-RiceMath-PlatesShells-v0.1.1/META.json')->as_struct;
 my $validator = CPAN::Meta::Validator->new($meta);
 ok( $validator->is_valid(), 'META.json validates' ) or diag( $validator->errors() );
 is( $meta->{'meta-spec'}{version}, 2, 'Metadata uses meta-spec 2' );
