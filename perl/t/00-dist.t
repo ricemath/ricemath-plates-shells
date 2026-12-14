@@ -28,20 +28,18 @@ sub read_text {
 }
 
 my @manifest = grep { !/\AMETA[.](?:yml|json)\z/xms }
-  map { ( split /\s+/xms, $_ )[0] }
-  split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
+    map { ( split /\s+/xms, $_ )[0] }
+    split /\n/xms, read_text( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return $File::Find::prune = 1
-              if -d $File::Find::name
-              && $File::Find::name =~ m{/blib\z}xms;
+                if -d $File::Find::name
+                && $File::Find::name =~ m{/blib\z}xms;
             if ( -f $File::Find::name
-                && $File::Find::name !~
-                m{/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}xms
-              )
+                && $File::Find::name
+                !~ m{/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}xms )
             {
                 push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             }
@@ -49,11 +47,7 @@ find(
     },
     $dist
 );
-is(
-    [ sort @manifest ],
-    [ sort @files ],
-    'MANIFEST lists every dist file exactly once'
-);
+is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
 for my $file (@manifest) {
     ok( -f File::Spec->catfile( $dist, $file ), "Manifest file exists: $file" );
 }
@@ -62,28 +56,23 @@ require Math::RiceMath::PlatesShells;
 pass('Module loads');
 my $cargo_file = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 if ( -f $cargo_file ) {
-    my ($version) =
-      read_text($cargo_file) =~ /^version \s* = \s* " ([^"]+) " /xms;
+    my ($version) = read_text($cargo_file) =~ /^version \s* = \s* " ([^"]+) " /xms;
     ( my $have = $Math::RiceMath::PlatesShells::VERSION ) =~ s/\Av//xms;
     is( $have, $version, 'Version equals Cargo.toml' );
 }
-ok( version::is_strict($Math::RiceMath::PlatesShells::VERSION),
-    'Version is strict' );
+ok( version::is_strict($Math::RiceMath::PlatesShells::VERSION), 'Version is strict' );
 
 # Repo-only: the CPAN publish workflow lives outside perl/, so skip it in the dist tarball.
 my $repo_root = File::Spec->catdir( $dist, '..' );
 if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
-    my $workflow =
-      File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
+    my $workflow = File::Spec->catfile( $repo_root, '.github', 'workflows', 'cpan.yml' );
 
     ok( -f $workflow, 'CPAN workflow exists' );
     my $yaml = -f $workflow ? read_text($workflow) : q{};
 
-    like( $yaml, qr/tags:\s*\[/xms, 'Workflow has a tag trigger list' );
-    like( $yaml, qr/'v[*]'.*'perl-v[*]'/xs,
-        'Workflow triggers on both tag patterns' );
-    like( $yaml, qr/^\s*workflow_dispatch:/xms,
-        'Workflow supports workflow_dispatch' );
+    like( $yaml, qr/tags:\s*\[/xms,             'Workflow has a tag trigger list' );
+    like( $yaml, qr/'v[*]'.*'perl-v[*]'/xs,     'Workflow triggers on both tag patterns' );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, 'Workflow supports workflow_dispatch' );
 
     like(
         $yaml,
@@ -91,11 +80,8 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
         'Workflow builds the C library crate'
     );
     like( $yaml, qr/tar\s+-xzf/xms, 'Workflow unpacks the tarball' );
-    like(
-        $yaml,
-        qr/RICEMATH_PLATES_SHELLS_LIB=/xms,
-        'Workflow sets the library path for the test'
-    );
+    like( $yaml, qr/RICEMATH_PLATES_SHELLS_LIB=/xms,
+        'Workflow sets the library path for the test' );
 
     like(
         $yaml,
@@ -108,14 +94,8 @@ if ( -e File::Spec->catdir( $repo_root, '.git' ) ) {
         'Workflow checks this distribution on MetaCPAN'
     );
 
-# Given the workflow, when read, then cpan-upload runs in environment cpan on tag pushes only.
-    like( $yaml, qr/environment:\s*cpan/xms,
-        'Publish job uses environment cpan' );
-    like(
-        $yaml,
-        qr/github[.]event_name\s*==\s*'push'/xms,
-        'Publish requires a push event'
-    );
+    like( $yaml, qr/environment:\s*cpan/xms,               'Publish job uses environment cpan' );
+    like( $yaml, qr/github[.]event_name\s*==\s*'push'/xms, 'Publish requires a push event' );
     like(
         $yaml,
         qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms,
