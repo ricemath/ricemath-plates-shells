@@ -6,7 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, results } from "./lib/fixtures.ts";
 
-await test("every f64 member has a custom function and every result row replays", async () => {
+await test("every f64 member has a custom function and every result row replays", async (): Promise<void> => {
   const path = process.env.RICEMATH_PLATES_SHELLS_RESULTS;
   assert.ok(path, "RICEMATH_PLATES_SHELLS_RESULTS is not set");
   const wasm = process.env.RICEMATH_PLATES_SHELLS_WASM;
@@ -30,7 +30,7 @@ await test("every f64 member has a custom function and every result row replays"
   const seen = new Set<string>();
   for (const [index, row] of rows.entries()) {
     const name = lib.functionNames[row.id];
-    assert.ok(name, `unknown function id ${row.id}`);
+    assert.ok(name, `unknown function id ${String(row.id)}`);
     const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
     const fn = custom.get(bindings.get(member) ?? "");
     assert.ok(fn, `missing custom function: ${member}`);
@@ -57,5 +57,5 @@ await test("every f64 member has a custom function and every result row replays"
     seen.add(member);
   }
   assert.equal(seen.size, bindings.size);
-  console.log(`Excel replay: ${rows.length} f64 rows with equal bits; 0 unbound rows`);
+  console.log(`Excel replay: ${String(rows.length)} f64 rows with equal bits; 0 unbound rows`);
 });

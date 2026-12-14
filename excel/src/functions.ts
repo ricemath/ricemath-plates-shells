@@ -1,10 +1,9 @@
 import { call, engine } from "./engine.ts";
-import type { RoundResult } from "../../wasm/js/plates-shells.js";
+import type { Result } from "../../wasm/js/plates-shells.js";
 
-function row(r: RoundResult): number[][] {
-  return [[r.w, r.slope, r.mr, r.mt, r.shear]];
+function row(r: Result): number[][] {
+  return [Object.values(r)];
 }
-
 /**
  * Solid circular plate under a uniform pressure.
  * @customfunction CIRCULAR
@@ -28,7 +27,6 @@ export function circular(
 ): number[][] {
   return row(call(() => engine().f64.circularUniform(e, h, nu, edge, a, q, r)));
 }
-
 /**
  * Annular plate under a uniform pressure.
  * @customfunction ANNULAR
@@ -54,7 +52,6 @@ export function annular(
 ): number[][] {
   return row(call(() => engine().f64.annularUniform(e, h, nu, edge, a, b, q, r)));
 }
-
 /**
  * Annular plate under a line load on the inner edge.
  * @customfunction ANNULAR_INNER_LOAD
@@ -80,7 +77,6 @@ export function annular_inner_load(
 ): number[][] {
   return row(call(() => engine().f64.annularInnerLoad(e, h, nu, edge, a, b, p, r)));
 }
-
 /**
  * Solid circular plate under a central point force.
  * @customfunction CIRCULAR_LOAD
@@ -104,7 +100,6 @@ export function circular_load(
 ): number[][] {
   return row(call(() => engine().f64.circularPoint(e, h, nu, edge, a, p, r)));
 }
-
 /**
  * Central disk pressure on a circular plate.
  * @customfunction CIRCULAR_PATCH
@@ -130,7 +125,6 @@ export function circular_patch(
 ): number[][] {
   return row(call(() => engine().f64.circularPatch(e, h, nu, edge, a, q, c, r)));
 }
-
 /**
  * Long cylinder bending under edge loads.
  * @customfunction CYLINDER_EDGE
@@ -152,10 +146,8 @@ export function cylinder_edge(
   q0: number,
   x: number,
 ): number[][] {
-  const { w, slope, mx, qx } = call(() => engine().f64.cylinderEdge(e, h, nu, radius, m0, q0, x));
-  return [[w, slope, mx, qx]];
+  return row(call(() => engine().f64.cylinderEdge(e, h, nu, radius, m0, q0, x)));
 }
-
 /**
  * Spherical dome membrane forces under shell weight.
  * @customfunction SPHERICAL_DOME_WEIGHT
@@ -165,10 +157,8 @@ export function cylinder_edge(
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function spherical_dome_weight(g: number, radius: number, phi: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.sphericalDomeWeight(g, radius, phi));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.sphericalDomeWeight(g, radius, phi)));
 }
-
 /**
  * Spherical dome membrane forces under snow.
  * @customfunction SPHERICAL_DOME_SNOW
@@ -178,10 +168,8 @@ export function spherical_dome_weight(g: number, radius: number, phi: number): n
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function spherical_dome_snow(s: number, radius: number, phi: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.sphericalDomeSnow(s, radius, phi));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.sphericalDomeSnow(s, radius, phi)));
 }
-
 /**
  * Conical roof membrane forces under shell weight.
  * @customfunction CONICAL_ROOF_WEIGHT
@@ -191,10 +179,8 @@ export function spherical_dome_snow(s: number, radius: number, phi: number): num
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function conical_roof_weight(g: number, alpha: number, s: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.conicalRoofWeight(g, alpha, s));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.conicalRoofWeight(g, alpha, s)));
 }
-
 /**
  * Uniform pressure with all edges simply supported, Levy sum.
  * @customfunction LEVY_SIMPLY_SUPPORTED
@@ -225,7 +211,6 @@ export function levy_simply_supported(
   );
   return [[w, mx, my, mxy]];
 }
-
 /**
  * Uniform pressure with the two y edges clamped, Levy sum.
  * @customfunction LEVY_CLAMPED
@@ -251,10 +236,8 @@ export function levy_clamped(
   y: number,
   terms: number,
 ): number[][] {
-  const { w, mx, my, mxy } = call(() => engine().f64.levyClamped(e, h, nu, a, b, q, x, y, terms));
-  return [[w, mx, my, mxy]];
+  return row(call(() => engine().f64.levyClamped(e, h, nu, a, b, q, x, y, terms)));
 }
-
 /**
  * Spherical shell membrane forces under internal pressure.
  * @customfunction SPHERE_PRESSURE
@@ -263,10 +246,8 @@ export function levy_clamped(
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function sphere_pressure(p: number, radius: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.spherePressure(p, radius));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.spherePressure(p, radius)));
 }
-
 /**
  * Closed cylinder membrane forces under internal pressure.
  * @customfunction CYLINDER_PRESSURE
@@ -275,10 +256,8 @@ export function sphere_pressure(p: number, radius: number): number[][] {
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function cylinder_pressure(p: number, radius: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.cylinderPressure(p, radius));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.cylinderPressure(p, radius)));
 }
-
 /**
  * Conical shell membrane forces under internal pressure.
  * @customfunction CONE_PRESSURE
@@ -288,10 +267,8 @@ export function cylinder_pressure(p: number, radius: number): number[][] {
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function cone_pressure(p: number, alpha: number, r0: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.conePressure(p, alpha, r0));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.conePressure(p, alpha, r0)));
 }
-
 /**
  * Ellipsoid membrane forces under internal pressure.
  * @customfunction ELLIPSOID_PRESSURE
@@ -302,10 +279,8 @@ export function cone_pressure(p: number, alpha: number, r0: number): number[][] 
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function ellipsoid_pressure(p: number, a: number, b: number, phi: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.ellipsoidPressure(p, a, b, phi));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.ellipsoidPressure(p, a, b, phi)));
 }
-
 /**
  * Torus membrane forces under internal pressure.
  * @customfunction TORUS_PRESSURE
@@ -316,10 +291,8 @@ export function ellipsoid_pressure(p: number, a: number, b: number, phi: number)
  * @returns One row: n_meridian, n_hoop (force/length, tension positive).
  */
 export function torus_pressure(p: number, a: number, r0: number, phi: number): number[][] {
-  const { n_meridian, n_hoop } = call(() => engine().f64.torusPressure(p, a, r0, phi));
-  return [[n_meridian, n_hoop]];
+  return row(call(() => engine().f64.torusPressure(p, a, r0, phi)));
 }
-
 /**
  * Uniform pressure on a simply supported plate, Navier sum.
  * @customfunction NAVIER_UNIFORM
@@ -345,10 +318,8 @@ export function navier_uniform(
   y: number,
   terms: number,
 ): number[][] {
-  const { w, mx, my, mxy } = call(() => engine().f64.navierUniform(e, h, nu, a, b, q, x, y, terms));
-  return [[w, mx, my, mxy]];
+  return row(call(() => engine().f64.navierUniform(e, h, nu, a, b, q, x, y, terms)));
 }
-
 /**
  * Patch pressure on a simply supported plate, Navier sum.
  * @customfunction NAVIER_PATCH
@@ -387,7 +358,6 @@ export function navier_patch(
   );
   return [[w, mx, my, mxy]];
 }
-
 /**
  * Point force on a simply supported plate, Navier sum.
  * @customfunction NAVIER_POINT

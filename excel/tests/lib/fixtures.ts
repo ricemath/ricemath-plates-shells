@@ -19,6 +19,7 @@ export function fixtures(file: string): string[] {
     .slice(1)
     .map((line) => {
       const [name, method, label, , index] = line.split("\t");
+      assert.ok(name && method && label && index);
       return `${name}/${method}/${label}/${index}`;
     });
 }
@@ -31,7 +32,7 @@ export function results(path: string): {
   field: string;
 }[] {
   const lines = readFileSync(path, "utf8").trimEnd().split("\n");
-  assert.equal(lines.pop(), `END ${lines.length}`);
+  assert.equal(lines.pop(), `END ${String(lines.length)}`);
   return lines.flatMap((line) => {
     const fields = line.split("\t");
     assert.equal(fields.length, 8);
