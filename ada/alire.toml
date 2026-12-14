@@ -1,0 +1,6 @@
+name = "ricemath_plates_shells"
+description = "Plate and shell mechanics: closed-form and series methods"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_plates_shells.gpr"]
+
