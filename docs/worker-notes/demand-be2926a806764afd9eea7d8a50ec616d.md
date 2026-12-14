@@ -15,3 +15,4 @@ Full gate stopped at staticcheck because its default cache is outside writable r
 Restarted the complete gate with XDG_CACHE_HOME in target/gate-cache to satisfy sandbox permissions. Focused tests pass with the stale Alien candidate case and full bundled licenses.
 Gate rerun is passing Rust and no_std checks with writable caches. Waiting for Go, C, Python, WebAssembly, and final Perl/standalone stages; no further source changes planned.
 Gate rerun passed Rust tests, documentation, and microcontroller compilation; Go static analysis is now running with the writable cache. Focused Perl suite remains green.
+Gate passed Go static analysis, race tests, and cross builds, then failed extracting git archive for the standalone Go step. Investigating archive output before choosing a minimal authorized gate fix.
