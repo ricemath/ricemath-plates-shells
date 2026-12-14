@@ -9,7 +9,7 @@ require Test2::V0;
 Test2::V0->import();
 require Replay;
 plan( skip_all => 'repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required' )
-    if !-d File::Spec->catdir( $Bin, '..', '..', '.git' )
+    if !-e File::Spec->catdir( $Bin, '..', '..', '.git' )
     && !defined $ENV{RICEMATH_PLATES_SHELLS_RESULTS};
 
 # Given R records, when public Perl subs replay them, then status, bits and field match.

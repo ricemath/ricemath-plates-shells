@@ -12,6 +12,7 @@ use File::Spec;
 use FindBin qw($Bin);
 
 # Load at runtime so syntax checks also work without the optional test dependency.
+use version ();
 require Test2::V0;
 Test2::V0->import();
 

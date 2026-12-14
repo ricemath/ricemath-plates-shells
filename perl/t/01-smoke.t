@@ -32,9 +32,9 @@ is( [ Math::RiceMath::PlatesShells::library_filenames('linux') ],
 }
 
 # Given a native library, when public functions run, then they return results.
-my $found = eval { Math::RiceMath::PlatesShells::find_library() };
+my $found = eval { require FFI::Platypus; Math::RiceMath::PlatesShells::find_library() };
 SKIP: {
-    skip( 'no native library installed', 2 ) if !defined $found;
+    skip( 'no FFI::Platypus or native library installed', 2 ) if !defined $found;
     my $plate = { e => 2e11, h => 0.02, nu => 0.3 };
     my $out   = Math::RiceMath::PlatesShells::circular_uniform( $plate, 0, 1, 1000, 0 );
     ok( $out->{w} > 0, 'circular_uniform deflection is positive' );

@@ -12,7 +12,7 @@ use FindBin qw($Bin);
 require Test2::V0;
 Test2::V0->import();
 plan( skip_all => 'repository checkout required' )
-    if !-d File::Spec->catdir( $Bin, '..', '..', '.git' );
+    if !-e File::Spec->catdir( $Bin, '..', '..', '.git' );
 require Math::RiceMath::PlatesShells;
 
 sub read_text {
