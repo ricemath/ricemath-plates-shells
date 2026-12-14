@@ -41,15 +41,7 @@ export function results(path: string): {
     if (precision !== "f64") return [];
     const values = output === "-" ? [] : output.split(",");
     values.forEach(number);
-    return [
-      {
-        id: Number(id),
-        label,
-        args: input === "-" ? [] : input.split(",").map(number),
-        output: values,
-        status: Number(status),
-        field,
-      },
-    ];
+    const args = input === "-" ? [] : input.split(",").map(number);
+    return [{ id: Number(id), label, args, output: values, status: Number(status), field }];
   });
 }
