@@ -9,3 +9,6 @@ Extended focused checks found test mocks violated private-helper lint and distme
 Metadata validates against spec 2; MakeMaker repeats the primary license during merge, so the test verifies the set of declared licenses. Rechecking standalone tests with and without an installed native library.
 Standalone tarball passes with the C-library override and without a native library. Metadata and distribution focused test passes (16 assertions); final Perl lint and formatting checks are running while the full gate completes.
 All focused distribution, loader, metadata, Perl lint, and formatting checks pass. Full gate passed Rust standard and no_std tests and is progressing through documentation and binding checks.
+Final review added full bundled Apache license text and a working README documentation link. A new stale-first-Alien-path test failed as expected; loader now selects the first existing Alien path. Revalidating focused checks.
+Full gate has passed documentation and the microcontroller build and is checking Go. Standalone smoke and metadata test changes remain within the authorized file set; no fixtures or dependencies changed.
+Full gate stopped at staticcheck because its default cache is outside writable roots. This is an environment permission failure; rerun the unchanged gate with cache directories redirected into target/.
