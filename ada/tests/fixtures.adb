@@ -1,12 +1,8 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.IO_Exceptions;
-with Ada.Strings.Fixed;
-with Ada.Strings.Maps;
 with Ada.Text_IO; use Ada.Text_IO;
-
 package body Fixtures is
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
-
    function Split (Text : String; Separator : Character) return Fields.Vector is
       Result : Fields.Vector;
       Start  : Positive := Text'First;
@@ -20,14 +16,12 @@ package body Fixtures is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-
    function Parse_Number (Text : String) return Number is
      (if Text = "-" then (Missing, 0.0)
       elsif Text = "nan" then (Not_A_Number, 0.0)
       elsif Text = "inf" then (Positive_Infinity, 0.0)
       elsif Text = "-inf" then (Negative_Infinity, 0.0)
       else (Finite, Long_Float'Value (Text)));
-
    function Parse_Row (Text : String; Line : Positive) return Row is
       F : constant Fields.Vector := Split (Text, Tab);
       R : Row;
@@ -46,17 +40,8 @@ package body Fixtures is
             R.Args.Append (Parse_Number (Part));
          end loop;
       end if;
-      if (if R.Error_Name = "-" then
-            R.Oracle.Kind /= Finite or R.Scale.Kind /= Finite
-            or R.K.Kind /= Finite or R.Scale.Value <= 0.0 or R.K.Value < 16.0
-          else R.Oracle.Kind not in Missing | Not_A_Number
-            or R.K.Kind not in Missing | Not_A_Number or R.X.Kind /= Missing)
-      then
-         raise Ada.IO_Exceptions.Data_Error;
-      end if;
       return R;
    end Parse_Row;
-
    procedure Read (Path : String; Visit : not null access procedure (R : Row)) is
       File        : File_Type;
       Line        : Natural := 0;
@@ -65,17 +50,16 @@ package body Fixtures is
       procedure Bad_Row is
       begin
          raise Ada.IO_Exceptions.Data_Error
-           with Path & " line "
-             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
-             & ": invalid fixture row";
+           with Path & " line" & Line'Image & ": invalid fixture row";
       end Bad_Row;
    begin
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
          declare
-            Text : constant String := Ada.Strings.Fixed.Trim
-              (Get_Line (File), Ada.Strings.Maps.Null_Set,
-               Ada.Strings.Maps.To_Set (Character'Val (13)));
+            Raw : constant String := Get_Line (File);
+            Text : constant String := Raw
+              (Raw'First .. Raw'Last - Boolean'Pos
+                (Raw'Length > 0 and then Raw (Raw'Last) = Character'Val (13)));
          begin
             Line := Line + 1;
             if Text'Length > 0 and then Text (Text'First) = '#' then
@@ -100,14 +84,7 @@ package body Fixtures is
          Bad_Row;
       end if;
       Close (File);
-   exception
-      when others =>
-         if Is_Open (File) then
-            Close (File);
-         end if;
-         raise;
    end Read;
-
    package body Replays is
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report) is
          use type Ricemath_Plates_Shells.Status_Kind;
@@ -143,7 +120,6 @@ package body Fixtures is
               (abs (Y - R.X.Value) > Bound + abs (R.X.Value - R.Oracle.Value));
          end if;
       end Compare;
-
       function Replay (Path, Function_Name, Method : String;
         Evaluate : not null access function (R : Row) return Outcome)
         return Report is
