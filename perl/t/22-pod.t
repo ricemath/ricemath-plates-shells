@@ -52,16 +52,17 @@ my $source = read_text( File::Spec->catfile( $lib, qw(Math RiceMath PlatesShells
 my ( $code, $pod ) = split /^__END__\n/xms, $source, 2;
 $pod //= q{};
 my @sections = $pod =~ /^=head1 [ ] (.+) $/xmg;
-is(
-    \@sections,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-        'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-        'AUTHOR', 'COPYRIGHT AND LICENSE'
+is( \@sections,
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
     ],
     'All 13 CPAN sections occur in order'
 );
 like( $pod, qr{https://justanyone[.]com}xms, 'POD includes the author website' );
 my %documented;
+
 while ( $pod =~ /^=head2 [ ] ([^\n]+) \n (.*?) (?=^=head[12][ ]|^=cut|\z)/xmsg ) {
     my ( $heading, $body ) = ( $1, $2 );
     next if $body !~ /\S/xms;
@@ -81,22 +82,23 @@ like( read_text($changes), qr/^v?\Q$version\E(?:\s|\z)/xms,
 # Given the SYNOPSIS, when extracted and run, then it prints calculation results.
 my ($synopsis) = $pod =~ /^=head1 [ ] SYNOPSIS\n(.*?)(?=^=head1[ ])/xms;
 $synopsis //= q{};
-my $snippet = join q{}, map { s/^[ ]{4}//xmsr }
-    grep { /^[ ]{4}/xms } split /(?<=\n)/xms, $synopsis;
+my $snippet = join q{}, map {s/^[ ]{4}//xmsr}
+    grep {/^[ ]{4}/xms} split /(?<=\n)/xms, $synopsis;
 like( $snippet, qr/use[ ]strict;/xms,   'SYNOPSIS enables strict' );
 like( $snippet, qr/use[ ]warnings;/xms, 'SYNOPSIS enables warnings' );
 like( $snippet, qr/use[ ]Math::RiceMath::PlatesShells[ ]qw\(/xms,
     'SYNOPSIS imports its functions' );
 unlike( $snippet, qr/\$VERSION/xms, 'SYNOPSIS does not just print VERSION' );
-my @calls = grep { $snippet =~ /\b\Q$_\E\s*\(/xms }
-    @Math::RiceMath::PlatesShells::EXPORT_OK;
+my @calls = grep { $snippet =~ /\b\Q$_\E\s*\(/xms } @Math::RiceMath::PlatesShells::EXPORT_OK;
 ok( @calls >= 2 && @calls <= 3, 'SYNOPSIS calls two or three public functions' );
 my $found = eval { Math::RiceMath::PlatesShells::find_library() };
 my $error = $EVAL_ERROR;
 SKIP: {
     if ( !defined $found ) {
-        my $bare = !defined $ENV{RICEMATH_PLATES_SHELLS_LIB}
-            && ref $error && $error->isa('Math::RiceMath::PlatesShells::Error::LibraryNotFound');
+        my $bare
+            = !defined $ENV{RICEMATH_PLATES_SHELLS_LIB}
+            && ref $error
+            && $error->isa('Math::RiceMath::PlatesShells::Error::LibraryNotFound');
         skip( 'No native library is installed', 2 ) if $bare;
     }
     open my $child, '-|', $EXECUTABLE_NAME, '-I' . $lib, '-e', $snippet
