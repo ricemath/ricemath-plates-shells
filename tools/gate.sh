@@ -318,6 +318,46 @@ cp -R go "$tmp/go"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: Version equals Cargo.toml"
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_plates_shells.ads
+grep -q "^version = \"$cargo_version\"" ada/alire.toml
+
+ada_obj="$PWD/target/ada"
+step "Ada: build, warnings are errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_plates_shells.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver -q
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
+  "$ada_obj/tests/test_runner"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: the build left no file under ada/"
+if git status --porcelain --untracked-files=all -- ada | grep -E '\.(ali|o|obj)$|/obj/|/gnatprove/'; then fail "build left files under ada/"; fi
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"

@@ -125,3 +125,12 @@
 5. Field rule: `field` is the core error name or the argument name; `reason` is a short text; both are cut at a character boundary.
 6. A null detail is never an error. All other pointers: null gives the code of its position.
 7. No stored state: no thread-local, no static error, no allocation.
+
+## 6. Ada rows
+
+1. An Ada row edits only `ada/` (sources in `ada/src/`, tests in `ada/tests/`). It does not edit
+   `tools/gate.sh`: part 1 holds every Ada gate step. Errors are values, not exceptions.
+2. A lint exception is a `pragma Warnings (Off, "...", Reason => "...")` or a `pragma Annotate
+   (GNATcheck, Exempt_On, "rule", "reason")` around the smallest item, with a one-line reason. Never switch
+   a rule off in `ada/*.gpr` or `ada/gnatcheck.rules`. A unit with float arithmetic uses
+   `SPARK_Mode => Off` with a one-line reason.
