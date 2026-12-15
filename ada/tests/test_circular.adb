@@ -108,19 +108,80 @@ procedure Test_Circular with SPARK_Mode => Off is --  Test float arithmetic.
             end;
          end loop;
       end Properties;
+      procedure Near_Edge_And_Loads is
+         Radius : constant Long_Float := 1.0 - 1.0 / 1_048_576.0;
+         Delta_Sq : constant Long_Float := (1.0 - Radius) * (1.0 + Radius);
+      begin
+         for Support in Edge loop
+            declare
+               V : constant Circular_Result :=
+                 Circular_Uniform (P, Support, 1.0, 1.0, Real (Radius));
+               At_Edge : constant Circular_Result :=
+                 Circular_Uniform (P, Support, 1.0, 1.0, 1.0);
+               Expected : constant Long_Float :=
+                 (if Support = Clamped then Delta_Sq * Delta_Sq / 64.0
+                  else Delta_Sq * (4.0 + Delta_Sq) / 64.0);
+               Positive_Load : constant Circular_Result :=
+                 Circular_Uniform (P, Support, 2.0, 64.0, 1.0);
+               Negative_Load : constant Circular_Result :=
+                 Circular_Uniform (P, Support, 2.0, -64.0, 1.0);
+               Zero_Load : constant Circular_Result :=
+                 Circular_Uniform (P, Support, 2.0, 0.0, 1.0);
+            begin
+               --  Given a radius near A, when evaluated, deflection stays accurate.
+               Assert (not V.Failed and then
+                 abs (Long_Float (V.Value (0)) - Expected)
+                   <= 64.0 * Long_Float (Real'Model_Epsilon) * Expected,
+                 "near-edge deflection");
+               --  Given the edge, when evaluated, its support conditions hold.
+               Assert (not At_Edge.Failed and then At_Edge.Value (0) = 0.0
+                 and then (if Support = Clamped then At_Edge.Value (1) = 0.0
+                           else At_Edge.Value (2) = 0.0), "exact edge");
+               --  Given signed loads, when evaluated, all outputs scale linearly.
+               Assert (not Positive_Load.Failed and not Negative_Load.Failed
+                 and not Zero_Load.Failed, "finite signed loads");
+               for I in Circular_Values'Range loop
+                  Assert (Negative_Load.Value (I) = -Positive_Load.Value (I)
+                    and Zero_Load.Value (I) = 0.0, "load linearity");
+               end loop;
+            end;
+         end loop;
+      end Near_Edge_And_Loads;
+      procedure Overflow is
+         Large_Radius : constant Real :=
+           (if Real'Machine_Emax = Float'Machine_Emax
+            then Real (Long_Float'(3.0e10)) else Real (Long_Float'(1.0e160)));
+      begin
+         for Support in Edge loop
+            declare
+               V : constant Circular_Result :=
+                 Circular_Uniform (P, Support, Large_Radius, 1.0, 0.0);
+            begin
+               --  Given finite inputs that overflow, return the Rust error value.
+               Assert (V.Failed and then Message (V.Failure) =
+                 "invalid input a: the result is outside the finite range",
+                 "overflow in either support");
+            end;
+         end loop;
+      end Overflow;
    begin
       Rows ("ss");
       Rows ("clamped");
       Properties;
+      Near_Edge_And_Loads;
+      Overflow;
       --  Given bad inputs, the first bad argument has the Rust error text.
       Bad (0.0, NaN, -1.0, "a", "must be finite and greater than 0");
+      Bad (-Inf, NaN, -1.0, "a", "must be finite and greater than 0");
       Bad (Inf, 1.0, 0.0, "a", "must be finite and greater than 0");
       Bad (NaN, 1.0, 0.0, "a", "must be finite and greater than 0");
       Bad (1.0, NaN, -1.0, "q", "must be finite");
+      Bad (1.0, -Inf, NaN, "q", "must be finite");
       Bad (1.0, Inf, 0.0, "q", "must be finite");
       Bad (1.0, 1.0, 1.5, "r", "must be finite and in its stated range");
       Bad (1.0, 1.0, -1.0, "r", "must be finite and in its stated range");
       Bad (1.0, 1.0, NaN, "r", "must be finite and in its stated range");
+      Bad (1.0, 1.0, -Inf, "r", "must be finite and in its stated range");
       Bad (1.0, 1.0, Inf, "r", "must be finite and in its stated range");
       Bad (Real'Last, Real'Last, 0.0, "a", "the result is outside the finite range");
    end Check;
