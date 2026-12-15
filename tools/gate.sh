@@ -29,6 +29,14 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+qemu_aarch64=qemu-aarch64
+if ! command -v "$qemu_aarch64" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  qemu_aarch64=qemu-aarch64-static
+fi
+for tool in aarch64-linux-gnu-gcc "$qemu_aarch64"; do
+  require_tool "$tool"
+done
+require_target aarch64-unknown-linux-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -274,16 +282,6 @@ cargo test --offline --locked $J -p ricemath-plates-shells --test sverif go_envi
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
-
-step "SIMD: ARM64 prerequisites"
-qemu_aarch64=qemu-aarch64
-if ! command -v "$qemu_aarch64" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
-  qemu_aarch64=qemu-aarch64-static
-fi
-for tool in aarch64-linux-gnu-gcc "$qemu_aarch64"; do
-  require_tool "$tool"
-done
-require_target aarch64-unknown-linux-gnu
 
 step "SIMD: AVX2, forced scalar, and no_std fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
