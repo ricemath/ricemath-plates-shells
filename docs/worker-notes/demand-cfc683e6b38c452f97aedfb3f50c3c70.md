@@ -15,3 +15,4 @@ ARM64 QEMU batch tests passed in all configurations. The gate is checking no_std
 - 2026-12-15T06:06:19Z launcher: no commit for 60 s; 491 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, AGENTS.md, CHANGELOG.md, Cargo.toml, ada/tests/test_circular.adb, docs/worker-notes/demand-cfc683e6b38c452f97aedfb3f50c3c70.md, spec/batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/aarch64.rs.
 The no_std gate build is still running; all completed checks remain green.
 The gate stopped at Go staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME under target/; no project code change is needed.
+Continuing the full gate with a writable cache; monitoring its output for completion or failures.
