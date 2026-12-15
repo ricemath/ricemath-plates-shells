@@ -283,6 +283,9 @@ cargo test --offline --locked $J -p ricemath-plates-shells --test sverif go_envi
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "SIMD: AVX2, forced scalar, and no_std fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
