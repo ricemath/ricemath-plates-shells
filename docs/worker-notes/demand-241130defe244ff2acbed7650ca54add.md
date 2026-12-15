@@ -12,3 +12,4 @@ SIMD checks pass. The full gate has reached ARM64 validation; the implementation
 The no_std host suite passed, including independent mechanics checks. Waiting for the remaining build and binding gate steps. The gate stopped at staticcheck because its default cache is read-only. Rerun with XDG, staticcheck and golangci caches under target/; no source change is needed.
 The gate retry is running with writable caches under target/. No implementation changes were made after the passing Ada suite. The retry passes the initial checks and Rust fixture tests again. Writable cache paths are process environment only; repository configuration is unchanged.
 The cached gate retry has passed Rust verification and reached ARM64 again; no numerical failures have appeared.
+Staticcheck and golangci-lint pass with zero issues using the writable caches. The gate is running Go race tests before the Ada checks.
