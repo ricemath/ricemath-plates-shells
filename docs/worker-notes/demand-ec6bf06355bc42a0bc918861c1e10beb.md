@@ -22,3 +22,4 @@ Final gate rerun uses writable cache and runtime directories; prior run passed e
 Rerun remains green through Rust and SIMD checks; waiting for gate completion with the Wine runtime override.
 Rust and no_std suites pass again on final rerun; no changes beyond the four Ada formatting fixes and required worker notes.
 Final rerun passed all Ada steps again (8 successful AUnit tests), C smoke checks, and WebAssembly replay; continuing toward XLL.
+Final rerun passed Python and MATLAB/Octave tests, including all 11130 fixture rows; package and binding checks continue.
