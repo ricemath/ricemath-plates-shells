@@ -47,7 +47,7 @@ static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
 static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 #define TEST_round(c, proc) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double); \
-    Call call = NULL; FARPROC address = (proc); memcpy(&call, &address, sizeof(call)); \
+    Call call = NULL; FARPROC udf_address = (proc); memcpy(&call, &udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
     check(rm_platesshells_##c(&plate, 1, 2, 3, 1, &expected, NULL) == 0); \
@@ -59,7 +59,7 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
 } while (0)
 #define TEST_ring(c, proc) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double, double); \
-    Call call = NULL; FARPROC address = (proc); memcpy(&call, &address, sizeof(call)); \
+    Call call = NULL; FARPROC udf_address = (proc); memcpy(&call, &udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
     check(rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL) == 0); \
@@ -69,7 +69,9 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
 } while (0)
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    wchar_t path[1024] = {0};
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
