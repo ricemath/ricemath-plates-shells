@@ -10,8 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
 const tools = ["c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
   "gofumpt", "goimports", "golangci-lint", "nm", "node", "octave", "mkoctfile", "mh_lint", "perl", "perlcritic",
-  "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc"];
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu"];
+  "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
 
 function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "plates-gate-"));
@@ -423,6 +423,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
+  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"],
   ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],

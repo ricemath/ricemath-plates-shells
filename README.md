@@ -9,7 +9,7 @@ The crate is for Rust users. It follows Kirchhoff plate theory for plates and me
 - `f32` and `f64`: the type of the inputs selects the type of the result.
 - `no_std` when the default feature `std` is off.
 - No allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code with the default features (`#![forbid(unsafe_code)]`).
 - One dependency, `libm`, for all transcendental math: the results have the same bits on every platform.
 - Every input is checked. A bad input gives an error, not a panic.
 
@@ -32,6 +32,19 @@ ricemath-plates-shells = "0.1"
 - Supported platforms: all platforms that Rust supports. The results are the same on all of them.
 - `no_std`: use `ricemath-plates-shells = { version = "0.1", default-features = false }`.
 - The package name is `ricemath-plates-shells`. The library name is `ricemath_plates_shells`.
+
+The optional `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-plates-shells = { version = "0.1", features = ["simd"] }
+```
+
+`sphere_pressure_batch` and `cylinder_pressure_batch` use AVX2 on supported
+x86-64 processors or NEON on ARM64. Each result has the same bits as the scalar function.
+Other targets use the scalar kernel. With `no_std`, x86-64 uses the scalar kernel;
+ARM64 uses NEON. Only the SIMD module can compile unsafe intrinsics.
+The input checks and output writes can limit the speed gain.
+See [the measured benchmarks](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/benchmarks.md) and the repeat commands.
 
 Import the items that you use. All items are at the crate root:
 
