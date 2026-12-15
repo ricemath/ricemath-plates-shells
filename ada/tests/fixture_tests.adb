@@ -34,6 +34,8 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    procedure Test_Reader is
       Count : Natural := 0;
       File : File_Type;
+      Names : constant array (1 .. 2) of Unbounded_String :=
+        [To_Unbounded_String ("cases.tsv"), To_Unbounded_String ("cases_f32.tsv")];
       procedure Visit (R : Fixtures.Row) is
       begin
          Assert (R.Line > 0, "physical line number");
@@ -41,8 +43,7 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       end Visit;
    begin
       --  Given each fixture, reading it matches the independent Go count.
-      for Name of [To_Unbounded_String ("cases.tsv"),
-                   To_Unbounded_String ("cases_f32.tsv")] loop
+      for Name of Names loop
          Count := 0;
          Fixtures.Read ("tests/fixtures/" & To_String (Name), Visit'Access);
          Assert (Count > 0 and Count = Go_Row_Count
