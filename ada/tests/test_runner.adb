@@ -1,3 +1,4 @@
+with Test_Circular;
 with Ada.Exceptions;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -203,6 +204,11 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       Single ("tests/fixtures/cases_f32.tsv");
       Double ("tests/fixtures/cases.tsv");
    end Test_Fixtures;
+   procedure Test_Circular_Plates (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Test_Circular;
+   end Test_Circular_Plates;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -212,6 +218,7 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Plate Float", Test_Plate_Float'Access));
       S.Add_Test (Caller.Create ("Plate Long_Float", Test_Plate_Long'Access));
       S.Add_Test (Caller.Create ("Fixtures and replay", Test_Fixtures'Access));
+      S.Add_Test (Caller.Create ("Circular Float and Long_Float", Test_Circular_Plates'Access));
       return S;
    end Suite;
 
