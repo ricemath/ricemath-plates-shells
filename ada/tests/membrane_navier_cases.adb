@@ -35,7 +35,6 @@ package body Membrane_Navier_Cases is
       Got  : Replay.Outcome;
       V    : M.Membrane_Result;
       W    : N.Navier_Result;
-      Plate : constant Plates.Plate_Result := Plates.New_Plate (A (1), A (2), A (3));
    begin
       if Name = "sphere_pressure" then
          V := M.Sphere_Pressure (A (1), A (2));
@@ -48,6 +47,10 @@ package body Membrane_Navier_Cases is
       elsif Name = "torus_pressure" then
          V := M.Torus_Pressure (A (1), A (2), A (3), A (4));
       else
+         declare
+            Plate : constant Plates.Plate_Result :=
+              Plates.New_Plate (A (1), A (2), A (3));
+         begin
          if Plate.Failed then
             Got.Failure := Plate.Failure;
             return Got;
@@ -73,6 +76,7 @@ package body Membrane_Navier_Cases is
             end loop;
          end if;
          return Got;
+         end;
       end if;
       if V.Failed then
          Got.Failure := V.Failure;
