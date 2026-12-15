@@ -5,3 +5,4 @@ Keep code changes in ada/ and run the declared project gate.
 - 2026-12-15T09:49:40Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-241130defe244ff2acbed7650ca54add.md.
 Tests now exercise all five fixture functions and mechanical properties; the build fails because the Dome and Levy packages do not yet exist.
 - 2026-12-15T09:51:13Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: ada/tests/dome_levy_cases.adb, ada/tests/dome_levy_cases.ads, ada/tests/test_dome_levy.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-241130defe244ff2acbed7650ca54add.md.
+Implemented both generic packages using the existing math helpers; formatting and compilation now check the public contracts and stable arithmetic.
