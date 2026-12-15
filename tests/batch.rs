@@ -69,7 +69,7 @@ fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (p, r) = lanes::<T>(n);
         check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
         check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
@@ -80,7 +80,7 @@ fn counts<T: Float>() {
 fn lane_counts() {
     counts::<f64>();
     counts::<f32>();
-    assert_eq!(batch_kernel(), "scalar");
+    assert_eq!(batch_kernel(), expected_kernel());
 }
 
 fn bad_lane<T: Float>() {
@@ -112,4 +112,41 @@ fn length_errors_write_nothing() {
         assert_eq!(out, before);
         assert!(e.to_string().ends_with("length 3"));
     }
+}
+
+fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::env::var_os("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
+        && std::is_x86_feature_detected!("avx2")
+    {
+        return "avx2";
+    }
+    "scalar"
+}
+
+#[test]
+fn dispatch_matches_processor_and_scalar_hook() {
+    assert_eq!(batch_kernel(), expected_kernel());
+}
+
+fn extremes<T: Float>() {
+    let cases = [T::ZERO, -T::ZERO, T::ONE, -T::ONE, T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON, T::MAX, T::NAN, T::INFINITY,
+        -T::INFINITY];
+    let mut p = Vec::new();
+    let mut r = Vec::new();
+    for x in cases {
+        for y in cases {
+            p.push(x);
+            r.push(y);
+        }
+    }
+    check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
+    check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
+}
+
+#[test]
+fn extreme_values_have_scalar_bits_and_errors() {
+    extremes::<f64>();
+    extremes::<f32>();
 }
