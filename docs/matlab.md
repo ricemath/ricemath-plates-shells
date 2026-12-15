@@ -40,7 +40,7 @@ pkg load ricemath-platesshells
 ## Build with MATLAB
 
 ```matlab
-mex -Icapi/include -Imatlab/generated -output ricemath_platesshells_mex \
+mex -Icapi/include -Imatlab/generated -output ricemath_platesshells_mex ...
   matlab/src/mex_core.c target/release/libricemath_plates_shells_capi.a
 ```
 
