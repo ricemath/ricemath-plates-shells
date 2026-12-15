@@ -5,3 +5,4 @@ Validate the example, deliberate mismatch handling, README-only bullet, and proj
 - 2026-12-15T09:13:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-adca05ff23f04f359a0ece5a1b3829bf.md.
 Read all XLL source and replay code; Office.js guide is absent. Added separate docs.c harness unit, using the authorized gate compilation option to avoid a new include lint exception.
 Cross-target Rust build passed. Focused XLL compilation and lint run started; extracting gate commands with sed failed, so execute the original block through Python without truncating lines.
+Focused compiler caught Windows printf size formatting; fixed it. Clang-tidy caught direct-header and explicit-pointer-cast requirements; fixed those. Wine currently fails creating its server directory on read-only /run/user.

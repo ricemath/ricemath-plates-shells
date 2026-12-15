@@ -2,7 +2,9 @@
 #include "xll_abi.h"
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
 
 int check_docs(HMODULE module);
 
@@ -37,11 +39,11 @@ static int format_example(char *line, size_t capacity, const char *name, const X
 static int examples(HMODULE module, char lines[4][256]) {
     DocsRound circular = NULL; DocsDome dome = NULL; DocsNavier navier = NULL;
     FARPROC address = GetProcAddress(module, "xll_circular_uniform");
-    memcpy(&circular, &address, sizeof(circular));
+    memcpy((void *)&circular, (const void *)&address, sizeof(circular));
     address = GetProcAddress(module, "xll_spherical_dome_weight");
-    memcpy(&dome, &address, sizeof(dome));
+    memcpy((void *)&dome, (const void *)&address, sizeof(dome));
     address = GetProcAddress(module, "xll_navier_uniform");
-    memcpy(&navier, &address, sizeof(navier));
+    memcpy((void *)&navier, (const void *)&address, sizeof(navier));
     if (circular == NULL || dome == NULL || navier == NULL) { return 0; }
     XLOPER12 sizes[] = {{.xltype = xltypeNum, .val.num = 2}, {.xltype = xltypeNum, .val.num = 3}};
     XLOPER12 points[] = {{.xltype = xltypeNum, .val.num = 1}, {.xltype = xltypeNum, .val.num = 1.5}};
