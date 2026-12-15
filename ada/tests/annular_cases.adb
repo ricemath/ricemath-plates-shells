@@ -88,9 +88,9 @@ package body Annular_Cases is
       Assert (abs ((Small.Value (0) - Solid.Value (0)) / Solid.Value (0)) <= 1.0e-5,
         "small hole limit");
    end Edges;
-   procedure Bad (A, B, Load, R : Real; Name, Reason : String) is
-      U : constant Annular_Result := Annular_Uniform (P, Clamped, A, B, Load, R);
-      L : constant Annular_Result := Annular_Inner_Load (P, Simply_Supported, A, B, Load, R);
+   procedure Bad (Support : Edge; A, B, Load, R : Real; Name, Reason : String) is
+      U : constant Annular_Result := Annular_Uniform (P, Support, A, B, Load, R);
+      L : constant Annular_Result := Annular_Inner_Load (P, Support, A, B, Load, R);
       Line_Name : constant String := (if Name = "q" then "p" else Name);
    begin
       --  Given bad inputs, when checked, first error and its text match Rust.
@@ -104,6 +104,8 @@ package body Annular_Cases is
       B : constant Real := Real'Model_Small;
    begin
       for Support in Edge loop
+         Bad (Support, A, B, NaN, B, "q", "must be finite");
+         Bad (Support, A, B, 1.0, 0.0, "r", "must be finite and in its stated range");
          declare
             U : constant Annular_Result :=
               Annular_Uniform (P, Support, A, B, 1.0, B);
@@ -130,17 +132,25 @@ package body Annular_Cases is
       for Support in Edge loop
          Edges (Support);
       end loop;
-      Bad (0.0, NaN, NaN, NaN, "a", "must be finite and greater than 0");
-      Bad (Inf, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
-      Bad (1.0, 1.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
-      Bad (1.0, 0.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
-      Bad (1.0, NaN, NaN, NaN, "b", "must be finite and in (0, a)");
-      Bad (1.0, Inf, 1.0, 1.0, "b", "must be finite and in (0, a)");
-      Bad (1.0, 0.3, NaN, NaN, "q", "must be finite");
-      Bad (1.0, 0.3, Inf, 0.5, "q", "must be finite");
-      Bad (1.0, 0.3, 1.0, 0.2, "r", "must be finite and in its stated range");
-      Bad (1.0, 0.3, 1.0, 2.0, "r", "must be finite and in its stated range");
-      Bad (1.0, 0.3, 1.0, NaN, "r", "must be finite and in its stated range");
-      Bad (1.0, 0.3, 1.0, Inf, "r", "must be finite and in its stated range");
+      for Support in Edge loop
+         Bad (Support, 0.0, NaN, NaN, NaN, "a", "must be finite and greater than 0");
+         Bad (Support, Inf, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
+         Bad (Support, 1.0, 1.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, 0.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, NaN, NaN, NaN, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, Inf, 1.0, 1.0, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, 0.3, NaN, NaN, "q", "must be finite");
+         Bad (Support, 1.0, 0.3, Inf, 0.5, "q", "must be finite");
+         Bad (Support, 1.0, 0.3, 1.0, 0.2, "r", "must be finite and in its stated range");
+         Bad (Support, 1.0, 0.3, 1.0, 2.0, "r", "must be finite and in its stated range");
+         Bad (Support, 1.0, 0.3, 1.0, NaN, "r", "must be finite and in its stated range");
+         Bad (Support, 1.0, 0.3, 1.0, Inf, "r", "must be finite and in its stated range");
+         Bad (Support, -1.0, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
+         Bad (Support, NaN, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
+         Bad (Support, 1.0, 2.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, -0.3, 1.0, 1.0, "b", "must be finite and in (0, a)");
+         Bad (Support, 1.0, 0.3, -Inf, NaN, "q", "must be finite");
+         Bad (Support, 1.0, 0.3, 1.0, -Inf, "r", "must be finite and in its stated range");
+      end loop;
    end Run;
 end Annular_Cases;
