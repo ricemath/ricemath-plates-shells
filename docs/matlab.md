@@ -36,6 +36,9 @@ mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
 In MATLAB, after you build the C library, compile a MATLAB gateway instead:
 
 ```matlab
+if ~exist('target/matlab', 'dir')
+    mkdir('target/matlab');
+end
 mex -Icapi/include -Imatlab/generated -outdir target/matlab ...
   -output ricemath_platesshells_mex matlab/src/mex_core.c ...
   target/release/libricemath_plates_shells_capi.a -lm
