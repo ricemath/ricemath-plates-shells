@@ -4,7 +4,6 @@
 use crate::error::{Error, check_finite, check_positive, finite_result};
 use crate::float::Float;
 
-/// The most lanes in one chunk. The chunk arrays live on the stack.
 pub(crate) const LANES: usize = 64;
 
 pub(crate) const fn name() -> &'static str {

@@ -1,4 +1,4 @@
-//! Batch functions: slices in, slices out, for many inputs in one call.
+//! Batch functions: slices in, slices out.
 //! Each lane has the bits, or the error, of the scalar function.
 //! Chosen: sphere and cylinder pressure (multiply and divide). Left out: cone, ellipsoid,
 //! torus (`cos`, `sin`, `hypot`) and the plate series (early stop, `exp`, `sin`, `cosh`).
