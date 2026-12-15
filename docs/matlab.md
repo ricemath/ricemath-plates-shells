@@ -12,15 +12,17 @@ Not published. There is no File Exchange upload and no package registry entry. B
 From the repository root:
 
 ```sh
-cargo build --release -p ricemath-plates-shells-capi
-mkoctfile --mex -Icapi/include -Imatlab/generated -o ricemath_platesshells_mex \
+cargo build --offline --locked -j 2 --release -p ricemath-plates-shells-capi
+mkdir -p target/matlab
+mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
+  -o target/matlab/ricemath_platesshells_mex \
   matlab/src/mex_core.c target/release/libricemath_plates_shells_capi.a -lm
 ```
 
 Then in Octave:
 
 ```octave
-addpath('matlab/src', 'matlab/generated', '.');
+addpath('matlab/src', 'matlab/generated', 'target/matlab');
 r = ricemath.platesshells.sphere_pressure(2, 3);
 ```
 
@@ -28,7 +30,7 @@ To install it as an Octave package, build the tarball in a folder outside the tr
 
 ```octave
 addpath('matlab/pkg');
-tarball = build_pkg('/tmp/ricemath-pkg', 'ricemath_platesshells_mex.mex');
+tarball = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_platesshells_mex.mex');
 pkg install -local /tmp/ricemath-pkg/ricemath-platesshells-0.1.1.tar.gz
 pkg load ricemath-platesshells
 ```
@@ -38,7 +40,8 @@ pkg load ricemath-platesshells
 ## Build with MATLAB
 
 ```matlab
-mex -Icapi/include -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_plates_shells_capi.a
+mex -Icapi/include -Imatlab/generated -output ricemath_platesshells_mex \
+  matlab/src/mex_core.c target/release/libricemath_plates_shells_capi.a
 ```
 
 The gate does not run this step: it has no MATLAB licence. Running `checkcode` is an owner step (D54).
