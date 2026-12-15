@@ -81,6 +81,15 @@ package body Fixtures is
       Line        : Natural := 0;
       Have_Header : Boolean := False;
       R           : Row;
+      procedure Bad_Row is
+      begin
+         raise Ada.IO_Exceptions.Data_Error
+           with
+             Path
+             & " line "
+             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
+             & ": invalid fixture row";
+      end Bad_Row;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -96,30 +105,25 @@ package body Fixtures is
                null;
             elsif not Have_Header then
                if Text /= Header then
-                  raise Ada.IO_Exceptions.Data_Error;
+                  Bad_Row;
                end if;
                Have_Header := True;
             else
-               R := Parse_Row (Text, Line);
+               begin
+                  R := Parse_Row (Text, Line);
+               exception
+                  when Constraint_Error | Ada.IO_Exceptions.Data_Error =>
+                     Bad_Row;
+               end;
                Visit (R);
             end if;
          end;
       end loop;
       if not Have_Header then
-         raise Ada.IO_Exceptions.Data_Error;
+         Bad_Row;
       end if;
       Ada.Text_IO.Close (File);
    exception
-      when Constraint_Error | Ada.IO_Exceptions.Data_Error =>
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
-         end if;
-         raise Ada.IO_Exceptions.Data_Error
-           with
-             Path
-             & " line "
-             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
-             & ": invalid fixture row";
       when others =>
          if Ada.Text_IO.Is_Open (File) then
             Ada.Text_IO.Close (File);
