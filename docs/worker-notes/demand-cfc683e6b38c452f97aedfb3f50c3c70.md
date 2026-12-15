@@ -4,3 +4,4 @@ Keep changes in ada/ except this required progress record.
 Run focused Ada tests and the configured project gate; record any limitations.
 The merged circular package and tests are already present. Checking their current build before adding missing regression coverage.
 Added near-edge accuracy, exact edge, signed/zero load, per-precision overflow, and negative-infinity error-order regressions to the existing Ada test.
+The expanded AUnit suite passes for Float and Long_Float. The library format check and full configured gate are running.
