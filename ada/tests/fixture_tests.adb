@@ -3,8 +3,10 @@ with Ada.IO_Exceptions;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
+with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
 package body Fixture_Tests is
+   use type Fixtures.Number_Kind;
    procedure Test_Reader (F : in out Fixture) is
       pragma Unreferenced (F);
       Count, Go_Count : Natural := 0;
@@ -64,9 +66,58 @@ package body Fixture_Tests is
       end;
    end Test_Bad_Row;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Replay (Path : String);
+
+   procedure Check_Replay (Path : String) is
+      package Replay is new Fixtures.Replays (Real);
+      package Plates is new Generic_Plate (Real);
+      function Evaluate (R : Fixtures.Row) return Replay.Outcome is
+         P : Plates.Plate_Result;
+      begin
+         for I in 1 .. 3 loop
+            if R.Args (I).Kind /= Fixtures.Finite then
+               return (Length => 0, Data => [others => 0.0],
+                       Failure => Invalid
+                         ((case I is when 1 => "e", when 2 => "h",
+                            when others => "nu"), "not finite"));
+            end if;
+         end loop;
+         P := Plates.New_Plate
+           (Real (R.Args (1).Value), Real (R.Args (2).Value),
+            Real (R.Args (3).Value));
+         if P.Failed then
+            return (Length => 0, Data => [others => 0.0], Failure => P.Failure);
+         end if;
+         return (Length => 1, Data => [0 => P.Value.D, others => 0.0],
+                 Failure => (Kind => Ok));
+      end Evaluate;
+      function Wrong (R : Fixtures.Row) return Replay.Outcome is
+         pragma Unreferenced (R);
+      begin
+         return (Length => 1, Data => [others => 42.0], Failure => (Kind => Ok));
+      end Wrong;
+      Good : constant Replay.Report := Replay.Replay
+        (Path, "plate", "-", Evaluate'Access);
+      Bad : constant Replay.Report := Replay.Replay
+        (Path, "plate", "-", Wrong'Access);
+   begin
+      Assert (Good.Rows = 13 and Good.Error_Rows = 6 and Good.Failures = 0,
+              "plate replay");
+      Assert (Bad.Failures > 0, "reject wrong values and missing errors");
+   end Check_Replay;
+
    procedure Test_Replay (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
-      Assert (False, "replay test awaits helper");
+      --  Given both float types, replay accepts valid values and rejects errors.
+      declare
+         procedure Single is new Check_Replay (Float);
+         procedure Double is new Check_Replay (Long_Float);
+      begin
+         Single ("tests/fixtures/cases_f32.tsv");
+         Double ("tests/fixtures/cases.tsv");
+      end;
    end Test_Replay;
 end Fixture_Tests;
