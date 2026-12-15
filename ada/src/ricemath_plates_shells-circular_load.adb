@@ -22,12 +22,7 @@ is
    is
       Nu  : constant Real := Plate.Nu;
       Pi  : constant Real := Math.Pi;
-      Rho : Real;
-      Lg  : Real;
-      Om  : Real;
-      K   : Real;
-      M4  : Real;
-      Sk  : Real;
+      Rho, Lg, Om, K, M4, Sk : Real;
       V   : Load_Values;
    begin
       if not (A'Valid and then A > 0.0) then
@@ -71,16 +66,7 @@ is
       return Load_Result
    is
       Nu     : constant Real := Plate.Nu;
-      G      : Real;
-      Rho    : Real;
-      Lg     : Real;
-      G2     : Real;
-      G4     : Real;
-      Rho_Sq : Real;
-      K1     : Real;
-      Kk     : Real;
-      M16    : Real;
-      Omg    : Real;
+      G, Rho, Lg, G2, G4, Rho_Sq, K1, Kk, M16, Omg : Real;
       V      : Load_Values;
    begin
       if not (A'Valid and then A > 0.0) then

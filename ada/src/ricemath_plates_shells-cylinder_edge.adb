@@ -12,11 +12,7 @@ is
       Three : constant Real := Real (Long_Float'(3.0));
       Nu    : constant Real := Plate.Nu;
       D     : constant Real := Plate.D;
-      Be    : Real;
-      Bx    : Real;
-      E     : Real;
-      F1    : Real;
-      F2    : Real;
+      Be, Bx, E, F1, F2 : Real;
       V     : Edge_Values;
    begin
       if not (Radius'Valid and then Radius > 0.0) then
