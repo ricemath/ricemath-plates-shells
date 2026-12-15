@@ -36,6 +36,14 @@ is
       Terms    : Count;
       K        : Kind;
       Q        : Real;
+      Pa       : Quad) return Navier_Result;
+   function Total
+     (P        : Plates.Plate;
+      Size     : Pair;
+      At_Point : Pair;
+      Terms    : Count;
+      K        : Kind;
+      Q        : Real;
       Pa       : Quad) return Navier_Result
    is
       A    : constant Real := Size (0);
