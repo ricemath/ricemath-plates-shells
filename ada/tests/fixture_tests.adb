@@ -1,8 +1,8 @@
 with Ada.Exceptions;
 with Ada.IO_Exceptions;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
 with Ada.Text_IO;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;       use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
@@ -31,14 +31,17 @@ package body Fixture_Tests is
             Assert (Count = Go_Count and Count > 0, "Go row count: " & Name);
          end;
       end loop;
-      Assert (Fixtures.Parse_Number ("nan").Kind = Fixtures.Not_A_Number,
-              "nan token");
-      Assert (Fixtures.Parse_Number ("inf").Kind = Fixtures.Positive_Infinity,
-              "infinity token");
-      Assert (Fixtures.Parse_Number ("-inf").Kind = Fixtures.Negative_Infinity,
-              "negative infinity token");
-      Assert (Fixtures.Parse_Number ("-").Kind = Fixtures.Missing,
-              "missing token");
+      Assert
+        (Fixtures.Parse_Number ("nan").Kind = Fixtures.Not_A_Number,
+         "nan token");
+      Assert
+        (Fixtures.Parse_Number ("inf").Kind = Fixtures.Positive_Infinity,
+         "infinity token");
+      Assert
+        (Fixtures.Parse_Number ("-inf").Kind = Fixtures.Negative_Infinity,
+         "negative infinity token");
+      Assert
+        (Fixtures.Parse_Number ("-").Kind = Fixtures.Missing, "missing token");
    end Test_Reader;
 
    procedure Test_Bad_Row (F : in out Fixture) is
@@ -61,9 +64,10 @@ package body Fixture_Tests is
          Assert (False, "bad row accepted");
       exception
          when E : Ada.IO_Exceptions.Data_Error =>
-            Assert (Ada.Exceptions.Exception_Message (E) =
-                      "target/ada/bad.tsv line 3: invalid fixture row",
-                    "error names line");
+            Assert
+              (Ada.Exceptions.Exception_Message (E)
+               = "target/ada/bad.tsv line 3: invalid fixture row",
+               "error names line");
       end;
    end Test_Bad_Row;
 
@@ -79,33 +83,46 @@ package body Fixture_Tests is
       begin
          for I in 1 .. 3 loop
             if R.Args (I).Kind /= Fixtures.Finite then
-               return (Length => 0, Data => [others => 0.0],
-                       Failure => Invalid
-                         ((case I is when 1 => "e", when 2 => "h",
-                            when others => "nu"), "not finite"));
+               return
+                 (Length  => 0,
+                  Data    => [others => 0.0],
+                  Failure =>
+                    Invalid
+                      ((case I is
+                          when 1      => "e",
+                          when 2      => "h",
+                          when others => "nu"),
+                       "not finite"));
             end if;
          end loop;
-         P := Plates.New_Plate
-           (Real (R.Args (1).Value), Real (R.Args (2).Value),
-            Real (R.Args (3).Value));
+         P :=
+           Plates.New_Plate
+             (Real (R.Args (1).Value),
+              Real (R.Args (2).Value),
+              Real (R.Args (3).Value));
          if P.Failed then
-            return (Length => 0, Data => [others => 0.0], Failure => P.Failure);
+            return
+              (Length => 0, Data => [others => 0.0], Failure => P.Failure);
          end if;
-         return (Length => 1, Data => [0 => P.Value.D, others => 0.0],
-                 Failure => (Kind => Ok));
+         return
+           (Length  => 1,
+            Data    => [0 => P.Value.D, others => 0.0],
+            Failure => (Kind => Ok));
       end Evaluate;
       function Wrong (R : Fixtures.Row) return Replay.Outcome is
          pragma Unreferenced (R);
       begin
-         return (Length => 1, Data => [others => 42.0], Failure => (Kind => Ok));
+         return
+           (Length => 1, Data => [others => 42.0], Failure => (Kind => Ok));
       end Wrong;
-      Good : constant Replay.Report := Replay.Replay
-        (Path, "plate", "-", Evaluate'Access);
-      Bad : constant Replay.Report := Replay.Replay
-        (Path, "plate", "-", Wrong'Access);
+      Good : constant Replay.Report :=
+        Replay.Replay (Path, "plate", "-", Evaluate'Access);
+      Bad  : constant Replay.Report :=
+        Replay.Replay (Path, "plate", "-", Wrong'Access);
    begin
-      Assert (Good.Rows = 13 and Good.Error_Rows = 6 and Good.Failures = 0,
-              "plate replay");
+      Assert
+        (Good.Rows = 13 and Good.Error_Rows = 6 and Good.Failures = 0,
+         "plate replay");
       Assert (Bad.Failures > 0, "reject wrong values and missing errors");
    end Check_Replay;
 
@@ -114,9 +131,9 @@ package body Fixture_Tests is
       package Replay is new Fixtures.Replays (Long_Float);
       Checked : Boolean := False;
       procedure Visit (R : Fixtures.Row) is
-         C : Fixtures.Row := R;
-         S : Replay.Report;
-         Got : Replay.Outcome;
+         C     : Fixtures.Row := R;
+         S     : Replay.Report;
+         Got   : Replay.Outcome;
          Bound : Long_Float;
       begin
          if Checked or else To_String (R.Error_Name) /= "-" then
@@ -161,7 +178,7 @@ package body Fixture_Tests is
    procedure Test_Reader_Edges (F : in out Fixture) is
       pragma Unreferenced (F);
       Input, Output : Ada.Text_IO.File_Type;
-      Seen : Boolean := False;
+      Seen          : Boolean := False;
       procedure Visit (R : Fixtures.Row) is
       begin
          Assert (R.Args.Is_Empty, "empty arguments preserved");
@@ -170,8 +187,10 @@ package body Fixture_Tests is
       end Visit;
    begin
       --  Given a generated row with empty args and CRLF, the reader keeps it.
-      Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, "tests/fixtures/cases.tsv");
-      Ada.Text_IO.Create (Output, Ada.Text_IO.Out_File, "target/ada/edges.tsv");
+      Ada.Text_IO.Open
+        (Input, Ada.Text_IO.In_File, "tests/fixtures/cases.tsv");
+      Ada.Text_IO.Create
+        (Output, Ada.Text_IO.Out_File, "target/ada/edges.tsv");
       Ada.Text_IO.Put_Line (Output, "# comment" & Character'Val (13));
       Ada.Text_IO.Put_Line (Output, Fixtures.Header & Character'Val (13));
       while not Ada.Text_IO.End_Of_File (Input) loop
@@ -179,8 +198,9 @@ package body Fixture_Tests is
             Line : constant String := Ada.Text_IO.Get_Line (Input);
             Tabs : Natural := 0;
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#' and then
-              Line /= Fixtures.Header
+            if Line'Length > 0
+              and then Line (Line'First) /= '#'
+              and then Line /= Fixtures.Header
             then
                for Ch of Line loop
                   if Ch = Fixtures.Tab then

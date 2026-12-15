@@ -6,9 +6,10 @@ with Ada.Text_IO;
 package body Fixtures is
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
 
-   function Split (Text : String; Separator : Character) return Fields.Vector is
+   function Split (Text : String; Separator : Character) return Fields.Vector
+   is
       Result : Fields.Vector;
-      Start : Positive := Text'First;
+      Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
          if Text (I) = Separator then
@@ -57,32 +58,38 @@ package body Fixtures is
       R.X := Parse_Number (F (10));
       R.Line := Line;
       if F (6) = "-" then
-         if R.Oracle.Kind /= Finite or R.Scale.Kind /= Finite or
-           R.K.Kind /= Finite or R.Scale.Value <= 0.0 or R.K.Value < 16.0
+         if R.Oracle.Kind /= Finite
+           or R.Scale.Kind /= Finite
+           or R.K.Kind /= Finite
+           or R.Scale.Value <= 0.0
+           or R.K.Value < 16.0
          then
             raise Ada.IO_Exceptions.Data_Error;
          end if;
-      elsif R.Oracle.Kind not in Missing | Not_A_Number or
-        R.K.Kind not in Missing | Not_A_Number or R.X.Kind /= Missing
+      elsif R.Oracle.Kind not in Missing | Not_A_Number
+        or R.K.Kind not in Missing | Not_A_Number
+        or R.X.Kind /= Missing
       then
          raise Ada.IO_Exceptions.Data_Error;
       end if;
       return R;
    end Parse_Row;
 
-   procedure Read (Path : String; Visit : not null access procedure (R : Row)) is
-      File : Ada.Text_IO.File_Type;
-      Line : Natural := 0;
+   procedure Read (Path : String; Visit : not null access procedure (R : Row))
+   is
+      File        : Ada.Text_IO.File_Type;
+      Line        : Natural := 0;
       Have_Header : Boolean := False;
-      R : Row;
+      R           : Row;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Raw : constant String := Ada.Text_IO.Get_Line (File);
+            Raw  : constant String := Ada.Text_IO.Get_Line (File);
             Text : constant String :=
               (if Raw'Length > 0 and then Raw (Raw'Last) = Character'Val (13)
-               then Raw (Raw'First .. Raw'Last - 1) else Raw);
+               then Raw (Raw'First .. Raw'Last - 1)
+               else Raw);
          begin
             Line := Line + 1;
             if Text'Length > 0 and then Text (Text'First) = '#' then
@@ -107,9 +114,12 @@ package body Fixtures is
          if Ada.Text_IO.Is_Open (File) then
             Ada.Text_IO.Close (File);
          end if;
-         raise Ada.IO_Exceptions.Data_Error with
-           Path & " line " & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
-           & ": invalid fixture row";
+         raise Ada.IO_Exceptions.Data_Error
+           with
+             Path
+             & " line "
+             & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
+             & ": invalid fixture row";
       when others =>
          if Ada.Text_IO.Is_Open (File) then
             Ada.Text_IO.Close (File);
@@ -124,13 +134,15 @@ package body Fixtures is
       is
          use Ricemath_Plates_Shells;
       begin
-         return Got.Kind = Invalid_Input and then
-           To_String (Want) = "InvalidInput:" & Got.Name (1 .. Got.Name_Length);
+         return
+           Got.Kind = Invalid_Input
+           and then To_String (Want)
+                    = "InvalidInput:" & Got.Name (1 .. Got.Name_Length);
       end Error_Matches;
 
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report) is
          use type Ricemath_Plates_Shells.Status_Kind;
-         Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+         Eps      : constant Long_Float := Long_Float (Real'Model_Epsilon);
          Y, Bound : Long_Float;
       begin
          Stats.Rows := Stats.Rows + 1;
@@ -141,22 +153,25 @@ package body Fixtures is
             end if;
             return;
          end if;
-         if Got.Failure.Kind /= Ricemath_Plates_Shells.Ok or else
-           R.Index >= Got.Length or else not Got.Data (R.Index)'Valid
+         if Got.Failure.Kind /= Ricemath_Plates_Shells.Ok
+           or else R.Index >= Got.Length
+           or else not Got.Data (R.Index)'Valid
          then
             Stats.Failures := Stats.Failures + 1;
             return;
          end if;
          Y := Long_Float (Got.Data (R.Index));
          Bound := R.K.Value * Eps * R.Scale.Value;
-         Stats.Worst := Long_Float'Max
-           (Stats.Worst, abs (Y - R.Oracle.Value) / (Eps * R.Scale.Value));
+         Stats.Worst :=
+           Long_Float'Max
+             (Stats.Worst, abs (Y - R.Oracle.Value) / (Eps * R.Scale.Value));
          if abs (Y - R.Oracle.Value) > Bound then
             Stats.Failures := Stats.Failures + 1;
          end if;
          if R.X.Kind = Finite then
             Stats.X_Rows := Stats.X_Rows + 1;
-            if abs (Y - R.X.Value) > Bound + abs (R.X.Value - R.Oracle.Value) then
+            if abs (Y - R.X.Value) > Bound + abs (R.X.Value - R.Oracle.Value)
+            then
                Stats.Failures := Stats.Failures + 1;
             end if;
          end if;
@@ -164,8 +179,8 @@ package body Fixtures is
 
       function Replay
         (Path, Function_Name, Method : String;
-         Evaluate : not null access function (R : Row) return Outcome)
-         return Report
+         Evaluate                    :
+           not null access function (R : Row) return Outcome) return Report
       is
          Stats : Report;
          procedure Visit (R : Row) is
