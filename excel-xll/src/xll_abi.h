@@ -36,4 +36,11 @@ typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 typedef int (WINAPI *Excel12Callback)(int, int, XLOPER12 **, XLOPER12 *);
 #define TYPE_round "QBBBBBBB$"
 #define TYPE_ring "QBBBBBBBB$"
+#define TYPE_tri "QBBB$"
+#define TYPE_duo "QBB$"
+#define TYPE_four "QBBBB$"
+#define TYPE_cyl "QBBBBQB$"
+#define TYPE_mom "QBBBQBQB$"
+#define TYPE_npatch "QBBBQBQQB$"
+#define TYPE_npoint "QBBBQBQQB$"
 #endif
