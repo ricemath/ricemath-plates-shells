@@ -4,7 +4,7 @@ UDF(annular_uniform, ANNULAR, ring, "Annular plate under a uniform pressure. E,q
 UDF(annular_inner_load, ANNULAR_INNER_LOAD, ring, "Annular plate under a line load on the inner edge. E: force/area; p: total force; h,a,b,r,w: length; slope: rad; mr,mt: moment/length; shear: force/length.")
 UDF(circular_point, CIRCULAR_LOAD, round, "Solid circular plate under a central point force. E: force/area; p: force; h,a,r,w: length; slope: rad; mr,mt: moment/length; shear: force/length.")
 UDF(circular_patch, CIRCULAR_PATCH, ring, "Solid circular plate under a uniform pressure on a central patch. E,q: force/area; h,a,c,r,w: length; slope: rad; mr,mt: moment/length; shear: force/length.")
-UDF(cylinder_edge, CYLINDER_EDGE, cyl, "Cylindrical shell with edge loads (2 values: shear force/length, moment). E: force/area; h,radius,x,w: length; slope: rad; mx: moment/length; qx: force/length.")
+UDF(cylinder_edge, CYLINDER_EDGE, cyl, "Cylindrical shell with edge loads (2 values: moment/length, shear force/length). E: force/area; h,radius,x,w: length; slope: rad; mx: moment/length; qx: force/length.")
 UDF(spherical_dome_weight, SPHERICAL_DOME_WEIGHT, tri, "Spherical dome under its own weight. g: force/area; radius: length; phi: rad; results: force/length.")
 UDF(spherical_dome_snow, SPHERICAL_DOME_SNOW, tri, "Spherical dome under snow load. s: force/area; radius: length; phi: rad; results: force/length.")
 UDF(conical_roof_weight, CONICAL_ROOF_WEIGHT, tri, "Conical roof under its own weight. g: force/area; alpha: rad; s: length; results: force/length.")

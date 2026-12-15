@@ -3,3 +3,4 @@ I will complete the authorized UDF and fixture replay checks using the C ABI as 
 I will run focused XLL checks followed by the declared project gate and record any blockers.
 The merged implementation contains all 19 UDFs; added parser regressions before hardening replay validation, and started the full gate.
 Repository prerequisite and lint-standard checks passed; building the Windows C library for a focused Wine regression run before fixing the replay parser.
+Native C reproduced the parser acceptance bug; hardened hex parsing and END handling. Wine cannot create its server directory under read-only /run/user/1000. Corrected cylinder help to the C ABI [moment, shear] order.

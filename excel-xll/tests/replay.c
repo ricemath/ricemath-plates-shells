@@ -56,6 +56,7 @@ static int parse_bits(const char *text, double *values, int limit) {
     for (const char *p = text;; p += 17) {
         if (count >= limit || strlen(p) < 16) { return -1; }
         char word[17] = {0}; memcpy(word, p, 16); char *end = NULL;
+        if (strspn(word, "0123456789abcdefABCDEF") != 16) { return -1; }
         uint64_t bits = strtoull(word, &end, 16);
         if (end != word + 16) { return -1; }
         memcpy(&values[count++], &bits, sizeof(bits));
@@ -79,7 +80,7 @@ static int compare_result(const XLOPER12 *got, int status, const double *want, i
 static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
     char *fields[8] = {0}; size_t n = 0;
     for (char *p = line; n < 8;) { fields[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
-    if (n != 8) { return 0; }
+    if (n != 8 || strcmp(fields[0], "R") != 0) { return 0; }
     if (strcmp(fields[1], "f64") != 0) { ++counts->skipped; return 1; }
     char name[64] = {0}; size_t length = strcspn(fields[3], "/");
     if (length >= sizeof(name)) { return 0; }
@@ -111,11 +112,16 @@ static int run_replay(HMODULE module, const char *path) {
     ReplayCounts counts = {0}; int differences = 0; int total = 0; long ended = -1;
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-        if (strncmp(line, "END ", 4) == 0) { ended = strtol(line + 4, NULL, 10); continue; }
-        if (line[0] != 'R') { ++differences; continue; }
+        if (strncmp(line, "END ", 4) == 0) {
+            char *end = NULL; long count = strtol(line + 4, &end, 10);
+            if (ended >= 0 || count < 1 || *end != '\0') { ++differences; }
+            ended = count; continue;
+        }
+        if (ended >= 0 || strncmp(line, "R\t", 2) != 0) { ++differences; continue; }
         ++total;
         if (!replay_line(line, &counts, module)) { ++differences; }
     }
+    if (ferror(file)) { ++differences; }
     (void)fclose(file);
     if (ended != total) { ++differences; (void)fprintf(stderr, "END count %ld, lines %d\n", ended, total); }
     (void)printf("replay: %d lines replayed, %d skipped (f32 or above 2^53), %d of functions not registered, %d differences\n", counts.replayed, counts.skipped, counts.unregistered, differences);
