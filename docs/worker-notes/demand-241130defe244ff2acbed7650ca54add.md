@@ -14,3 +14,4 @@ The gate retry is running with writable caches under target/. No implementation 
 The cached gate retry has passed Rust verification and reached ARM64 again; no numerical failures have appeared.
 Staticcheck and golangci-lint pass with zero issues using the writable caches. The gate is running Go race tests before the Ada checks.
 Go race tests and cross builds pass. Ada build and formatting pass; gnatcheck is unavailable and the gate skips it. The proof step is running.
+Ada proof and all nine AUnit groups pass inside the gate, including Dome and Levy. C and WebAssembly checks pass; Python binding checks are next.
