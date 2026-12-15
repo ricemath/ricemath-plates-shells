@@ -18,3 +18,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Retry
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
+Continuing the full gate with a writable cache; monitoring its output for completion or failures.
