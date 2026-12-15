@@ -5,7 +5,8 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Plates_Example;
 
-package body Test_Docs with SPARK_Mode => Off is -- Test IO.
+package body Test_Docs is
+   use type Ada.Containers.Count_Type;
 
    package Line_Vectors is new
      Ada.Containers.Vectors (Positive, Unbounded_String);

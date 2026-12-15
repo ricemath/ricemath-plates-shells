@@ -16,12 +16,6 @@ Under construction. The R package will give you R functions for plates and shell
 
 Under construction. The Java package will give you a Java library for plates and shells that you can call from Java programs. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The Ada package will give you an Ada package for plates and shells that you can use in Ada programs. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin
