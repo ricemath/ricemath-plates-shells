@@ -1065,6 +1065,10 @@ You can inspect the stored representation with `num2hex`.
 MATLAB requires a gateway built with MATLAB; Octave requires one built with Octave.
 The examples on this page are checked with Octave. MATLAB execution has not been verified.
 
+The batch functions are in the Rust library only.
+
+Not in this language: `spherepressurebatch`, `cylinderpressurebatch`, `batchkernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
