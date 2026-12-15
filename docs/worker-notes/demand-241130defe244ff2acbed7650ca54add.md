@@ -9,3 +9,4 @@ Implemented both generic packages using the existing math helpers; formatting an
 The compiler found Ada syntax and body-order style issues; corrected unary negation and deferred the Levy sign calculation until coordinates pass validation.
 Both generic packages compile with warnings as errors. The AUnit run is checking all fixture rows in Float and Long_Float before final input-order coverage.
 All five fixture replays and mechanical property checks pass in both precisions. Added the Rust invalid-input cases, including nonfinite values and validation precedence.
+The complete AUnit suite passes, including all ported input-order cases. The full project gate is now running; source and tests remain within the row line limit.
