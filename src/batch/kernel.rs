@@ -7,7 +7,6 @@ use crate::float::Float;
 /// The most lanes in one chunk. The chunk arrays live on the stack.
 pub(crate) const LANES: usize = 64;
 
-/// The name of the kernel in use.
 pub(crate) const fn name() -> &'static str {
     "scalar"
 }
@@ -37,7 +36,6 @@ fn run<T: Float>(
     }
 }
 
-/// Sphere lanes: `p * radius / 2` twice.
 pub(crate) fn sphere<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>]) {
     run(p, radius, out, |p, r| {
         let n = p * r / T::TWO;
@@ -45,7 +43,6 @@ pub(crate) fn sphere<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], 
     });
 }
 
-/// Cylinder lanes: `[p * radius / 2, p * radius]`.
 pub(crate) fn cylinder<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>]) {
     run(p, radius, out, |p, r| [p * r / T::TWO, p * r]);
 }

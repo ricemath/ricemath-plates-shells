@@ -1,8 +1,7 @@
 //! Batch functions: slices in, slices out, for many inputs in one call.
 //! Each lane has the bits, or the error, of the scalar function.
-//! Chosen: [`sphere_pressure_batch`] and [`cylinder_pressure_batch`], a fixed run of multiply
-//! and divide. Left out: cone, ellipsoid, torus (`cos`, `sin`, `hypot`) and the plate series
-//! (early stop, `exp`, `sin`, `cosh`). Chunks of at most 64 lanes live on the stack.
+//! Chosen: sphere and cylinder pressure (multiply and divide). Left out: cone, ellipsoid,
+//! torus (`cos`, `sin`, `hypot`) and the plate series (early stop, `exp`, `sin`, `cosh`).
 
 mod kernel;
 
@@ -26,11 +25,8 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Length { expected, found } => {
-                write!(f, "length {found} does not match length {expected}")
-            }
-        }
+        let Self::Length { expected, found } = self;
+        write!(f, "length {found} does not match length {expected}")
     }
 }
 
