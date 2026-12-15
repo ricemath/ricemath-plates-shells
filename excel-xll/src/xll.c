@@ -190,7 +190,8 @@ static const char *argument_name(const char *list, size_t position, char *token)
     for (size_t skipped = 0; skipped < position && list[start] != '\0'; ++start) { if (list[start] == ',') { ++skipped; } }
     size_t n = 0;
     while (list[start + n] != '\0' && list[start + n] != ',' && n < 60) { token[n] = list[start + n]; ++n; }
-    token[n] = '\0'; (void)strcat(token, " (see help)"); return token;
+    static const char suffix[] = " (see help)";
+    memcpy(token + n, suffix, sizeof(suffix)); return token;
 }
 static int register_row(size_t index, const XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
@@ -204,7 +205,8 @@ static int register_row(size_t index, const XLOPER12 *module) {
         if (i == 0) { values[i] = *module; }
         else if (i == 5) { values[i] = (XLOPER12){.xltype = xltypeNum, .val.num = 1}; }
         else {
-            const char *source = i < 10 ? fields[i] : (index < 4 ? descriptions[i - 10] : argument_name(rows[index].arguments, i - 10, token));
+            const char *source = i < 10 ? fields[i] : descriptions[i - 10];
+            if (i >= 10 && index >= 4) { source = argument_name(rows[index].arguments, i - 10, token); }
             if (!text(&values[i], strings[i], source)) { return 0; }
         }
         args[i] = &values[i];

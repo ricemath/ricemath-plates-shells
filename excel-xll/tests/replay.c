@@ -89,12 +89,14 @@ static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
     if (shape < 0) { ++counts->unregistered; return 1; }
     char symbol[96] = {0}; (void)snprintf(symbol, sizeof(symbol), "xll_%s", name);
     FARPROC address = GetProcAddress(module, symbol);
-    double in[16] = {0}; double want[8] = {0}; int status = atoi(fields[6]);
+    double in[16] = {0}; double want[8] = {0}; int status = (int)strtol(fields[6], NULL, 10);
     if (address == NULL || parse_bits(fields[4], in, 16) != shape_values[shape]) { return 0; }
     int wanted = parse_bits(fields[5], want, 8);
     if (wanted < 0) { return 0; }
     /* An integer argument above 2^53 gives #NUM! in the UDF: the exact rule skips those rows. */
-    double integer = shape <= SHAPE_ring ? in[3] : (shape >= SHAPE_mom ? in[shape_values[shape] - 1] : 0);
+    double integer = 0;
+    if (shape <= SHAPE_ring) { integer = in[3]; }
+    if (shape >= SHAPE_mom) { integer = in[shape_values[shape] - 1]; }
     if (integer > 9007199254740992.0) { ++counts->skipped; return 1; }
     int ok = compare_result(call_udf(shape, address, in), status, want, wanted);
     if (!ok && counts->shown++ < 10) { (void)fprintf(stderr, "replay difference: %s %s\n", fields[3], fields[4]); }
@@ -109,7 +111,7 @@ static int run_replay(HMODULE module, const char *path) {
     ReplayCounts counts = {0}; int differences = 0; int total = 0; long ended = -1;
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-        if (strncmp(line, "END ", 4) == 0) { ended = atol(line + 4); continue; }
+        if (strncmp(line, "END ", 4) == 0) { ended = strtol(line + 4, NULL, 10); continue; }
         if (line[0] != 'R') { ++differences; continue; }
         ++total;
         if (!replay_line(line, &counts, module)) { ++differences; }
