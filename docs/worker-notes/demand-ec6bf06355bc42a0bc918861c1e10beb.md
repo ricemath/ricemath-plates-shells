@@ -15,3 +15,4 @@ Local cache resolved the environmental failure: Go staticcheck and golangci-lint
 Go race tests and cross builds pass; gate reached the standalone Go module check before Ada.
 Full gate passed Ada build, gnatformat, gnatprove, and all 8 AUnit tests; gnatcheck is unavailable and skipped by the gate. C and WebAssembly checks also pass.
 Python extension lint and release build pass; full gate is running the remaining binding tests after all Ada checks passed.
+Python tests (87 passed), installed wheel tests (8 passed), and MATLAB/Octave replay pass; gate now checks Perl and Excel bindings.
