@@ -1,0 +1,4 @@
+Implement the Ada circular plate API from the Rust definition and existing Ada helpers.
+Read the project plan and provenance, then write fixture replay and property tests first.
+Keep changes in ada/ except this required progress record.
+Run focused Ada tests and the configured project gate; record any limitations.
