@@ -162,6 +162,8 @@ package body Membrane_Navier_Cases is
       Nan4 : constant N.Quad := [others => NaN];
       Nan2 : constant N.Pair := [others => NaN];
       Ok4  : constant N.Quad := [0.5, 0.5, 1.0, 1.0];
+      type Pts_T is array (1 .. 3) of N.Pair;
+      Pts  : constant Pts_T := [[0.4, 2.1], [1.0, 1.5], [0.0, 0.9]];
    begin
       --  Given a square plate, when loaded, symmetry and the edge hold.
       U := N.Navier_Uniform (P, Size, 1.0, At_P, 25);
@@ -170,12 +172,16 @@ package body Membrane_Navier_Cases is
       Assert (abs (U.Value (0) - V.Value (0)) <= Tol and abs (U.Value (1) - V.Value (2)) <= Tol, "symmetry");
       Assert (abs X.Value (0) <= Tol * 1.0E-3 and abs X.Value (1) <= Tol * 1.0E-3, "edge");
       --  Given a patch of the whole plate, when solved, it equals uniform.
-      for Pt of N.Pair'[0.4, 2.1], N.Pair'[1.0, 1.5], N.Pair'[0.0, 0.9] loop
+      for K in 1 .. 3 loop
+         declare
+            Pt : constant N.Pair := Pts (K);
+         begin
          U := N.Navier_Uniform (P, [2.0, 3.0], 1.0, Pt, 11);
          V := N.Navier_Patch (P, [2.0, 3.0], 1.0, [1.0, 1.5, 2.0, 3.0], Pt, 11);
          for I in 0 .. 3 loop
             Assert (abs (U.Value (I) - V.Value (I)) <= Tol * abs U.Value (I) + Tol * 1.0E-3, "patch");
          end loop;
+         end;
       end loop;
       --  Given invalid inputs, when called, the first Rust field fails.
       Bad (N.Navier_Uniform (P, Size, 1.0, At_P, 0), "terms");
