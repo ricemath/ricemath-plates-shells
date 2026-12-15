@@ -1,7 +1,0 @@
-PLATES-ADA-5: cut the Ada row to the 400 line budget
-
-Merge declarations, drop blank lines and two duplicate example checks.
-Put Circular_Patch before Circular_Point (style: alphabetical bodies).
-The build passes. Nothing is left over.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
