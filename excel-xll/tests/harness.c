@@ -148,7 +148,7 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
 } while (0)
 #define UDF(c, id, shape, help) \
     static void test_##c(HMODULE module) { \
-        const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3}; \
+        const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3}; (void)plate; \
         TEST_##shape(c, GetProcAddress(module, "xll_" #c)); \
     }
 #include "udf_list.h"
