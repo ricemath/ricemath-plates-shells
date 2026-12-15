@@ -1029,6 +1029,10 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - The header generator is `python3 -I tools/gen_capi.py`. Check it with `python3 -I tools/gen_capi.py --check`. The header supports C99 and C++11.
 - The gate builds both libraries on Linux, compares the example output with the block in "Quick start", and runs the examples of the function sections (test `capi/tests/page.rs`).
 
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

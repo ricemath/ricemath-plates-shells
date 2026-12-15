@@ -8,7 +8,17 @@ This module is the Perl version of the library. It calls the C library of this r
 
 ## Install
 
-The module is not on CPAN. It is in this repository only, so build it from a checkout. You need Perl 5.20 or later on Linux or macOS, the Rust tools (`cargo`) and the Perl module FFI::Platypus 2.00 or later. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
+The module is on CPAN as `Math::RiceMath::PlatesShells`. Read the [MetaCPAN page](https://metacpan.org/pod/Math::RiceMath::PlatesShells) for the release notes.
+
+You need the C library too. It is not inside the CPAN distribution. Download a prebuilt library from the [releases page](https://github.com/ricemath/ricemath-plates-shells/releases). Then set `RICEMATH_PLATES_SHELLS_LIB` to its full path, or install the library in a system directory:
+
+```sh
+cpanm Math::RiceMath::PlatesShells
+```
+
+You need Perl 5.20 or later on Linux or macOS and the Perl module FFI::Platypus 2.00 or later. `cpanm` installs FFI::Platypus for you.
+
+To build from source, you need the Rust tools (`cargo`) too. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-plates-shells
@@ -843,6 +853,10 @@ From the root of the checkout, run `nice -n 10 tools/gate.sh`. Its Perl steps ru
 A lint exception uses `## no critic (Policy::Name) -- reason` on the smallest scope. An exception with no name or no reason fails the gate.
 
 `perl/t/20-docs.t` checks the example program and its output against this page. It runs each `perl example` block of this page and compares its output with the text block after it. It also checks that the function index names every export. `perl/t/21-dist.t` copies `perl/` to a temporary folder, checks the manifest, and runs `perl Makefile.PL`, `make distcheck` and `make dist`.
+
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

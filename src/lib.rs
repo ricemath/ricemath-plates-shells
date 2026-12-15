@@ -44,6 +44,7 @@ mod plate;
 pub mod circular;
 
 pub mod annular;
+pub mod batch;
 pub mod circular_load;
 pub mod cylinder_edge;
 pub mod dome;
@@ -56,6 +57,7 @@ pub use float::Float;
 pub use plate::{Edge, Plate};
 
 pub use annular::{annular_inner_load, annular_uniform};
+pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
 pub use circular::circular_uniform;
 pub use circular_load::{circular_patch, circular_point};
 pub use cylinder_edge::cylinder_edge;

@@ -842,6 +842,10 @@ The release tags of this package have the form `go/vX.Y.Z`, for example `go/v0.1
 
 The tests replay the reference rows of the repository. Go tests run the examples of this page: each example block is compiled and run, and its output is compared with the text block after it. The docs of the binding are in https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/go.md and on https://pkg.go.dev/ricemath.com/plates-shells.
 
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
