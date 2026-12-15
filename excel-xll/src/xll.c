@@ -24,15 +24,25 @@ static XLOPER12 *result(int32_t status, const RmPlatesshellsResult5 *value) {
 }
 #define PARAM_round double e, double h, double nu, double edge, double a, double q, double r
 #define PARAM_ring double e, double h, double nu, double edge, double a, double b, double q, double r
-#define ARGS_round &plate, (int32_t)edge, a, q, r
-#define ARGS_ring &plate, (int32_t)edge, a, b, q, r
+#define PASS_round e, h, nu, edge, a, q, r
+#define PASS_ring e, h, nu, edge, a, b, q, r
+typedef int32_t (*RoundFunction)(const RmPlatesshellsPlate *, int32_t, double, double, double, RmPlatesshellsResult5 *, RmPlatesshellsErrorDetail *);
+typedef int32_t (*RingFunction)(const RmPlatesshellsPlate *, int32_t, double, double, double, double, RmPlatesshellsResult5 *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_round(RoundFunction function, PARAM_round) {
+    if (edge != 0 && edge != 1) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResult5 value = {0};
+    int32_t status = function(&plate, (int32_t)edge, a, q, r, &value, NULL);
+    return result(status, &value);
+}
+static XLOPER12 *invoke_ring(RingFunction function, PARAM_ring) {
+    if (edge != 0 && edge != 1) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResult5 value = {0};
+    int32_t status = function(&plate, (int32_t)edge, a, b, q, r, &value, NULL);
+    return result(status, &value);
+}
 #define UDF(c, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##c(PARAM_##shape); \
-    XLOPER12 *WINAPI xll_##c(PARAM_##shape) { \
-        if (edge != 0 && edge != 1) { return error_result(xlerrNum); } \
-        const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResult5 value = {0}; \
-        int32_t status = rm_platesshells_##c(ARGS_##shape, &value, NULL); return result(status, &value); \
-    }
+    XLOPER12 *WINAPI xll_##c(PARAM_##shape) { return invoke_##shape(rm_platesshells_##c, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 #define N_round 7
