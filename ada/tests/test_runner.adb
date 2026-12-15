@@ -235,6 +235,10 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
    procedure Test_Membrane (F : in out Fixture) is pragma Unreferenced (F);
       package F64 is new Membrane_Navier_Cases (Long_Float); package F32 is new Membrane_Navier_Cases (Float);
    begin F64.Run ("tests/fixtures/cases.tsv"); F32.Run ("tests/fixtures/cases_f32.tsv"); end Test_Membrane;
+   procedure Test_Docs_Example (F : in out Fixture) is pragma Unreferenced (F);
+   begin Test_Docs.Check_Example; end Test_Docs_Example;
+   procedure Test_Docs_Names (F : in out Fixture) is pragma Unreferenced (F);
+   begin Test_Docs.Check_Names; end Test_Docs_Names;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
