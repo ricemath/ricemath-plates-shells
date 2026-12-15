@@ -3,8 +3,6 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_platesshells.h"
-#include <minwindef.h>
-#include <libloaderapi.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
