@@ -13,3 +13,4 @@ The no_std host suite passed, including independent mechanics checks. Waiting fo
 The gate retry is running with writable caches under target/. No implementation changes were made after the passing Ada suite. The retry passes the initial checks and Rust fixture tests again. Writable cache paths are process environment only; repository configuration is unchanged.
 The cached gate retry has passed Rust verification and reached ARM64 again; no numerical failures have appeared.
 Staticcheck and golangci-lint pass with zero issues using the writable caches. The gate is running Go race tests before the Ada checks.
+Go race tests and cross builds pass. Ada build and formatting pass; gnatcheck is unavailable and the gate skips it. The proof step is running.
