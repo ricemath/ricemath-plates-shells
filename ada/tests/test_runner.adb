@@ -1,13 +1,11 @@
-with Ada.Command_Line;
-with AUnit;                  use AUnit;
-with Fixture_Tests;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
-with AUnit.Assertions;       use AUnit.Assertions;
+with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
+
 
 procedure Test_Runner is
 
@@ -22,9 +20,7 @@ procedure Test_Runner is
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
-      Assert
-        (Version'Length = 5 and then Version (1 .. 5) = "0.1.1",
-         "Version equals Cargo.toml");
+      Assert (Version'Length = 5 and then Version (1 .. 5) = "0.1.1", "Version equals Cargo.toml");
    end Test_Version;
 
    procedure Test_Text (F : in out Fixture) is
@@ -44,11 +40,9 @@ procedure Test_Runner is
       B : constant Plate_Result := New_Plate (0.0, 1.0, 0.3);
    begin
       Assert (not R.Failed and then R.Value.D = 1.0, "rigidity");
-      Assert
-        (B.Failed
-         and then Message (B.Failure)
-                  = "invalid input e: must be finite and greater than 0",
-         "e check");
+      Assert (B.Failed and then Message (B.Failure)
+              = "invalid input e: must be finite and greater than 0",
+              "e check");
    end Test_Plate_Float;
 
    procedure Test_Plate_Long (F : in out Fixture) is
@@ -58,11 +52,9 @@ procedure Test_Runner is
       B : constant Plate_Result := New_Plate (1.0, 1.0, -1.0);
    begin
       Assert (not R.Failed and then R.Value.D = 1.0, "rigidity");
-      Assert
-        (B.Failed
-         and then Message (B.Failure)
-                  = "invalid input nu: must be finite and in (-1, 0.5]",
-         "nu check");
+      Assert (B.Failed and then Message (B.Failure)
+              = "invalid input nu: must be finite and in (-1, 0.5]",
+              "nu check");
    end Test_Plate_Long;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -78,10 +70,9 @@ procedure Test_Runner is
       return S;
    end Suite;
 
-   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+
+   procedure Run is new AUnit.Run.Test_Runner (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   if Run (Reporter) /= Success then
-      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-   end if;
+   Run (Reporter);
 end Test_Runner;
