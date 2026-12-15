@@ -22,9 +22,8 @@ typedef XLOPER12 *(WINAPI *Fcyl)(double, double, double, double, XLOPER12 *, dou
 typedef XLOPER12 *(WINAPI *Fmom)(double, double, double, XLOPER12 *, double, XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Fnav)(double, double, double, XLOPER12 *, double, XLOPER12 *, XLOPER12 *, double);
 /* One typed call per shape: the Windows x64 ABI needs the exact signature. */
-#define CALL(type, ...) (((type)(void *)(any))(__VA_ARGS__))
+#define CALL(type, ...) (((type)(void (*)(void))address)(__VA_ARGS__))
 static XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
-    void *any = NULL; memcpy(&any, (const void *)&address, sizeof(any));
     Slice first = {0}; Slice second = {0}; Slice third = {0};
     switch (shape) {
     case SHAPE_round: return CALL(F7, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
