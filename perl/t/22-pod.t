@@ -96,7 +96,8 @@ my $error = $EVAL_ERROR;
 SKIP: {
     if ( !defined $found ) {
         my $bare
-            = !defined $ENV{RICEMATH_PLATES_SHELLS_LIB}
+            = ( !defined $ENV{RICEMATH_PLATES_SHELLS_LIB}
+                || $ENV{RICEMATH_PLATES_SHELLS_LIB} eq q{} )
             && ref $error
             && $error->isa('Math::RiceMath::PlatesShells::Error::LibraryNotFound');
         skip( 'No native library is installed', 2 ) if $bare;
