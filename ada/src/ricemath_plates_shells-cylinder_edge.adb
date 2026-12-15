@@ -7,13 +7,13 @@ is
    function Cylinder_Edge
      (Plate : Plates.Plate; Radius, M0, Q0, X : Real) return Edge_Result
    is
-      One   : constant Real := Real (Long_Float'(1.0));
-      Two   : constant Real := Real (Long_Float'(2.0));
-      Three : constant Real := Real (Long_Float'(3.0));
-      Nu    : constant Real := Plate.Nu;
-      D     : constant Real := Plate.D;
+      One               : constant Real := Real (Long_Float'(1.0));
+      Two               : constant Real := Real (Long_Float'(2.0));
+      Three             : constant Real := Real (Long_Float'(3.0));
+      Nu                : constant Real := Plate.Nu;
+      D                 : constant Real := Plate.D;
       Be, Bx, E, F1, F2 : Real;
-      V     : Edge_Values;
+      V                 : Edge_Values;
    begin
       if not (Radius'Valid and then Radius > 0.0) then
          return Fail ("radius", "must be finite and greater than 0");

@@ -14,6 +14,7 @@ is
       case Failed is
          when False =>
             Value : Edge_Values;
+
          when True =>
             Failure : Error (Invalid_Input);
       end case;

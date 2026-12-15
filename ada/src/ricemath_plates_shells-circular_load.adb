@@ -20,9 +20,9 @@ is
      (Plate : Plates.Plate; Support : Edge; A, Q, C, R : Real)
       return Load_Result
    is
-      Nu     : constant Real := Plate.Nu;
+      Nu                                           : constant Real := Plate.Nu;
       G, Rho, Lg, G2, G4, Rho_Sq, K1, Kk, M16, Omg : Real;
-      V      : Load_Values;
+      V                                            : Load_Values;
    begin
       if not (A'Valid and then A > 0.0) then
          return Fail ("a", "must be finite and greater than 0");
@@ -45,6 +45,7 @@ is
       case Support is
          when Clamped          =>
             K1 := Four * G2 * Lg - G4;
+
          when Simply_Supported =>
             K1 :=
               ((One - Nu) * G4 + Four * G2 * ((One + Nu) * Lg - One))
@@ -62,8 +63,7 @@ is
             V (0) := Wg - A * Kk * (D2 * ((G2 + Rho_Sq) / Four + K1 / Two));
             V (1) := Kk * Rho * (Rho_Sq + K1);
             V (2) := -(M16 * ((Three + Nu) * Rho_Sq + (One + Nu) * K1));
-            V (3) :=
-              -(M16 * ((One + Three * Nu) * Rho_Sq + (One + Nu) * K1));
+            V (3) := -(M16 * ((One + Three * Nu) * Rho_Sq + (One + Nu) * K1));
             V (4) := -(Q * R) / Two;
          end;
       else
@@ -74,16 +74,24 @@ is
          begin
             V (0) :=
               -(A * Kk)
-              * (-(G4 * Lr) - Two * G2 * Lg - Two * G2 * Rho_Sq * Lrg
+              * (-(G4 * Lr)
+                 - Two * G2 * Lg
+                 - Two * G2 * Rho_Sq * Lrg
                  + (K1 / Two - G2) * Om);
             V (1) := Kk * (G4 / Rho + Four * G2 * Rho * Lrg + K1 * Rho);
             V (2) :=
               -(M16
-                * (Four * G2 * ((One + Nu) * Lrg + One) + (One + Nu) * K1
+                * (Four
+                   * G2
+                   * ((One + Nu) * Lrg + One)
+                   + (One + Nu) * K1
                    - (One - Nu) * G4 / Rho_Sq));
             V (3) :=
               -(M16
-                * (Four * G2 * ((One + Nu) * Lrg + Nu) + (One + Nu) * K1
+                * (Four
+                   * G2
+                   * ((One + Nu) * Lrg + Nu)
+                   + (One + Nu) * K1
                    + (One - Nu) * G4 / Rho_Sq));
             V (4) := -(Q * C * (C / R)) / Two;
          end;
@@ -92,13 +100,12 @@ is
    end Circular_Patch;
 
    function Circular_Point
-     (Plate : Plates.Plate; Support : Edge; A, P, R : Real)
-      return Load_Result
+     (Plate : Plates.Plate; Support : Edge; A, P, R : Real) return Load_Result
    is
-      Nu  : constant Real := Plate.Nu;
-      Pi  : constant Real := Math.Pi;
+      Nu                     : constant Real := Plate.Nu;
+      Pi                     : constant Real := Math.Pi;
       Rho, Lg, Om, K, M4, Sk : Real;
-      V   : Load_Values;
+      V                      : Load_Values;
    begin
       if not (A'Valid and then A > 0.0) then
          return Fail ("a", "must be finite and greater than 0");
@@ -122,9 +129,10 @@ is
             V (1) := Sk * Lg;
             V (2) := -(M4 * (One + (One + Nu) * Lg));
             V (3) := -(M4 * (Nu + (One + Nu) * Lg));
+
          when Simply_Supported =>
-            V (0) := K * ((Three + Nu) / (One + Nu) * Om
-                         + Two * Rho * Rho * Lg);
+            V (0) :=
+              K * ((Three + Nu) / (One + Nu) * Om + Two * Rho * Rho * Lg);
             V (1) := Sk * (Lg - One / (One + Nu));
             V (2) := -(M4 * (One + Nu) * Lg);
             V (3) := M4 * ((One - Nu) - (One + Nu) * Lg);

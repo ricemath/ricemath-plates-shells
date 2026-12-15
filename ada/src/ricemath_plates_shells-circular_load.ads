@@ -14,6 +14,7 @@ is
       case Failed is
          when False =>
             Value : Load_Values;
+
          when True =>
             Failure : Error (Invalid_Input);
       end case;
@@ -28,8 +29,7 @@ is
    --  Errors, in order: "a" unless finite and > 0, "p" unless finite,
    --  "r" unless finite and in (0, A], "r" for a result that is not finite.
    function Circular_Point
-     (Plate : Plates.Plate; Support : Edge; A, P, R : Real)
-      return Load_Result;
+     (Plate : Plates.Plate; Support : Edge; A, P, R : Real) return Load_Result;
 
    --  Return [w, slope, Mr, Mt, Qr] at radius R for the pressure Q on the
    --  disk of radius C. Lengths A, C, R; Q is force/area; units as above.
