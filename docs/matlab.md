@@ -95,6 +95,7 @@ ricemath:platesshells:invalid_input
 
 All numeric arguments must be full, real `double` or `single` arrays.
 In the tables, **numeric** means either class. Integer and logical classes are not accepted.
+The unit `1` means no unit.
 An **S** input can be a scalar or an array of any shape.
 A scalar expands to the shape of the other S inputs.
 All non-scalar S inputs must have the same shape; there is no row-column expansion.
@@ -139,8 +140,7 @@ The computed bending stiffness must be finite and positive in the selected numbe
 
 **In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
 
-**Call:** `r = ricemath.platesshells.circular_uniform(plate, edge, a, q, r)`.
-
+**Call:** `result = ricemath.platesshells.circular_uniform(plate, edge, a, q, r)`.
 
 **Inputs:**
 
@@ -182,8 +182,7 @@ w = 2.99926758e-05 m
 
 **In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
 
-**Call:** `r = ricemath.platesshells.circular_point(plate, edge, a, p, r)`.
-
+**Call:** `result = ricemath.platesshells.circular_point(plate, edge, a, p, r)`.
 
 **Inputs:**
 
@@ -225,8 +224,7 @@ w = 5.4776859e-05 m
 
 **In plain words:** Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. Use it when the load covers the middle of the plate and not all of it.
 
-**Call:** `r = ricemath.platesshells.circular_patch(plate, edge, a, q, c, r)`.
-
+**Call:** `result = ricemath.platesshells.circular_patch(plate, edge, a, q, c, r)`.
 
 **Inputs:**
 
@@ -269,7 +267,7 @@ w = 1.20298426e-05 m
 
 **In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
 
-**Call:** `r = ricemath.platesshells.annular_uniform(plate, edge, a, b, q, r)`.
+**Call:** `result = ricemath.platesshells.annular_uniform(plate, edge, a, b, q, r)`.
 
 The inner edge is free. `edge` controls the outer rim.
 
@@ -314,7 +312,7 @@ w = 3.01358336e-05 m
 
 **In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
 
-**Call:** `r = ricemath.platesshells.annular_inner_load(plate, edge, a, b, p, r)`.
+**Call:** `result = ricemath.platesshells.annular_inner_load(plate, edge, a, b, p, r)`.
 
 Give the total force on the inner edge, not force per length.
 The inner edge is free. `edge` controls the outer rim.
@@ -360,8 +358,7 @@ w = 6.48159119e-05 m
 
 **In plain words:** Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. Use it for a floor panel or a window pane under an even load.
 
-**Call:** `r = ricemath.platesshells.navier_uniform(plate, size, q, at, terms)`.
-
+**Call:** `result = ricemath.platesshells.navier_uniform(plate, size, q, at, terms)`.
 
 **Inputs:**
 
@@ -402,8 +399,7 @@ w = 0.000119664433 m
 
 **In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
 
-**Call:** `r = ricemath.platesshells.navier_patch(plate, size, q, patch, at, terms)`.
-
+**Call:** `result = ricemath.platesshells.navier_patch(plate, size, q, patch, at, terms)`.
 
 **Inputs:**
 
@@ -445,7 +441,7 @@ w = 1.49762148e-05 m
 
 **In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
 
-**Call:** `r = ricemath.platesshells.navier_point(plate, size, p, load, at, terms)`.
+**Call:** `result = ricemath.platesshells.navier_point(plate, size, p, load, at, terms)`.
 
 The point-load bending moment is singular at the force position.
 A finite partial sum there is not a converged moment.
@@ -490,7 +486,7 @@ w = 0.000195905761 m
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
 
-**Call:** `r = ricemath.platesshells.levy_simply_supported(plate, size, q, at, terms)`.
+**Call:** `result = ricemath.platesshells.levy_simply_supported(plate, size, q, at, terms)`.
 
 The x edges rest on supports. The y origin is at the middle of the plate.
 
@@ -533,7 +529,7 @@ w = 0.000119665192 m
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
 
-**Call:** `r = ricemath.platesshells.levy_clamped(plate, size, q, at, terms)`.
+**Call:** `result = ricemath.platesshells.levy_clamped(plate, size, q, at, terms)`.
 
 The x edges rest on supports. The y origin is at the middle of the plate.
 The edges at `y = -b/2` and `y = b/2` are fixed.
@@ -577,8 +573,7 @@ w = 4.34587147e-05 m
 
 **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
 
-**Call:** `r = ricemath.platesshells.sphere_pressure(p, radius)`.
-
+**Call:** `result = ricemath.platesshells.sphere_pressure(p, radius)`.
 
 **Inputs:**
 
@@ -616,8 +611,7 @@ n_meridian = 100000 N/m
 
 **In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
 
-**Call:** `r = ricemath.platesshells.cylinder_pressure(p, radius)`.
-
+**Call:** `result = ricemath.platesshells.cylinder_pressure(p, radius)`.
 
 **Inputs:**
 
@@ -655,8 +649,7 @@ n_meridian = 100000 N/m
 
 **In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
 
-**Call:** `r = ricemath.platesshells.cone_pressure(p, alpha, r0)`.
-
+**Call:** `result = ricemath.platesshells.cone_pressure(p, alpha, r0)`.
 
 **Inputs:**
 
@@ -695,8 +688,7 @@ n_meridian = 115470.054 N/m
 
 **In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
 
-**Call:** `r = ricemath.platesshells.ellipsoid_pressure(p, a, b, phi)`.
-
+**Call:** `result = ricemath.platesshells.ellipsoid_pressure(p, a, b, phi)`.
 
 **Inputs:**
 
@@ -736,8 +728,7 @@ n_meridian = 105962.589 N/m
 
 **In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
 
-**Call:** `r = ricemath.platesshells.torus_pressure(p, a, r0, phi)`.
-
+**Call:** `result = ricemath.platesshells.torus_pressure(p, a, r0, phi)`.
 
 **Inputs:**
 
@@ -777,8 +768,7 @@ n_meridian = 18523.659 N/m
 
 **In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
 
-**Call:** `r = ricemath.platesshells.spherical_dome_weight(g, radius, phi)`.
-
+**Call:** `result = ricemath.platesshells.spherical_dome_weight(g, radius, phi)`.
 
 **Inputs:**
 
@@ -817,8 +807,7 @@ n_meridian = -1333.33333 N/m
 
 **In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
 
-**Call:** `r = ricemath.platesshells.spherical_dome_snow(s, radius, phi)`.
-
+**Call:** `result = ricemath.platesshells.spherical_dome_snow(s, radius, phi)`.
 
 **Inputs:**
 
@@ -857,8 +846,7 @@ n_meridian = -1500 N/m
 
 **In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
 
-**Call:** `r = ricemath.platesshells.conical_roof_weight(g, alpha, s)`.
-
+**Call:** `result = ricemath.platesshells.conical_roof_weight(g, alpha, s)`.
 
 **Inputs:**
 
@@ -897,8 +885,7 @@ n_meridian = -866.025404 N/m
 
 **In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
 
-**Call:** `r = ricemath.platesshells.cylinder_edge(plate, radius, loads, x)`.
-
+**Call:** `result = ricemath.platesshells.cylinder_edge(plate, radius, loads, x)`.
 
 **Inputs:**
 
@@ -976,7 +963,7 @@ Use `name = 'functions'` to list the numeric functions or `'version'` to read th
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `name` | Character row vector | — | Function or command name | A name in this page, or `functions` |
+| `name` | Character row vector | — | Function or command name | A numeric function name, `version`, or `functions` |
 | `args...` | Numeric arguments | As above | Inputs for the named function | Its argument count and limits apply |
 
 **Result:** `r` is the named function's result and `err` is `[]` on success.
@@ -1027,9 +1014,11 @@ Use the identifier and detail fields rather than matching the full message.
 
 ## Number types
 
-Use `double` for normal calculations. If any numeric input is `single`, all numeric
-inputs are converted to single precision and the result fields are `single`.
-This includes fixed vectors, `edge`, and `terms`.
+Use `double` for normal calculations. If any numeric input is `single`, the call
+uses single precision and the result fields are `single`.
+Material, geometry, and load values then use single precision.
+A `single` input in a fixed vector, `edge`, or `terms` also selects this precision.
+The gateway reads `edge` and `terms` as integer controls.
 Use `double` for all inputs if you need double precision.
 The `terms` value must also be representable as the intended integer in its input class.
 Do not use complex, sparse, integer-class, or logical arrays.
