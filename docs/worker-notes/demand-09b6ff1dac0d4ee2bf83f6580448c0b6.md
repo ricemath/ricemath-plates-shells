@@ -9,3 +9,4 @@ Added an explicit regression for the exact above-2^53 skip rule: only enum/count
 The full gate passed core tests in std and no_std modes, documentation, and ARM64 SIMD checks; Go and remaining language checks are running. XLL clang-tidy and cppcheck are clean.
 The gate stopped when staticcheck wrote its default cache outside writable paths. Retrying with XDG_CACHE_HOME inside target/. Wine execution independently fails on its read-only server directory; the Windows link and native parser tests pass.
 Final parser and integer-boundary regressions pass in native C; the final XLL source passes cppcheck and whitespace checks. The full gate is rerunning with a writable cache to reach the remaining language steps.
+Reused the replay bit comparator for sample-result assertions, preserving coverage and keeping the complete XLL row under its line budget. Added a null-cell guard to the shared comparator.

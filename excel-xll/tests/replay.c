@@ -73,7 +73,7 @@ static int find_shape(const char *name) {
 static int compare_result(const XLOPER12 *got, int status, const double *want, int wanted) {
     if (got == NULL) { return 0; }
     if (status != 0) { return got->xltype == xltypeErr && got->val.err == ((status & 255) == 1 ? xlerrNum : xlerrValue); }
-    int ok = got->xltype == xltypeMulti && got->val.array.columns == wanted && got->val.array.rows == 1;
+    int ok = got->xltype == xltypeMulti && got->val.array.lparray != NULL && got->val.array.columns == wanted && got->val.array.rows == 1;
     for (int i = 0; ok && i < wanted; ++i) { ok = got->val.array.lparray[i].xltype == xltypeNum && same_bits(got->val.array.lparray[i].val.num, want[i]); }
     return ok;
 }

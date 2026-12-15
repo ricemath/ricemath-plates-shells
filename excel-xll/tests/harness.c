@@ -63,16 +63,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
 }
 static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
     const double values[] = {expected->w, expected->slope, expected->mr, expected->mt, expected->shear};
-    check(v != NULL);
-    if (v == NULL) { return; }
-    check(v->xltype == xltypeMulti && v->val.array.rows == 1 && v->val.array.columns == 5);
-    if (v->xltype != xltypeMulti || v->val.array.lparray == NULL || v->val.array.columns != 5) { return; }
-    for (size_t i = 0; i < 5; ++i) {
-        check(v->val.array.lparray[i].xltype == xltypeNum);
-        uint64_t got = 0; uint64_t want = 0;
-        memcpy(&got, &v->val.array.lparray[i].val.num, sizeof(got));
-        memcpy(&want, &values[i], sizeof(want)); check(got == want);
-    }
+    check(compare_result(v, 0, values, 5));
 }
 static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 #define TEST_round(c, proc) do { \
@@ -99,9 +90,7 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
 } while (0)
 /* New shapes: the sample inputs are valid; the UDF must give the bits of the C call. */
 static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
-    check(v != NULL && v->xltype == xltypeMulti && v->val.array.rows == 1 && (size_t)v->val.array.columns == count);
-    if (v == NULL || v->xltype != xltypeMulti || (size_t)v->val.array.columns != count) { return; }
-    for (size_t i = 0; i < count; ++i) { check(v->val.array.lparray[i].xltype == xltypeNum && same_bits(v->val.array.lparray[i].val.num, want[i])); }
+    check(compare_result(v, 0, want, (int)count));
 }
 #define TEST_tri(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2, 0.7, 0.7}; RmPlatesshellsResult2 r = {0}; \
