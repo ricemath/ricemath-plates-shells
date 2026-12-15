@@ -6,3 +6,4 @@ Tests were added first; the focused build fails because Fixtures is absent. The 
 The reader and generic replay are implemented under ada/tests/. The first compile found a mixed logical operator; I changed the guard to short-circuit before indexing and am running the AUnit suite.
 All seven AUnit tests pass for the reader, malformed-line diagnostic, and Float/Long_Float plate replay. I am adding direct comparison boundary tests and checking CRLF and empty argument handling before the gate.
 Nine AUnit tests pass, including O/X tolerance boundaries, wrong error fields, short results, CRLF, and empty argument lists. The AUnit runner now returns failure status for failed assertions so the gate can detect regressions.
+The full gate is running. Formatting checks also pass for the Ada test project after setting GPR_PROJECT_PATH to the installed AUnit project folder. No libm source has been read or translated.
