@@ -7,8 +7,7 @@ with Ada.Text_IO; use Ada.Text_IO;
 package body Fixtures is
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
 
-   function Split (Text : String; Separator : Character) return Fields.Vector
-   is
+   function Split (Text : String; Separator : Character) return Fields.Vector is
       Result : Fields.Vector;
       Start  : Positive := Text'First;
    begin

@@ -11,3 +11,4 @@ The full gate stopped at staticcheck because its default cache is read-only. Ret
 Restoring the test-runner import puts the final Ada delta at 388 lines. The rebuilt AUnit suite passes in 0.53 seconds. The retry has passed Rust tests and reached the Go checks.
 - 2026-12-15T00:42:54Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-fdabbc3eecef44398c04a0e37273db74.md.
 The gate passed Ada build, formatting, proof, and AUnit; gnatcheck is unavailable and was skipped. Python tests and wheel replay passed; Perl checks are running.
+Finished: the final Ada delta is 387 lines, AUnit passes after the final formatting edit, and the full gate exited 0 with GATE GREEN. Native libm helpers and Rust-bit tests still require the existing owner provenance decision in NEEDS_OWNER.json.
