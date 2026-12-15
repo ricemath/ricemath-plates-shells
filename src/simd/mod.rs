@@ -3,11 +3,11 @@
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
-/// The environment hook lets the test process select the scalar path.
+/// The compile-time environment hook lets tests select the scalar path.
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        std::env::var_os("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
+        option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
             && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]

@@ -116,7 +116,7 @@ fn length_errors_write_nothing() {
 
 fn expected_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::env::var_os("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
+    if option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
         && std::is_x86_feature_detected!("avx2")
     {
         return "avx2";
