@@ -15,6 +15,9 @@
 #include <winnls.h>
 static unsigned registrations[4];
 static int failures;
+static int reject_registration;
+#define EXPECT_round "QBBBBBBB$"
+#define EXPECT_ring "QBBBBBBBB$"
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equals(const XLOPER12 *v, const char *s) {
     size_t n = strlen(s);
@@ -29,12 +32,15 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args != NULL) { *out = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || args == NULL || count < 11) { return 1; }
+    if (reject_registration) { return 1; }
     unsigned index = 0;
 #define UDF(c, id, shape, help) \
     if (equals(args[3], "PLATESSHELLS." #id)) { \
         check(equals(args[0], "harness") && equals(args[1], "xll_" #c)); \
-        check(equals(args[2], TYPE_##shape) && equals(args[9], help)); \
-        check(equals(args[6], "ricemath platesshells")); ++registrations[index]; \
+        check(equals(args[2], EXPECT_##shape) && equals(args[9], help)); \
+        check(equals(args[6], "ricemath platesshells")); \
+        check(count == (int)strlen(EXPECT_##shape) + 7 && args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
+        ++registrations[index]; \
     } \
     ++index;
 #include "udf_list.h"
@@ -96,6 +102,7 @@ int main(int argc, char **argv) {
 #define UDF(c, id, shape, help) TEST_##shape(c, GetProcAddress(module, "xll_" #c));
 #include "udf_list.h"
 #undef UDF
+    reject_registration = 1; check(open() == 0);
     check(close() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: four registrations, numeric bits and invalid inputs: %d failures\n", failures);
     return failures != 0;
