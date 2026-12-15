@@ -6,3 +6,4 @@ Validate the example, deliberate mismatch handling, README-only bullet, and proj
 Read all XLL source and replay code; Office.js guide is absent. Added separate docs.c harness unit, using the authorized gate compilation option to avoid a new include lint exception.
 Cross-target Rust build passed. Focused XLL compilation and lint run started; extracting gate commands with sed failed, so execute the original block through Python without truncating lines.
 Focused compiler caught Windows printf size formatting; fixed it. Clang-tidy caught direct-header and explicit-pointer-cast requirements; fixed those. Wine currently fails creating its server directory on read-only /run/user.
+The full gate is running. Wine is sandbox-blocked by read-only /run/user, and a private namespace workaround is denied. Preparing native validation of the same XLL source while retaining required Wine checks in the gate.
