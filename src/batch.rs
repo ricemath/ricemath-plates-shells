@@ -42,11 +42,19 @@ impl core::error::Error for BatchError {}
 
 /// The name of the lane kernel in use: `"scalar"`.
 ///
+/// # Usage
+///
+/// Use it for many inputs in one call; each lane has the bits of the scalar function.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_plates_shells::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure_batch`]: the related function.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
@@ -75,6 +83,10 @@ fn check_lengths<T>(
 /// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
 /// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
 ///
+/// # Usage
+///
+/// Use it for many inputs in one call; each lane has the bits of the scalar function.
+///
 /// # Examples
 ///
 /// ```
@@ -83,6 +95,10 @@ fn check_lengths<T>(
 /// sphere_pressure_batch(&[4.0_f64, 1.0], &[2.0, 2.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok([4.0, 4.0]));
 /// ```
+///
+/// # See also
+///
+/// - [`cylinder_pressure_batch`]: the related function.
 pub fn sphere_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
@@ -101,6 +117,10 @@ pub fn sphere_pressure_batch<T: Float>(
 /// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
 /// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
 ///
+/// # Usage
+///
+/// Use it for many inputs in one call; each lane has the bits of the scalar function.
+///
 /// # Examples
 ///
 /// ```
@@ -109,6 +129,10 @@ pub fn sphere_pressure_batch<T: Float>(
 /// cylinder_pressure_batch(&[4.0_f64], &[2.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok([4.0, 8.0]));
 /// ```
+///
+/// # See also
+///
+/// - [`sphere_pressure_batch`]: the related function.
 pub fn cylinder_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
