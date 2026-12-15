@@ -8,3 +8,4 @@ The expanded AUnit suite passes for Float and Long_Float. The library format che
 The full gate passed prerequisite, fixture integrity, spec, Rust formatting, and Clippy checks; it is continuing through language bindings.
 No gate failures so far. C, JavaScript, Python, shell lint and the Go HOME regression passed; the wider Rust tests are running.
 Waiting for the full gate Rust test build; the focused Ada suite and format check remain green.
+Rust tests, including circular fixtures and the near-edge/overflow regressions, passed. The gate continues through remaining configurations and bindings.
