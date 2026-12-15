@@ -15,3 +15,4 @@ Final AUnit replay and Rust property/input tests pass in 2.33 seconds; the full 
 The full gate continues through repository verification tests; all completed checks pass. No fixture or shared implementation changes were needed.
 Rust verification and doctests pass; the gate is now checking SIMD and platform builds. Ada fixture replay remains green.
 SIMD checks pass. The full gate has reached ARM64 validation; the implementation is complete and only the remaining gate steps are pending.
+ARM64 tests pass; no_std host tests are in progress. The Ada suite already passed for both generic instances.
