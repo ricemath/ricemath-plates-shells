@@ -2,3 +2,4 @@ I will port the annular plate functions to the existing generic Ada library.
 I will write fixture replay and Rust parity tests before implementing the package.
 I will preserve the Rust checks and arithmetic order, and edit Ada files only apart from these required notes.
 I will run focused Ada checks and the declared project gate before handing in the work.
+The existing Ada replay and logarithm helper cover the shared needs; the annular test now covers all fixture groups and Rust properties in both precisions.
