@@ -2,7 +2,7 @@
 name: batch
 module: batch
 status: implemented
-row: PLATES-SIMD-1-BATCH-API-SCALAR-KERNELS
+row: PLATES-SIMD-2-X86-64-V3-AVX2-KERNELS-AND-DISPATCH
 items: [sphere_pressure_batch, cylinder_pressure_batch, batch_kernel]
 signatures: |
   pub fn sphere_pressure_batch<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>
@@ -24,6 +24,7 @@ validation:
     what: "none: no independent package has this batch form"
     test: tests/batch.rs
   - route: P
-    what: "lane counts 0, 1, 63, 64, 65 and 200; one bad lane; each length error"
+    what: "AVX2 and forced scalar bits; vector tails; signed zero, subnormals and overflow; unaligned inputs; each length error"
     test: tests/batch.rs
 types: [f32, f64]
+dispatch: "simd is off by default; std on x86_64 checks AVX2 at run time; all other builds use scalar kernels"
