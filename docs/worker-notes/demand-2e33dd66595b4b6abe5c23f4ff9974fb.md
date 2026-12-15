@@ -8,3 +8,4 @@ Focused Ada compilation now passes after adding helper declarations and ordering
 All seven AUnit groups pass, including 3,872 annular fixture rows and properties in Float and Long_Float. The full gate has passed provenance, fixtures, specs, and formatting and is checking the other bindings.
 - 2026-12-15T06:35:55Z launcher: no commit for 61 s; 333 s elapsed. Files changed so far: ada/src/ricemath_plates_shells-annular.adb, ada/src/ricemath_plates_shells-annular.ads, ada/tests/test_annular.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-2e33dd66595b4b6abe5c23f4ff9974fb.md.
 The gate continues through binding lints and Rust tests. I split the generic test wrapper into a test package so every new subprogram stays below 80 lines.
+The formatter could not resolve AUnit through the test project; the regular gprbuild test command is being checked separately. Library formatting and the initial AUnit suite already passed.
