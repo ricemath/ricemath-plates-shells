@@ -82,7 +82,8 @@ def plain(body: str) -> str | None:
 
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
-    languages = (LANGUAGES, LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK))
+    old = (LANGUAGES, LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK))
+    languages = old + tuple(s.replace(ADA_OLD, ADA_LINK) for s in old)
     errs = [f"{rel}: the Languages line is missing or changed"] * (
         not any(line in text for line in languages)
     )
