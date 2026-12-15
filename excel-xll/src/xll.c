@@ -1,10 +1,11 @@
 /* Native Excel entry points; all mechanics are delegated to the C library. */
 #include "xll_abi.h"
 #include "ricemath_platesshells.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 static Excel12v excel;
 static _Thread_local XLOPER12 output;
 static _Thread_local XLOPER12 cells[5];
@@ -33,10 +34,12 @@ static XLOPER12 *result(int32_t status, const RmPlatesshellsResult5 *value) {
 #undef UDF
 #define N_round 7
 #define N_ring 8
-#define NAMES_round "e,h,nu,edge,a,q_or_p,r"
-#define NAMES_ring "e,h,nu,edge,a,b,q_or_p,r"
+#define NAMES_CIRCULAR "e,h,nu,edge,a,q,r"
+#define NAMES_ANNULAR "e,h,nu,edge,a,b,q,r"
+#define NAMES_ANNULAR_INNER_LOAD "e,h,nu,edge,a,b,p,r"
+#define NAMES_CIRCULAR_LOAD "e,h,nu,edge,a,p,r"
 static const struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; int count; } rows[] = {
-#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "PLATESSHELLS." #id, NAMES_##shape, help, N_##shape},
+#define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "PLATESSHELLS." #id, NAMES_##id, help, N_##shape},
 #include "udf_list.h"
 #undef UDF
 };
@@ -49,7 +52,9 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
 static int register_row(size_t index, XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
     XLOPER12 values[18] = {0}; XLOPER12 *args[18] = {0}; XCHAR strings[18][256] = {0};
-    const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", "Inner radius or load (consistent force/length units)", "Load or point radius (consistent units)", "Point radius (length)"};
+    const int ring = rows[index].count == 8;
+    const char *load = index < 2 ? "Pressure (force/area)" : "Total force (force)";
+    const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", ring ? "Inner radius (length)" : load, ring ? load : "Point radius (length)", "Point radius (length)"};
     const char *fields[] = {"", rows[index].procedure, rows[index].type, rows[index].name, rows[index].arguments, "", "ricemath platesshells", "", "", rows[index].help};
     for (size_t i = 0; i < 18; ++i) {
         args[i] = &values[i];

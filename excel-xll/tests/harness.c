@@ -1,12 +1,18 @@
 /* Registration and bit-preserving calls through the Windows loader. */
 #include "xll_abi.h"
 #include "ricemath_platesshells.h"
+#include <minwindef.h>
+#include <errhandlingapi.h>
+#include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <wchar.h>
+#include <stringapiset.h>
 #include <windows.h>
 #include <math.h>
+#include <winnls.h>
 static unsigned registrations[4];
 static int failures;
 static void check(int ok) { if (!ok) { ++failures; } }
