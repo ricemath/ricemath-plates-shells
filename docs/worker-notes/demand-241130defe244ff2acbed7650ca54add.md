@@ -22,3 +22,4 @@ Final gate retry is running with writable cache and Wine runtime directories. So
 The final retry passes Rust, SIMD and ARM64 again and is progressing with cached builds toward the remaining integration checks.
 The final retry passes Go, Ada, C and WebAssembly checks. It is completing Python and add-in tests before repeating the Wine harness.
 Python, Octave and wheel checks pass again; Perl and Excel checks lead into the final Wine harness.
+Wine still tries /run/user/1000/wine although the gate explicitly supplies a runtime directory under target/. Checking that directory permissions permit a checkout-only fix.
