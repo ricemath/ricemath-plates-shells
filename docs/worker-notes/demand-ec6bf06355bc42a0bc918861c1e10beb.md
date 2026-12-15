@@ -18,3 +18,4 @@ Python extension lint and release build pass; full gate is running the remaining
 Python tests (87 passed), installed wheel tests (8 passed), and MATLAB/Octave replay pass; gate now checks Perl and Excel bindings.
 Perl tests (836 checks), standalone distribution tests, and Excel fixture replay pass; full gate reached XLL cross-build checks.
 Gate reached XLL harness, then Wine failed to create runtime state in read-only /run/user/1000. Rerun with private XDG_RUNTIME_DIR under target/ as well as the writable cache.
+Final gate rerun uses writable cache and runtime directories; prior run passed every check before Wine startup.
