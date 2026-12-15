@@ -32,7 +32,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the lane kernel in use: `"scalar"` or `"avx2"`.
+/// The name of the lane kernel in use: `"scalar"`, `"avx2"`, or `"neon"`.
 ///
 /// # Usage
 ///
@@ -41,7 +41,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_plates_shells::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_plates_shells::batch_kernel()));
 /// ```
 ///
 /// # See also

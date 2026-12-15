@@ -1,5 +1,7 @@
 //! Optional SIMD kernels. The scalar functions define every lane.
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -10,7 +12,11 @@ pub(crate) fn available() -> bool {
         option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
             && std::is_x86_feature_detected!("avx2")
     }
-    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
+    }
+    #[cfg(not(any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))))]
     false
 }
 
@@ -26,7 +32,14 @@ pub(crate) fn fill<T: crate::Float>(p: &[T], r: &[T], vals: &mut [[T; 2]], spher
         unsafe { x86_64::fill(p, r, vals, sphere) };
         true
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is present on ARM64. Float is sealed to f32 and f64;
+        // the selected kernel has that exact lane type. All slices have equal lengths.
+        unsafe { aarch64::fill(p, r, vals, sphere) };
+        true
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
     {
         let _ = (p, r, vals, sphere);
         false
