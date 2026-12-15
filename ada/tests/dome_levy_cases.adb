@@ -19,20 +19,28 @@ package body Dome_Levy_Cases is
          elsif R.Args (I).Kind = Fixtures.Negative_Infinity then -Inf else NaN); Got : Replay.Outcome; V : D.Dome_Result;
       W : L.Levy_Result; begin
       if R.Function_Name = "spherical_dome_weight" then
-         V := D.Spherical_Dome_Weight (A (1), A (2), A (3)); elsif R.Function_Name = "spherical_dome_snow" then
-         V := D.Spherical_Dome_Snow (A (1), A (2), A (3)); elsif R.Function_Name = "conical_roof_weight" then
-         V := D.Conical_Roof_Weight (A (1), A (2), A (3)); else
+         V := D.Spherical_Dome_Weight (A (1), A (2), A (3));
+      elsif R.Function_Name = "spherical_dome_snow" then
+         V := D.Spherical_Dome_Snow (A (1), A (2), A (3));
+      elsif R.Function_Name = "conical_roof_weight" then
+         V := D.Conical_Roof_Weight (A (1), A (2), A (3));
+      else
          declare
             Plate : constant Plates.Plate_Result := Plates.New_Plate (A (1), A (2), A (3)); begin
             if Plate.Failed then
-               Got.Failure := Plate.Failure; return Got; end if; if R.Function_Name = "levy_clamped" then
+               Got.Failure := Plate.Failure; return Got; end if;
+            if R.Function_Name = "levy_clamped" then
                W := L.Levy_Clamped (Plate.Value, [A (4), A (5)], A (6), [A (7), A (8)],
-                                    Interfaces.Unsigned_32 (A (9))); else
+                                    Interfaces.Unsigned_32 (A (9)));
+      else
                W := L.Levy_Simply_Supported (Plate.Value, [A (4), A (5)], A (6),
-                        [A (7), A (8)], Interfaces.Unsigned_32 (A (9))); end if; end;
-         if W.Failed then Got.Failure := W.Failure; else
+                        [A (7), A (8)], Interfaces.Unsigned_32 (A (9))); end if;
+         end;
+         if W.Failed then Got.Failure := W.Failure;
+      else
             Got.Length := 4; for I in 0 .. 3 loop Got.Data (I) := W.Value (I); end loop; end if; return Got; end if;
-      if V.Failed then Got.Failure := V.Failure; else
+      if V.Failed then Got.Failure := V.Failure;
+      else
          Got.Length := 2; for I in 0 .. 1 loop Got.Data (I) := V.Value (I); end loop; end if; return Got;
    end Evaluate;
    procedure Rows (Path, Name : String; Count : Natural) is
