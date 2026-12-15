@@ -18,3 +18,4 @@ Second gate stopped at formatting of the added README assertion; applied rustfmt
 Rust formatting and diff whitespace checks now pass; full README restored and exact one-line delta reverified using the real git binary. Current gate has passed prerequisites, page/spec/fixture checks and reached Rust linting.
 Current gate passed complete default Rust workspace tests, README checks, native C lint, and AVX2/forced-scalar checks; it has reached ARM64 NEON tests under QEMU. No further source changes needed.
 ARM64 NEON tests passed under QEMU. Gate now running no-default-features/no_std tests; waiting for remaining bindings and final XLL step.
+Full gate passed no_std, docs and microcontroller builds, then staticcheck failed writing its default cache outside the writable checkout. Retrying with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target; no repository setting changed.
