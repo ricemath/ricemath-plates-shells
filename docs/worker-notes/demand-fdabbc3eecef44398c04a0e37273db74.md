@@ -7,3 +7,4 @@ The reader and generic replay are implemented under ada/tests/. The first compil
 All seven AUnit tests pass for the reader, malformed-line diagnostic, and Float/Long_Float plate replay. I am adding direct comparison boundary tests and checking CRLF and empty argument handling before the gate.
 Nine AUnit tests pass, including O/X tolerance boundaries, wrong error fields, short results, CRLF, and empty argument lists. The AUnit runner now returns failure status for failed assertions so the gate can detect regressions.
 The full gate is running. Formatting checks also pass for the Ada test project after setting GPR_PROJECT_PATH to the installed AUnit project folder. No libm source has been read or translated.
+I strengthened row counts with an independent line counter using the Go reader rules. I also confined malformed-row error wrapping to parsing so callback exceptions retain their identity. All nine AUnit tests still pass.

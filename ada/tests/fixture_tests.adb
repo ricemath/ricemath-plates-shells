@@ -8,6 +8,30 @@ with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
 package body Fixture_Tests is
    use type Fixtures.Number_Kind;
+   --  Independent row count. This follows the Go reader comment/header rules.
+   function Go_Row_Count (Path : String) return Natural is
+      File        : Ada.Text_IO.File_Type;
+      Count       : Natural := 0;
+      Have_Header : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Text : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Text'Length = 0 or else Text (Text'First) /= '#' then
+               if Have_Header then
+                  Count := Count + 1;
+               else
+                  Have_Header := True;
+               end if;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Count;
+   end Go_Row_Count;
+
    procedure Test_Reader (F : in out Fixture) is
       pragma Unreferenced (F);
       Count, Go_Count : Natural := 0;
@@ -25,7 +49,8 @@ package body Fixture_Tests is
          begin
             Count := 0;
             Fixtures.Read ("go/testdata/fixtures/" & Name, Visit'Access);
-            Go_Count := Count;
+            Go_Count := Go_Row_Count ("go/testdata/fixtures/" & Name);
+            Assert (Count = Go_Count, "independent Go row count: " & Name);
             Count := 0;
             Fixtures.Read ("tests/fixtures/" & Name, Visit'Access);
             Assert (Count = Go_Count and Count > 0, "Go row count: " & Name);
