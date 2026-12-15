@@ -8,8 +8,9 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../tools/gate.sh", import.meta.url), "utf8");
 const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("for tool in c++"));
-const checks = gate.split('step "SIMD: ARM64 prerequisites"\n')[1]
-  .split('\nstep "SIMD: AVX2')[0];
+const start = gate.indexOf("qemu_aarch64=qemu-aarch64\n");
+const endMark = "require_target aarch64-unknown-linux-gnu\n";
+const checks = gate.slice(start, gate.indexOf(endMark, start) + endMark.length);
 
 function run({ missing = "", emulator = "qemu-aarch64", target = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "plates-neon-gate-"));
