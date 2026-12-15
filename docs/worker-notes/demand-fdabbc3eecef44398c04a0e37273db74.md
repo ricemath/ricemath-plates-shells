@@ -13,3 +13,4 @@ The final Ada changes pass nine AUnit tests, including the callback regression. 
 The first gate stopped because staticcheck tried to write its read-only default cache. I reran the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository configuration was changed.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
+The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
