@@ -5,3 +5,4 @@ I will run the Ada checks and the declared project gate before handing in the ch
 The first reduction passes all nine AUnit tests; more shared test setup is needed to reach 400 lines. The existing libm provenance question remains unresolved.
 Shared replay cases now test both precisions across exact, inside-bound, outside-bound, short-result, and wrong-error modes. All five AUnit groups pass after consolidating setup.
 The implementation is below the reported 400-line net budget. Required reader and replay cases pass; the redundant plate evaluator and ancillary callback-exception test were replaced by shared replay modes. Next: full project gate.
+The net Ada change is 396 lines against dependency head 6f09d8869a7b15ca678fc271e0d41eb98490f508. AUnit passes in 0.52 seconds; the full gate is running. The SPARK aspect is set on both the test spec and body.
