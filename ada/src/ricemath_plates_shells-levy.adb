@@ -1,5 +1,5 @@
 package body Ricemath_Plates_Shells.Levy
-  with SPARK_Mode => Off --  P series use floating point arithmetic.
+  with SPARK_Mode => Off --  Plate series use floating point arithmetic.
 is
    use type Interfaces.Unsigned_64;
    use type Interfaces.Unsigned_32;

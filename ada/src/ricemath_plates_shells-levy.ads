@@ -7,7 +7,7 @@ generic
    with package Plates is new Generic_Plate (Real);
    with package Math is new Generic_Float (Real);
 package Ricemath_Plates_Shells.Levy with
-    SPARK_Mode => Off --  P series use floating point arithmetic.
+    SPARK_Mode => Off --  Plate series use floating point arithmetic.
 is
    subtype Count is Interfaces.Unsigned_32;
    type Pair is array (Natural range 0 .. 1) of Real;
