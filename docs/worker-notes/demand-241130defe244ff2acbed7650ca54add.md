@@ -13,3 +13,4 @@ The complete AUnit suite passes, including all ported input-order cases. The ful
 - 2026-12-15T09:57:11Z launcher: no commit for 61 s; 543 s elapsed. Files changed so far: ada/src/ricemath_plates_shells-dome.adb, ada/src/ricemath_plates_shells-dome.ads, ada/src/ricemath_plates_shells-levy.adb, ada/src/ricemath_plates_shells-levy.ads, ada/tests/dome_levy_cases.adb, ada/tests/dome_levy_cases.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-241130defe244ff2acbed7650ca54add.md.
 Final AUnit replay and Rust property/input tests pass in 2.33 seconds; the full gate has reached the Rust repository tests after passing initial lint steps.
 The full gate continues through repository verification tests; all completed checks pass. No fixture or shared implementation changes were needed.
+Rust verification and doctests pass; the gate is now checking SIMD and platform builds. Ada fixture replay remains green.
