@@ -81,7 +81,7 @@ static int compare_result(const XLOPER12 *got, int status, const double *want, i
 static int skip_integer(int shape, const double *in) {
     double integer = 0;
     if (shape <= SHAPE_ring) { integer = in[3]; }
-    if (shape >= SHAPE_mom) { integer = in[shape_values[shape] - 1]; }
+    if (shape >= SHAPE_mom && shape <= SHAPE_npoint) { integer = in[shape_values[shape] - 1]; }
     return integer > 9007199254740992.0;
 }
 static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
