@@ -104,6 +104,14 @@ static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
     if (ok) { ++counts->replayed; }
     return ok;
 }
+/* A complete result stream has one positive decimal END count. */
+static int parse_end(const char *line, long *ended) {
+    const char *number = line + 4; char *end = NULL;
+    if (*ended >= 0 || *number == '\0' || strspn(number, "0123456789") != strlen(number)) { return 0; }
+    long count = strtol(number, &end, 10);
+    if (count < 1 || *end != '\0') { return 0; }
+    *ended = count; return 1;
+}
 /* Returns the number of failures; prints the counts. */
 static int run_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
@@ -113,9 +121,8 @@ static int run_replay(HMODULE module, const char *path) {
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         if (strncmp(line, "END ", 4) == 0) {
-            char *end = NULL; long count = strtol(line + 4, &end, 10);
-            if (ended >= 0 || count < 1 || *end != '\0') { ++differences; }
-            ended = count; continue;
+            if (!parse_end(line, &ended)) { ++differences; }
+            continue;
         }
         if (ended >= 0 || strncmp(line, "R\t", 2) != 0) { ++differences; continue; }
         ++total;
