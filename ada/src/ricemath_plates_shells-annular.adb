@@ -15,42 +15,6 @@ is
       Nu, A, B, R, Rho, Rho2, Be2, Lg, Lb, Om, Omb, Den : Real;
    end record;
 
-   function Check (A, B, Load : Real; Name : String; R : Real) return Error;
-   function Finish (V : Annular_Values) return Annular_Result;
-   function Inner_Values
-     (Support : Edge; P, D : Real; G : Geometry) return Annular_Values;
-   function Prepare (Nu, A, B, R : Real) return Geometry;
-   function Uniform_Values
-     (Support : Edge; Q, D : Real; G : Geometry) return Annular_Values;
-
-   function Annular_Inner_Load
-     (Plate : Plates.Plate; Support : Edge; A, B, P, R : Real)
-      return Annular_Result
-   is
-      E : constant Error := Check (A, B, P, "p", R);
-   begin
-      if E.Kind = Invalid_Input then
-         return (True, E);
-      end if;
-      return
-        Finish
-          (Inner_Values (Support, P, Plate.D, Prepare (Plate.Nu, A, B, R)));
-   end Annular_Inner_Load;
-
-   function Annular_Uniform
-     (Plate : Plates.Plate; Support : Edge; A, B, Q, R : Real)
-      return Annular_Result
-   is
-      E : constant Error := Check (A, B, Q, "q", R);
-   begin
-      if E.Kind = Invalid_Input then
-         return (True, E);
-      end if;
-      return
-        Finish
-          (Uniform_Values (Support, Q, Plate.D, Prepare (Plate.Nu, A, B, R)));
-   end Annular_Uniform;
-
    function Check (A, B, Load : Real; Name : String; R : Real) return Error is
    begin
       if not (A'Valid and then A > 0.0) then
@@ -186,4 +150,32 @@ is
               + (One - Nu) * C2 / G.Rho2)),
          -(Q * G.A / Two) * ((G.R - G.B) / G.A * ((G.R + G.B) / G.A) / G.Rho)];
    end Uniform_Values;
+   function Annular_Inner_Load
+     (Plate : Plates.Plate; Support : Edge; A, B, P, R : Real)
+      return Annular_Result
+   is
+      E : constant Error := Check (A, B, P, "p", R);
+   begin
+      if E.Kind = Invalid_Input then
+         return (True, E);
+      end if;
+      return
+        Finish
+          (Inner_Values (Support, P, Plate.D, Prepare (Plate.Nu, A, B, R)));
+   end Annular_Inner_Load;
+
+   function Annular_Uniform
+     (Plate : Plates.Plate; Support : Edge; A, B, Q, R : Real)
+      return Annular_Result
+   is
+      E : constant Error := Check (A, B, Q, "q", R);
+   begin
+      if E.Kind = Invalid_Input then
+         return (True, E);
+      end if;
+      return
+        Finish
+          (Uniform_Values (Support, Q, Plate.D, Prepare (Plate.Nu, A, B, R)));
+   end Annular_Uniform;
+
 end Ricemath_Plates_Shells.Annular;
