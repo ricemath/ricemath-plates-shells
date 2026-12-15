@@ -160,7 +160,7 @@ package body Membrane_Navier_Cases is
       Bad (M.Sphere_Pressure (Real'Last, 2.0), "result");
    end Membrane_Errors;
    procedure Navier_Tests is
-      U, V, X, Y : N.Navier_Result;
+      U, V, X : N.Navier_Result;
       Nan4 : constant N.Quad := [others => NaN];
       Nan2 : constant N.Pair := [others => NaN];
       Ok4  : constant N.Quad := [0.5, 0.5, 1.0, 1.0];
