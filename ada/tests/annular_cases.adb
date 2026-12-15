@@ -102,23 +102,23 @@ package body Annular_Cases is
    procedure Run (Path : String) is
    begin
       Rows (Path, "annular_uniform", "ss");
-   Rows (Path, "annular_uniform", "clamped");
-   Rows (Path, "annular_inner_load", "ss");
-   Rows (Path, "annular_inner_load", "clamped");
-   for Support in Edge loop
-      Edges (Support);
-   end loop;
-   Bad (0.0, NaN, NaN, NaN, "a", "must be finite and greater than 0");
-   Bad (Inf, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
-   Bad (1.0, 1.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
-   Bad (1.0, 0.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
-   Bad (1.0, NaN, NaN, NaN, "b", "must be finite and in (0, a)");
-   Bad (1.0, Inf, 1.0, 1.0, "b", "must be finite and in (0, a)");
-   Bad (1.0, 0.3, NaN, NaN, "q", "must be finite");
-   Bad (1.0, 0.3, Inf, 0.5, "q", "must be finite");
-   Bad (1.0, 0.3, 1.0, 0.2, "r", "must be finite and in its stated range");
-   Bad (1.0, 0.3, 1.0, 2.0, "r", "must be finite and in its stated range");
-   Bad (1.0, 0.3, 1.0, NaN, "r", "must be finite and in its stated range");
-   Bad (1.0, 0.3, 1.0, Inf, "r", "must be finite and in its stated range");
+      Rows (Path, "annular_uniform", "clamped");
+      Rows (Path, "annular_inner_load", "ss");
+      Rows (Path, "annular_inner_load", "clamped");
+      for Support in Edge loop
+         Edges (Support);
+      end loop;
+      Bad (0.0, NaN, NaN, NaN, "a", "must be finite and greater than 0");
+      Bad (Inf, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
+      Bad (1.0, 1.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
+      Bad (1.0, 0.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
+      Bad (1.0, NaN, NaN, NaN, "b", "must be finite and in (0, a)");
+      Bad (1.0, Inf, 1.0, 1.0, "b", "must be finite and in (0, a)");
+      Bad (1.0, 0.3, NaN, NaN, "q", "must be finite");
+      Bad (1.0, 0.3, Inf, 0.5, "q", "must be finite");
+      Bad (1.0, 0.3, 1.0, 0.2, "r", "must be finite and in its stated range");
+      Bad (1.0, 0.3, 1.0, 2.0, "r", "must be finite and in its stated range");
+      Bad (1.0, 0.3, 1.0, NaN, "r", "must be finite and in its stated range");
+      Bad (1.0, 0.3, 1.0, Inf, "r", "must be finite and in its stated range");
    end Run;
 end Annular_Cases;
