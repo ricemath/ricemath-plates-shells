@@ -30,8 +30,11 @@ is
    --  All functions also reject nonfinite results with field "result".
    --  cmn=16 q/pi^2/(m n).
    function Navier_Uniform
-     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
-      return Navier_Result;
+     (P        : Plates.Plate;
+      Size     : Pair;
+      Q        : Real;
+      At_Point : Pair;
+      Terms    : Count) return Navier_Result;
    --  Patch=[xi,eta,u,v]: centre and sides; u,v>0 and patch inside plate.
    --  cmn=16 q/pi^2/(m n) sin(m pi xi/a) sin(n pi eta/b)
    --  sin(m pi u/2a) sin(n pi v/2b).

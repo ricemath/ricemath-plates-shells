@@ -87,8 +87,11 @@ is
            4.0 * Pf / Size (0) / Size (1), [Load (0), Load (1), 0.0, 0.0]);
    end Navier_Point;
    function Navier_Uniform
-     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
-      return Navier_Result is
+     (P        : Plates.Plate;
+      Size     : Pair;
+      Q        : Real;
+      At_Point : Pair;
+      Terms    : Count) return Navier_Result is
    begin
       if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
          return Fail ("size", "must be finite and greater than 0");
