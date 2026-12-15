@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -389,9 +389,6 @@ py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
 [[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
 
 step "MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests"
-require_tool octave
-require_tool mkoctfile
-require_tool mh_lint
 python3 -I tools/matlab/gen_mex.py --check
 mh_lint matlab
 mkdir -p target/matlab
