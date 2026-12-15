@@ -16,22 +16,16 @@ with AUnit.Test_Fixtures;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
-
 procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
-
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
-
    package Float_Plate is new Generic_Plate (Float);
    package Long_Float_Plate is new Generic_Plate (Long_Float);
-
    package Caller is new AUnit.Test_Caller (Fixture);
-
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
       Assert (Version'Length = 5 and then Version (1 .. 5) = "0.1.1", "Version equals Cargo.toml");
    end Test_Version;
-
    procedure Test_Text (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
@@ -41,7 +35,6 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
          "InvalidInput text");
       Assert (Message ((Kind => Ok)) = "", "Ok has no text");
    end Test_Text;
-
    procedure Test_Plate_Float (F : in out Fixture) is
       pragma Unreferenced (F);
       use Float_Plate;
@@ -53,7 +46,6 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
               = "invalid input e: must be finite and greater than 0",
               "e check");
    end Test_Plate_Float;
-
    procedure Test_Plate_Long (F : in out Fixture) is
       pragma Unreferenced (F);
       use Long_Float_Plate;
@@ -65,7 +57,6 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
               = "invalid input nu: must be finite and in (-1, 0.5]",
               "nu check");
    end Test_Plate_Long;
-
    use type Fixtures.Number_Kind;
    function Cast is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
@@ -204,7 +195,6 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       Single ("tests/fixtures/cases_f32.tsv");
       Double ("tests/fixtures/cases.tsv");
    end Test_Fixtures;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -216,7 +206,6 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Fixtures and replay", Test_Fixtures'Access));
       return S;
    end Suite;
-
 
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    use type AUnit.Status;

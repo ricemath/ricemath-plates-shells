@@ -1,7 +1,6 @@
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Ricemath_Plates_Shells;
---  Test support. File errors include the physical line number.
 package Fixtures with SPARK_Mode => Off is --  Test IO and float arithmetic.
    use Ada.Strings.Unbounded;
    Tab    : constant Character := Character'Val (9);
@@ -37,7 +36,6 @@ package Fixtures with SPARK_Mode => Off is --  Test IO and float arithmetic.
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
       end record;
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report);
-      --  Same O and X bounds and error-name matching as tests/common/mod.rs.
       function Replay (Path, Function_Name, Method : String;
          Evaluate : not null access function (R : Row) return Outcome)
          return Report;

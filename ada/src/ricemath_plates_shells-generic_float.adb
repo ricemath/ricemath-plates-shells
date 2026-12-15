@@ -3,7 +3,6 @@ package body Ricemath_Plates_Shells.Generic_Float is
    function Exp_M1 (X : Real) return Real is
       Term : Real := X;
       Sum  : Real := X;
-      Next : Real;
    begin
       if abs X > 0.5 then
          return Exp (X) - 1.0;
@@ -11,9 +10,7 @@ package body Ricemath_Plates_Shells.Generic_Float is
       --  The Taylor terms decrease by at least a factor of four.
       for N in 2 .. 64 loop
          Term := Term * X / Real (N);
-         Next := Sum + Term;
-         exit when Next = Sum;
-         Sum := Next;
+         Sum := Sum + Term;
       end loop;
       return Sum;
    end Exp_M1;
