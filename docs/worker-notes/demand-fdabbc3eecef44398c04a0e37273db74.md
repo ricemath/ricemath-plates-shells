@@ -11,3 +11,4 @@ I strengthened row counts with an independent line counter using the Go reader r
 The owner question is recorded in NEEDS_OWNER.json with two options. A regression check now confirms callback exceptions propagate instead of being mislabeled as malformed rows. The remaining work is the native float helpers and libm bit comparisons after provenance approval.
 The final Ada changes pass nine AUnit tests, including the callback regression. The full gate has passed Rust tests, documentation, and the microcontroller build and is now checking the Go port.
 The first gate stopped because staticcheck tried to write its read-only default cache. I reran the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository configuration was changed.
+The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
