@@ -148,13 +148,6 @@ static XLOPER12 *invoke_npoint(PatchFunction function, PARAM_npatch) { return in
 #define N_mom 7
 #define N_npatch 8
 #define N_npoint 8
-#define TYPE_tri "QBBB$"
-#define TYPE_duo "QBB$"
-#define TYPE_four "QBBBB$"
-#define TYPE_cyl "QBBBBQB$"
-#define TYPE_mom "QBBBQBQB$"
-#define TYPE_npatch "QBBBQBQQB$"
-#define TYPE_npoint "QBBBQBQQB$"
 #define NAMES_CIRCULAR_PATCH "e,h,nu,edge,a,q,c,r"
 #define NAMES_CYLINDER_EDGE "e,h,nu,radius,loads,x"
 #define NAMES_SPHERICAL_DOME_WEIGHT "g,radius,phi"

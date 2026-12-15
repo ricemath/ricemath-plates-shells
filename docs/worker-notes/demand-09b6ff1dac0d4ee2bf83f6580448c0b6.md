@@ -10,3 +10,5 @@ The full gate passed core tests in std and no_std modes, documentation, and ARM6
 The gate stopped when staticcheck wrote its default cache outside writable paths. Retrying with XDG_CACHE_HOME inside target/. Wine execution independently fails on its read-only server directory; the Windows link and native parser tests pass.
 Final parser and integer-boundary regressions pass in native C; the final XLL source passes cppcheck and whitespace checks. The full gate is rerunning with a writable cache to reach the remaining language steps.
 Reused the replay bit comparator for sample-result assertions, preserving coverage and keeping the complete XLL row under its line budget. Added a null-cell guard to the shared comparator.
+Removed duplicate registration type macros from xll.c because xll_abi.h already defines them, keeping the named implementation files within 400 added lines. No ABI declaration changed in this run.
+With the writable cache override, Go staticcheck and golangci-lint pass (0 issues). Remaining gate checks are running; implementation is complete and Wine replay remains the known environment limitation.
