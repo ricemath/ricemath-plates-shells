@@ -10,25 +10,9 @@ is
    use Ada.Strings.Unbounded;
    Tab    : constant Character := Character'Val (9);
    Header : constant String :=
-     "function"
-     & Tab
-     & "method"
-     & Tab
-     & "case"
-     & Tab
-     & "args"
-     & Tab
-     & "index"
-     & Tab
-     & "error"
-     & Tab
-     & "o"
-     & Tab
-     & "scale"
-     & Tab
-     & "k"
-     & Tab
-     & "x";
+     "function" & Tab & "method" & Tab & "case" & Tab & "args" & Tab
+     & "index" & Tab & "error" & Tab & "o" & Tab & "scale" & Tab
+     & "k" & Tab & "x";
    type Number_Kind is
      (Missing, Finite, Not_A_Number, Positive_Infinity, Negative_Infinity);
    type Number is record

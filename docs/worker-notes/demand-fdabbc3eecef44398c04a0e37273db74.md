@@ -2,3 +2,4 @@ I will inspect the existing Ada implementation and the reported line-budget fail
 I will reduce duplication and keep the fixture reader, float helpers, and replay behavior.
 I will run the Ada checks and the declared project gate before handing in the change.
 - 2026-12-15T00:36:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-fdabbc3eecef44398c04a0e37273db74.md.
+The first reduction passes all nine AUnit tests; more shared test setup is needed to reach 400 lines. The existing libm provenance question remains unresolved.

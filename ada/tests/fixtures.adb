@@ -84,9 +84,7 @@ package body Fixtures is
       procedure Bad_Row is
       begin
          raise Ada.IO_Exceptions.Data_Error
-           with
-             Path
-             & " line "
+           with Path & " line "
              & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
              & ": invalid fixture row";
       end Bad_Row;
@@ -132,18 +130,6 @@ package body Fixtures is
    end Read;
 
    package body Replays is
-      function Error_Matches
-        (Want : Unbounded_String; Got : Ricemath_Plates_Shells.Error)
-         return Boolean
-      is
-         use Ricemath_Plates_Shells;
-      begin
-         return
-           Got.Kind = Invalid_Input
-           and then To_String (Want)
-                    = "InvalidInput:" & Got.Name (1 .. Got.Name_Length);
-      end Error_Matches;
-
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report) is
          use type Ricemath_Plates_Shells.Status_Kind;
          Eps      : constant Long_Float := Long_Float (Real'Model_Epsilon);
@@ -152,7 +138,10 @@ package body Fixtures is
          Stats.Rows := Stats.Rows + 1;
          if R.Error_Name /= "-" then
             Stats.Error_Rows := Stats.Error_Rows + 1;
-            if not Error_Matches (R.Error_Name, Got.Failure) then
+            if Got.Failure.Kind /= Ricemath_Plates_Shells.Invalid_Input
+              or else R.Error_Name /= "InvalidInput:"
+                & Got.Failure.Name (1 .. Got.Failure.Name_Length)
+            then
                Stats.Failures := Stats.Failures + 1;
             end if;
             return;
