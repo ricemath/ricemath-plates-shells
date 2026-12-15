@@ -1,4 +1,6 @@
 with Ada.Exceptions;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ada.IO_Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
@@ -161,6 +163,10 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    procedure Check_Float is
       package Math is new Ricemath_Plates_Shells.Generic_Float (Real);
       Tiny : constant Real := Real'Model_Epsilon / 4.0;
+      function Cast is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
+      NaN : constant Real := Real (Cast (16#7ff8_0000_0000_0000#));
+      Inf : constant Real := Real (Cast (16#7ff0_0000_0000_0000#));
       procedure Near (Got, Want : Real; Name : String) is
       begin
          Assert (abs (Got - Want) <= 16.0 * Real'Model_Epsilon
@@ -168,6 +174,14 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       end Near;
    begin
       --  Given the Go helper inputs, both precisions give the same values.
+      Assert (Math.Is_NaN (NaN) and not Math.Is_NaN (Inf)
+        and not Math.Is_Finite (NaN) and not Math.Is_Finite (Inf)
+        and Math.Is_Finite (1.0), "classification");
+      Assert (Math.Is_NaN (Math.Minimum (2.0, NaN))
+        and Math.Is_NaN (Math.Maximum (2.0, NaN))
+        and Math.Minimum (NaN, 2.0) = 2.0
+        and Math.Maximum (NaN, 2.0) = 2.0, "NaN min/max");
+      Near (Math.Absolute (-2.0), 2.0, "absolute");
       Near (Math.Sqrt (4.0), 2.0, "sqrt");
       Near (Math.Ln (1.0), 0.0, "ln");
       Near (Math.Ln_1p (0.0), 0.0, "ln1p zero");
@@ -178,6 +192,13 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       Near (Math.Cos (0.0), 1.0, "cos");
       Near (Math.Ln_Ratio (1.0, 1.0), 0.0, "equal ratio");
       Near (Math.Ln_Ratio (8.0, 1.0), Math.Ln (8.0), "far ratio");
+      Near (Math.Exp (Math.Ln (2.0)), 2.0, "exp/log nonzero");
+      Near (Math.Ln_1p (0.5), Math.Ln (1.5), "ln1p nonzero");
+      Near (Math.Exp_M1 (0.5), Math.Exp (0.5) - 1.0, "expm1 series");
+      Near (Math.Exp_M1 (-0.5), Math.Exp (-0.5) - 1.0, "expm1 series negative");
+      Near (Math.Exp_M1 (2.0), Math.Exp (2.0) - 1.0, "expm1 outside");
+      Near (Math.Sin (Math.Pi / 6.0), 0.5, "sin nonzero");
+      Near (Math.Cos (Math.Pi / 3.0), 0.5, "cos nonzero");
       Near (Math.Ln_1p (Tiny), Tiny, "ln1p small");
       Near (Math.Exp_M1 (Tiny), Tiny, "expm1 small");
       Near (Math.Ln_1p (-Tiny), -Tiny, "ln1p negative small");

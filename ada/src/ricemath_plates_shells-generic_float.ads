@@ -25,6 +25,9 @@ is
    function Is_Finite (X : Real) return Boolean
    is (X'Valid);
 
+   function Is_NaN (X : Real) return Boolean
+   is (X /= X);
+
    --  Preserve relative accuracy when X is close to zero.
    function Ln_1p (X : Real) return Real;
    function Exp_M1 (X : Real) return Real;
