@@ -16,3 +16,4 @@ All ARM64 QEMU batch test variants passed. The gate has reached host no_std test
 Host no_std tests and their doctests passed. The full gate now checks generated documentation and the remaining targets and bindings.
 The first gate run stopped at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/ so the check can write its cache without changing project files.
 Independent Ada build, library format check, and all seven AUnit groups passed after the final test edits. The gate rerun with a writable cache has reached the SIMD checks again.
+The gate rerun passes SIMD and ARM64 checks again. I am waiting for the remaining gate stages; no further implementation change is needed.
