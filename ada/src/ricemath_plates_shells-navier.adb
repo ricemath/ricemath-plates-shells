@@ -110,14 +110,25 @@ is
       C0       : Real;
       Pa       : Quad) return Navier_Result
    is
-      A      : constant Real := Size (0);
-      B      : constant Real := Size (1);
-      X      : constant Real := At_Point (0);
-      Y      : constant Real := At_Point (1);
-      Pi2    : constant Real := Math.Pi * Math.Pi;
-      Step   : constant Count := (if K = Point_Load then 1 else 2);
-      Nu     : constant Real := P.Nu;
-      W, Mx, My, Mxy, Mf, Nf, Am, Bn, S2, G, Sxy, Cxy : Real := 0.0;
+      A    : constant Real := Size (0);
+      B    : constant Real := Size (1);
+      X    : constant Real := At_Point (0);
+      Y    : constant Real := At_Point (1);
+      Pi2  : constant Real := Math.Pi * Math.Pi;
+      Step : constant Count := (if K = Point_Load then 1 else 2);
+      Nu   : constant Real := P.Nu;
+      W    : Real := 0.0;
+      Mx   : Real := 0.0;
+      My   : Real := 0.0;
+      Mxy  : Real := 0.0;
+      Mf   : Real;
+      Nf   : Real;
+      Am   : Real;
+      Bn   : Real;
+      S2   : Real;
+      G    : Real;
+      Sxy  : Real;
+      Cxy  : Real;
    begin
       if not Inside (Size, At_Point) then
          return Fail ("at", Range_Text);
