@@ -110,9 +110,9 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	readme := readGoFile(t, "README.md")
 	last := -1
 	for _, heading := range []string{
-		"# platesshells\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/plates-shells.svg)](https://pkg.go.dev/ricemath.com/plates-shells)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# platesshells, for Go\n",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
 		at := strings.Index(readme, heading)
 		if at < 0 {
@@ -142,7 +142,7 @@ func TestReadmeExampleMatchesExampleTest(t *testing.T) {
 	for _, line := range lines {
 		want = append(want, strings.TrimPrefix(strings.TrimSpace(line), "// "))
 	}
-	_, tail, ok := strings.Cut(readme, "```go\n")
+	_, tail, ok := strings.Cut(readme, "\n## Quick start\n\nThis program makes a steel plate, and it calculates a round plate under an even pressure:\n\n```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
 	}
@@ -193,6 +193,9 @@ func TestGoDocLinks(t *testing.T) {
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
 				t.Errorf("%s: link %q is not relative to go/ or https", name, target)
+				continue
+			}
+			if strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(strings.SplitN(target, "#", 2)[0]); err != nil {

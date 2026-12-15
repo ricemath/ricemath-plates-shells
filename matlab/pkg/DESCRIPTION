@@ -1,0 +1,9 @@
+Name: ricemath-platesshells
+Version: 0.1.2
+Date: 2026-12-14
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: Plates and shells
+Description: Thin plate and shell deflection, bending moment and membrane force, bound to the C library of ricemath-plates-shells.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

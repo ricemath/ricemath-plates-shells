@@ -1,0 +1,200 @@
+"""Check docs/pages/functions.md and each page with the user-page line (--self-test: test)."""
+
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+U = "https://github.com/ricemath/ricemath-plates-shells/blob/main/"
+UC = U + "docs/pages/under-construction.md#"
+_L = [
+    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+]
+_UC = [
+    ("R", "r"), ("Perl", None), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
+    ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
+    ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"),
+]
+_items = [f"[{n}]({U}{p})" for n, p in _L]
+_items += [f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under construction)]({UC}{k})"
+           for n, k in _UC]
+LANGUAGES = "**Languages:** " + " | ".join(_items)
+MARKER = "<!-- user-page -->"
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({U}LICENSE-MIT) or the [Apache Licence 2.0]({U}LICENSE-APACHE), "
+    "at your option.\n\n" + MARKER
+)
+BANNED = [
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
+    "route X", "not yet published", "names no overlap",
+]
+PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
+PAGE_GLOBS = [
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+    "docs/pages/*.md",
+]
+FUNCTIONS = "docs/pages/functions.md"
+NOT_LANG_FILES = ("functions.md", "under-construction.md")
+SECTION = re.compile(r"^### ([^\n]*)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
+
+
+def norm(name: str) -> str:
+    """Return the name in lower case with only letters and digits."""
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def crate_functions(root: Path) -> list[str]:
+    """Return the function names that src/lib.rs re-exports at the crate root."""
+    text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    uses = re.findall(r"^pub use ([^;]*);", text, re.MULTILINE | re.DOTALL)
+    names = {n for u in uses for n in re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*$)", u)}
+    return sorted(names - {"crate", "self"})
+
+
+def key_for(key: str, names: list[str]) -> str | None:
+    """Match a header key to a function name; allow a New prefix."""
+    return key if key in names else (key[3:] if key[:3] == "new" and key[3:] in names else None)
+
+
+def sections(text: str, names: list[str]) -> dict[str, str]:
+    """Map each function name to the body of its ### section."""
+    out: dict[str, str] = {}
+    for m in SECTION.finditer(text):
+        words = m.group(1).replace("`", "").split("(", 1)[0].split()
+        key = key_for(norm(words[0]), names) if words else None
+        if key:
+            out[key] = m.group(2)
+    return out
+
+
+def plain(body: str) -> str | None:
+    """Return the In plain words paragraph of a section, or None."""
+    m = re.search(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+    return " ".join(m.group(1).split()) if m else None
+
+
+def check_common(text: str, rel: str) -> list[str]:
+    """Check the Languages line, the footer, the release notes and the banned text."""
+    errs = [f"{rel}: the Languages line is missing or changed"] * (LANGUAGES not in text)
+    errs += [f"{rel}: the footer text is missing or changed"] * (FOOTER not in text)
+    if not rel.endswith(NOT_LANG_FILES) and "\n## Release notes" not in "\n" + text:
+        errs.append(f"{rel}: the header '## Release notes' is missing")
+    body = text.partition("\n## Technical notes")[0].lower()
+    errs += [f"{rel}: banned text '{w}'" for w in BANNED if w.lower() in body]
+    return errs
+
+
+def check_reference(rel: str, secs: dict[str, str], names: list[str]) -> list[str]:
+    """Check that functions.md has all parts for each function."""
+    errs = [f"{rel}: function {n} has no ### header" for n in names if n not in secs]
+    for n in sorted(set(names) & set(secs)):
+        errs += [f"{rel}: function {n} lacks {p}" for p in PARTS if p not in secs[n]]
+    return errs
+
+
+def check_language(text: str, rel: str, secs: dict[str, str], ref: dict[str, str]) -> list[str]:
+    """Check that a language page uses the plain words of functions.md."""
+    skipped: set[str] = set()
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
+        skipped |= {norm(w) for w in re.split(r"[,\s]+", m.group(1).replace("`", "")) if w}
+    errs = []
+    for n, expected in ref.items():
+        if n in secs:
+            if plain(secs[n]) != expected:
+                errs.append(f"{rel}: function {n}: the 'In plain words' paragraph differs")
+        elif n not in skipped:
+            errs.append(f"{rel}: function {n} is not documented and not in 'Not in this language:'")
+    return errs
+
+
+def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> list[str]:
+    """Return the faults of one page."""
+    if not rel.endswith(FUNCTIONS) and MARKER not in text.splitlines():
+        return []
+    errs = check_common(text, rel)
+    secs = sections(text, names)
+    if rel.endswith("under-construction.md"):
+        return errs
+    if rel.endswith(FUNCTIONS):
+        return errs + check_reference(rel, secs, names)
+    return errs + check_language(text, rel, secs, ref)
+
+
+def run(root: Path) -> list[str]:
+    """Check all pages under root; return the faults."""
+    names = [norm(n) for n in crate_functions(root)]
+    path = root / FUNCTIONS
+    if not path.exists():
+        return [f"{FUNCTIONS}: the file is missing"]
+    ref = {k: plain(v) or "" for k, v in sections(path.read_text(encoding="utf-8"), names).items()}
+    files = sorted({f for pat in PAGE_GLOBS for f in root.glob(pat)})
+    pages = [(str(f.relative_to(root)), f.read_text(encoding="utf-8")) for f in files]
+    return [e for rel, text in pages for e in check_page(rel, text, names, ref)]
+
+
+def _functions_text(names: list[str]) -> str:
+    out = [LANGUAGES, "", "## Group", ""]
+    for n in names:
+        out += [f"### `{n}`", "", "**In plain words:** Tells you a thing.", ""]
+        out += [f"{p} x." for p in PARTS[1:]] + [""]
+    return "\n".join([*out, FOOTER, ""])
+
+
+def _page(body: str, extra: str = "", notes: str = "## Release notes\n\n") -> str:
+    return f"# T\n\n{LANGUAGES}\n\n{body}\n{notes}{extra}\n{FOOTER}\n"
+
+
+def _cases() -> list[tuple[str, str, str | None]]:
+    one = "### RafterLength\n\n**In plain words:** Tells you a thing.\n\n"
+    both = one + "### beamLoad\n\n**In plain words:** Tells you a thing.\n\n"
+    return [
+        ("clean page", _page(both), None),
+        ("Go New prefix", _page(both.replace("RafterLength", "NewRafterLength")), None),
+        ("Not in this language", _page(one + "\nNot in this language: `beam_load`\n"), None),
+        ("missing function", _page(one), "beamload is not documented"),
+        ("changed words", _page(both.replace("a thing", "a thin")), "paragraph differs"),
+        ("missing footer", _page(both).replace("justanyone.com", "example.org"), "footer"),
+        ("no languages", _page(both).replace("**Languages:**", "**Langs:**"), "Languages"),
+        ("missing release notes", _page(both, notes=""), "Release notes"),
+        ("banned text", _page(both + "\nSee PLAN.md.\n"), "banned text 'PLAN.md'"),
+        ("technical notes", _page(both, extra="\n## Technical notes\n\nPLAN.md\n"), None),
+    ]
+
+
+def self_test() -> int:
+    """Run the checks on made-up pages; return 0 when each case gives the expected result."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "docs/pages").mkdir(parents=True)
+        (root / "src/lib.rs").write_text("pub use a::{rafter_length, beam_load};\n", "utf-8")
+        (root / FUNCTIONS).write_text(_functions_text(["rafter_length", "beam_load"]), "utf-8")
+        assert not run(root), run(root)
+        for desc, text, want in _cases():
+            (root / "README.md").write_text(text + "\n" + MARKER + "\n", encoding="utf-8")
+            errs = run(root)
+            ok = not errs if want is None else any(want in e and e[:9] == "README.md" for e in errs)
+            if not ok:
+                print(f"self-test FAILED: {desc}: {errs}")
+                return 1
+        bad = _functions_text(["rafter_length"]).replace(LANGUAGES, "x")
+        (root / FUNCTIONS).write_text(bad, encoding="utf-8")
+        errs = run(root)
+        if not (any("beamload" in e for e in errs) and any("Languages" in e for e in errs)):
+            print("self-test FAILED: functions.md faults", errs)
+            return 1
+    print("check_pages self-test: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
+    problems = run(Path())
+    print("\n".join([*problems, "check_pages: " + ("FAILED" if problems else "ok")]))
+    sys.exit(1 if problems else 0)

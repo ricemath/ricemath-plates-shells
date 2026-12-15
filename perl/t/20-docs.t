@@ -11,6 +11,8 @@ use FindBin qw($Bin);
 
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catdir( $Bin, '..', '..', '.git' );
 require Math::RiceMath::PlatesShells;
 
 sub read_text {
@@ -26,7 +28,7 @@ sub read_text {
 my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $doc      = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my ($source) = $doc =~ /```perl\n(.*?)^```/xms;
+my ($source) = $doc =~ /^\#\# [ ]Quick [ ]start\n.*?```perl\n(.*?)^```/xms;
 is( $source, read_text($script), 'Documented Perl block equals example.pl' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ( $before, $expected ) = $doc =~ /\A(.*?\Q$marker\E\s*```text\n)(.*?)^```/xms;
@@ -47,7 +49,7 @@ if ( defined $expected ) {
 }
 
 # Given all optional exports, when the API table is read, then every name is documented.
-my ($api) = $doc =~ /^\#\# [ ]API\n(.*?)^\#\#/xms;
+my ($api) = $doc =~ /^\#\# [ ]Functions\n(.*?)^\#\# [ ]Errors/xms;
 for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
     like( $api // q{}, qr/`\Q$name\E`/xms, "API documents $name" );
 }

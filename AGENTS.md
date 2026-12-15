@@ -99,6 +99,7 @@
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 
 8. The Perl dist `perl/` (Math::RiceMath::PlatesShells) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
+9. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PLATESSHELLS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 ## 7. Where things are
 
@@ -124,3 +125,12 @@
 5. Field rule: `field` is the core error name or the argument name; `reason` is a short text; both are cut at a character boundary.
 6. A null detail is never an error. All other pointers: null gives the code of its position.
 7. No stored state: no thread-local, no static error, no allocation.
+
+## 6. Ada rows
+
+1. An Ada row edits only `ada/` (sources in `ada/src/`, tests in `ada/tests/`). It does not edit
+   `tools/gate.sh`: part 1 holds every Ada gate step. Errors are values, not exceptions.
+2. A lint exception is a `pragma Warnings (Off, "...", Reason => "...")` or a `pragma Annotate
+   (GNATcheck, Exempt_On, "rule", "reason")` around the smallest item, with a one-line reason. Never switch
+   a rule off in `ada/*.gpr` or `ada/gnatcheck.rules`. A unit with float arithmetic uses
+   `SPARK_Mode => Off` with a one-line reason.

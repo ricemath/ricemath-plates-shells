@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -223,6 +223,10 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "user pages: functions.md and pages with the user-page line (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -265,6 +269,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "Go binding test environment without HOME"
+cargo test --offline --locked $J -p ricemath-plates-shells --test sverif go_environment_without_home -- --exact
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -305,11 +312,51 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+cp -R go "$tmp/go"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/plates-shells \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Ada: Version equals Cargo.toml"
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_plates_shells.ads
+grep -q "^version = \"$cargo_version\"" ada/alire.toml
+
+ada_obj="$PWD/target/ada"
+step "Ada: build, warnings are errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_plates_shells.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver -q
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
+  "$ada_obj/tests/test_runner"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: the build left no file under ada/"
+if git status --porcelain --untracked-files=all -- ada | grep -E '\.(ali|o|obj)$|/obj/|/gnatprove/'; then fail "build left files under ada/"; fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -381,6 +428,16 @@ crate_version=$(read_version "${GATE_CRATE_TOML:-Cargo.toml}")
 py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
 [[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
 
+step "MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests"
+python3 -I tools/matlab/gen_mex.py --check
+mh_lint matlab
+mkdir -p target/matlab
+mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
+  -o target/matlab/ricemath_platesshells_mex matlab/src/mex_core.c \
+  target/release/libricemath_plates_shells_capi.a -lm
+RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" \
+  octave --no-gui --quiet --eval "addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), fullfile(pwd, 'matlab/tests'), fullfile(pwd, 'target/matlab')); assert(run_tests() == 0);"
+
 step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
@@ -391,8 +448,8 @@ rm -rf python/pyrmathplatesshells/_lib
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
-  pyrmathplatesshells-0.1.1-cp311-abi3-*.whl) ;;
-  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.1-cp311-abi3-<platform>" ;;
+  pyrmathplatesshells-0.1.2-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.2-cp311-abi3-<platform>" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
@@ -444,5 +501,75 @@ cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball test"
+(
+  repo="$PWD"
+  src_tmp=$(mktemp -d)
+  out_tmp=$(mktemp -d)
+  # Temporary build trees are outside the checkout and are left for the runner to clean.
+  cp -R perl/. "$src_tmp/"
+  cd "$src_tmp"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  tar -xzf Math-RiceMath-PlatesShells-v0.1.2.tar.gz -C "$out_tmp"
+  cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.2
+  perl Makefile.PL
+  unset RICEMATH_PLATES_SHELLS_RESULTS
+  case "$(uname -s)" in
+    Darwin) native_name=libricemath_plates_shells_capi.dylib ;;
+    MINGW*|MSYS*|CYGWIN*) native_name=ricemath_plates_shells_capi.dll ;;
+    *) native_name=libricemath_plates_shells_capi.so ;;
+  esac
+  RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/$native_name" make test
+)
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool node
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed under $JS_TOOLS"
+tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --erasableSyntaxOnly --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- [^ ]'; then
+  fail "eslint-disable without a rule and a reason (see lines above)"
+fi
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  require_tool node
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+[ -f target/wasm/ricemath_plates_shells_wasm.wasm ] || fail "required target file target/wasm/ricemath_plates_shells_wasm.wasm is missing"
+RICEMATH_PLATES_SHELLS_WASM="$PWD/target/wasm/ricemath_plates_shells_wasm.wasm" RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  require_tool tsc
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
 
 printf '\nGATE GREEN\n'

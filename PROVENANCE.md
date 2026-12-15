@@ -8,6 +8,16 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values of the Navier series |
 | Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells | as published | book (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
 
+## Citations
+
+| Source | Locator | Read |
+|---|---|---|
+| Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells* | the whole book; no chapter or page is cited | none |
+| mpmath 1.4.1 | documentation, for reference values only | none (source code not read) |
+| numpy 2.5.5 | documentation, for reference values only | none (source code not read) |
+
+`none` means that no text of the source was read to write the method.
+
 The Rust code is written new from the mathematics: the axisymmetric plate equation
 `D (1/r) d/dr (r d/dr ((1/r) d/dr (r w'))) = q` with its shear from statics, the slope form
 `phi = w'` = particular + `c1 rho + c2 / rho` with the edge conditions, the Navier double sine
