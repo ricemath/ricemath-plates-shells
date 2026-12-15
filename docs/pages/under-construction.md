@@ -44,7 +44,7 @@ Under construction. The C# and .NET package will give you a .NET library for pla
 
 ## Excel
 
-Under construction. The Excel package will give you worksheet functions for plates and shells that you can use in a spreadsheet. Until it is ready, use the [JavaScript and TypeScript page](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md).
+The Excel add-in is available from a source checkout. See the [Excel page](../excel.md) for installation and function examples. Before you build it, use the [JavaScript and TypeScript page](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md).
 
 <a id="php"></a>
 
