@@ -6,3 +6,4 @@ The merged circular package and tests are already present. Checking their curren
 Added near-edge accuracy, exact edge, signed/zero load, per-precision overflow, and negative-infinity error-order regressions to the existing Ada test.
 The expanded AUnit suite passes for Float and Long_Float. The library format check and full configured gate are running.
 The full gate passed prerequisite, fixture integrity, spec, Rust formatting, and Clippy checks; it is continuing through language bindings.
+No gate failures so far. C, JavaScript, Python, shell lint and the Go HOME regression passed; the wider Rust tests are running.
