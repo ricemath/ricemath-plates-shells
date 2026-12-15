@@ -10,3 +10,4 @@ No gate failures so far. C, JavaScript, Python, shell lint and the Go HOME regre
 Waiting for the full gate Rust test build; the focused Ada suite and format check remain green.
 Rust tests, including circular fixtures and the near-edge/overflow regressions, passed. The gate continues through remaining configurations and bindings.
 The Rust workspace and doctests passed. The gate is now checking SIMD configurations before the language ports.
+SIMD x86 checks passed; ARM64 QEMU and the remaining gate steps are running. No source correction has been needed.
