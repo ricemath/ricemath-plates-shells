@@ -1,5 +1,6 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
@@ -15,6 +16,7 @@ package body Membrane_Navier_Cases is
    package N is new Ricemath_Plates_Shells.Navier (Real, Plates, Math);
    package Replay is new Fixtures.Replays (Real);
    use type Fixtures.Number_Kind;
+   use type M.Membrane_Values;
    NaN : constant Real := Real (Cast (16#7ff8_0000_0000_0000#));
    Inf : constant Real := Real (Cast (16#7ff0_0000_0000_0000#));
    Tol : constant Real := Real'Max (1.0E-13, 32.0 * Real'Model_Epsilon);
