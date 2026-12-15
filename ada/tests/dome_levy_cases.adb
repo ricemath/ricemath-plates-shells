@@ -125,6 +125,51 @@ package body Dome_Levy_Cases is
                  <= Real'Max (1.0E-6, Tol), "strip");
       end loop;
    end Properties;
+   procedure Inputs is
+      W : L.Levy_Result;
+      procedure Bad_Levy (Size : L.Pair; Q : Real; At_Point : L.Pair;
+                          Terms : Interfaces.Unsigned_32; E : Edge; Name : String) is
+      begin
+         W := Solve (Size, Q, At_Point, Terms, E);
+         Assert (W.Failed and then W.Failure.Name (1 .. W.Failure.Name_Length) = Name, Name);
+      end Bad_Levy;
+   begin
+      --  Given invalid inputs, when called, the first Rust field fails.
+      for V of List'[NaN, Inf, -Inf] loop
+         Bad (D.Spherical_Dome_Weight (V, 0.0, -1.0), "g");
+         Bad (D.Spherical_Dome_Snow (V, 0.0, -1.0), "s");
+         Bad (D.Conical_Roof_Weight (V, -1.0, -1.0), "g");
+         Bad (D.Spherical_Dome_Weight (2.0, V, -1.0), "radius");
+         Bad (D.Spherical_Dome_Snow (2.0, V, -1.0), "radius");
+         Bad (D.Spherical_Dome_Weight (2.0, 5.0, V), "phi");
+         Bad (D.Spherical_Dome_Snow (2.0, 5.0, V), "phi");
+         Bad (D.Conical_Roof_Weight (2.0, V, -1.0), "alpha");
+         Bad (D.Conical_Roof_Weight (2.0, 0.5, V), "s");
+      end loop;
+      for V of List'[0.0, -1.0] loop
+         Bad (D.Spherical_Dome_Weight (2.0, V, -1.0), "radius");
+         Bad (D.Spherical_Dome_Snow (2.0, V, -1.0), "radius");
+      end loop;
+      Bad (D.Spherical_Dome_Weight (2.0, 5.0, -0.1), "phi");
+      Bad (D.Spherical_Dome_Snow (2.0, 5.0, -0.1), "phi");
+      Bad (D.Conical_Roof_Weight (2.0, -0.1, -1.0), "alpha");
+      for E in Edge loop
+         Bad_Levy ([2.0, 3.0], 1.0, [0.6, 0.4], 0, E, "terms");
+         Bad_Levy ([2.0, 3.0], 1.0, [0.6, 1.6], 41, E, "at");
+         Bad_Levy ([0.0, 3.0], 1.0, [0.0, 0.0], 41, E, "size");
+         Bad_Levy ([2.0, 0.0], 1.0, [0.0, 0.0], 41, E, "size");
+         Bad_Levy ([NaN, 3.0], NaN, [NaN, 0.0], 0, E, "size");
+         Bad_Levy ([2.0, Inf], 1.0, [0.0, 0.0], 41, E, "size");
+         Bad_Levy ([2.0, 3.0], NaN, [NaN, 0.0], 0, E, "q");
+         Bad_Levy ([2.0, 3.0], Inf, [0.0, 0.0], 41, E, "q");
+         Bad_Levy ([2.0, 3.0], 1.0, [NaN, 0.0], 0, E, "at");
+         Bad_Levy ([2.0, 3.0], 1.0, [0.0, NaN], 41, E, "at");
+         for X of List'[-0.1, 2.1] loop
+            Bad_Levy ([2.0, 3.0], 1.0, [X, 0.0], 41, E, "at");
+         end loop;
+         Bad_Levy ([2.0, 3.0], 1.0, [0.0, -1.6], 41, E, "at");
+      end loop;
+   end Inputs;
    procedure Run (Path : String) is
    begin
       Rows (Path, "spherical_dome_weight", 52);
@@ -132,6 +177,6 @@ package body Dome_Levy_Cases is
       Rows (Path, "conical_roof_weight", 52);
       Rows (Path, "levy_simply_supported", 244);
       Rows (Path, "levy_clamped", 244);
-      Properties;
+      Properties; Inputs;
    end Run;
 end Dome_Levy_Cases;
