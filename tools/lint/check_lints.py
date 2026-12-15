@@ -169,19 +169,21 @@ def check_r1(root: pathlib.Path) -> list[str]:
         if re.search(r"^\[lints\.", t, re.MULTILINE):
             faults.append(f"{rel}: has an own [lints.*] table")
     lib = root / "src" / "lib.rs"
+    return faults + check_unsafe(root, lib)
+
+
+def check_unsafe(root: pathlib.Path, lib: pathlib.Path) -> list[str]:
+    """Require the default ban and the sole guarded SIMD exception."""
+    faults = []
     text = lib.read_text(encoding="utf-8")
     if UNSAFE_POLICY not in text:
         faults.append("src/lib.rs: missing conditional SIMD unsafe policy")
-    compact = lambda t: re.sub(r"\s+", "", t)
-    if compact(SIMD_MODULE) not in compact(text):
+    if re.sub(r"\s+", "", SIMD_MODULE) not in re.sub(r"\s+", "", text):
         faults.append("src/lib.rs: missing guarded SIMD module exception")
-    exceptions = []
-    for path in files(root / "src", (".rs",)):
-        source = path.read_text(encoding="utf-8")
-        for attribute in ATTRIBUTE.finditer(source):
-            for match in EXPECT.finditer(attribute.group(1)):
-                if "unsafe_code" in re.split(r"\breason\s*=", match.group(1))[0]:
-                    exceptions.append(path)
+    exceptions = [path for path in files(root / "src", (".rs",))
+                  for attribute in ATTRIBUTE.finditer(path.read_text(encoding="utf-8"))
+                  for match in EXPECT.finditer(attribute.group(1))
+                  if "unsafe_code" in re.split(r"\breason\s*=", match.group(1))[0]]
     if exceptions != [lib]:
         faults.append("src/: needs exactly one unsafe_code expect, on mod simd in src/lib.rs")
     return faults
