@@ -26,9 +26,7 @@ is
    --  Mx=-D(w_xx+nu w_yy), My=-D(w_yy+nu w_xx), Mxy=-D(1-nu)w_xy.
    --  Partial sum m,n=1..Terms (odd only for uniform and patch), m outer.
    --  Term: g=cmn/(pi^2 s2^2), s2=(m/a)^2+(n/b)^2, w+=g/pi^2/D sin sin.
-   --  Errors in order: size positive finite, q finite, patch, at, terms.
-   --  All functions also reject nonfinite results with field "result".
-   --  cmn=16 q/pi^2/(m n).
+   --  Errors in order: size, q, patch, at, terms; then "result" if nonfinite.
    function Navier_Uniform
      (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
       return Navier_Result;
@@ -43,7 +41,6 @@ is
       At_Point : Pair;
       Terms    : Count) return Navier_Result;
    --  Load=[xi,eta] inside the plate, force Pf; cmn=4 pf/a/b sin sin.
-   --  Error name "pf" is "p" as in Rust.
    function Navier_Point
      (P        : Plates.Plate;
       Size     : Pair;
