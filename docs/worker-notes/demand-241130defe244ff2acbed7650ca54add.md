@@ -16,3 +16,5 @@ The full gate continues through repository verification tests; all completed che
 Rust verification and doctests pass; the gate is now checking SIMD and platform builds. Ada fixture replay remains green.
 SIMD checks pass. The full gate has reached ARM64 validation; the implementation is complete and only the remaining gate steps are pending.
 ARM64 tests pass; no_std host tests are in progress. The Ada suite already passed for both generic instances.
+The no_std host suite passed, including independent mechanics checks. Waiting for the remaining build and binding gate steps.
+The gate stopped at staticcheck because its default cache is read-only. Rerun with XDG, staticcheck and golangci caches under target/; no source change is needed.
