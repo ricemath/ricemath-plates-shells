@@ -49,7 +49,7 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     if (n == 255 && source[n] != '\0') { return 0; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer; return 1;
 }
-static int register_row(size_t index, XLOPER12 *module) {
+static int register_row(size_t index, const XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
     XLOPER12 values[18] = {0}; XLOPER12 *args[18] = {0}; XCHAR strings[18][256] = {0};
     const int ring = rows[index].count == 8;
@@ -57,11 +57,14 @@ static int register_row(size_t index, XLOPER12 *module) {
     const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", ring ? "Inner radius (length)" : load, ring ? load : "Point radius (length)", "Point radius (length)"};
     const char *fields[] = {"", rows[index].procedure, rows[index].type, rows[index].name, rows[index].arguments, "", "ricemath platesshells", "", "", rows[index].help};
     for (size_t i = 0; i < 18; ++i) {
+        if (i == 0) { values[i] = *module; }
+        else if (i == 5) { values[i] = (XLOPER12){.xltype = xltypeNum, .val.num = 1}; }
+        else {
+            const char *source = i < 10 ? fields[i] : descriptions[i - 10];
+            if (!text(&values[i], strings[i], source)) { return 0; }
+        }
         args[i] = &values[i];
-        const char *source = i < 10 ? fields[i] : descriptions[i - 10];
-        if (!text(&values[i], strings[i], source)) { return 0; }
     }
-    values[0] = *module; values[5].xltype = xltypeNum; values[5].val.num = 1;
     XLOPER12 answer = {0};
     return excel(xlfRegister, &answer, 10 + rows[index].count, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
