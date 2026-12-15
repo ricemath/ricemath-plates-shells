@@ -12,3 +12,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 Gate rerun is active with a writable local cache; formatting-only Ada changes remain verified by the focused tests.
 Gate rerun continues through SIMD and no_std checks with the local cache setting; no new test or source failure observed.
 Local cache resolved the environmental failure: Go staticcheck and golangci-lint pass with 0 issues; gate proceeds through remaining language checks.
+Go race tests and cross builds pass; gate reached the standalone Go module check before Ada.
