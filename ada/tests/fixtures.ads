@@ -35,7 +35,6 @@ package Fixtures with SPARK_Mode => Off is --  Test IO and float arithmetic.
       end record;
       type Report is record
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
-         Worst                              : Long_Float := 0.0;
       end record;
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report);
       --  Same O and X bounds and error-name matching as tests/common/mod.rs.

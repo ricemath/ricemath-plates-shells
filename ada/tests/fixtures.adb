@@ -104,9 +104,6 @@ package body Fixtures is
          end if;
          Y := Long_Float (Got.Data (R.Index));
          Bound := R.K.Value * Eps * R.Scale.Value;
-         Stats.Worst :=
-           Long_Float'Max
-             (Stats.Worst, abs (Y - R.Oracle.Value) / (Eps * R.Scale.Value));
          Stats.Failures := Stats.Failures
            + Boolean'Pos (abs (Y - R.Oracle.Value) > Bound);
          if R.X.Kind = Finite then
