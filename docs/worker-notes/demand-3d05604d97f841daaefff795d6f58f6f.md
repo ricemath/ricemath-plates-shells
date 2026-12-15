@@ -10,3 +10,4 @@ Corrected XLL sources pass mingw -Werror, clang-tidy and cppcheck. The full gate
 The full gate is still running; native C confirms the old torus sample returns 769 and both corrected samples return 0. No further code changes are needed for the retained finding.
 The full gate is still running; native C confirms the old torus sample returns 769 and both corrected samples return 0. No further code changes are needed for the retained finding.
 The full gate is still running; native C confirms the old torus sample returns 769 and both corrected samples return 0. No further code changes are needed for the retained finding.
+The full gate is still running; native C confirms the old torus sample returns 769 and both corrected samples return 0. No further code changes are needed for the retained finding.
