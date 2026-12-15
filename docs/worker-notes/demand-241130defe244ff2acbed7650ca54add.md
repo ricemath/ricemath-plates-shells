@@ -18,3 +18,4 @@ SIMD checks pass. The full gate has reached ARM64 validation; the implementation
 ARM64 tests pass; no_std host tests are in progress. The Ada suite already passed for both generic instances.
 The no_std host suite passed, including independent mechanics checks. Waiting for the remaining build and binding gate steps.
 The gate stopped at staticcheck because its default cache is read-only. Rerun with XDG, staticcheck and golangci caches under target/; no source change is needed.
+The gate retry is running with writable caches under target/. No implementation changes were made after the passing Ada suite.
