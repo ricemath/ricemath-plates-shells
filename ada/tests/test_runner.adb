@@ -1,6 +1,7 @@
 with Test_Circular;
 with Test_Annular;
 with Test_Load;
+with Dome_Levy_Cases;
 with Ada.Exceptions;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -221,6 +222,14 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
    begin
       Test_Load;
    end Test_Load_Plates;
+   procedure Test_Domes (F : in out Fixture) is
+      pragma Unreferenced (F);
+      package F64 is new Dome_Levy_Cases (Long_Float);
+      package F32 is new Dome_Levy_Cases (Float);
+   begin
+      F64.Run ("tests/fixtures/cases.tsv");
+      F32.Run ("tests/fixtures/cases_f32.tsv");
+   end Test_Domes;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -233,6 +242,7 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Circular Float and Long_Float", Test_Circular_Plates'Access));
       S.Add_Test (Caller.Create ("Annular Float and Long_Float", Test_Annular_Plates'Access));
       S.Add_Test (Caller.Create ("Circular load and cylinder edge", Test_Load_Plates'Access));
+      S.Add_Test (Caller.Create ("Dome and Levy", Test_Domes'Access));
       return S;
    end Suite;
 
