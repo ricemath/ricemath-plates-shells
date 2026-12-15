@@ -1,5 +1,7 @@
 /* Native Excel entry points; all mechanics are delegated to the C library. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "ricemath_platesshells.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
