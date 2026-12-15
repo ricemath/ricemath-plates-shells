@@ -2,6 +2,7 @@ with Test_Circular;
 with Test_Annular;
 with Test_Load;
 with Dome_Levy_Cases;
+with Membrane_Navier_Cases;
 with Ada.Exceptions;
 with Ada.Unchecked_Conversion;
 with Interfaces;
