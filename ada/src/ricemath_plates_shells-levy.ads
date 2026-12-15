@@ -7,8 +7,9 @@ generic
    with package Plates is new Generic_Plate (Real);
    with package Math is new Generic_Float (Real);
 package Ricemath_Plates_Shells.Levy with
-    SPARK_Mode => Off --  Plate series use floating point arithmetic.
+    SPARK_Mode => Off --  P series use floating point arithmetic.
 is
+   subtype Count is Interfaces.Unsigned_32;
    type Pair is array (Natural range 0 .. 1) of Real;
    type Levy_Values is array (Natural range <>) of Real;
    subtype Four_Values is Levy_Values (0 .. 3);
@@ -29,17 +30,11 @@ is
    --  Errors in order: size positive finite, q finite, at in [0,a]x[-b/2,b/2],
    --  terms>=1, result finite. These checks also apply to Levy_Clamped.
    function Levy_Simply_Supported
-     (Plate    : Plates.Plate;
-      Size     : Pair;
-      Q        : Real;
-      At_Point : Pair;
-      Terms    : Interfaces.Unsigned_32) return Levy_Result;
+     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+      return Levy_Result;
    --  Same units and series; y edges clamped, x edges supported.
    --  B=sinh(t)/(t+sinh(t)cosh(t)), A=-(sinh(t)+t cosh(t))/(t+sinh(t)cosh(t)).
    function Levy_Clamped
-     (Plate    : Plates.Plate;
-      Size     : Pair;
-      Q        : Real;
-      At_Point : Pair;
-      Terms    : Interfaces.Unsigned_32) return Levy_Result;
+     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+      return Levy_Result;
 end Ricemath_Plates_Shells.Levy;
