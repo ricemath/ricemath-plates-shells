@@ -16,3 +16,4 @@ ARM64 QEMU batch tests passed in all configurations. The gate is checking no_std
 The no_std gate build is still running; all completed checks remain green.
 The gate stopped at Go staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME under target/; no project code change is needed.
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
+Continuing the full gate with a writable cache; monitoring its output for completion or failures.
