@@ -8,3 +8,4 @@ Project formatting check and focused Ada build pass; AUnit runner and full gate 
 Focused AUnit run passed all 8 tests, including both precisions for circular load and cylinder edge; full gate has passed formatting, fixture integrity, and initial Rust checks.
 Full gate continues without failures through Rust tests and ARM64 SIMD checks; no further source changes are needed.
 Full gate passed no_std tests, rustdoc, and microcontroller build; now checking the Go port before the Ada stages.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target/; no project configuration changes.
