@@ -4,18 +4,12 @@ import type { ExcelErrorCode } from "./engine.ts";
 import * as f from "./functions.ts";
 
 /* Ambient declarations for the few host names used here; no typings package. */
-declare namespace Office {
-  function onReady(callback: () => void | Promise<void>): void;
-}
-declare namespace CustomFunctions {
-  const ErrorCode: Readonly<{ invalidNumber: string; notAvailable: string; invalidValue: string }>;
-  class Error {
-    constructor(code: string, message?: string);
-    name: string;
-    message: string;
-  }
-  function associate(id: string, fn: (...args: never[]) => unknown): void;
-}
+declare const Office: { onReady(callback: () => void | Promise<void>): void };
+declare const CustomFunctions: {
+  ErrorCode: Readonly<{ invalidNumber: string; notAvailable: string; invalidValue: string }>;
+  Error: new (code: string, message?: string) => { name: string; message: string };
+  associate(id: string, fn: (...args: never[]) => unknown): void;
+};
 declare function fetch(url: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> }>;
 
 /** The module file sits next to the page. */
