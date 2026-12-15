@@ -95,7 +95,11 @@ function functionsJson(args) {
     const got = have.split("\n");
     let n = 0;
     while (n < want.length && want[n] === got[n]) n += 1;
-    const id = want.slice(0, n + 1).join("\n").match(/.*"id": "(\w+)"/s)?.[1] ?? "(none)";
+    const id =
+      want
+        .slice(0, n + 1)
+        .join("\n")
+        .match(/.*"id": "(\w+)"/s)?.[1] ?? "(none)";
     fail(
       `functions.json differs at line ${n + 1} (function ${id}): wanted ${want[n] ?? "(end)"}, found ${got[n] ?? "(end)"}`,
     );
