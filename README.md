@@ -44,7 +44,7 @@ x86-64 processors or NEON on ARM64. Each result has the same bits as the scalar 
 Other targets use the scalar kernel. With `no_std`, x86-64 uses the scalar kernel;
 ARM64 uses NEON. Only the SIMD module can compile unsafe intrinsics.
 The input checks and output writes can limit the speed gain.
-See [the measured benchmarks](docs/benchmarks.md) and the repeat commands.
+See [the measured benchmarks](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/benchmarks.md) and the repeat commands.
 
 Import the items that you use. All items are at the crate root:
 
