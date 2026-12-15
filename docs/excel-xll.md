@@ -29,7 +29,7 @@ Each C name below has the prefix `rm_platesshells_`. The XLL constructs the C
 plate from `e, h, nu` and obtains all numeric results from that C function.
 The edge enum is **0 = simply supported, 1 = clamped**. No other enum number is
 accepted. `terms` is an integer count in [1, 4294967295]; the result is a partial
-sum with that many terms, not an automatic convergence estimate. Integers above
+sum with that many terms, not an automatic convergence estimate. Enum or count integers above
 2^53 cannot be represented exactly by Excel and are rejected with `#NUM!`.
 
 | Excel name | Arguments in call order, with units | C function |
