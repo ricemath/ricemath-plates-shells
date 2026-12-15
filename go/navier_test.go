@@ -3,6 +3,7 @@ package platesshells
 import (
 	"math"
 	"regexp"
+	"strings"
 	"testing"
 )
 
