@@ -35,7 +35,7 @@ fn check_lanes<T: Float>(scalar: Scalar<T>, batch: Batch<T>, p: &[T], r: &[T]) {
 fn replay<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) -> usize {
     common::replay::<T, _>(name, "-", |c: &Case| {
         let (p, r) = (c.arg::<T>(0), c.arg::<T>(1));
-        check_lanes(scalar, batch, &[p], &[r]);
+        check_lanes(scalar, batch, &[p; 9], &[r; 9]);
         Ok(scalar(p, r)?.to_vec())
     })
     .rows
@@ -69,7 +69,7 @@ fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (p, r) = lanes::<T>(n);
         check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
         check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
@@ -80,7 +80,7 @@ fn counts<T: Float>() {
 fn lane_counts() {
     counts::<f64>();
     counts::<f32>();
-    assert_eq!(batch_kernel(), "scalar");
+    assert_eq!(batch_kernel(), expected_kernel());
 }
 
 fn bad_lane<T: Float>() {
@@ -112,4 +112,76 @@ fn length_errors_write_nothing() {
         assert_eq!(out, before);
         assert!(e.to_string().ends_with("length 3"));
     }
+}
+
+fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
+        && std::is_x86_feature_detected!("avx2")
+    {
+        return "avx2";
+    }
+    "scalar"
+}
+
+#[test]
+fn dispatch_matches_processor_and_scalar_hook() {
+    assert_eq!(batch_kernel(), expected_kernel());
+}
+
+fn extremes<T: Float>() {
+    let cases = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        -T::ONE,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::MAX,
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ];
+    let mut p = Vec::new();
+    let mut r = Vec::new();
+    for x in cases {
+        for y in cases {
+            p.push(x);
+            r.push(y);
+        }
+    }
+    check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
+    check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
+}
+
+#[test]
+fn extreme_values_have_scalar_bits_and_errors() {
+    extremes::<f64>();
+    extremes::<f32>();
+}
+
+#[test]
+fn unaligned_inputs_and_rounding_have_scalar_bits() {
+    let mut state = 1_u64;
+    let p: Vec<f64> = (0..259)
+        .map(|_| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            f64::from_bits(state)
+        })
+        .collect();
+    let r: Vec<f64> = p.iter().rev().map(|x| x.abs()).collect();
+    check_lanes(sphere_pressure, sphere_pressure_batch, &p[1..], &r[1..]);
+    check_lanes(cylinder_pressure, cylinder_pressure_batch, &p[1..], &r[1..]);
+    let p: Vec<f32> = p
+        .iter()
+        .map(|x| {
+            let [a, b, c, d, _, _, _, _] = x.to_bits().to_ne_bytes();
+            f32::from_bits(u32::from_ne_bytes([a, b, c, d]))
+        })
+        .collect();
+    let r: Vec<f32> = p.iter().rev().map(|x| x.abs()).collect();
+    check_lanes(sphere_pressure, sphere_pressure_batch, &p[1..], &r[1..]);
+    check_lanes(cylinder_pressure, cylinder_pressure_batch, &p[1..], &r[1..]);
 }

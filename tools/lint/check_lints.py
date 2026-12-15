@@ -2,7 +2,7 @@
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml of
    the workspace has `[lints]` `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   the conditional SIMD unsafe policy.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    of the standard (blank and `#` lines ignored); the compilerOptions of tsconfig.lint.json
    equal the standard (json).
@@ -117,6 +117,14 @@ MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 NOQA = re.compile(r"#\s*noqa\b", re.IGNORECASE)
 
 
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = ('#[cfg(feature = "simd")]'
+               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+               'scalar kernels are the reference"))]mod simd;')
+
+
 def significant(text: str) -> list[str]:
     """Return the lines that are neither blank nor `#` comments, stripped."""
     return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
@@ -161,8 +169,23 @@ def check_r1(root: pathlib.Path) -> list[str]:
         if re.search(r"^\[lints\.", t, re.MULTILINE):
             faults.append(f"{rel}: has an own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: missing #![forbid(unsafe_code)]")
+    return faults + check_unsafe(root, lib)
+
+
+def check_unsafe(root: pathlib.Path, lib: pathlib.Path) -> list[str]:
+    """Require the default ban and the sole guarded SIMD exception."""
+    faults = []
+    text = lib.read_text(encoding="utf-8")
+    if UNSAFE_POLICY not in text:
+        faults.append("src/lib.rs: missing conditional SIMD unsafe policy")
+    if re.sub(r"\s+", "", SIMD_MODULE) not in re.sub(r"\s+", "", text):
+        faults.append("src/lib.rs: missing guarded SIMD module exception")
+    exceptions = [path for path in files(root / "src", (".rs",))
+                  for attribute in ATTRIBUTE.finditer(path.read_text(encoding="utf-8"))
+                  for match in EXPECT.finditer(attribute.group(1))
+                  if "unsafe_code" in re.split(r"\breason\s*=", match.group(1))[0]]
+    if exceptions != [lib]:
+        faults.append("src/: needs exactly one unsafe_code expect, on mod simd in src/lib.rs")
     return faults
 
 
@@ -290,14 +313,20 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test(root: pathlib.Path) -> list[str]:
-    """R6: a clean copy passes, and each of three planted faults fails."""
+    """R6: a clean copy passes, and each planted fault fails."""
     faults = []
     plants = [
-        ("src/lib.rs", lambda t: t.replace(
-            "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nfn x() {}")),
+        ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn x() {}"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),
+    ]
+    plants += [
+        ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nfn x() {}'),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
+        ("src/lib.rs", lambda t: t.replace(
+            '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', "")),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "c"
@@ -327,7 +356,7 @@ def main() -> None:
     if faults:
         sys.exit(1)
     if total is None:
-        print("lint standard v1: self-test ok (3 planted faults found)")
+        print("lint standard v1: self-test ok (7 planted faults found)")
     else:
         print(f"lint standard v1: ok, {total} baseline exceptions")
 
