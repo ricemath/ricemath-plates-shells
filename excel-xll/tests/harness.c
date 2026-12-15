@@ -92,10 +92,10 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     Call call = NULL; FARPROC udf_address = (proc); memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
-    valid(#c, rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL)); \
-    result(call(plate.e, plate.h, plate.nu, 1, 2, 0.5, 3, 1), &expected); \
-    numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 3, 1)); \
-    numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 3, 1)); \
+    valid(#c, rm_platesshells_##c(&plate, 1, 2, 0.5, 0.5, 1, &expected, NULL)); \
+    result(call(plate.e, plate.h, plate.nu, 1, 2, 0.5, 0.5, 1), &expected); \
+    numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 0.5, 1)); \
+    numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 0.5, 1)); \
 } while (0)
 /* New shapes: the sample inputs are valid; the UDF must give the bits of the C call. */
 static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
@@ -116,7 +116,7 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     numeric_error(call_udf(SHAPE_duo, a, (const double[]){2, -3})); \
 } while (0)
 #define TEST_four(c, proc) do { \
-    FARPROC a = (proc); const double s[] = {2, 3, 2, 0.7}; RmPlatesshellsResult2 r = {0}; \
+    FARPROC a = (proc); const double s[] = {2, 3.0, 2.5, 0.7}; RmPlatesshellsResult2 r = {0}; \
     valid(#c, rm_platesshells_##c(s[0], s[1], s[2], s[3], &r, NULL)); const double w[] = {r.n_meridian, r.n_hoop}; \
     compare_cells(call_udf(SHAPE_four, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_four, a, (const double[]){2, -3, 2, 0.7})); \
