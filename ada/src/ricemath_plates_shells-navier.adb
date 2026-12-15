@@ -27,13 +27,14 @@ is
      (K : Kind; C0, Mf, Nf : Real; Size : Pair; Pa : Quad) return Real
    is (case K is
          when Uniform_Load => C0 / (Mf * Nf),
-         when Patch_Load =>
-           C0 / (Mf * Nf)
+         when Patch_Load   =>
+           C0
+           / (Mf * Nf)
            * Sn (Mf, Pa (0), Size (0))
            * Sn (Nf, Pa (1), Size (1))
            * Sn (Mf, Pa (2), 2.0 * Size (0))
            * Sn (Nf, Pa (3), 2.0 * Size (1)),
-         when Point_Load =>
+         when Point_Load   =>
            C0 * Sn (Mf, Pa (0), Size (0)) * Sn (Nf, Pa (1), Size (1)));
    function Navier_Patch
      (P        : Plates.Plate;
@@ -61,8 +62,13 @@ is
       end loop;
       return
         Total
-          (P, Size, At_Point, Terms, Patch_Load,
-           16.0 * Q / (Math.Pi * Math.Pi), Patch);
+          (P,
+           Size,
+           At_Point,
+           Terms,
+           Patch_Load,
+           16.0 * Q / (Math.Pi * Math.Pi),
+           Patch);
    end Navier_Patch;
    function Navier_Point
      (P        : Plates.Plate;
@@ -83,15 +89,17 @@ is
       end if;
       return
         Total
-          (P, Size, At_Point, Terms, Point_Load,
-           4.0 * Pf / Size (0) / Size (1), [Load (0), Load (1), 0.0, 0.0]);
+          (P,
+           Size,
+           At_Point,
+           Terms,
+           Point_Load,
+           4.0 * Pf / Size (0) / Size (1),
+           [Load (0), Load (1), 0.0, 0.0]);
    end Navier_Point;
    function Navier_Uniform
-     (P        : Plates.Plate;
-      Size     : Pair;
-      Q        : Real;
-      At_Point : Pair;
-      Terms    : Count) return Navier_Result is
+     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+      return Navier_Result is
    begin
       if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
          return Fail ("size", "must be finite and greater than 0");
@@ -101,8 +109,13 @@ is
       end if;
       return
         Total
-          (P, Size, At_Point, Terms, Uniform_Load,
-           16.0 * Q / (Math.Pi * Math.Pi), [others => 0.0]);
+          (P,
+           Size,
+           At_Point,
+           Terms,
+           Uniform_Load,
+           16.0 * Q / (Math.Pi * Math.Pi),
+           [others => 0.0]);
    end Navier_Uniform;
    function Total
      (P        : Plates.Plate;
