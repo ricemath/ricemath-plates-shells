@@ -223,12 +223,11 @@ Bending of a solid round plate under uniform pressure. C<circular_uniform( plate
 C<a> is the radius and must be positive. C<q> is finite pressure. C<r> is in [0, a]. Returns the
 circular result.
 
-    my $result = circular_uniform( $plate, 0, 1.5, 10000, 0.5 );
-    print $result->{w}, "\n";
+    print circular_uniform( $plate, 0, 1.5, 10000, 0.5 )->{w}, "\n";
 
 =head2 circular_uniform_f32
 
-Single precision form of L</circular_uniform>. Example: C<circular_uniform_f32( $plate, 0, 1.5,
+C<float> form of L</circular_uniform>. Example: C<circular_uniform_f32( $plate, 0, 1.5,
 10000, 0.5 )>.
 
 =head2 circular_point
@@ -237,12 +236,11 @@ Bending of a solid round plate under a central force. C<circular_point( plate, e
 C<a> is the positive radius. C<p> is the finite total force at the centre. C<r> is in (0, a]. The
 centre is singular and is excluded. Returns the circular result.
 
-    my $result = circular_point( $plate, 0, 1.5, 5000, 0.5 );
-    print $result->{w}, "\n";
+    print circular_point( $plate, 0, 1.5, 5000, 0.5 )->{w}, "\n";
 
 =head2 circular_point_f32
 
-Single precision form of L</circular_point>. Example: C<circular_point_f32( $plate, 0, 1.5, 5000,
+C<float> form of L</circular_point>. Example: C<circular_point_f32( $plate, 0, 1.5, 5000,
 0.5 )>.
 
 =head2 circular_patch
@@ -251,12 +249,11 @@ Bending of a solid round plate under pressure on a central disk. C<circular_patc
 q, c, r )>. C<a> is the positive plate radius. C<q> is finite pressure on the central disk. Its
 radius C<c> is in (0, a]. C<r> is in [0, a]. Returns the circular result.
 
-    my $result = circular_patch( $plate, 1, 1.5, 10000, 0.4, 0.5 );
-    print $result->{w}, "\n";
+    print circular_patch( $plate, 1, 1.5, 10000, 0.4, 0.5 )->{w}, "\n";
 
 =head2 circular_patch_f32
 
-Single precision form of L</circular_patch>. Example: C<circular_patch_f32( $plate, 1, 1.5, 10000,
+C<float> form of L</circular_patch>. Example: C<circular_patch_f32( $plate, 1, 1.5, 10000,
 0.4, 0.5 )>.
 
 =head2 annular_uniform
@@ -265,12 +262,11 @@ Bending of a ring plate under uniform pressure. C<annular_uniform( plate, edge, 
 is the positive outer radius. C<b> is the inner radius in (0, a). C<q> is finite pressure. C<r> is
 in [b, a]. The inner edge is free. C<edge> sets the outer support. Returns the circular result.
 
-    my $result = annular_uniform( $plate, 0, 1.5, 0.3, 10000, 0.8 );
-    print $result->{w}, "\n";
+    print annular_uniform( $plate, 0, 1.5, 0.3, 10000, 0.8 )->{w}, "\n";
 
 =head2 annular_uniform_f32
 
-Single precision form of L</annular_uniform>. Example: C<annular_uniform_f32( $plate, 0, 1.5, 0.3,
+C<float> form of L</annular_uniform>. Example: C<annular_uniform_f32( $plate, 0, 1.5, 0.3,
 10000, 0.8 )>.
 
 =head2 annular_inner_load
@@ -281,12 +277,11 @@ total force on the inner edge, not force per length. C<r> is in [b, a]. The inne
 C<edge> sets the outer support. Returns the circular result. Throws C<InvalidInput> outside these
 limits.
 
-    my $result = annular_inner_load( $plate, 0, 1.5, 0.3, 500, 0.8 );
-    print $result->{w}, "\n";
+    print annular_inner_load( $plate, 0, 1.5, 0.3, 500, 0.8 )->{w}, "\n";
 
 =head2 annular_inner_load_f32
 
-Single precision form of L</annular_inner_load>. Example: C<annular_inner_load_f32( $plate, 0, 1.5,
+C<float> form of L</annular_inner_load>. Example: C<annular_inner_load_f32( $plate, 0, 1.5,
 0.3, 500, 0.8 )>.
 
 =head2 cylinder_edge
@@ -296,12 +291,11 @@ C<plate> describes the wall material and thickness. C<radius> is positive. C<loa
 finite end moment and shear per unit circumference. C<x> is the nonnegative distance from the loaded
 end. Returns the cylinder edge result.
 
-    my $result = cylinder_edge( $plate, 1, [ 100, 50 ], 0.2 );
-    print $result->{w}, "\n";
+    print cylinder_edge( $plate, 1, [ 100, 50 ], 0.2 )->{w}, "\n";
 
 =head2 cylinder_edge_f32
 
-Single precision form of L</cylinder_edge>. Example: C<cylinder_edge_f32( $plate, 1, [ 100, 50 ],
+C<float> form of L</cylinder_edge>. Example: C<cylinder_edge_f32( $plate, 1, [ 100, 50 ],
 0.2 )>.
 
 =head2 spherical_dome_weight
@@ -310,12 +304,11 @@ Membrane forces of a spherical dome under its own weight. C<spherical_dome_weigh
 )>. C<g> is finite weight per area of dome skin. Downward weight is positive. C<radius> is positive.
 C<phi> is the angle from the top in [0, pi). Returns the membrane result.
 
-    my $result = spherical_dome_weight( 1000, 10, 0.5 );
-    print $result->{n_hoop}, "\n";
+    print spherical_dome_weight( 1000, 10, 0.5 )->{n_hoop}, "\n";
 
 =head2 spherical_dome_weight_f32
 
-Single precision form of L</spherical_dome_weight>. Example: C<spherical_dome_weight_f32( 1000, 10,
+C<float> form of L</spherical_dome_weight>. Example: C<spherical_dome_weight_f32( 1000, 10,
 0.5 )>.
 
 =head2 spherical_dome_snow
@@ -324,12 +317,11 @@ Membrane forces of a spherical dome under snow. C<spherical_dome_snow( s, radius
 finite load per area of ground. C<radius> is positive. C<phi> is the angle from the top in [0,
 pi/2]. Returns the membrane result.
 
-    my $result = spherical_dome_snow( 800, 10, 0.5 );
-    print $result->{n_hoop}, "\n";
+    print spherical_dome_snow( 800, 10, 0.5 )->{n_hoop}, "\n";
 
 =head2 spherical_dome_snow_f32
 
-Single precision form of L</spherical_dome_snow>. Example: C<spherical_dome_snow_f32( 800, 10, 0.5
+C<float> form of L</spherical_dome_snow>. Example: C<spherical_dome_snow_f32( 800, 10, 0.5
 )>.
 
 =head2 conical_roof_weight
@@ -338,12 +330,11 @@ Membrane forces of a conical roof under its own weight. C<conical_roof_weight( g
 is finite weight per area of roof skin. C<alpha> is the half angle at the tip in [0, pi/2). C<s> is
 the nonnegative distance from the tip along the roof surface. Returns the membrane result.
 
-    my $result = conical_roof_weight( 1000, 0.5, 4 );
-    print $result->{n_hoop}, "\n";
+    print conical_roof_weight( 1000, 0.5, 4 )->{n_hoop}, "\n";
 
 =head2 conical_roof_weight_f32
 
-Single precision form of L</conical_roof_weight>. Example: C<conical_roof_weight_f32( 1000, 0.5, 4
+C<float> form of L</conical_roof_weight>. Example: C<conical_roof_weight_f32( 1000, 0.5, 4
 )>.
 
 =head2 levy_simply_supported
@@ -353,12 +344,11 @@ C<levy_simply_supported( plate, size, q, at, terms )>. C<size> is C<[a, b]> with
 lengths. C<q> is finite pressure. C<at> is C<[x, y]> with x in [0, a] and y in [-b/2, b/2]. All
 edges are simply supported. Returns the rectangular result.
 
-    my $result = levy_simply_supported( $plate, [ 2, 3 ], 1000, [ 1, 0.5 ], 25 );
-    print $result->{w}, "\n";
+    print levy_simply_supported( $plate, [ 2, 3 ], 1000, [ 1, 0.5 ], 25 )->{w}, "\n";
 
 =head2 levy_simply_supported_f32
 
-Single precision form of L</levy_simply_supported>. Example: C<levy_simply_supported_f32( $plate, [
+C<float> form of L</levy_simply_supported>. Example: C<levy_simply_supported_f32( $plate, [
 2, 3 ], 1000, [ 1, 0.5 ], 25 )>.
 
 =head2 levy_clamped
@@ -368,12 +358,11 @@ at, terms )>. C<size> is C<[a, b]> with positive side lengths. C<q> is finite pr
 C<[x, y]> with x in [0, a] and y in [-b/2, b/2]. The edges at y = -b/2 and y = b/2 are clamped. The
 other edges are simply supported. Returns the rectangular result.
 
-    my $result = levy_clamped( $plate, [ 2, 3 ], 1000, [ 1, 0.5 ], 25 );
-    print $result->{w}, "\n";
+    print levy_clamped( $plate, [ 2, 3 ], 1000, [ 1, 0.5 ], 25 )->{w}, "\n";
 
 =head2 levy_clamped_f32
 
-Single precision form of L</levy_clamped>. Example: C<levy_clamped_f32( $plate, [ 2, 3 ], 1000, [ 1,
+C<float> form of L</levy_clamped>. Example: C<levy_clamped_f32( $plate, [ 2, 3 ], 1000, [ 1,
 0.5 ], 25 )>.
 
 =head2 sphere_pressure
@@ -382,12 +371,11 @@ Membrane forces of a sphere under internal pressure. C<sphere_pressure( p, radiu
 internal pressure. C<radius> is the positive sphere radius. The two membrane forces are equal.
 Returns the membrane result.
 
-    my $result = sphere_pressure( 100000.0, 2 );
-    print $result->{n_hoop}, "\n";
+    print sphere_pressure( 100000.0, 2 )->{n_hoop}, "\n";
 
 =head2 sphere_pressure_f32
 
-Single precision form of L</sphere_pressure>. Example: C<sphere_pressure_f32( 100000.0, 2 )>.
+C<float> form of L</sphere_pressure>. Example: C<sphere_pressure_f32( 100000.0, 2 )>.
 
 =head2 cylinder_pressure
 
@@ -395,12 +383,11 @@ Membrane forces of a closed cylinder under internal pressure. C<cylinder_pressur
 C<p> is finite internal pressure. C<radius> is the positive cylinder radius. The cylinder has closed
 ends. The hoop force is twice the axial force. Returns the membrane result.
 
-    my $result = cylinder_pressure( 100000.0, 2 );
-    print $result->{n_hoop}, "\n";
+    print cylinder_pressure( 100000.0, 2 )->{n_hoop}, "\n";
 
 =head2 cylinder_pressure_f32
 
-Single precision form of L</cylinder_pressure>. Example: C<cylinder_pressure_f32( 100000.0, 2 )>.
+C<float> form of L</cylinder_pressure>. Example: C<cylinder_pressure_f32( 100000.0, 2 )>.
 
 =head2 cone_pressure
 
@@ -408,12 +395,11 @@ Membrane forces of a cone under internal pressure. C<cone_pressure( p, alpha, r0
 internal pressure. C<alpha> is the half angle at the tip in [0, pi/2). C<r0> is the positive radius
 of the ring where the result is needed. Returns the membrane result.
 
-    my $result = cone_pressure( 100000.0, 0.5, 1.2 );
-    print $result->{n_hoop}, "\n";
+    print cone_pressure( 100000.0, 0.5, 1.2 )->{n_hoop}, "\n";
 
 =head2 cone_pressure_f32
 
-Single precision form of L</cone_pressure>. Example: C<cone_pressure_f32( 100000.0, 0.5, 1.2 )>.
+C<float> form of L</cone_pressure>. Example: C<cone_pressure_f32( 100000.0, 0.5, 1.2 )>.
 
 =head2 ellipsoid_pressure
 
@@ -422,12 +408,11 @@ b, phi )>. C<p> is finite internal pressure. C<a> is the positive equatorial rad
 positive half height. C<phi> is the angle between the wall normal and the axis in [0, pi]. Returns
 the membrane result.
 
-    my $result = ellipsoid_pressure( 100000.0, 2, 1, 0.7 );
-    print $result->{n_hoop}, "\n";
+    print ellipsoid_pressure( 100000.0, 2, 1, 0.7 )->{n_hoop}, "\n";
 
 =head2 ellipsoid_pressure_f32
 
-Single precision form of L</ellipsoid_pressure>. Example: C<ellipsoid_pressure_f32( 100000.0, 2, 1,
+C<float> form of L</ellipsoid_pressure>. Example: C<ellipsoid_pressure_f32( 100000.0, 2, 1,
 0.7 )>.
 
 =head2 torus_pressure
@@ -437,12 +422,11 @@ finite internal pressure. C<a> is the positive tube radius. C<r0> is the radius 
 to the tube centre and must exceed a. C<phi> is any finite angle around the tube. Returns the
 membrane result.
 
-    my $result = torus_pressure( 100000.0, 0.5, 2, 0.7 );
-    print $result->{n_hoop}, "\n";
+    print torus_pressure( 100000.0, 0.5, 2, 0.7 )->{n_hoop}, "\n";
 
 =head2 torus_pressure_f32
 
-Single precision form of L</torus_pressure>. Example: C<torus_pressure_f32( 100000.0, 0.5, 2, 0.7
+C<float> form of L</torus_pressure>. Example: C<torus_pressure_f32( 100000.0, 0.5, 2, 0.7
 )>.
 
 =head2 navier_uniform
@@ -452,12 +436,11 @@ q, at, terms )>. C<size> is C<[a, b]> with positive side lengths. C<q> is finite
 C<[x, y]> with x in [0, a] and y in [0, b]. All edges are simply supported. Returns the rectangular
 result.
 
-    my $result = navier_uniform( $plate, [ 2, 3 ], 1000, [ 1, 1.5 ], 25 );
-    print $result->{w}, "\n";
+    print navier_uniform( $plate, [ 2, 3 ], 1000, [ 1, 1.5 ], 25 )->{w}, "\n";
 
 =head2 navier_uniform_f32
 
-Single precision form of L</navier_uniform>. Example: C<navier_uniform_f32( $plate, [ 2, 3 ], 1000,
+C<float> form of L</navier_uniform>. Example: C<navier_uniform_f32( $plate, [ 2, 3 ], 1000,
 [ 1, 1.5 ], 25 )>.
 
 =head2 navier_patch
@@ -468,12 +451,11 @@ the patch. C<patch> is C<[xi, eta, u, v]>: centre and full side lengths. The sid
 positive. The whole patch must be inside the plate. C<at> is C<[x, y]> with x in [0, a] and y in [0,
 b]. All edges are simply supported. Returns the rectangular result.
 
-    my $result = navier_patch( $plate, [ 2, 3 ], 1000, [ 1, 1.5, 0.5, 0.4 ], [ 1, 1.5 ], 25 );
-    print $result->{w}, "\n";
+    print navier_patch( $plate, [ 2, 3 ], 1000, [ 1, 1.5, 0.5, 0.4 ], [ 1, 1.5 ], 25 )->{w}, "\n";
 
 =head2 navier_patch_f32
 
-Single precision form of L</navier_patch>. Example: C<navier_patch_f32( $plate, [ 2, 3 ], 1000, [ 1,
+C<float> form of L</navier_patch>. Example: C<navier_patch_f32( $plate, [ 2, 3 ], 1000, [ 1,
 1.5, 0.5, 0.4 ], [ 1, 1.5 ], 25 )>.
 
 =head2 navier_point
@@ -483,12 +465,11 @@ load, at, terms )>. C<size> is C<[a, b]> with positive side lengths. C<p> is fin
 C<load> and C<at> are C<[x, y]> with x in [0, a] and y in [0, b]. All edges are simply supported.
 Use more terms near the load. Returns the rectangular result.
 
-    my $result = navier_point( $plate, [ 2, 3 ], 5000, [ 1, 1.5 ], [ 0.8, 1.2 ], 25 );
-    print $result->{w}, "\n";
+    print navier_point( $plate, [ 2, 3 ], 5000, [ 1, 1.5 ], [ 0.8, 1.2 ], 25 )->{w}, "\n";
 
 =head2 navier_point_f32
 
-Single precision form of L</navier_point>. Example: C<navier_point_f32( $plate, [ 2, 3 ], 5000, [ 1,
+C<float> form of L</navier_point>. Example: C<navier_point_f32( $plate, [ 2, 3 ], 5000, [ 1,
 1.5 ], [ 0.8, 1.2 ], 25 )>.
 
 =head1 ERRORS
