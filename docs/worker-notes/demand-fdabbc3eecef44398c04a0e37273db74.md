@@ -8,3 +8,4 @@ The implementation is below the reported 400-line net budget. Required reader an
 The net Ada change is 396 lines against dependency head 6f09d8869a7b15ca678fc271e0d41eb98490f508. AUnit passes in 0.52 seconds; the full gate is running. The SPARK aspect is set on both the test spec and body.
 Restored unrelated test-runner formatting from the dependency baseline, reducing the Ada delta to 388 lines. The gate has passed fixture integrity, Rust lint, and specification checks so far.
 The full gate stopped at staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME under target/. The final Ada net delta is 387 lines (correcting the previous count).
+Restoring the test-runner import puts the final Ada delta at 388 lines. The rebuilt AUnit suite passes in 0.53 seconds. The retry has passed Rust tests and reached the Go checks.
