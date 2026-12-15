@@ -47,10 +47,7 @@ export function parseSource(text, file) {
       if (words.length === 0) fail(`function ${id}: @param ${name} has no text`);
       docs.set(name, words.join(" "));
     }
-    const args = m[3]
-      .split(",")
-      .map((a) => a.trim())
-      .filter((a) => a !== "");
+    const args = m[3].split(",").filter((a) => a.trim() !== "");
     const parameters = args.map((a) => {
       const [name, type] = a.split(":").map((s) => s.trim());
       const description = docs.get(name);
@@ -98,14 +95,7 @@ function functionsJson(args) {
     const got = have.split("\n");
     let n = 0;
     while (n < want.length && want[n] === got[n]) n += 1;
-    let id = "(none)";
-    for (let i = n; i >= 0; i -= 1) {
-      const hit = /"id": "(\w+)"/.exec(want[i] ?? "");
-      if (hit) {
-        id = hit[1];
-        break;
-      }
-    }
+    const id = want.slice(0, n + 1).join("\n").match(/.*"id": "(\w+)"/s)?.[1] ?? "(none)";
     fail(
       `functions.json differs at line ${n + 1} (function ${id}): wanted ${want[n] ?? "(end)"}, found ${got[n] ?? "(end)"}`,
     );
@@ -156,20 +146,9 @@ function copy(from, to) {
 
 function build(args) {
   const out = resolve(args[0] ?? fail("build needs an output folder"));
-  const tsc = spawnSync(
-    "tsc",
-    [
-      "-p",
-      join(root, "excel/tsconfig.json"),
-      "--noEmit",
-      "false",
-      "--outDir",
-      out,
-      "--rootDir",
-      root,
-    ],
-    { stdio: "inherit" },
-  );
+  const cfg = join(root, "excel/tsconfig.json");
+  const flags = ["--noEmit", "false", "--outDir", out, "--rootDir", root];
+  const tsc = spawnSync("tsc", ["-p", cfg, ...flags], { stdio: "inherit" });
   if (tsc.status !== 0) fail("tsc failed");
   copy(join(root, "wasm/js/plates-shells.js"), join(out, "wasm/js/plates-shells.js"));
   const wasm = join(root, "target/wasm", WASM);
@@ -188,10 +167,9 @@ const commands = { "functions-json": functionsJson, "check-manifest": checkManif
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command, ...rest] = process.argv.slice(2);
   try {
-    (
-      commands[command] ??
-      (() => fail("usage: addin.mjs functions-json [--check] | check-manifest | build <out>"))
-    )(rest);
+    (commands[command] ?? (() => fail("usage: functions-json [--check] | check-manifest | build")))(
+      rest,
+    );
   } catch (error) {
     console.error(`addin.mjs: ${error.message}`);
     process.exit(1);
