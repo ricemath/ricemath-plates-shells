@@ -3,6 +3,9 @@
 #include "ricemath_platesshells.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <math.h>
 static unsigned registrations[4];
 static int failures;
@@ -41,13 +44,15 @@ static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
     if (v->xltype != xltypeMulti || v->val.array.lparray == NULL || v->val.array.columns != 5) { return; }
     for (size_t i = 0; i < 5; ++i) {
         check(v->val.array.lparray[i].xltype == xltypeNum);
-        check(memcmp(&v->val.array.lparray[i].val.num, &values[i], sizeof(double)) == 0);
+        uint64_t got = 0; uint64_t want = 0;
+        memcpy(&got, &v->val.array.lparray[i].val.num, sizeof(got));
+        memcpy(&want, &values[i], sizeof(want)); check(got == want);
     }
 }
 static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 #define TEST_round(c, proc) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double); \
-    Call call = NULL; FARPROC udf_address = (proc); memcpy(&call, &udf_address, sizeof(call)); \
+    Call call = NULL; FARPROC udf_address = (proc); memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
     check(rm_platesshells_##c(&plate, 1, 2, 3, 1, &expected, NULL) == 0); \
@@ -59,7 +64,7 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
 } while (0)
 #define TEST_ring(c, proc) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double, double); \
-    Call call = NULL; FARPROC udf_address = (proc); memcpy(&call, &udf_address, sizeof(call)); \
+    Call call = NULL; FARPROC udf_address = (proc); memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
     check(rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL) == 0); \
@@ -75,8 +80,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
-    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &address, sizeof(open));
-    address = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
+    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof(open));
+    address = GetProcAddress(module, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof(close));
     check(open != NULL && close != NULL);
     if (open == NULL || close == NULL) { return 1; }
     check(open() == 1);

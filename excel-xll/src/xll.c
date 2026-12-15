@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_platesshells.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static Excel12v excel;
 static _Thread_local XLOPER12 output;
 static _Thread_local XLOPER12 cells[5];
@@ -60,7 +63,7 @@ static int register_row(size_t index, XLOPER12 *module) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&excel, &address, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
