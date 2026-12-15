@@ -73,18 +73,8 @@ procedure Test_Runner is
       S.Add_Test (Caller.Create ("Error text", Test_Text'Access));
       S.Add_Test (Caller.Create ("Plate Float", Test_Plate_Float'Access));
       S.Add_Test (Caller.Create ("Plate Long_Float", Test_Plate_Long'Access));
-      S.Add_Test
-        (Fixture_Caller.Create
-           ("Fixture rows", Fixture_Tests.Test_Reader'Access));
-      S.Add_Test
-        (Fixture_Caller.Create
-           ("Fixture bad row", Fixture_Tests.Test_Bad_Row'Access));
-      S.Add_Test
-        (Fixture_Caller.Create
-           ("Fixture replay", Fixture_Tests.Test_Replay'Access));
-      S.Add_Test
-        (Fixture_Caller.Create
-           ("Reader edge cases", Fixture_Tests.Test_Reader_Edges'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Fixtures and replay", Fixture_Tests.Run'Access));
       return S;
    end Suite;
 

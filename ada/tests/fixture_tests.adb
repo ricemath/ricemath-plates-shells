@@ -55,44 +55,6 @@ package body Fixture_Tests is
         and Fixtures.Parse_Number ("-").Kind = Fixtures.Missing, "tokens");
    end Test_Reader;
 
-   procedure Test_Bad_Row (F : in out Fixture) is
-      pragma Unreferenced (F);
-      File : File_Type;
-      procedure Visit (R : Fixtures.Row) is
-         pragma Unreferenced (R);
-      begin
-         Assert (False, "bad row reached callback");
-      end Visit;
-      procedure Reject (R : Fixtures.Row) is
-         pragma Unreferenced (R);
-      begin
-         raise Constraint_Error with "callback failure";
-      end Reject;
-   begin
-      --  Given a malformed row, reading reports its physical line.
-      Create (File, Out_File, "target/ada/bad.tsv");
-      Put_Line (File, "# comment");
-      Put_Line (File, Fixtures.Header);
-      Put_Line (File, "too few fields");
-      Close (File);
-      begin
-         Fixtures.Read ("target/ada/bad.tsv", Visit'Access);
-         Assert (False, "bad row accepted");
-      exception
-         when E : Ada.IO_Exceptions.Data_Error =>
-            Assert (Ada.Exceptions.Exception_Message (E) =
-              "target/ada/bad.tsv line 3: invalid fixture row", "line");
-      end;
-      begin
-         Fixtures.Read ("tests/fixtures/cases.tsv", Reject'Access);
-         Assert (False, "callback exception swallowed");
-      exception
-         when E : Constraint_Error =>
-            Assert (Ada.Exceptions.Exception_Message (E) =
-              "callback failure", "callback error preserved");
-      end;
-   end Test_Bad_Row;
-
    generic
       type Real is digits <>;
    procedure Check_Replay (Path : String);
@@ -151,6 +113,11 @@ package body Fixture_Tests is
          Assert (R.Args.Is_Empty and R.Line = 3, "empty args and CRLF");
          Seen := True;
       end Visit;
+      procedure Reject (R : Fixtures.Row) is
+         pragma Unreferenced (R);
+      begin
+         raise Constraint_Error with "callback failure";
+      end Reject;
    begin
       Open (Input, In_File, "tests/fixtures/cases.tsv");
       Create (Output, Out_File, "target/ada/edges.tsv");
@@ -179,6 +146,28 @@ package body Fixture_Tests is
       Close (Output);
       Fixtures.Read ("target/ada/edges.tsv", Visit'Access);
       Assert (Seen, "empty arguments row visited");
+      --  A malformed row must name its line; callback errors stay unchanged.
+      Create (Output, Out_File, "target/ada/bad.tsv");
+      Put_Line (Output, "# comment");
+      Put_Line (Output, Fixtures.Header);
+      Put_Line (Output, "too few fields");
+      Close (Output);
+      begin
+         Fixtures.Read ("target/ada/bad.tsv", Visit'Access);
+         Assert (False, "bad row accepted");
+      exception
+         when E : Ada.IO_Exceptions.Data_Error =>
+            Assert (Ada.Exceptions.Exception_Message (E) =
+              "target/ada/bad.tsv line 3: invalid fixture row", "line");
+      end;
+      begin
+         Fixtures.Read ("tests/fixtures/cases.tsv", Reject'Access);
+         Assert (False, "callback exception swallowed");
+      exception
+         when E : Constraint_Error =>
+            Assert (Ada.Exceptions.Exception_Message (E) =
+              "callback failure", "callback error preserved");
+      end;
    end Test_Reader_Edges;
 
    procedure Test_Replay (F : in out Fixture) is
@@ -189,4 +178,10 @@ package body Fixture_Tests is
       Single ("tests/fixtures/cases_f32.tsv");
       Double ("tests/fixtures/cases.tsv");
    end Test_Replay;
+   procedure Run (F : in out Fixture) is
+   begin
+      Test_Reader (F);
+      Test_Reader_Edges (F);
+      Test_Replay (F);
+   end Run;
 end Fixture_Tests;

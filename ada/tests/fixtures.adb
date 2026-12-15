@@ -1,6 +1,7 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.IO_Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Text_IO; use Ada.Text_IO;
 
 package body Fixtures is
@@ -78,11 +79,9 @@ package body Fixtures is
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
          declare
-            Raw  : constant String := Get_Line (File);
-            Text : constant String :=
-              (if Raw'Length > 0 and then Raw (Raw'Last) = Character'Val (13)
-               then Raw (Raw'First .. Raw'Last - 1)
-               else Raw);
+            Text : constant String := Ada.Strings.Fixed.Trim
+              (Get_Line (File), Ada.Strings.Maps.Null_Set,
+               Ada.Strings.Maps.To_Set (Character'Val (13)));
          begin
             Line := Line + 1;
             if Text'Length > 0 and then Text (Text'First) = '#' then
@@ -124,12 +123,10 @@ package body Fixtures is
          Stats.Rows := Stats.Rows + 1;
          if R.Error_Name /= "-" then
             Stats.Error_Rows := Stats.Error_Rows + 1;
-            if Got.Failure.Kind /= Ricemath_Plates_Shells.Invalid_Input
-              or else R.Error_Name /= "InvalidInput:"
-                & Got.Failure.Name (1 .. Got.Failure.Name_Length)
-            then
-               Stats.Failures := Stats.Failures + 1;
-            end if;
+            Stats.Failures := Stats.Failures + Boolean'Pos
+              (Got.Failure.Kind /= Ricemath_Plates_Shells.Invalid_Input
+               or else R.Error_Name /= "InvalidInput:"
+                 & Got.Failure.Name (1 .. Got.Failure.Name_Length));
             return;
          end if;
          if Got.Failure.Kind /= Ricemath_Plates_Shells.Ok
@@ -144,15 +141,12 @@ package body Fixtures is
          Stats.Worst :=
            Long_Float'Max
              (Stats.Worst, abs (Y - R.Oracle.Value) / (Eps * R.Scale.Value));
-         if abs (Y - R.Oracle.Value) > Bound then
-            Stats.Failures := Stats.Failures + 1;
-         end if;
+         Stats.Failures := Stats.Failures
+           + Boolean'Pos (abs (Y - R.Oracle.Value) > Bound);
          if R.X.Kind = Finite then
             Stats.X_Rows := Stats.X_Rows + 1;
-            if abs (Y - R.X.Value) > Bound + abs (R.X.Value - R.Oracle.Value)
-            then
-               Stats.Failures := Stats.Failures + 1;
-            end if;
+            Stats.Failures := Stats.Failures + Boolean'Pos
+              (abs (Y - R.X.Value) > Bound + abs (R.X.Value - R.Oracle.Value));
          end if;
       end Compare;
 
