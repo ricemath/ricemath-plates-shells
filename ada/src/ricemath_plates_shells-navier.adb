@@ -3,6 +3,7 @@ package body Ricemath_Plates_Shells.Navier
 is
    use type Interfaces.Unsigned_32;
    type Kind is (Uniform_Load, Patch_Load, Point_Load);
+   Positive   : constant String := "must be finite and greater than 0";
    Range_Text : constant String := "must be finite and in its stated range";
    function Fail (Name, Reason : String) return Navier_Result
    is (True, Invalid (Name, Reason));
@@ -36,87 +37,56 @@ is
            * Sn (Nf, Pa (3), 2.0 * Size (1)),
          when Point_Load   =>
            C0 * Sn (Mf, Pa (0), Size (0)) * Sn (Nf, Pa (1), Size (1)));
+   function Bad_Size (Size : Pair) return Boolean
+   is (Bad_Positive (Size (0)) or else Bad_Positive (Size (1)));
+   --  Empty text when the patch is valid, else the reason.
+   function Patch_Text (Size : Pair; Patch : Quad) return String
+   is (if Bad_Positive (Patch (2)) or else Bad_Positive (Patch (3))
+       then Positive
+       elsif
+         (for some D in 0 .. 1 =>
+            not In_Range (Patch (D) - Patch (D + 2) / 2.0, Size (D))
+            or else not In_Range (Patch (D) + Patch (D + 2) / 2.0, Size (D)))
+       then Range_Text
+       else "");
    function Navier_Patch
      (P        : Plates.Plate;
       Size     : Pair;
       Q        : Real;
       Patch    : Quad;
       At_Point : Pair;
-      Terms    : Count) return Navier_Result is
-   begin
-      if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
-         return Fail ("size", "must be finite and greater than 0");
-      end if;
-      if not Q'Valid then
-         return Fail ("q", "must be finite");
-      end if;
-      if Bad_Positive (Patch (2)) or else Bad_Positive (Patch (3)) then
-         return Fail ("patch", "must be finite and greater than 0");
-      end if;
-      for D in 0 .. 1 loop
-         if not In_Range (Patch (D) - Patch (D + 2) / 2.0, Size (D))
-           or else not In_Range (Patch (D) + Patch (D + 2) / 2.0, Size (D))
-         then
-            return Fail ("patch", Range_Text);
-         end if;
-      end loop;
-      return
-        Total
-          (P,
-           Size,
-           At_Point,
-           Terms,
-           Patch_Load,
-           16.0 * Q / (Math.Pi * Math.Pi),
-           Patch);
-   end Navier_Patch;
+      Terms    : Count) return Navier_Result
+   is (if Bad_Size (Size) then Fail ("size", Positive)
+       elsif not Q'Valid then Fail ("q", "must be finite")
+       elsif Patch_Text (Size, Patch) /= ""
+       then Fail ("patch", Patch_Text (Size, Patch))
+       else
+         Total
+           (P, Size, At_Point, Terms, Patch_Load,
+            16.0 * Q / (Math.Pi * Math.Pi), Patch));
    function Navier_Point
      (P        : Plates.Plate;
       Size     : Pair;
       Pf       : Real;
       Load     : Pair;
       At_Point : Pair;
-      Terms    : Count) return Navier_Result is
-   begin
-      if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
-         return Fail ("size", "must be finite and greater than 0");
-      end if;
-      if not Pf'Valid then
-         return Fail ("p", "must be finite");
-      end if;
-      if not Inside (Size, Load) then
-         return Fail ("load", Range_Text);
-      end if;
-      return
-        Total
-          (P,
-           Size,
-           At_Point,
-           Terms,
-           Point_Load,
-           4.0 * Pf / Size (0) / Size (1),
-           [Load (0), Load (1), 0.0, 0.0]);
-   end Navier_Point;
+      Terms    : Count) return Navier_Result
+   is (if Bad_Size (Size) then Fail ("size", Positive)
+       elsif not Pf'Valid then Fail ("p", "must be finite")
+       elsif not Inside (Size, Load) then Fail ("load", Range_Text)
+       else
+         Total
+           (P, Size, At_Point, Terms, Point_Load,
+            4.0 * Pf / Size (0) / Size (1), [Load (0), Load (1), 0.0, 0.0]));
    function Navier_Uniform
      (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
-      return Navier_Result is
-   begin
-      if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
-         return Fail ("size", "must be finite and greater than 0");
-      end if;
-      if not Q'Valid then
-         return Fail ("q", "must be finite");
-      end if;
-      return
-        Total
-          (P,
-           Size,
-           At_Point,
-           Terms,
-           Uniform_Load,
-           16.0 * Q / (Math.Pi * Math.Pi),
-           [others => 0.0]);
-   end Navier_Uniform;
+      return Navier_Result
+   is (if Bad_Size (Size) then Fail ("size", Positive)
+       elsif not Q'Valid then Fail ("q", "must be finite")
+       else
+         Total
+           (P, Size, At_Point, Terms, Uniform_Load,
+            16.0 * Q / (Math.Pi * Math.Pi), [others => 0.0]));
    function Total
      (P        : Plates.Plate;
       Size     : Pair;
