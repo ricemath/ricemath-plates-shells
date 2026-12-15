@@ -1,3 +1,4 @@
+with Test_Docs;
 with Test_Circular;
 with Test_Annular;
 with Test_Load;
@@ -248,6 +249,8 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Circular load and cylinder edge", Test_Load_Plates'Access));
       S.Add_Test (Caller.Create ("Dome and Levy", Test_Domes'Access));
       S.Add_Test (Caller.Create ("Membrane and Navier", Test_Membrane'Access));
+      S.Add_Test (Caller.Create ("Docs example equals program", Test_Docs_Example'Access));
+      S.Add_Test (Caller.Create ("Docs name every function", Test_Docs_Names'Access));
       return S;
    end Suite;
 

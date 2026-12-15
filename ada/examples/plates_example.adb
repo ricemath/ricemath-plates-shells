@@ -18,7 +18,7 @@ package body Plates_Example is
    function Num (X : Long_Float) return String is
       Text : String (1 .. 24);
    begin
-      Ada.Long_Float_Text_IO.Put (Text, X, Aft => 4, Exp => 0);
+      Ada.Long_Float_Text_IO.Put (Text, X, Aft => 9, Exp => 0);
       return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    end Num;
 
