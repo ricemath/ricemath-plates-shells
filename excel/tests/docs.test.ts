@@ -8,13 +8,36 @@ const run = promisify(execFile);
 const wasmPath = process.env.RICEMATH_PLATES_SHELLS_WASM;
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const sections = [
-  "Status",
+  "Install",
+  "Quick start",
   "Functions",
   "Errors",
-  "How it works",
-  "Build and sideload",
-  "Lint and tests",
-  "Example",
+  "Number types",
+  "Accuracy",
+  "Release notes",
+  "Help",
+  "Technical notes",
+];
+const parts = [
+  "**In plain words:**",
+  "**Call:**",
+  "**Inputs:**",
+  "**Result:**",
+  "**Errors:**",
+  "**Example:**",
+  "**Method:**",
+];
+const banned = [
+  "## Status",
+  "## Why this route",
+  "## Lint and tests",
+  "PLAN.md",
+  "dev-0",
+  "mutants",
+  "fixture",
+  "route O",
+  "route X",
+  "names no overlap",
 ];
 
 function block(doc: string, after: string, lang: string): string {
@@ -63,4 +86,43 @@ await test("the document names every id, has its sections and no TODO", async ()
     assert.ok(doc.includes(`\n## ${heading}\n`), `section ${heading} is missing`);
   }
   assert.ok(doc.includes("These steps are owner steps."));
+});
+
+await test("each function has its own section with all seven parts", async (): Promise<void> => {
+  const doc = await readFile("docs/excel.md", "utf8");
+  const json = JSON.parse(await readFile("excel/generated/functions.json", "utf8")) as {
+    functions: { id: string }[];
+  };
+  const chunks = doc.split(/^### /m).slice(1);
+  for (const f of json.functions) {
+    const tail = `(\`PLATESSHELLS.${f.id}\`)`;
+    const chunk = chunks.find((c): boolean => (c.split("\n", 1)[0] ?? "").endsWith(tail));
+    assert.ok(chunk, `no ### section for ${f.id}`);
+    const body = chunk.split(/^## /m)[0] ?? "";
+    for (const part of parts) {
+      assert.ok(body.includes(part), `${f.id} lacks ${part}`);
+    }
+    assert.ok(
+      body.includes("| Name | Type | Unit | Meaning | Limits |"),
+      `${f.id}: no inputs table`,
+    );
+  }
+});
+
+await test("the page has the marker, the order and no internal text", async (): Promise<void> => {
+  const doc = await readFile("docs/excel.md", "utf8");
+  assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
+  assert.ok(doc.includes("https://justanyone.com"));
+  assert.ok(doc.startsWith("# "));
+  const order = ["**Languages:**", "\n## Install\n", "\n## Quick start\n", "\n## Functions\n"];
+  let at = -1;
+  for (const item of order) {
+    const next = doc.indexOf(item);
+    assert.ok(next > at, `${item.trim()} is missing or out of order`);
+    at = next;
+  }
+  const body = (doc.split("\n## Technical notes")[0] ?? "").toLowerCase();
+  for (const word of banned) {
+    assert.ok(!body.includes(word.toLowerCase()), `banned text: ${word}`);
+  }
 });

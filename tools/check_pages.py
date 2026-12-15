@@ -22,6 +22,8 @@ _items += [f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under constructio
 LANGUAGES = "**Languages:** " + " | ".join(_items)
 MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
+EXCEL_LINK = f"[Excel]({U}docs/excel.md)"
+EXCEL_OLD = f"[Excel (under construction)]({UC}excel)"
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -82,7 +84,12 @@ def plain(body: str) -> str | None:
 
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
-    languages = (LANGUAGES, LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK))
+    languages = (
+        LANGUAGES,
+        LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK),
+        LANGUAGES.replace(EXCEL_OLD, EXCEL_LINK),
+        LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK).replace(EXCEL_OLD, EXCEL_LINK),
+    )
     errs = [f"{rel}: the Languages line is missing or changed"] * (
         not any(line in text for line in languages)
     )
