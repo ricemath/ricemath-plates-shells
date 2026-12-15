@@ -178,6 +178,17 @@ static void check_exports(void) {
     }
     (void)fclose(file);
 }
+/* Given malformed replay fields, parsing must reject them before calling a UDF. */
+static void test_replay_parser(void) {
+    double values[2] = {0};
+    check(parse_bits("-", values, 2) == 0);
+    check(parse_bits("0000000000000000,8000000000000000", values, 2) == 2);
+    check(same_bits(values[0], 0.0) && same_bits(values[1], -0.0));
+    check(parse_bits("+000000000000000", values, 2) == -1);
+    check(parse_bits(" 000000000000000", values, 2) == -1);
+    check(parse_bits("0000000000000000,", values, 2) == -1);
+    check(parse_bits("0000000000000000", values, 0) == -1);
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024] = {0};
@@ -206,6 +217,7 @@ int main(int argc, char **argv) {
         const XLOPER12 *bad = info(NULL); check(bad != NULL);
         if (bad != NULL) { check(bad->xltype == xltypeErr && bad->val.err == xlerrValue); }
     }
+    test_replay_parser();
     check_exports();
     check(argc > 2);
     if (argc > 2) { failures += run_replay(module, argv[2]); }
