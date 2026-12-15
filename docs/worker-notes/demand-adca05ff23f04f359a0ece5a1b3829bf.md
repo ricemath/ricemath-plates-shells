@@ -3,3 +3,4 @@ Read PLAN.md, repository rules, and existing XLL declarations/tests before chang
 Write the document check first and demonstrate its failure before adding the guide.
 Validate the example, deliberate mismatch handling, README-only bullet, and project gate.
 - 2026-12-15T09:13:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-adca05ff23f04f359a0ece5a1b3829bf.md.
+Read all XLL source and replay code; Office.js guide is absent. Added separate docs.c harness unit, using the authorized gate compilation option to avoid a new include lint exception.
