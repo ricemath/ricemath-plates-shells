@@ -1,14 +1,5 @@
 package body Ricemath_Plates_Shells.Generic_Float is
 
-   function Ln_1p (X : Real) return Real is
-      U : constant Real := 1.0 + X;
-   begin
-      if U = 1.0 then
-         return X;
-      end if;
-      return Ln (U) * (X / (U - 1.0));
-   end Ln_1p;
-
    function Exp_M1 (X : Real) return Real is
       Term : Real := X;
       Sum  : Real := X;
@@ -36,6 +27,15 @@ package body Ricemath_Plates_Shells.Generic_Float is
       end if;
       return Hi * Sqrt (1.0 + (Lo / Hi) * (Lo / Hi));
    end Hypot;
+
+   function Ln_1p (X : Real) return Real is
+      U : constant Real := 1.0 + X;
+   begin
+      if U = 1.0 then
+         return X;
+      end if;
+      return Ln (U) * (X / (U - 1.0));
+   end Ln_1p;
 
    function Ln_Ratio (X, Y : Real) return Real is
    begin
