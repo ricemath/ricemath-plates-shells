@@ -19,3 +19,4 @@ Python reports 87 passed and 3 skipped. Octave replayed 11130 fixture rows with 
 Wheel, Perl and Excel replay tests pass. The gate has reached the Windows XLL build; the Ada changes remain fully validated.
 The gate reached the XLL harness, then Wine failed on a read-only runtime directory. Rerun with XDG_RUNTIME_DIR under target/, alongside the writable caches.
 Final gate retry is running with writable cache and Wine runtime directories. Source, configuration and fixtures are unchanged by these environment fixes.
+The final retry passes Rust, SIMD and ARM64 again and is progressing with cached builds toward the remaining integration checks.
