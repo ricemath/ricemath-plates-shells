@@ -106,7 +106,10 @@ fn readme_function_sections_have_all_parts() {
 // Given the README, links are absolute or in-page except the checked local XLL guide.
 #[test]
 fn readme_links_are_absolute_or_in_page() {
-    assert_eq!(README.matches("- [Excel XLL](docs/excel-xll.md)").count(), 1);
+    assert_eq!(
+        README.matches("- [Excel XLL](docs/excel-xll.md)").count(),
+        1
+    );
     for part in README.split("](").skip(1) {
         let link = part.split(')').next().unwrap_or_default();
         assert!(
