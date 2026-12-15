@@ -5,6 +5,14 @@ is
    use type Interfaces.Unsigned_32;
    function Fail (Name, Reason : String) return Levy_Result
    is (True, Invalid (Name, Reason));
+   function Shape (T, S : Real; Support : Edge) return Levy_Values;
+   function Solve
+     (Plate    : Plates.Plate;
+      Size     : Pair;
+      Q        : Real;
+      At_Point : Pair;
+      Terms    : Interfaces.Unsigned_32;
+      Support  : Edge) return Levy_Result;
    function Shape (T, S : Real; Support : Edge) return Levy_Values is
       E                   : constant Real := Math.Exp (-(T - S));
       Fs                  : constant Real := Math.Exp (-(2.0 * S));
