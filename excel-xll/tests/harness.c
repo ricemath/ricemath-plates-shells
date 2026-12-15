@@ -34,6 +34,7 @@ static const struct Registration { const char *procedure; const char *name; cons
 };
 static unsigned registrations[sizeof(expected_rows) / sizeof(expected_rows[0])];
 static void check(int ok) { if (!ok) { ++failures; } }
+static void valid(const char *name, int32_t status) { if (status != 0) { (void)fprintf(stderr, "sample input of %s gives status %d\n", name, (int)status); } check(status == 0); }
 static int equals(const XLOPER12 *v, const char *s) {
     size_t n = strlen(s);
     if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL || v->val.str[0] != n) { return 0; }
@@ -79,7 +80,7 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     Call call = NULL; FARPROC udf_address = (proc); memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
-    check(rm_platesshells_##c(&plate, 1, 2, 3, 1, &expected, NULL) == 0); \
+    valid(#c, rm_platesshells_##c(&plate, 1, 2, 3, 1, &expected, NULL)); \
     result(call(plate.e, plate.h, plate.nu, 1, 2, 3, 1), &expected); \
     numeric_error(call(-1, plate.h, plate.nu, 1, 2, 3, 1)); \
     numeric_error(call(plate.e, plate.h, plate.nu, 0.5, 2, 3, 1)); \
@@ -91,7 +92,7 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     Call call = NULL; FARPROC udf_address = (proc); memcpy((void *)&call, (const void *)&udf_address, sizeof(call)); \
     check(call != NULL); if (call == NULL) { break; } \
     RmPlatesshellsResult5 expected = {0}; \
-    check(rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL) == 0); \
+    valid(#c, rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL)); \
     result(call(plate.e, plate.h, plate.nu, 1, 2, 0.5, 3, 1), &expected); \
     numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 3, 1)); \
     numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 3, 1)); \
@@ -104,31 +105,31 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
 }
 #define TEST_tri(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2, 0.7, 0.7}; RmPlatesshellsResult2 r = {0}; \
-    check(rm_platesshells_##c(s[0], s[1], s[2], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    valid(#c, rm_platesshells_##c(s[0], s[1], s[2], &r, NULL)); const double w[] = {r.n_meridian, r.n_hoop}; \
     compare_cells(call_udf(SHAPE_tri, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_tri, a, (const double[]){-1, -1, -1})); \
 } while (0)
 #define TEST_duo(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2, 3}; RmPlatesshellsResult2 r = {0}; \
-    check(rm_platesshells_##c(s[0], s[1], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    valid(#c, rm_platesshells_##c(s[0], s[1], &r, NULL)); const double w[] = {r.n_meridian, r.n_hoop}; \
     compare_cells(call_udf(SHAPE_duo, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_duo, a, (const double[]){2, -3})); \
 } while (0)
 #define TEST_four(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2, 3, 2, 0.7}; RmPlatesshellsResult2 r = {0}; \
-    check(rm_platesshells_##c(s[0], s[1], s[2], s[3], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    valid(#c, rm_platesshells_##c(s[0], s[1], s[2], s[3], &r, NULL)); const double w[] = {r.n_meridian, r.n_hoop}; \
     compare_cells(call_udf(SHAPE_four, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_four, a, (const double[]){2, -3, 2, 0.7})); \
 } while (0)
 #define TEST_cyl(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 7, -3, 0.1}; RmPlatesshellsResult4 r = {0}; \
-    check(rm_platesshells_##c(&plate, s[3], s + 4, s[6], &r, NULL) == 0); const double w[] = {r.w, r.slope, r.mx, r.qx}; \
+    valid(#c, rm_platesshells_##c(&plate, s[3], s + 4, s[6], &r, NULL)); const double w[] = {r.w, r.slope, r.mx, r.qx}; \
     compare_cells(call_udf(SHAPE_cyl, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_cyl, a, (const double[]){-1, 0.02, 0.3, 2, 7, -3, 0.1})); \
 } while (0)
 #define TEST_mom(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 5}; RmPlatesshellsResultMoments r = {0}; \
-    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    valid(#c, rm_platesshells_##c(&plate, s + 3, s[5], s + 6, 5, &r, NULL)); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
     compare_cells(call_udf(SHAPE_mom, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_mom, a, (const double[]){-1, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 5})); \
     numeric_error(call_udf(SHAPE_mom, a, (const double[]){2e11, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 0.5})); \
@@ -136,13 +137,13 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
 } while (0)
 #define TEST_npatch(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 7, 1.1, 1.2, 0.4, 0.6, 0.8, 0.3, 5}; RmPlatesshellsResultMoments r = {0}; \
-    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 10, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    valid(#c, rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 10, 5, &r, NULL)); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
     compare_cells(call_udf(SHAPE_npatch, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_npatch, a, (const double[]){-1, 0.02, 0.3, 2, 3, 7, 1.1, 1.2, 0.4, 0.6, 0.8, 0.3, 5})); \
 } while (0)
 #define TEST_npoint(c, proc) do { \
     FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5}; RmPlatesshellsResultMoments r = {0}; \
-    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 8, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    valid(#c, rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 8, 5, &r, NULL)); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
     compare_cells(call_udf(SHAPE_npoint, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_npoint, a, (const double[]){-1, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5})); \
 } while (0)
