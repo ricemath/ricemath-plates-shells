@@ -1,3 +1,4 @@
+with Fixture_Tests;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
