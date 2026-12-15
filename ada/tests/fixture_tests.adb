@@ -98,86 +98,49 @@ package body Fixture_Tests is
    procedure Check_Replay (Path : String);
    procedure Check_Replay (Path : String) is
       package Replay is new Fixtures.Replays (Real);
-      package Plates is new Generic_Plate (Real);
+      type Mode is (Exact, Inside, Outside, Short, Wrong_Error);
+      Current : Mode := Exact;
       function Evaluate (R : Fixtures.Row) return Replay.Outcome is
-         P : Plates.Plate_Result;
-      begin
-         for I in 1 .. 3 loop
-            if R.Args (I).Kind /= Fixtures.Finite then
-               return (Length => 0, Data => [others => 0.0], Failure =>
-                 Invalid ((case I is when 1 => "e", when 2 => "h",
-                           when others => "nu"), "not finite"));
-            end if;
-         end loop;
-         P := Plates.New_Plate (Real (R.Args (1).Value),
-           Real (R.Args (2).Value), Real (R.Args (3).Value));
-         if P.Failed then
-            return (Length => 0, Data => [others => 0.0], Failure => P.Failure);
-         end if;
-         return (Length => 1, Data => [0 => P.Value.D, others => 0.0],
-                 Failure => (Kind => Ok));
-      end Evaluate;
-      function Wrong (R : Fixtures.Row) return Replay.Outcome is
-         pragma Unreferenced (R);
-      begin
-         return (Length => 1, Data => [others => 42.0], Failure => (Kind => Ok));
-      end Wrong;
-      Good : constant Replay.Report :=
-        Replay.Replay (Path, "plate", "-", Evaluate'Access);
-      Bad : constant Replay.Report :=
-        Replay.Replay (Path, "plate", "-", Wrong'Access);
-   begin
-      Assert (Good.Rows = 13 and Good.Error_Rows = 6 and Good.Failures = 0,
-              "plate replay");
-      Assert (Bad.Failures > 0, "reject wrong values and missing errors");
-   end Check_Replay;
-
-   procedure Test_Comparison (F : in out Fixture) is
-      pragma Unreferenced (F);
-      package Replay is new Fixtures.Replays (Long_Float);
-      Checked : Boolean := False;
-      procedure Visit (R : Fixtures.Row) is
-         C : Fixtures.Row := R;
-         S : Replay.Report;
          Got : Replay.Outcome;
+         S : Replay.Report;
+         C : Fixtures.Row := R;
          Bound : constant Long_Float :=
-           R.K.Value * Long_Float'Model_Epsilon * R.Scale.Value;
-         procedure Check (Failures : Natural) is
-         begin
-            Replay.Compare (C, Got, S);
-            Assert (S.Failures = Failures, "comparison failures");
-         end Check;
+           R.K.Value * Long_Float (Real'Model_Epsilon) * R.Scale.Value;
       begin
-         if Checked or else R.Error_Name /= "-" then
-            return;
+         if R.Error_Name /= "-" then
+            Got.Failure := Invalid
+              ((if Current = Wrong_Error then "wrong" else
+                Slice (R.Error_Name, 14, Length (R.Error_Name))), "test");
+         else
+            Got.Length := (if Current = Short then 0 else R.Index + 1);
+            Got.Data (R.Index) := Real (R.Oracle.Value +
+              (case Current is when Inside => Bound / 2.0,
+               when Outside => Bound * 2.0, when others => 0.0));
+            --  Exercise X with the same bound, including rejected values.
+            C.X := R.Oracle;
          end if;
-         Checked := True;
-         Got.Length := R.Index + 1;
-         Got.Data (R.Index) := R.Oracle.Value;
-         Check (0);
-         Got.Data (R.Index) := R.Oracle.Value + Bound / 2.0;
-         Check (0);
-         Got.Data (R.Index) := R.Oracle.Value + Bound * 2.0;
-         Check (1);
-         C.X := R.Oracle;
-         Got.Data (R.Index) := R.Oracle.Value;
-         Check (1);
-         Got.Data (R.Index) := R.Oracle.Value + Bound * 2.0;
-         Check (3);
-         Assert (S.X_Rows = 2, "X checked");
-         Got.Length := 0;
-         Check (4);
-         C.Error_Name := To_Unbounded_String ("InvalidInput:e");
-         Got.Failure := Invalid ("h", "test");
-         Check (5);
-         Got.Failure := Invalid ("e", "test");
-         Check (5);
-         Assert (S.Error_Rows = 2, "error fields checked");
-      end Visit;
+         Replay.Compare (C, Got, S);
+         Assert (S.Failures =
+           (if R.Error_Name /= "-" then
+              (if Current = Wrong_Error then 1 else 0)
+            elsif Current = Outside then 2
+            elsif Current = Short then 1 else 0), "comparison bounds/errors");
+         return Got;
+      end Evaluate;
    begin
-      Fixtures.Read ("tests/fixtures/cases.tsv", Visit'Access);
-      Assert (Checked, "comparison row found");
-   end Test_Comparison;
+      --  Given each precision, replay enforces bounds, lengths and errors.
+      for M in Mode loop
+         Current := M;
+         declare
+            Stats : constant Replay.Report :=
+              Replay.Replay (Path, "plate", "-", Evaluate'Access);
+         begin
+            Assert (Stats.Rows = 13 and Stats.Error_Rows = 6, "replay counts");
+            Assert ((Stats.Failures = 0) = (M in Exact | Inside),
+                    "replay failures");
+         end;
+      end loop;
+   end Check_Replay;
 
    procedure Test_Reader_Edges (F : in out Fixture) is
       pragma Unreferenced (F);

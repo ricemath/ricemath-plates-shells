@@ -1,7 +1,7 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.IO_Exceptions;
 with Ada.Strings.Fixed;
-with Ada.Text_IO;
+with Ada.Text_IO; use Ada.Text_IO;
 
 package body Fixtures is
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
@@ -22,18 +22,11 @@ package body Fixtures is
    end Split;
 
    function Parse_Number (Text : String) return Number is
-   begin
-      if Text = "-" then
-         return (Missing, 0.0);
-      elsif Text = "nan" then
-         return (Not_A_Number, 0.0);
-      elsif Text = "inf" then
-         return (Positive_Infinity, 0.0);
-      elsif Text = "-inf" then
-         return (Negative_Infinity, 0.0);
-      end if;
-      return (Finite, Long_Float'Value (Text));
-   end Parse_Number;
+     (if Text = "-" then (Missing, 0.0)
+      elsif Text = "nan" then (Not_A_Number, 0.0)
+      elsif Text = "inf" then (Positive_Infinity, 0.0)
+      elsif Text = "-inf" then (Negative_Infinity, 0.0)
+      else (Finite, Long_Float'Value (Text)));
 
    function Parse_Row (Text : String; Line : Positive) return Row is
       F : constant Fields.Vector := Split (Text, Tab);
@@ -57,18 +50,11 @@ package body Fixtures is
       R.K := Parse_Number (F (9));
       R.X := Parse_Number (F (10));
       R.Line := Line;
-      if F (6) = "-" then
-         if R.Oracle.Kind /= Finite
-           or R.Scale.Kind /= Finite
-           or R.K.Kind /= Finite
-           or R.Scale.Value <= 0.0
-           or R.K.Value < 16.0
-         then
-            raise Ada.IO_Exceptions.Data_Error;
-         end if;
-      elsif R.Oracle.Kind not in Missing | Not_A_Number
-        or R.K.Kind not in Missing | Not_A_Number
-        or R.X.Kind /= Missing
+      if (if R.Error_Name = "-" then
+            R.Oracle.Kind /= Finite or R.Scale.Kind /= Finite
+            or R.K.Kind /= Finite or R.Scale.Value <= 0.0 or R.K.Value < 16.0
+          else R.Oracle.Kind not in Missing | Not_A_Number
+            or R.K.Kind not in Missing | Not_A_Number or R.X.Kind /= Missing)
       then
          raise Ada.IO_Exceptions.Data_Error;
       end if;
@@ -77,7 +63,7 @@ package body Fixtures is
 
    procedure Read (Path : String; Visit : not null access procedure (R : Row))
    is
-      File        : Ada.Text_IO.File_Type;
+      File        : File_Type;
       Line        : Natural := 0;
       Have_Header : Boolean := False;
       R           : Row;
@@ -89,10 +75,10 @@ package body Fixtures is
              & ": invalid fixture row";
       end Bad_Row;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
+      Open (File, In_File, Path);
+      while not End_Of_File (File) loop
          declare
-            Raw  : constant String := Ada.Text_IO.Get_Line (File);
+            Raw  : constant String := Get_Line (File);
             Text : constant String :=
               (if Raw'Length > 0 and then Raw (Raw'Last) = Character'Val (13)
                then Raw (Raw'First .. Raw'Last - 1)
@@ -120,11 +106,11 @@ package body Fixtures is
       if not Have_Header then
          Bad_Row;
       end if;
-      Ada.Text_IO.Close (File);
+      Close (File);
    exception
       when others =>
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
+         if Is_Open (File) then
+            Close (File);
          end if;
          raise;
    end Read;

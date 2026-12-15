@@ -84,9 +84,6 @@ procedure Test_Runner is
            ("Fixture replay", Fixture_Tests.Test_Replay'Access));
       S.Add_Test
         (Fixture_Caller.Create
-           ("Replay bounds", Fixture_Tests.Test_Comparison'Access));
-      S.Add_Test
-        (Fixture_Caller.Create
            ("Reader edge cases", Fixture_Tests.Test_Reader_Edges'Access));
       return S;
    end Suite;
