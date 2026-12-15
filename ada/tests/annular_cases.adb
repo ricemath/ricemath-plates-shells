@@ -99,12 +99,34 @@ package body Annular_Cases is
       Assert (L.Failed and then Message (L.Failure) =
         "invalid input " & Line_Name & ": " & Reason, "line error order/text");
    end Bad;
+   procedure Extreme_Geometry is
+      A : constant Real := Real'Last / 4.0;
+      B : constant Real := Real'Model_Small;
+   begin
+      for Support in Edge loop
+         declare
+            U : constant Annular_Result :=
+              Annular_Uniform (P, Support, A, B, 1.0, B);
+            L : constant Annular_Result :=
+              Annular_Inner_Load (P, Support, A, B, 1.0, B);
+         begin
+            --  Given a ratio that underflows, when evaluated, return an error.
+            Assert (U.Failed and then Message (U.Failure) =
+              "invalid input result: the result is outside the finite range",
+              "uniform geometry underflow");
+            Assert (L.Failed and then Message (L.Failure) =
+              "invalid input result: the result is outside the finite range",
+              "line geometry underflow");
+         end;
+      end loop;
+   end Extreme_Geometry;
    procedure Run (Path : String) is
    begin
       Rows (Path, "annular_uniform", "ss");
       Rows (Path, "annular_uniform", "clamped");
       Rows (Path, "annular_inner_load", "ss");
       Rows (Path, "annular_inner_load", "clamped");
+      Extreme_Geometry;
       for Support in Edge loop
          Edges (Support);
       end loop;
