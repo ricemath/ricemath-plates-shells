@@ -1,3 +1,4 @@
+with Fixture_Tests;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
@@ -15,6 +16,7 @@ procedure Test_Runner is
    package Long_Float_Plate is new Generic_Plate (Long_Float);
 
    package Caller is new AUnit.Test_Caller (Fixture);
+   package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Fixture);
 
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
@@ -64,6 +66,12 @@ procedure Test_Runner is
       S.Add_Test (Caller.Create ("Error text", Test_Text'Access));
       S.Add_Test (Caller.Create ("Plate Float", Test_Plate_Float'Access));
       S.Add_Test (Caller.Create ("Plate Long_Float", Test_Plate_Long'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Fixture rows", Fixture_Tests.Test_Reader'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Fixture bad row", Fixture_Tests.Test_Bad_Row'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Fixture replay", Fixture_Tests.Test_Replay'Access));
       return S;
    end Suite;
 
