@@ -22,3 +22,4 @@ The writable-cache rerun passed the previously blocked Go staticcheck/golangci-l
 Go race tests, isolated-module tests, and cross-builds passed. The gate reached Ada: build and formatting pass; gnatcheck is unavailable and was skipped by the existing gate.
 The gate passed all available Ada stages, including proof and all seven AUnit groups. C smoke tests and wasm fixture replay pass; remaining binding checks continue.
 Python extension lint and release builds pass; its package tests are running. The Ada implementation remains unchanged and validated.
+Python wheel tests and MATLAB/Octave replay passed (zero differences). The gate is now validating Perl formatting and tests.
