@@ -21,3 +21,4 @@ Gate reached XLL harness, then Wine failed to create runtime state in read-only 
 Final gate rerun uses writable cache and runtime directories; prior run passed every check before Wine startup.
 Rerun remains green through Rust and SIMD checks; waiting for gate completion with the Wine runtime override.
 Rust and no_std suites pass again on final rerun; no changes beyond the four Ada formatting fixes and required worker notes.
+Final rerun passed all Ada steps again (8 successful AUnit tests), C smoke checks, and WebAssembly replay; continuing toward XLL.
