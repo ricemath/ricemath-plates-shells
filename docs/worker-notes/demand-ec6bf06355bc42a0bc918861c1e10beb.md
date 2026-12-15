@@ -9,3 +9,4 @@ Focused AUnit run passed all 8 tests, including both precisions for circular loa
 Full gate continues without failures through Rust tests and ARM64 SIMD checks; no further source changes are needed.
 Full gate passed no_std tests, rustdoc, and microcontroller build; now checking the Go port before the Ada stages.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target/; no project configuration changes.
+Gate rerun is active with a writable local cache; formatting-only Ada changes remain verified by the focused tests.
