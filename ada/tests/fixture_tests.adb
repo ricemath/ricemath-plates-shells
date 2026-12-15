@@ -6,6 +6,7 @@ with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Strings.Unbounded.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
+with Ricemath_Plates_Shells.Generic_Float;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
 package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
@@ -154,11 +155,53 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       end;
    end Test_Reader_Edges;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Float;
+   procedure Check_Float is
+      package Math is new Ricemath_Plates_Shells.Generic_Float (Real);
+      Tiny : constant Real := Real'Model_Epsilon / 4.0;
+      procedure Near (Got, Want : Real; Name : String) is
+      begin
+         Assert (abs (Got - Want) <= 16.0 * Real'Model_Epsilon
+           * abs Want, Name);
+      end Near;
+   begin
+      --  Given the Go helper inputs, both precisions give the same values.
+      Near (Math.Sqrt (4.0), 2.0, "sqrt");
+      Near (Math.Ln (1.0), 0.0, "ln");
+      Near (Math.Ln_1p (0.0), 0.0, "ln1p zero");
+      Near (Math.Hypot (3.0, 4.0), 5.0, "hypot");
+      Near (Math.Exp (0.0), 1.0, "exp");
+      Near (Math.Exp_M1 (0.0), 0.0, "expm1 zero");
+      Near (Math.Sin (0.0), 0.0, "sin");
+      Near (Math.Cos (0.0), 1.0, "cos");
+      Near (Math.Ln_Ratio (1.0, 1.0), 0.0, "equal ratio");
+      Near (Math.Ln_Ratio (8.0, 1.0), Math.Ln (8.0), "far ratio");
+      Near (Math.Ln_1p (Tiny), Tiny, "ln1p small");
+      Near (Math.Exp_M1 (Tiny), Tiny, "expm1 small");
+      Near (Math.Ln_1p (-Tiny), -Tiny, "ln1p negative small");
+      Near (Math.Exp_M1 (-Tiny), -Tiny, "expm1 negative small");
+      Near (Math.Ln_Ratio (1.0 + Real'Model_Epsilon, 1.0),
+        Real'Model_Epsilon, "near ratio");
+      Near (Math.Hypot (Real'Last / 4.0, Real'Last / 4.0),
+        (Real'Last / 4.0) * Math.Sqrt (2.0), "hypot large");
+      Near (Math.Hypot (Real'Model_Small, Real'Model_Small),
+        Real'Model_Small * Math.Sqrt (2.0), "hypot small");
+      Assert (Math.Hypot (0.0, 0.0) = 0.0, "hypot zero");
+      Assert (Math.Minimum (1.0, 2.0) = 1.0
+        and Math.Maximum (2.0, 1.0) = 2.0, "min/max");
+   end Check_Float;
+
    procedure Run (F : in out Fixture) is
       pragma Unreferenced (F);
+      procedure Float_Math is new Check_Float (Float);
+      procedure Long_Math is new Check_Float (Long_Float);
       procedure Single is new Check_Replay (Float);
       procedure Double is new Check_Replay (Long_Float);
    begin
+      Float_Math;
+      Long_Math;
       Test_Reader;
       Test_Reader_Edges;
       Single ("tests/fixtures/cases_f32.tsv");
