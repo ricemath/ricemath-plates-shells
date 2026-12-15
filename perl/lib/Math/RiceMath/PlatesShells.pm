@@ -391,7 +391,6 @@ C<g> is finite weight per area of dome skin. Downward weight is positive. C<radi
 C<phi> is the angle from the top in [0, pi).
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -417,7 +416,6 @@ C<s> is finite load per area of ground. C<radius> is positive. C<phi> is the ang
 in [0, pi/2].
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -442,7 +440,6 @@ C<g> is finite weight per area of roof skin. C<alpha> is the half angle at the t
 C<s> is the nonnegative distance from the tip along the roof surface.
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -460,7 +457,7 @@ result hash keys and errors. Inputs and results use C<float> rounding.
 =head2 levy_simply_supported
 
 Tells you how a rectangular plate bends under an even pressure when all four edges rest on
-supports. It gives the same answer as `navier_uniform` and uses a shorter series.
+supports. It uses a single series.
 
 C<levy_simply_supported( plate, size, q, at, terms )>.
 
@@ -521,7 +518,6 @@ C<p> is finite internal pressure. C<radius> is the positive sphere radius. The t
 forces are equal.
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -572,7 +568,6 @@ C<p> is finite internal pressure. C<alpha> is the half angle at the tip in [0, p
 the positive radius of the ring where the result is needed.
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -597,7 +592,6 @@ C<p> is finite internal pressure. C<a> is the positive equatorial radius. C<b> i
 half height. C<phi> is the angle between the wall normal and the axis in [0, pi].
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
@@ -623,7 +617,6 @@ C<p> is finite internal pressure. C<a> is the positive tube radius. C<r0> is the
 ring axis to the tube centre and must exceed a. C<phi> is any finite angle around the tube.
 
 Returns a hash reference with C<n_meridian> and C<n_hoop>, the membrane forces per unit length.
-For a cylinder, C<n_meridian> is the axial force.
 
 Throws C<InvalidInput> if these limits fail. See L</ERRORS> for shared failures.
 
