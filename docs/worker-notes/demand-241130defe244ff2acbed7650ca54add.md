@@ -18,3 +18,4 @@ Ada proof and all nine AUnit groups pass inside the gate, including Dome and Lev
 Python reports 87 passed and 3 skipped. Octave replayed 11130 fixture rows with no differences. Wheel and add-in gate checks remain.
 Wheel, Perl and Excel replay tests pass. The gate has reached the Windows XLL build; the Ada changes remain fully validated.
 The gate reached the XLL harness, then Wine failed on a read-only runtime directory. Rerun with XDG_RUNTIME_DIR under target/, alongside the writable caches.
+Final gate retry is running with writable cache and Wine runtime directories. Source, configuration and fixtures are unchanged by these environment fixes.
