@@ -13,6 +13,7 @@
 #include <windows.h>
 #include <math.h>
 #include <winnls.h>
+_Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002 && xlfRegister == 149, "engine function numbers");
 static int failures;
 static int reject_registration;
 #define EXPECT_round "QBBBBBBB$"
@@ -104,6 +105,17 @@ int main(int argc, char **argv) {
 #define UDF(c, id, shape, help) TEST_##shape(c, GetProcAddress(module, "xll_" #c));
 #include "udf_list.h"
 #undef UDF
+    typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
+    Info info = NULL; address = GetProcAddress(module, "xlAddInManagerInfo12");
+    memcpy((void *)&info, (const void *)&address, sizeof(info)); check(info != NULL);
+    if (info != NULL) {
+        XLOPER12 action = {.xltype = xltypeInt, .val.w = 1};
+        check(equals(info(&action), "ricemath platesshells"));
+        action = (XLOPER12){.xltype = xltypeNum, .val.num = 1};
+        check(equals(info(&action), "ricemath platesshells"));
+        const XLOPER12 *bad = info(NULL); check(bad != NULL);
+        if (bad != NULL) { check(bad->xltype == xltypeErr && bad->val.err == xlerrValue); }
+    }
     reject_registration = 1; check(open() == 0);
     check(close() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: four registrations, numeric bits and invalid inputs: %d failures\n", failures);

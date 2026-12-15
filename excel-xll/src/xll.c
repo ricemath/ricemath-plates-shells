@@ -89,6 +89,9 @@ int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {21, 'r','i','c','e','m','a','t','h',' ','p','l','a','t','e','s','s','h','e','l','l','s'};
-    if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
+    if (action == NULL) { return error_result(xlerrValue); }
+    int show = (action->xltype == xltypeNum && action->val.num == 1)
+        || (action->xltype == xltypeInt && action->val.w == 1);
+    if (!show) { return error_result(xlerrValue); }
     output.xltype = xltypeStr; output.val.str = name; return &output;
 }
