@@ -96,6 +96,56 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 3, 1)); \
     numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 3, 1)); \
 } while (0)
+/* New shapes: the sample inputs are valid; the UDF must give the bits of the C call. */
+static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
+    check(v != NULL && v->xltype == xltypeMulti && v->val.array.rows == 1 && (size_t)v->val.array.columns == count);
+    if (v == NULL || v->xltype != xltypeMulti || (size_t)v->val.array.columns != count) { return; }
+    for (size_t i = 0; i < count; ++i) { check(v->val.array.lparray[i].xltype == xltypeNum && same_bits(v->val.array.lparray[i].val.num, want[i])); }
+}
+#define TEST_tri(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2, 0.7, 0.7}; RmPlatesshellsResult2 r = {0}; \
+    check(rm_platesshells_##c(s[0], s[1], s[2], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    compare_cells(call_udf(SHAPE_tri, a, s), w, 2); \
+    numeric_error(call_udf(SHAPE_tri, a, (const double[]){-1, -1, -1})); \
+} while (0)
+#define TEST_duo(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2, 3}; RmPlatesshellsResult2 r = {0}; \
+    check(rm_platesshells_##c(s[0], s[1], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    compare_cells(call_udf(SHAPE_duo, a, s), w, 2); \
+    numeric_error(call_udf(SHAPE_duo, a, (const double[]){2, -3})); \
+} while (0)
+#define TEST_four(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2, 3, 2, 0.7}; RmPlatesshellsResult2 r = {0}; \
+    check(rm_platesshells_##c(s[0], s[1], s[2], s[3], &r, NULL) == 0); const double w[] = {r.n_meridian, r.n_hoop}; \
+    compare_cells(call_udf(SHAPE_four, a, s), w, 2); \
+    numeric_error(call_udf(SHAPE_four, a, (const double[]){2, -3, 2, 0.7})); \
+} while (0)
+#define TEST_cyl(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 7, -3, 0.1}; RmPlatesshellsResult4 r = {0}; \
+    check(rm_platesshells_##c(&plate, s[3], s + 4, s[6], &r, NULL) == 0); const double w[] = {r.w, r.slope, r.mx, r.qx}; \
+    compare_cells(call_udf(SHAPE_cyl, a, s), w, 4); \
+    numeric_error(call_udf(SHAPE_cyl, a, (const double[]){-1, 0.02, 0.3, 2, 7, -3, 0.1})); \
+} while (0)
+#define TEST_mom(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 5}; RmPlatesshellsResultMoments r = {0}; \
+    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    compare_cells(call_udf(SHAPE_mom, a, s), w, 4); \
+    numeric_error(call_udf(SHAPE_mom, a, (const double[]){-1, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 5})); \
+    numeric_error(call_udf(SHAPE_mom, a, (const double[]){2e11, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 0.5})); \
+    numeric_error(call_udf(SHAPE_mom, a, (const double[]){2e11, 0.02, 0.3, 2, 3, 7, 0.8, 0.3, 0x1p54})); \
+} while (0)
+#define TEST_npatch(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 7, 1.1, 1.2, 0.4, 0.6, 0.8, 0.3, 5}; RmPlatesshellsResultMoments r = {0}; \
+    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 10, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    compare_cells(call_udf(SHAPE_npatch, a, s), w, 4); \
+    numeric_error(call_udf(SHAPE_npatch, a, (const double[]){-1, 0.02, 0.3, 2, 3, 7, 1.1, 1.2, 0.4, 0.6, 0.8, 0.3, 5})); \
+} while (0)
+#define TEST_npoint(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5}; RmPlatesshellsResultMoments r = {0}; \
+    check(rm_platesshells_##c(&plate, s + 3, s[5], s + 6, s + 8, 5, &r, NULL) == 0); const double w[] = {r.w, r.mx, r.my, r.mxy}; \
+    compare_cells(call_udf(SHAPE_npoint, a, s), w, 4); \
+    numeric_error(call_udf(SHAPE_npoint, a, (const double[]){-1, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5})); \
+} while (0)
 #define UDF(c, id, shape, help) \
     static void test_##c(HMODULE module) { \
         const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3}; \
@@ -103,6 +153,30 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     }
 #include "udf_list.h"
 #undef UDF
+/* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
+static void check_exports(void) {
+    static const char *const names[] = {
+#define UDF(c, id, shape, help) #c,
+#include "udf_list.h"
+#undef UDF
+    };
+    FILE *file = fopen("capi/include/ricemath_platesshells.h", "r");
+    check(file != NULL);
+    if (file == NULL) { return; }
+    static char line[4096]; const char prefix[] = "int32_t rm_platesshells_";
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, prefix, sizeof(prefix) - 1) != 0) { continue; }
+        char name[96] = {0}; size_t n = strcspn(line + sizeof(prefix) - 1, "(");
+        if (n >= sizeof(name)) { continue; }
+        memcpy(name, line + sizeof(prefix) - 1, n);
+        if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strcmp(name, "error_kind") == 0) { continue; }
+        int found = 0;
+        for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(names[i], name) == 0) { found = 1; } }
+        if (!found) { (void)fprintf(stderr, "no UDF row for export %s\n", name); }
+        check(found);
+    }
+    (void)fclose(file);
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024] = {0};
@@ -131,8 +205,11 @@ int main(int argc, char **argv) {
         const XLOPER12 *bad = info(NULL); check(bad != NULL);
         if (bad != NULL) { check(bad->xltype == xltypeErr && bad->val.err == xlerrValue); }
     }
+    check_exports();
+    check(argc > 2);
+    if (argc > 2) { failures += run_replay(module, argv[2]); }
     reject_registration = 1; check(open() == 0);
     check(close() == 1); check(FreeLibrary(module) != 0);
-    (void)printf("XLL: four registrations, numeric bits and invalid inputs: %d failures\n", failures);
+    (void)printf("XLL: registrations, numeric bits, invalid inputs and replay: %d failures\n", failures);
     return failures != 0;
 }
