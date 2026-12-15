@@ -19,3 +19,4 @@ ARM64 tests pass; no_std host tests are in progress. The Ada suite already passe
 The no_std host suite passed, including independent mechanics checks. Waiting for the remaining build and binding gate steps.
 The gate stopped at staticcheck because its default cache is read-only. Rerun with XDG, staticcheck and golangci caches under target/; no source change is needed.
 The gate retry is running with writable caches under target/. No implementation changes were made after the passing Ada suite.
+The retry passes the initial checks and Rust fixture tests again. Writable cache paths are process environment only; repository configuration is unchanged.
