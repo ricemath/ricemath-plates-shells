@@ -21,7 +21,7 @@ is
             Failure : Error (Invalid_Input);
       end case;
    end record;
-   --  Plate 0<=x<=a, 0<=y<=b, Size=[a,b], At_Point=[x,y]; all edges supported.
+   --  Plate 0<=x<=a, 0<=y<=b, Size=[a,b], At_Point=[x,y], edges supported.
    --  Result [w, Mx, My, Mxy]: w length, moments force; Q force/area.
    --  Mx=-D(w_xx+nu w_yy), My=-D(w_yy+nu w_xx), Mxy=-D(1-nu)w_xy.
    --  Partial sum m,n=1..Terms (odd only for uniform and patch), m outer.

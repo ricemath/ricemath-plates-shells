@@ -17,8 +17,7 @@ is
             Failure : Error (Invalid_Input);
       end case;
    end record;
-   --  Result is [meridian, hoop], force/length, tension positive.
-   --  P is force/area, lengths are lengths, angles are radians.
+   --  Result [meridian, hoop] force/length; P force/area; angles in radians.
    --  Errors in order as listed; then "result" if nonfinite.
    --  [p R/2, p R/2]; errors: p finite, radius positive finite.
    function Sphere_Pressure (P, Radius : Real) return Membrane_Result;

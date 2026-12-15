@@ -1,0 +1,173 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyo
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_plates_shells.levy%b  ricemath_plates_shells-levy.adb  58c28fe3 NE OO PK GE
+W ricemath_plates_shells%s  ricemath_plates_shells.adb  ricemath_plates_shells.ali
+
+U ricemath_plates_shells.levy%s  ricemath_plates_shells-levy.ads  78c10aa0 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_plates_shells%s  ricemath_plates_shells.adb  ricemath_plates_shells.ali
+W ricemath_plates_shells.generic_float%s  ricemath_plates_shells-generic_float.adb  ricemath_plates_shells-generic_float.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_plates_shells.ads  20261215141855 961d4975 ricemath_plates_shells%s
+D ricemath_plates_shells-generic_float.ads  20261215141855 9d290c58 ricemath_plates_shells.generic_float%s
+D ricemath_plates_shells-levy.ads  20261215141855 e2e4b64c ricemath_plates_shells.levy%s
+D ricemath_plates_shells-levy.adb  20261215141855 ba2639af ricemath_plates_shells.levy%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [levy ricemath_plates_shells 9 32 none]
+X 12 interfac.ads
+38K9*Interfaces 233e15 15|2w6 12r21 16|4r13 5r13 55r42 74r18 78r18
+81M9*Unsigned_32 15|12r32 16|5r24 74r29
+84M9*Unsigned_64 16|4r24 55r53 78r29
+X 13 ricemath_plates_shells.ads
+4K9*Ricemath_Plates_Shells 68e27 15|3r6 9r9 40r5 16|1r14 107r5
+10n29*Invalid_Input{10E9} 15|22r30
+17R9*Error 28e14 15|22r23
+31E9*Edge 31e44 16|8r43 15r18 16r43 48r18
+31n18*Simply_Supported{31E9} 16|26r20 102r44
+31n36*Clamped{31E9} 16|106r44
+34V13*Invalid{17R9} 16|7s14
+43k12*Generic_Plate 66e21 15|7r31
+46R12 Plate 15|33r18[7] 38r18[7] 16|10r25[15|7] 43r25[15|7] 100r18[15|7]
+. 104r18[15|7]
+49*10 Nu{15|6F9} 16|89r44[15|7] 90r36[15|7] 91r39[15|7]
+50*10 D{15|6F9} 16|84r27[15|7]
+X 14 ricemath_plates_shells-generic_float.ads
+6k32*Generic_Float 38e41 15|3w29 8r29
+11*4 Pi{15|6F9} 16|80r22[15|8] 83r38[15|8]
+16V13 Exp=16:59 16|17s51[15|8] 18s51[15|8] 19s51[15|8]
+17V13 Sin=17:59 16|86s21[15|8]
+18V13 Cos=18:59 16|87s21[15|8]
+33V13 Exp_M1{15|6F9} 16|20s51[15|8] 21s51[15|8] 34s40[15|8]
+X 15 ricemath_plates_shells-levy.ads
+6F9 Real 7r46 8r44 13r49 14r52 33r42 38r42 16|8r27 12r18 16r27 17r38 18r38
+. 19r38 20r38 21r38 22r38 23r38 24r29 45r18 50r51 51r51 52r51 53r51 54r42
+. 56r42 79r16 100r42 104r42
+7K17 Plates[13|43] 33r11 38r11 16|10r18 43r18 100r11 104r11
+8K17 Math[14|6] 16|17r46 18r46 19r46 20r46 21r46 34r35 80r17 83r33 86r16
+. 87r16
+9k32*Levy 13|4k9 15|6z9 7z17 8z17 40l28 40e32 16|1b37 107l28 107t32
+12M12*Count{12|81M9} 33r73 38r73 16|14r18 47r18 100r73 104r73
+13A9*Pair(6F9)<integer> 33r32 33r59 38r32 38r59 16|11r18 13r18 44r18 46r18
+. 100r32 100r59 104r32 104r59
+14A9*Levy_Values(6F9)<integer> 15r27 16|8r56 16r56 58r42
+15A12*Four_Values{14A9}<integer> 19r21 16|57r42
+16R9*Levy_Result 16d22 24e14 34r14 39r14 16|6r49 15r31 48r31 101r14 105r14
+16b22 Failed{boolean} 17r12
+19a13 Value{15A12}
+22r13 Failure{13|17R9}
+32V13*Levy_Simply_Supported{16R9} 33>7 33>25 33>38 33>48 33>65 16|99b13
+33r7 P{13|46R12[7]} 16|102r15
+33a25 Size{13A9} 16|102r18
+33*38 Q{6F9} 16|102r24
+33a48 At_Point{13A9} 16|102r27
+33m65 Terms{12M12} 16|102r37
+37V13*Levy_Clamped{16R9} 38>7 38>25 38>38 38>48 38>65 16|103b13
+38r7 P{13|46R12[7]} 16|106r15
+38a25 Size{13A9} 16|106r18
+38*38 Q{6F9} 16|106r24
+38a48 At_Point{13A9} 16|106r27
+38m65 Terms{12M12} 16|106r37
+X 16 ricemath_plates_shells-levy.adb
+6V13 Fail{15|16R9} 6>19 6>25 62s20 66s17 69s17 72s17 75s17 95s17
+6a19 Name{string} 7r23
+6a25 Reason{string} 7r29
+8V13 Shape{15|14A9} 8>20 8>23 8>33 16b13 41l8 41t13 85s15
+8*20 T{15|6F9} 16b20 17r58 19r64 21r67 28r23 32r28 34r26 34r56 38r22 39r20
+. 40r16
+8*23 S{15|6F9} 16b23 17r62 18r64 20r67 30r29 31r32 32r13 38r31 39r11 40r25
+8e33 Support{13|31E9} 16b33 26r10
+9V13 Solve{15|16R9} 10>7 11>7 12>7 13>7 14>7 15>7 42b13 98l8 98t13 102s8
+. 106s8
+10r7 P{13|46R12[15|7]} 43b7 84r25 89r42 90r34 91r37
+11a7 Size{15|13A9} 44b7 50r59 51r59 60r19
+12*7 Q{15|6F9} 45b7 65r14 83r23
+13a7 At_Point{15|13A9} 46b7 52r59 53r59
+14m7 Terms{15|12M12} 47b7 74r10 78r42
+15e7 Support{13|31E9} 48b7 85r28
+17*7 E{15|6F9} 22r46 23r48 35r15 36r13
+18*7 Fs{15|6F9} 22r57 35r26
+19*7 Gt{15|6F9} 22r70 23r66 27r30 34r30
+20*7 Ems{15|6F9} 23r52 36r17
+21*7 Emt{15|6F9} 27r17 35r33 36r23
+22*7 Ch{15|6F9} 30r24 31r36 32r43 38r17 39r15 40r11
+23*7 Sh{15|6F9} 30r39 31r20 31r27 32r23 38r35 40r29
+24*7 Th{15|6F9} 27m10 28r27 32r32
+24*11 Hh{15|6F9} 28m10 30r19 31r15
+24*15 Den{15|6F9} 34m7 38r41 39r30 40r35
+24*20 Cs{15|6F9} 35m7 38r26 40r20
+24*24 Ss{15|6F9} 36m7 39r24
+50*7 A{15|6F9} 68r55 80r32
+51*7 B{15|6F9} 71r39 71r62 81r21
+52*7 X{15|6F9} 68r15 68r32 68r50 86r32 87r32
+53*7 Y{15|6F9} 71r15 71r32 71r57 77r17 82r25
+54*7 Sg{15|6F9} 77m7 91r51
+55m7 M{12|84M9} 78r13 79r22 92m10 92r15
+56*7 Mf{15|6F9} 79m10 80r27 83r28
+56*11 Lam{15|6F9} 80m10 81r15 82r15 83r45 83r51 84r32 84r38 86r26 87r26
+56*16 T{15|6F9} 81m10 85r22
+56*19 S{15|6F9} 82m10 85r25
+56*22 Qm2{15|6F9} 83m10 84r18 89r27 90r27 91r45
+56*27 Wfac{15|6F9} 84m10 88r27
+56*33 Sx{15|6F9} 86m10 88r42 89r58 90r58
+56*37 Cx{15|6F9} 87m10 91r64
+57a7 V{15|15A12} 88m10 88r19 89m10 89r19 90m10 90r19 91m10 91r19 94r31 97r22
+58a7 H{15|14A9} 85m10 88r34 89r34 89r49 90r41 90r49 91r56
+60*11 Item{15|6F9} 61r18 61r38
+94*23 Item{15|6F9} 94r36
+

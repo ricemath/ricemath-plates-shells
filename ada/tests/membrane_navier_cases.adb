@@ -24,8 +24,7 @@ package body Membrane_Navier_Cases is
         (if Nav then Plates.New_Plate (A (1), A (2), A (3)) else Plates.New_Plate (1.0, 1.0, 0.3));
       Got : Replay.Outcome; V : M.Membrane_Result; W : N.Navier_Result;
       function T (I : Positive) return N.Count is (N.Count (R.Args (I).Value));
-   begin
-      if Name = "sphere_pressure" then V := M.Sphere_Pressure (A (1), A (2));
+   begin if Name = "sphere_pressure" then V := M.Sphere_Pressure (A (1), A (2));
       elsif Name = "cylinder_pressure" then V := M.Cylinder_Pressure (A (1), A (2));
       elsif Name = "cone_pressure" then V := M.Cone_Pressure (A (1), A (2), A (3));
       elsif Name = "ellipsoid_pressure" then V := M.Ellipsoid_Pressure (A (1), A (2), A (3), A (4));
@@ -45,8 +44,7 @@ package body Membrane_Navier_Cases is
       return Got;
    end Evaluate;
    procedure Rows (Path, Name : String; Count, Errors : Natural) is
-      S : constant Replay.Report := Replay.Replay (Path, Name, "-", Evaluate'Access);
-   begin
+      S : constant Replay.Report := Replay.Replay (Path, Name, "-", Evaluate'Access); begin
       --  Given each fixture row, when evaluated, its bound and error name pass.
       Assert (S.Rows = Count and S.Error_Rows = Errors and S.Failures = 0, Name);
    end Rows;
@@ -65,12 +63,11 @@ package body Membrane_Navier_Cases is
       --  Given invalid inputs, when called, the first Rust field fails.
       Assert (Name_Of (M.Sphere_Pressure (NaN, 0.0).Failure) = "p" and Name_Of (M.Torus_Pressure (1.0, 1.0, 0.5, 0.0).Failure) = "r0", "p, r0");
       Assert (Name_Of (M.Sphere_Pressure (Real'Last, 2.0).Failure) = "result", "result");
-      Assert (Name_Of (N.Navier_Uniform (P, Size, 1.0, At_P, 0).Failure) = "terms", "terms");
-      Assert (Name_Of (N.Navier_Patch (P, Size, 1.0, [0.0, 0.5, 1.0, 1.0], At_P, 1).Failure) = "patch", "patch");
-      Assert (Name_Of (N.Navier_Point (P, Size, 1.0, [1.1, 0.5], At_P, 1).Failure) = "load", "load");
+      Assert (Name_Of (N.Navier_Uniform (P, Size, 1.0, At_P, 0).Failure) = "terms"
+              and Name_Of (N.Navier_Point (P, Size, 1.0, [1.1, 0.5], At_P, 1).Failure) = "load"
+              and Name_Of (N.Navier_Patch (P, Size, 1.0, [0.0, 0.5, 1.0, 1.0], At_P, 1).Failure) = "patch", "navier");
    end Rust_Tests;
-   procedure Run (Path : String) is
-   begin
+   procedure Run (Path : String) is begin
       Rows (Path, "sphere_pressure", 15, 3); Rows (Path, "cylinder_pressure", 14, 2);
       Rows (Path, "cone_pressure", 20, 4); Rows (Path, "ellipsoid_pressure", 100, 4);
       Rows (Path, "torus_pressure", 45, 5); Rows (Path, "navier_uniform", 100, 4);
