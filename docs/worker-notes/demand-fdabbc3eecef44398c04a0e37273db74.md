@@ -14,3 +14,4 @@ The first gate stopped because staticcheck tried to write its read-only default 
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
+The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
