@@ -22,6 +22,8 @@ _items += [f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under constructio
 LANGUAGES = "**Languages:** " + " | ".join(_items)
 MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
+ADA_LINK = f"[Ada]({U}docs/ada.md)"
+ADA_OLD = f"[Ada (under construction)]({UC}ada)"
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"

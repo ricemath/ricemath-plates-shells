@@ -1,0 +1,819 @@
+# Ada plates and shells
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it.
+
+The Ada package is a native Ada 2022 port of the Rust crate. It uses only the Ada standard library. It works with `Float` and `Long_Float`. It never raises an exception for a bad input: each function returns a result record that tells you if it failed.
+
+## Install
+
+With Alire, add the crate to your project:
+
+```sh
+alr with ricemath_plates_shells
+```
+
+From a clone of the repository, point Alire at the folder `ada`:
+
+```sh
+git clone https://github.com/ricemath/ricemath-plates-shells
+alr with ricemath_plates_shells --use=ricemath-plates-shells/ada
+```
+
+Without Alire, use the project file of the clone in your own project file:
+
+```ada
+with "ricemath-plates-shells/ada/ricemath_plates_shells";
+```
+
+You need a compiler for Ada 2022, such as GNAT 14 or newer.
+
+## How to use it
+
+The functions are in generic packages. Make one instance of each package for your floating type. The examples on this page use `Long_Float`:
+
+```ada
+with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
+with Ricemath_Plates_Shells.Generic_Float;
+with Ricemath_Plates_Shells.Circular;
+with Ricemath_Plates_Shells.Annular;
+with Ricemath_Plates_Shells.Circular_Load;
+with Ricemath_Plates_Shells.Cylinder_Edge;
+with Ricemath_Plates_Shells.Dome;
+with Ricemath_Plates_Shells.Levy;
+with Ricemath_Plates_Shells.Membrane;
+with Ricemath_Plates_Shells.Navier;
+
+package Math       is new Generic_Float (Long_Float);
+package Plates     is new Generic_Plate (Long_Float);
+package Round      is new Circular (Long_Float, Plates);
+package Annulus    is new Annular (Long_Float, Plates);
+package Loads      is new Circular_Load (Long_Float, Plates, Math);
+package Pipe       is new Cylinder_Edge (Long_Float, Plates, Math);
+package Domes      is new Dome (Long_Float, Math);
+package Plate_Levy is new Levy (Long_Float, Plates, Math);
+package Shell      is new Membrane (Long_Float, Math);
+package Series     is new Navier (Long_Float, Plates, Math);
+
+Steel : constant Plates.Plate := Plates.New_Plate (210.0E9, 0.02, 0.3).Value;
+```
+
+`Real` in a call below is your floating type. `Support` has the value `Simply_Supported` or `Clamped`. `Pair` and `Quad` are arrays of 2 and 4 numbers, written `[x, y]`. `Count` is `Interfaces.Unsigned_32`. Check `Failed` of the result before you use `Value`.
+
+Use one system of units for all inputs, for example newtons and metres. The results are then in the same system. Angles are in radians. Lengths and deflections use a length unit. Young's modulus and pressures use force on each area. Poisson's ratio and slopes have no unit. Plate moments are moments for each unit of length, so their unit is a force. Shear forces and membrane forces are forces for each unit of length. A point load and the load of `Annular_Inner_Load` are total forces. A dome weight is a force on each shell area. Snow is a force on each horizontal area.
+
+Series functions take `Terms` from you and return that partial sum. They do not choose a tolerance for you.
+
+## Errors
+
+A function fails when an input is NaN, infinite or outside its range. The result record then has `Failed` set to True, and `Failure` holds the name of the input and the reason. The checks follow the order of the arguments, and the first fault is reported. Use `Message (R.Failure)` to get the text. For example: `invalid input e: must be finite and greater than 0`. This is the same text as the Rust crate gives.
+
+## Functions
+
+### `New_Plate`
+
+**In plain words:** Makes the description of a plate from its material and its thickness. You need it first, because the plate functions take it as an input.
+
+**Ada call:**
+
+```ada
+function New_Plate (E, H, Nu : Real) return Plate_Result;
+```
+
+**Inputs:**
+- `E`: Young's modulus of the material, in a pressure unit such as pascals. It must be finite and more than 0.
+- `H`: the thickness of the plate, in a length unit such as metres. It must be finite and more than 0.
+- `Nu`: Poisson's ratio, with no unit. It must be more than -1 and not more than 0.5.
+
+**Result:** a `Plate_Result`. If `Failed` is False, `Value` is a `Plate` that holds `E`, `H`, `Nu` and the flexural rigidity `D`. If it is True, `Failure` has the error.
+
+**It fails when:** `e` or `h` is not finite or is not more than 0. It also fails when `nu` is not finite or is outside the range. It fails when the rigidity is too large or too small for the number type.
+
+**Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
+
+**Example:**
+
+```ada
+Steel : constant Plates.Plate := Plates.New_Plate (210.0E9, 0.02, 0.3).Value;
+```
+
+### `Circular_Uniform`
+
+**In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
+
+**Ada call:**
+
+```ada
+function Circular_Uniform
+  (Plate : Plates.Plate; Support : Edge; A, Q, R : Real)
+  return Circular_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the rim is held: simply supported or clamped.
+- `A`: the radius of the plate, in a length unit. It must be finite and more than 0.
+- `Q`: the pressure, in force on each area. It must be finite. A positive value pushes in the direction of positive deflection.
+- `R`: the distance from the centre where you want the result, in the same length unit. It must be from 0 to `a`.
+
+**Result:** Circular Result `Circular_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `q` is not finite, or `r` is not finite or is outside 0 to `a`. It fails when a result is too large for the number type.
+
+**Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
+
+
+
+**Example:**
+
+```ada
+R : constant Round.Circular_Result :=
+  Round.Circular_Uniform (Steel, Simply_Supported, 1.5, 10_000.0, 0.5);
+```
+
+### `Circular_Point`
+
+**In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
+
+**Ada call:**
+
+```ada
+function Circular_Point
+  (Plate : Plates.Plate; Support : Edge; A, P, R : Real)
+  return Load_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the rim is held: simply supported or clamped.
+- `A`: the radius of the plate, in a length unit. It must be finite and more than 0.
+- `P`: the total force at the centre, in a force unit. It must be finite.
+- `R`: the distance from the centre where you want the result, in the same length unit. It must be more than 0 and not more than `a`.
+
+**Result:** Load Result `Load_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`.
+
+**Method:** It uses the closed formulas for a force at the centre of a round plate.
+
+
+
+**Example:**
+
+```ada
+R : constant Loads.Load_Result :=
+  Loads.Circular_Point (Steel, Clamped, 1.5, 5_000.0, 0.5);
+```
+
+### `Circular_Patch`
+
+**In plain words:** Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. Use it when the load covers the middle of the plate and not all of it.
+
+**Ada call:**
+
+```ada
+function Circular_Patch
+  (Plate : Plates.Plate; Support : Edge; A, Q, C, R : Real)
+  return Load_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the rim is held: simply supported or clamped.
+- `A`: the radius of the plate, in a length unit. It must be finite and more than 0.
+- `Q`: the pressure on the disk, in force on each area. It must be finite.
+- `C`: the radius of the loaded disk, in the same length unit. It must be more than 0 and not more than `a`.
+- `R`: the distance from the centre where you want the result, in the same length unit. It must be from 0 to `a`.
+
+**Result:** Load Result `Load_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `q` is not finite, `c` is outside the range above 0 up to `a`, or `r` is outside 0 to `a`.
+
+**Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
+
+
+
+**Example:**
+
+```ada
+R : constant Loads.Load_Result :=
+  Loads.Circular_Patch (Steel, Clamped, 1.5, 10_000.0, 0.5, 0.25);
+```
+
+### `Annular_Uniform`
+
+**In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
+
+**Ada call:**
+
+```ada
+function Annular_Uniform
+  (Plate : Plates.Plate; Support : Edge; A, B, Q, R : Real)
+  return Annular_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the outer rim is held: simply supported or clamped.
+- `A`: the outer radius, in a length unit. It must be finite and more than 0.
+- `B`: the inner radius, in the same length unit. It must be more than 0 and less than `a`.
+- `Q`: the pressure, in force on each area. It must be finite.
+- `R`: the distance from the centre where you want the result. It must be from `b` to `a`.
+
+**Result:** Annular Result `Annular_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `b` is not finite or is outside the range above 0 and below `a`. It fails when `q` is not finite, or `r` is outside `b` to `a`. The checks run in this order.
+
+**Method:** It uses the closed formulas of a ring plate with a free inner edge.
+
+
+
+**Example:**
+
+```ada
+R : constant Annulus.Annular_Result :=
+  Annulus.Annular_Uniform (Steel, Simply_Supported, 1.5, 0.5, 10_000.0, 1.0);
+```
+
+### `Annular_Inner_Load`
+
+**In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
+
+**Ada call:**
+
+```ada
+function Annular_Inner_Load
+  (Plate : Plates.Plate; Support : Edge; A, B, P, R : Real)
+  return Annular_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the outer rim is held: simply supported or clamped.
+- `A`: the outer radius, in a length unit. It must be finite and more than 0.
+- `B`: the inner radius, in the same length unit. It must be more than 0 and less than `a`.
+- `P`: the total force on the whole inner edge, in a force unit. It must be finite. Do not give a force for each length.
+- `R`: the distance from the centre where you want the result. It must be from `b` to `a`.
+
+**Result:** Annular Result `Annular_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order.
+
+**Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
+
+
+
+**Example:**
+
+```ada
+R : constant Annulus.Annular_Result :=
+  Annulus.Annular_Inner_Load (Steel, Clamped, 1.5, 0.5, 5_000.0, 1.0);
+```
+
+### `Navier_Uniform`
+
+**In plain words:** Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. Use it for a floor panel or a window pane under an even load.
+
+**Ada call:**
+
+```ada
+function Navier_Uniform
+  (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+  return Navier_Result;
+```
+
+**Inputs:**
+- `P`: the plate from `New_Plate`.
+- `Size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `Q`: the pressure, in force on each area. It must be finite.
+- `At_Point`: the point `[x, y]` where you want the result. The origin is at one corner. The point must be inside the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more. More terms give a better answer.
+
+**Result:** Navier Result `Navier_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `at` is outside the plate, or `terms` is 0. The checks run in this order.
+
+**Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
+
+
+
+**Example:**
+
+```ada
+R : constant Series.Navier_Result :=
+  Series.Navier_Uniform (Steel, [2.0, 1.0], 5_000.0, [1.0, 0.5], 49);
+```
+
+### `Navier_Patch`
+
+**In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
+
+**Ada call:**
+
+```ada
+function Navier_Patch
+  (P : Plates.Plate; Size : Pair; Q : Real; Patch : Quad; At_Point : Pair; Terms : Count)
+  return Navier_Result;
+```
+
+**Inputs:**
+- `P`: the plate from `New_Plate`.
+- `Size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `Q`: the pressure on the patch, in force on each area. It must be finite.
+- `Patch`: four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. The sides must be more than 0. The whole patch must be inside the plate.
+- `At_Point`: the point `[x, y]` where you want the result. The origin is at one corner. The point must be inside the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Navier Result `Navier_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order.
+
+**Method:** It adds the terms of a double sine series with the load of the patch.
+
+
+
+**Example:**
+
+```ada
+R : constant Series.Navier_Result :=
+  Series.Navier_Patch (Steel, [2.0, 1.0], 5_000.0, [1.0, 0.5, 0.4, 0.2], [1.0, 0.5], 49);
+```
+
+### `Navier_Point`
+
+**In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
+
+**Ada call:**
+
+```ada
+function Navier_Point
+  (P : Plates.Plate; Size : Pair; Pf : Real; Load : Pair; At_Point : Pair; Terms : Count)
+  return Navier_Result;
+```
+
+**Inputs:**
+- `P`: the plate from `New_Plate`.
+- `Size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `Pf`: the force, in a force unit. It must be finite. It is a force and not a pressure.
+- `Load`: the point `[x, y]` where the force acts. It must be inside the plate.
+- `At_Point`: the point `[x, y]` where you want the result. It must be inside the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more. Use many terms near the load.
+
+**Result:** Navier Result `Navier_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order.
+
+**Method:** It adds the terms of a double sine series with the load of one force.
+
+
+
+**Example:**
+
+```ada
+R : constant Series.Navier_Result :=
+  Series.Navier_Point (Steel, [2.0, 1.0], 1_000.0, [1.0, 0.5], [0.8, 0.5], 99);
+```
+
+### `Levy_Simply_Supported`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
+
+**Ada call:**
+
+```ada
+function Levy_Simply_Supported
+  (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+  return Levy_Result;
+```
+
+**Inputs:**
+- `P`: the plate from `New_Plate`.
+- `Size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `Q`: the pressure, in force on each area. It must be finite.
+- `At_Point`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Levy Result `Levy_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
+
+**Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
+
+
+
+**Example:**
+
+```ada
+R : constant Plate_Levy.Levy_Result :=
+  Plate_Levy.Levy_Simply_Supported (Steel, [2.0, 1.0], 5_000.0, [1.0, 0.0], 9);
+```
+
+### `Levy_Clamped`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
+
+**Ada call:**
+
+```ada
+function Levy_Clamped
+  (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+  return Levy_Result;
+```
+
+**Inputs:**
+- `P`: the plate from `New_Plate`.
+- `Size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`.
+- `Q`: the pressure, in force on each area. It must be finite.
+- `At_Point`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Levy Result `Levy_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
+
+**Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
+
+
+
+**Example:**
+
+```ada
+R : constant Plate_Levy.Levy_Result :=
+  Plate_Levy.Levy_Clamped (Steel, [2.0, 1.0], 5_000.0, [1.0, 0.0], 9);
+```
+
+### `Sphere_Pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
+
+**Ada call:**
+
+```ada
+function Sphere_Pressure
+  (P, Radius : Real)
+  return Membrane_Result;
+```
+
+**Inputs:**
+- `P`: the inner pressure, in force on each area. It must be finite.
+- `Radius`: the radius of the ball, in a length unit. It must be finite and more than 0.
+
+**Result:** Membrane Result `Membrane_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `p` is not finite. It also fails when `radius` is not finite or not more than 0.
+
+**Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
+
+
+
+**Example:**
+
+```ada
+R : constant Shell.Membrane_Result :=
+  Shell.Sphere_Pressure (200_000.0, 2.0);
+```
+
+### `Cylinder_Pressure`
+
+**In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
+
+**Ada call:**
+
+```ada
+function Cylinder_Pressure
+  (P, Radius : Real)
+  return Membrane_Result;
+```
+
+**Inputs:**
+- `P`: the inner pressure, in force on each area. It must be finite.
+- `Radius`: the radius of the cylinder, in a length unit. It must be finite and more than 0. Do not give the diameter.
+
+**Result:** Membrane Result `Membrane_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `p` is not finite. It also fails when `radius` is not finite or not more than 0.
+
+**Method:** It uses the balance of forces of a thin cylinder with closed ends.
+
+
+
+**Example:**
+
+```ada
+R : constant Shell.Membrane_Result :=
+  Shell.Cylinder_Pressure (200_000.0, 2.0);
+```
+
+### `Cone_Pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
+
+**Ada call:**
+
+```ada
+function Cone_Pressure
+  (P, Alpha, R0 : Real)
+  return Membrane_Result;
+```
+
+**Inputs:**
+- `P`: the inner pressure, in force on each area. It must be finite.
+- `Alpha`: the half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708).
+- `R0`: the radius of the ring where you want the result, in a length unit. It must be finite and more than 0. Do not give the slant length.
+
+**Result:** Membrane Result `Membrane_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
+
+
+
+**Example:**
+
+```ada
+R : constant Shell.Membrane_Result :=
+  Shell.Cone_Pressure (200_000.0, 0.5, 1.0);
+```
+
+### `Ellipsoid_Pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
+
+**Ada call:**
+
+```ada
+function Ellipsoid_Pressure
+  (P, A, B, Phi : Real)
+  return Membrane_Result;
+```
+
+**Inputs:**
+- `P`: the inner pressure, in force on each area. It must be finite.
+- `A`: the radius at the equator, in a length unit. It must be finite and more than 0.
+- `B`: the half height from the equator to a pole, in the same length unit. It must be finite and more than 0.
+- `Phi`: the angle between the wall normal and the axis, in radians. It must be from 0 to about 3.14159.
+
+**Result:** Membrane Result `Membrane_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
+
+
+
+**Example:**
+
+```ada
+R : constant Shell.Membrane_Result :=
+  Shell.Ellipsoid_Pressure (200_000.0, 2.0, 1.0, 0.5);
+```
+
+### `Torus_Pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
+
+**Ada call:**
+
+```ada
+function Torus_Pressure
+  (P, A, R0, Phi : Real)
+  return Membrane_Result;
+```
+
+**Inputs:**
+- `P`: the inner pressure, in force on each area. It must be finite.
+- `A`: the radius of the tube, in a length unit. It must be finite and more than 0.
+- `R0`: the distance from the axis of the ring to the centre of the tube, in the same length unit. It must be finite and more than `a`.
+- `Phi`: the angle round the tube, in radians. It must be finite.
+
+**Result:** Membrane Result `Membrane_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
+
+
+
+**Example:**
+
+```ada
+R : constant Shell.Membrane_Result :=
+  Shell.Torus_Pressure (200_000.0, 0.5, 2.0, 0.5);
+```
+
+### `Spherical_Dome_Weight`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
+
+**Ada call:**
+
+```ada
+function Spherical_Dome_Weight
+  (G, Radius, Phi : Real)
+  return Dome_Result;
+```
+
+**Inputs:**
+- `G`: the weight of the dome skin on each area, in a force unit on each area. It must be finite. A weight that pulls down is positive.
+- `Radius`: the radius of the sphere, in a length unit. It must be finite and more than 0.
+- `Phi`: the angle from the top of the dome, in radians. It must be from 0 up to, but not including, 3.14159.
+
+**Result:** Dome Result `Dome_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
+
+
+
+**Example:**
+
+```ada
+R : constant Domes.Dome_Result :=
+  Domes.Spherical_Dome_Weight (1_000.0, 5.0, 0.5);
+```
+
+### `Spherical_Dome_Snow`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
+
+**Ada call:**
+
+```ada
+function Spherical_Dome_Snow
+  (S, Radius, Phi : Real)
+  return Dome_Result;
+```
+
+**Inputs:**
+- `S`: the load on each area of the ground, in a force unit on each area. It must be finite.
+- `Radius`: the radius of the sphere, in a length unit. It must be finite and more than 0.
+- `Phi`: the angle from the top of the dome, in radians. It must be from 0 to 1.5708 (a quarter turn).
+
+**Result:** Dome Result `Dome_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
+
+
+
+**Example:**
+
+```ada
+R : constant Domes.Dome_Result :=
+  Domes.Spherical_Dome_Snow (800.0, 5.0, 0.5);
+```
+
+### `Conical_Roof_Weight`
+
+**In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
+
+**Ada call:**
+
+```ada
+function Conical_Roof_Weight
+  (G, Alpha, S : Real)
+  return Dome_Result;
+```
+
+**Inputs:**
+- `G`: the weight of the roof skin on each area, in a force unit on each area. It must be finite.
+- `Alpha`: the half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground.
+- `S`: the distance from the tip along the roof surface, in a length unit. It must be finite and not negative.
+
+**Result:** Dome Result `Dome_Result`; read `Failed` first. If it is False, `Value` has [meridian, hoop] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order.
+
+**Method:** It uses the balance of forces of a thin cone with no bending.
+
+
+
+**Example:**
+
+```ada
+R : constant Domes.Dome_Result :=
+  Domes.Conical_Roof_Weight (1_000.0, 0.5, 3.0);
+```
+
+### `Cylinder_Edge`
+
+**In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
+
+**Ada call:**
+
+```ada
+function Cylinder_Edge
+  (Plate : Plates.Plate; Radius, M0, Q0, X : Real)
+  return Edge_Result;
+```
+
+**Inputs:**
+- `Plate`: the wall material and thickness, from `New_Plate`. Its thickness must be the thickness of the shell.
+- `Radius`: the radius of the pipe, in a length unit. It must be finite and more than 0.
+- `M0`: the bending moment on the end, for each length of the circle. It must be finite.
+- `Q0`: the shear force on the end, for each length of the circle. It must be finite.
+- `M0`: the distance from the loaded end along the pipe, in the same length unit. It must be finite and not negative.
+
+**Result:** Edge Result `Edge_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mx, qx] (index from 0). If it is True, `Failure` has the error.
+
+**It fails when:** `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative.
+
+**Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
+
+
+
+**Example:**
+
+```ada
+R : constant Pipe.Edge_Result :=
+  Pipe.Cylinder_Edge (Steel, 1.0, 1_000.0, 500.0, 0.2);
+```
+
+## Example program
+
+The program below is `ada/examples/plates_example.adb`. It makes a steel plate, solves three problems and shows one error. Build it with `gprbuild -P ada/examples/plates_example.gpr` and run `plates_example_main`.
+
+<!-- example code: ada/examples/plates_example.adb -->
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
+with Ricemath_Plates_Shells;
+with Ricemath_Plates_Shells.Generic_Float;
+with Ricemath_Plates_Shells.Circular;
+with Ricemath_Plates_Shells.Membrane;
+with Ricemath_Plates_Shells.Navier;
+
+package body Plates_Example is
+   use Ricemath_Plates_Shells;
+
+   package Math is new Generic_Float (Long_Float);
+   package Plates is new Generic_Plate (Long_Float);
+   package Round is new Circular (Long_Float, Plates);
+   package Shell is new Membrane (Long_Float, Math);
+   package Series is new Navier (Long_Float, Plates, Math);
+
+   function Num (X : Long_Float) return String is
+      Text : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Text, X, Aft => 9, Exp => 0);
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+   end Num;
+
+   procedure Run (Put : not null access procedure (Text : String)) is
+      Steel : constant Plates.Plate_Result := Plates.New_Plate (210.0E9, 0.02, 0.3);
+      Bad   : constant Plates.Plate_Result := Plates.New_Plate (0.0, 0.02, 0.3);
+   begin
+      declare
+         Disc : constant Round.Circular_Result :=
+           Round.Circular_Uniform (Steel.Value, Simply_Supported, 1.5, 10_000.0, 0.0);
+         Tank : constant Shell.Membrane_Result := Shell.Sphere_Pressure (200_000.0, 2.0);
+         Slab : constant Series.Navier_Result :=
+           Series.Navier_Uniform (Steel.Value, [2.0, 1.0], 5_000.0, [1.0, 0.5], 49);
+      begin
+         Put ("Disc deflection at the centre: " & Num (Disc.Value (0)));
+         Put ("Sphere membrane force: " & Num (Tank.Value (0)) & " " & Num (Tank.Value (1)));
+         Put ("Slab deflection at the centre: " & Num (Slab.Value (0)));
+      end;
+      if Bad.Failed then
+         Put ("Error: " & Message (Bad.Failure));
+      end if;
+   end Run;
+end Plates_Example;
+```
+
+The program prints this text:
+
+<!-- expected output of ada/examples/plates_example.adb -->
+```text
+Disc deflection at the centre: 0.020961914
+Sphere membrane force: 200000.000000000 200000.000000000
+Slab deflection at the centre: 0.000329182
+Error: invalid input e: must be finite and greater than 0
+```
+
+## Tests
+
+The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.
+
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
+
+## Release notes
+
+- 0.1.1: the first Ada version. It has every function of the crate except the batch functions, in the Ada 2022 language, with an example and a page for the Alire index.
+
+## Licence
+
+You can use this library under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
