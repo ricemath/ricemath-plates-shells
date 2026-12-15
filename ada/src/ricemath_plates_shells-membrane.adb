@@ -42,6 +42,7 @@ is
             S  : constant Real := Math.Sin (Phi);
             R2 : constant Real :=
               A / Math.Hypot (A * S, B * Math.Cos (Phi)) * A;
+          begin
             Finish
               ([P * R2 / 2.0,
                 P
@@ -68,5 +69,6 @@ is
        else
          (declare
             R : constant Real := R0 + A * Math.Sin (Phi);
+            begin
             Finish ([P * A * (R + R0) / (2.0 * R), P * A / 2.0])));
 end Ricemath_Plates_Shells.Membrane;
