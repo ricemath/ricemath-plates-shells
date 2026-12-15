@@ -63,6 +63,7 @@ package body Annular_Cases is
    end Rows;
    procedure Edges (Support : Edge) is
       B : constant Real := Real (Long_Float'(0.3));
+      Rim_Index : constant Natural := (if Support = Clamped then 1 else 2);
       U : constant Annular_Result := Annular_Uniform (P, Support, 1.0, B, 1.0, B);
       L : constant Annular_Result := Annular_Inner_Load (P, Support, 1.0, B, 1.0, B);
       UR : constant Annular_Result := Annular_Uniform (P, Support, 1.0, B, 1.0, 1.0);
@@ -79,11 +80,8 @@ package body Annular_Cases is
         and abs (L.Value (4) + 1.0 / (2.0 * Pi * B)) <= Tol, "hole shear");
       --  Given either support, when evaluated at the rim, its conditions hold.
       Assert (UR.Value (0) = 0.0 and LR.Value (0) = 0.0, "rim deflection");
-      if Support = Clamped then
-         Assert (abs UR.Value (1) <= Tol and abs LR.Value (1) <= Tol, "rim slope");
-      else
-         Assert (abs UR.Value (2) <= Tol and abs LR.Value (2) <= Tol, "rim moment");
-      end if;
+      Assert (abs UR.Value (Rim_Index) <= Tol and abs LR.Value (Rim_Index) <= Tol,
+        "rim support");
       --  Given a small hole, when loaded, deflection approaches a solid plate.
       Assert (abs ((Small.Value (0) - Solid.Value (0)) / Solid.Value (0)) <= 1.0e-5,
         "small hole limit");
@@ -105,7 +103,8 @@ package body Annular_Cases is
       Reason : constant String := "the result is outside the finite range";
    begin
       for Support in Edge loop
-         --  Finite inputs that overflow outputs return a result error.
+         --  Given finite inputs, when outputs overflow, return a result error.
+         Bad (Support, A, A / 2.0, 1.0, A / 2.0, "result", Reason);
          Bad (Support, A, A / 2.0, A, A / 2.0, "result", Reason);
          --  Check input errors before geometry, even when B/A underflows.
          Bad (Support, A, B, NaN, B, "q", "must be finite");
@@ -122,8 +121,6 @@ package body Annular_Cases is
       Extreme_Geometry;
       for Support in Edge loop
          Edges (Support);
-      end loop;
-      for Support in Edge loop
          Bad (Support, 0.0, NaN, NaN, NaN, "a", "must be finite and greater than 0");
          Bad (Support, Inf, 0.3, 1.0, 0.5, "a", "must be finite and greater than 0");
          Bad (Support, 1.0, 1.0, 1.0, 1.0, "b", "must be finite and in (0, a)");
