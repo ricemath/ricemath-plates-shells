@@ -1282,6 +1282,10 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-plates-shells/issues).
 
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
