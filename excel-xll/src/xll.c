@@ -6,7 +6,10 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-static Excel12v excel;
+static Excel12Callback excel;
+static int call_excel(int fn, XLOPER12 *value, int count, XLOPER12 **args) {
+    return excel(fn, count, args, value);
+}
 static _Thread_local XLOPER12 output;
 static _Thread_local XLOPER12 cells[5];
 static XLOPER12 *error_result(int error) {
@@ -66,7 +69,7 @@ static int register_row(size_t index, const XLOPER12 *module) {
         args[i] = &values[i];
     }
     XLOPER12 answer = {0};
-    return excel(xlfRegister, &answer, 10 + rows[index].count, args) == xlretSuccess && answer.xltype == xltypeNum;
+    return call_excel(xlfRegister, &answer, 10 + rows[index].count, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
@@ -74,11 +77,11 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&excel, (const void *)&address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (call_excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { if (!register_row(i, &module)) { ok = 0; } }
     XLOPER12 *args[] = {&module};
-    if (excel(xlFree, NULL, 1, args) != xlretSuccess) { ok = 0; }
+    if (call_excel(xlFree, NULL, 1, args) != xlretSuccess) { ok = 0; }
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);

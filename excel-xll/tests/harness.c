@@ -25,8 +25,8 @@ static int equals(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR module[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
@@ -39,7 +39,7 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
         check(equals(args[0], "harness") && equals(args[1], "xll_" #c)); \
         check(equals(args[2], EXPECT_##shape) && equals(args[9], help)); \
         check(equals(args[6], "ricemath platesshells")); \
-        check(count == (int)strlen(EXPECT_##shape) + 7 && args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
+        check(count == (int)strlen(EXPECT_##shape) + 8 && args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
         ++registrations[index]; \
     } \
     ++index;

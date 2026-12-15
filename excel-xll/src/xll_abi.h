@@ -32,6 +32,8 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
+/* Excel engine callback order differs from the public Excel12v entry point. */
+typedef int (WINAPI *Excel12Callback)(int, int, XLOPER12 **, XLOPER12 *);
 #define TYPE_round "QBBBBBBB$"
 #define TYPE_ring "QBBBBBBBB$"
 #endif
