@@ -11,3 +11,4 @@ The gate continues through binding lints and Rust tests. I split the generic tes
 The formatter could not resolve AUnit through the test project; the regular gprbuild test command is being checked separately. Library formatting and the initial AUnit suite already passed.
 The split test package compiles successfully with warnings as errors; the rebuilt AUnit suite passes all seven groups. No library arithmetic changed during the test refactor.
 The rebuilt Ada tests pass after the test package split. Full Rust, C API, wasm, and doctest suites pass; the gate continues through SIMD and target checks.
+SIMD and forced-scalar checks pass. The full gate is now running ARM64 cross-target checks; the Ada implementation and focused suite remain complete.
