@@ -20,3 +20,4 @@ Perl tests (836 checks), standalone distribution tests, and Excel fixture replay
 Gate reached XLL harness, then Wine failed to create runtime state in read-only /run/user/1000. Rerun with private XDG_RUNTIME_DIR under target/ as well as the writable cache.
 Final gate rerun uses writable cache and runtime directories; prior run passed every check before Wine startup.
 Rerun remains green through Rust and SIMD checks; waiting for gate completion with the Wine runtime override.
+Rust and no_std suites pass again on final rerun; no changes beyond the four Ada formatting fixes and required worker notes.
