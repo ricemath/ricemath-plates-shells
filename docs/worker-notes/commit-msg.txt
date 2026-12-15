@@ -1,0 +1,6 @@
+excel: functions.json generator, manifest, shared runtime page and add-in build
+
+addin.mjs (functions-json, check-manifest, build), register.ts, functions.html,
+manifest.xml, addin.test.ts and the generated functions.json (19 functions).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
