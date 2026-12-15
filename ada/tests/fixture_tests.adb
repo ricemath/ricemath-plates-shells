@@ -77,6 +77,11 @@ package body Fixture_Tests is
       begin
          Assert (False, "bad row must not reach callback");
       end Visit;
+      procedure Reject (R : Fixtures.Row) is
+         pragma Unreferenced (R);
+      begin
+         raise Constraint_Error with "callback failure";
+      end Reject;
    begin
       --  Given a malformed row, reading it must report its physical line.
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/bad.tsv");
@@ -93,6 +98,15 @@ package body Fixture_Tests is
               (Ada.Exceptions.Exception_Message (E)
                = "target/ada/bad.tsv line 3: invalid fixture row",
                "error names line");
+      end;
+      begin
+         Fixtures.Read ("tests/fixtures/cases.tsv", Reject'Access);
+         Assert (False, "callback exception swallowed");
+      exception
+         when E : Constraint_Error =>
+            Assert
+              (Ada.Exceptions.Exception_Message (E) = "callback failure",
+               "callback error must not become a parse error");
       end;
    end Test_Bad_Row;
 
