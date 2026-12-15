@@ -13,3 +13,4 @@ The Rust workspace and doctests passed. The gate is now checking SIMD configurat
 SIMD x86 checks passed; ARM64 QEMU and the remaining gate steps are running. No source correction has been needed.
 ARM64 QEMU batch tests passed in all configurations. The gate is checking no_std mode next.
 - 2026-12-15T06:06:19Z launcher: no commit for 60 s; 491 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, AGENTS.md, CHANGELOG.md, Cargo.toml, ada/tests/test_circular.adb, docs/worker-notes/demand-cfc683e6b38c452f97aedfb3f50c3c70.md, spec/batch.yaml, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/aarch64.rs.
+The no_std gate build is still running; all completed checks remain green.
