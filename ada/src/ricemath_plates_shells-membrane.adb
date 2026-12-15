@@ -10,6 +10,15 @@ is
    function Bad_Positive (X : Real) return Boolean
    is (not (X'Valid and then X > 0.0));
    Positive : constant String := "must be finite and greater than 0";
+   function Ellipsoid_Finish (P, A, B, Phi, R2 : Real) return Membrane_Result
+   is (Finish
+         ([P * R2 / 2.0,
+           P
+           * R2
+           * (B * B - (A - B) * (A + B) * (Math.Sin (Phi)**2))
+           / (2.0 * B * B)]));
+   function Torus_Finish (P, A, R0, R : Real) return Membrane_Result
+   is (Finish ([P * A * (R + R0) / (2.0 * R), P * A / 2.0]));
    function Cone_Pressure (P, Alpha, R0 : Real) return Membrane_Result
    is (if not P'Valid
        then Fail ("p", "must be finite")
@@ -38,17 +47,12 @@ is
        elsif not (Phi'Valid and then Phi >= 0.0 and then Phi <= Math.Pi)
        then Fail ("phi", "must be finite and in its stated range")
        else
-         (declare
-            S  : constant Real := Math.Sin (Phi);
-            R2 : constant Real :=
-              A / Math.Hypot (A * S, B * Math.Cos (Phi)) * A;
-          begin
-            Finish
-              ([P * R2 / 2.0,
-                P
-                * R2
-                * (B * B - (A - B) * (A + B) * (S * S))
-                / (2.0 * B * B)])));
+         Ellipsoid_Finish
+           (P,
+            A,
+            B,
+            Phi,
+            A / Math.Hypot (A * Math.Sin (Phi), B * Math.Cos (Phi)) * A));
    function Sphere_Pressure (P, Radius : Real) return Membrane_Result
    is (if not P'Valid
        then Fail ("p", "must be finite")
@@ -66,9 +70,5 @@ is
        then Fail ("r0", "must be greater than a")
        elsif not Phi'Valid
        then Fail ("phi", "must be finite")
-       else
-         (declare
-            R : constant Real := R0 + A * Math.Sin (Phi);
-            begin
-            Finish ([P * A * (R + R0) / (2.0 * R), P * A / 2.0])));
+       else Torus_Finish (P, A, R0, R0 + A * Math.Sin (Phi)));
 end Ricemath_Plates_Shells.Membrane;
