@@ -22,7 +22,7 @@ package body Plates_Example is
       return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
    end Num;
 
-   procedure Run (Put : not null Line_Writer) is
+   procedure Run (Put : not null access procedure (Text : String)) is
       Steel : constant Plates.Plate_Result := Plates.New_Plate (210.0E9, 0.02, 0.3);
       Bad   : constant Plates.Plate_Result := Plates.New_Plate (0.0, 0.02, 0.3);
    begin
