@@ -20,3 +20,4 @@ Current gate passed complete default Rust workspace tests, README checks, native
 ARM64 NEON tests passed under QEMU. Gate now running no-default-features/no_std tests; waiting for remaining bindings and final XLL step.
 Full gate passed no_std, docs and microcontroller builds, then staticcheck failed writing its default cache outside the writable checkout. Retrying with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside target; no repository setting changed.
 Cache-adjusted gate has passed Rust workspace, README, lint, fixture, and SIMD checks again. Waiting for Go lint and remaining binding steps; document implementation remains unchanged and native check is green.
+Writable cache environment resolved staticcheck; Go staticcheck and golangci-lint passed. Gate has reached Go race-detector tests and will continue through remaining language bindings and XLL checks.
