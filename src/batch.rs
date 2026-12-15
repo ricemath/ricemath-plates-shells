@@ -1,12 +1,9 @@
 //! Batch functions: slices in, slices out, for many inputs in one call.
 //!
 //! Each lane has the same bits, or the same error, as the scalar function for that element.
-//! The functions chosen are [`sphere_pressure_batch`] and [`cylinder_pressure_batch`]: their
-//! work is a fixed run of multiply and divide. The others were left out: the cone, ellipsoid
-//! and torus spend their time in `cos`, `sin` and `hypot`; the plate series stop early or
-//! spend their time in `exp`, `sin` and `cosh`.
-//!
-//! The chunks have at most 64 lanes and live on the stack, so nothing is allocated.
+//! Chosen: [`sphere_pressure_batch`] and [`cylinder_pressure_batch`], a fixed run of multiply
+//! and divide. Left out: cone, ellipsoid, torus (`cos`, `sin`, `hypot`) and the plate series
+//! (early stop, `exp`, `sin`, `cosh`). Chunks of at most 64 lanes live on the stack.
 
 mod kernel;
 
