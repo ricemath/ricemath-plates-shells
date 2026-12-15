@@ -20,3 +20,4 @@ Wheel, Perl and Excel replay tests pass. The gate has reached the Windows XLL bu
 The gate reached the XLL harness, then Wine failed on a read-only runtime directory. Rerun with XDG_RUNTIME_DIR under target/, alongside the writable caches.
 Final gate retry is running with writable cache and Wine runtime directories. Source, configuration and fixtures are unchanged by these environment fixes.
 The final retry passes Rust, SIMD and ARM64 again and is progressing with cached builds toward the remaining integration checks.
+The final retry passes Go, Ada, C and WebAssembly checks. It is completing Python and add-in tests before repeating the Wine harness.
