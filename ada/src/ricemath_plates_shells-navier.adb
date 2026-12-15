@@ -74,21 +74,6 @@ is
       end if;
       return Fail ("result", "the result is outside the finite range");
    end Total;
-   function Navier_Uniform
-     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
-      return Navier_Result is
-   begin
-      if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
-         return Fail ("size", "must be finite and greater than 0");
-      end if;
-      if not Q'Valid then
-         return Fail ("q", "must be finite");
-      end if;
-      return
-        Total
-          (P, Size, At_Point, Terms, Uniform_Load,
-           16.0 * Q / (Math.Pi * Math.Pi), [others => 0.0]);
-   end Navier_Uniform;
    function Navier_Patch
      (P        : Plates.Plate;
       Size     : Pair;
@@ -140,4 +125,19 @@ is
           (P, Size, At_Point, Terms, Point_Load,
            4.0 * Pf / Size (0) / Size (1), [Load (0), Load (1), 0.0, 0.0]);
    end Navier_Point;
+   function Navier_Uniform
+     (P : Plates.Plate; Size : Pair; Q : Real; At_Point : Pair; Terms : Count)
+      return Navier_Result is
+   begin
+      if Bad_Positive (Size (0)) or else Bad_Positive (Size (1)) then
+         return Fail ("size", "must be finite and greater than 0");
+      end if;
+      if not Q'Valid then
+         return Fail ("q", "must be finite");
+      end if;
+      return
+        Total
+          (P, Size, At_Point, Terms, Uniform_Load,
+           16.0 * Q / (Math.Pi * Math.Pi), [others => 0.0]);
+   end Navier_Uniform;
 end Ricemath_Plates_Shells.Navier;

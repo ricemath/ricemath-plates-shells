@@ -10,28 +10,6 @@ is
    function Bad_Positive (X : Real) return Boolean
    is (not (X'Valid and then X > 0.0));
    Positive : constant String := "must be finite and greater than 0";
-   function Sphere_Pressure (P, Radius : Real) return Membrane_Result is
-      N : Real;
-   begin
-      if not P'Valid then
-         return Fail ("p", "must be finite");
-      end if;
-      if Bad_Positive (Radius) then
-         return Fail ("radius", Positive);
-      end if;
-      N := P * Radius / 2.0;
-      return Finish ([N, N]);
-   end Sphere_Pressure;
-   function Cylinder_Pressure (P, Radius : Real) return Membrane_Result is
-   begin
-      if not P'Valid then
-         return Fail ("p", "must be finite");
-      end if;
-      if Bad_Positive (Radius) then
-         return Fail ("radius", Positive);
-      end if;
-      return Finish ([P * Radius / 2.0, P * Radius]);
-   end Cylinder_Pressure;
    function Cone_Pressure (P, Alpha, R0 : Real) return Membrane_Result is
       C : Real;
    begin
@@ -50,6 +28,16 @@ is
       C := Math.Cos (Alpha);
       return Finish ([P * R0 / C / 2.0, P * R0 / C]);
    end Cone_Pressure;
+   function Cylinder_Pressure (P, Radius : Real) return Membrane_Result is
+   begin
+      if not P'Valid then
+         return Fail ("p", "must be finite");
+      end if;
+      if Bad_Positive (Radius) then
+         return Fail ("radius", Positive);
+      end if;
+      return Finish ([P * Radius / 2.0, P * Radius]);
+   end Cylinder_Pressure;
    function Ellipsoid_Pressure (P, A, B, Phi : Real) return Membrane_Result is
       S, Gg, R2 : Real;
    begin
@@ -73,6 +61,18 @@ is
           ([P * R2 / 2.0,
             P * R2 * (B * B - (A - B) * (A + B) * (S * S)) / (2.0 * B * B)]);
    end Ellipsoid_Pressure;
+   function Sphere_Pressure (P, Radius : Real) return Membrane_Result is
+      N : Real;
+   begin
+      if not P'Valid then
+         return Fail ("p", "must be finite");
+      end if;
+      if Bad_Positive (Radius) then
+         return Fail ("radius", Positive);
+      end if;
+      N := P * Radius / 2.0;
+      return Finish ([N, N]);
+   end Sphere_Pressure;
    function Torus_Pressure (P, A, R0, Phi : Real) return Membrane_Result is
       R : Real;
    begin
