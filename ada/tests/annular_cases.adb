@@ -99,6 +99,26 @@ package body Annular_Cases is
       Assert (L.Failed and then Message (L.Failure) =
         "invalid input " & Line_Name & ": " & Reason, "line error order/text");
    end Bad;
+   procedure Output_Overflow is
+      A : constant Real := Real'Last / 4.0;
+   begin
+      for Support in Edge loop
+         declare
+            U : constant Annular_Result :=
+              Annular_Uniform (P, Support, A, A / 2.0, 1.0, A / 2.0);
+            L : constant Annular_Result :=
+              Annular_Inner_Load (P, Support, A, A / 2.0, A, A / 2.0);
+         begin
+            --  Given finite inputs, when outputs overflow, return an error.
+            Assert (U.Failed and then Message (U.Failure) =
+              "invalid input result: the result is outside the finite range",
+              "uniform output overflow");
+            Assert (L.Failed and then Message (L.Failure) =
+              "invalid input result: the result is outside the finite range",
+              "line output overflow");
+         end;
+      end loop;
+   end Output_Overflow;
    procedure Extreme_Geometry is
       A : constant Real := Real'Last / 4.0;
       B : constant Real := Real'Model_Small;
@@ -129,6 +149,7 @@ package body Annular_Cases is
       Rows (Path, "annular_inner_load", "ss");
       Rows (Path, "annular_inner_load", "clamped");
       Extreme_Geometry;
+      Output_Overflow;
       for Support in Edge loop
          Edges (Support);
       end loop;
