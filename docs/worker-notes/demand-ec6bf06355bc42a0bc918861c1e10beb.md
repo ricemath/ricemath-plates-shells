@@ -10,3 +10,4 @@ Full gate continues without failures through Rust tests and ARM64 SIMD checks; n
 Full gate passed no_std tests, rustdoc, and microcontroller build; now checking the Go port before the Ada stages.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target/; no project configuration changes.
 Gate rerun is active with a writable local cache; formatting-only Ada changes remain verified by the focused tests.
+Gate rerun continues through SIMD and no_std checks with the local cache setting; no new test or source failure observed.
