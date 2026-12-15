@@ -2,6 +2,7 @@ package body Ricemath_Plates_Shells.Levy
   with SPARK_Mode => Off --  Plate series use floating point arithmetic.
 is
    use type Interfaces.Unsigned_64;
+   use type Interfaces.Unsigned_32;
    function Fail (Name, Reason : String) return Levy_Result
    is (True, Invalid (Name, Reason));
    function Shape (T, S : Real; Support : Edge) return Levy_Values is
@@ -42,8 +43,7 @@ is
       B                                : constant Real := Size (1);
       X                                : constant Real := At_Point (0);
       Y                                : constant Real := At_Point (1);
-      Sg                               : constant Real :=
-        (if Y >= 0.0 then 1.0 else -1.0);
+      Sg                               : Real;
       M                                : Interfaces.Unsigned_64 := 1;
       Mf, Lam, T, S, Qm2, Wfac, Sx, Cx : Real;
       V                                : Four_Values := [others => 0.0];
@@ -66,6 +66,7 @@ is
       if Terms = Interfaces.Unsigned_32'(0) then
          return Fail ("terms", "must be at least 1");
       end if;
+      Sg := (if Y >= 0.0 then 1.0 else -1.0);
       while M <= Interfaces.Unsigned_64 (Terms) loop
          Mf := Real (M);
          Lam := Math.Pi * Mf / A;
@@ -79,7 +80,7 @@ is
          V (0) := V (0) + Wfac * H (0) * Sx;
          V (1) := V (1) + Qm2 * (H (0) - Plate.Nu * H (2)) * Sx;
          V (2) := V (2) + Qm2 * (Plate.Nu * H (0) - H (2)) * Sx;
-         V (3) := V (3) +  - ((1.0 - Plate.Nu) * Qm2 * Sg * H (1) * Cx);
+         V (3) := V (3) + (-((1.0 - Plate.Nu) * Qm2 * Sg * H (1) * Cx));
          M := M + 2;
       end loop;
       if not (for all Item of V => Item'Valid) then
