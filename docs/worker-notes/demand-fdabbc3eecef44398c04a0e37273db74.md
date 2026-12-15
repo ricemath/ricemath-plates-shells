@@ -9,3 +9,4 @@ The net Ada change is 396 lines against dependency head 6f09d8869a7b15ca678fc271
 Restored unrelated test-runner formatting from the dependency baseline, reducing the Ada delta to 388 lines. The gate has passed fixture integrity, Rust lint, and specification checks so far.
 The full gate stopped at staticcheck because its default cache is read-only. Retry with XDG_CACHE_HOME under target/. The final Ada net delta is 387 lines (correcting the previous count).
 Restoring the test-runner import puts the final Ada delta at 388 lines. The rebuilt AUnit suite passes in 0.53 seconds. The retry has passed Rust tests and reached the Go checks.
+- 2026-12-15T00:42:54Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-fdabbc3eecef44398c04a0e37273db74.md.
