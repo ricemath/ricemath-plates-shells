@@ -3,6 +3,7 @@ with Ada.IO_Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO; use Ada.Text_IO;
+with Ada.Strings.Unbounded.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
@@ -13,23 +14,20 @@ package body Fixture_Tests is
    function Go_Row_Count (Path : String) return Natural is
       File : File_Type;
       Count : Natural := 0;
+      Text : Unbounded_String;
    begin
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
-         declare
-            Text : constant String := Get_Line (File);
-         begin
-            if Text'Length = 0 or else Text (Text'First) /= '#' then
-               Count := Count + 1;
-            end if;
-         end;
+         Ada.Strings.Unbounded.Text_IO.Get_Line (File, Text);
+         if Length (Text) = 0 or else Element (Text, 1) /= '#' then
+            Count := Count + 1;
+         end if;
       end loop;
       Close (File);
       return Count - 1;
    end Go_Row_Count;
 
-   procedure Test_Reader (F : in out Fixture) is
-      pragma Unreferenced (F);
+   procedure Test_Reader is
       Count : Natural := 0;
       procedure Visit (R : Fixtures.Row) is
       begin
@@ -104,8 +102,7 @@ package body Fixture_Tests is
       end loop;
    end Check_Replay;
 
-   procedure Test_Reader_Edges (F : in out Fixture) is
-      pragma Unreferenced (F);
+   procedure Test_Reader_Edges is
       Input, Output : File_Type;
       Seen : Boolean := False;
       procedure Visit (R : Fixtures.Row) is
@@ -170,18 +167,14 @@ package body Fixture_Tests is
       end;
    end Test_Reader_Edges;
 
-   procedure Test_Replay (F : in out Fixture) is
+   procedure Run (F : in out Fixture) is
       pragma Unreferenced (F);
       procedure Single is new Check_Replay (Float);
       procedure Double is new Check_Replay (Long_Float);
    begin
+      Test_Reader;
+      Test_Reader_Edges;
       Single ("tests/fixtures/cases_f32.tsv");
       Double ("tests/fixtures/cases.tsv");
-   end Test_Replay;
-   procedure Run (F : in out Fixture) is
-   begin
-      Test_Reader (F);
-      Test_Reader_Edges (F);
-      Test_Replay (F);
    end Run;
 end Fixture_Tests;

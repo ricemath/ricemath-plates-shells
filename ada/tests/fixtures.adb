@@ -32,25 +32,21 @@ package body Fixtures is
    function Parse_Row (Text : String; Line : Positive) return Row is
       F : constant Fields.Vector := Split (Text, Tab);
       R : Row;
+      function U (I : Positive) return Unbounded_String is
+        (To_Unbounded_String (F (I)));
+      function N (I : Positive) return Number is (Parse_Number (F (I)));
    begin
       if Natural (F.Length) /= 10 then
          raise Ada.IO_Exceptions.Data_Error;
       end if;
-      R.Function_Name := To_Unbounded_String (F (1));
-      R.Method := To_Unbounded_String (F (2));
-      R.Label_Name := To_Unbounded_String (F (3));
+      R := (Function_Name => U (1), Method => U (2), Label_Name => U (3),
+        Error_Name => U (6), Index => Natural'Value (F (5)), Line => Line,
+        Oracle => N (7), Scale => N (8), K => N (9), X => N (10), others => <>);
       if F (4) /= "" then
          for Part of Split (F (4), ',') loop
             R.Args.Append (Parse_Number (Part));
          end loop;
       end if;
-      R.Index := Natural'Value (F (5));
-      R.Error_Name := To_Unbounded_String (F (6));
-      R.Oracle := Parse_Number (F (7));
-      R.Scale := Parse_Number (F (8));
-      R.K := Parse_Number (F (9));
-      R.X := Parse_Number (F (10));
-      R.Line := Line;
       if (if R.Error_Name = "-" then
             R.Oracle.Kind /= Finite or R.Scale.Kind /= Finite
             or R.K.Kind /= Finite or R.Scale.Value <= 0.0 or R.K.Value < 16.0
