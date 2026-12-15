@@ -16,3 +16,4 @@ With the writable cache override, Go staticcheck and golangci-lint pass (0 issue
 Go race tests, cross builds, and standalone-module checks passed. The gate reached Ada; no replay count is claimed because Wine server creation is blocked by the filesystem sandbox.
 Ada tests and C smoke checks passed; WebAssembly replay matched all 11,130 generated rows bit for bit. The gate has reached the Python checks.
 Python tests and wheel replay passed; MATLAB replay matched 11,130 rows with zero differences. Perl checks are running before the final Excel and XLL gate steps.
+Final: the full gate reached the final XLL Wine step after passing XLL -Werror compilation, clang-tidy and cppcheck. It exited 1 because /run/user/1000/wine is read-only; GATE GREEN and the XLL replay count remain unverified. Code and tests are complete; changes are confined to the named XLL files and these required notes.
