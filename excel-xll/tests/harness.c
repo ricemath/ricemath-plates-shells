@@ -13,9 +13,18 @@
 #include <windows.h>
 #include <math.h>
 #include <winnls.h>
+/* The replay unit is part of this program. */
+#include "replay.c" // NOLINT(bugprone-suspicious-include)
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002 && xlfRegister == 149, "engine function numbers");
 static int failures;
 static int reject_registration;
+#define EXPECT_tri "QBBB$"
+#define EXPECT_duo "QBB$"
+#define EXPECT_four "QBBBB$"
+#define EXPECT_cyl "QBBBBQB$"
+#define EXPECT_mom "QBBBQBQB$"
+#define EXPECT_npatch "QBBBQBQQB$"
+#define EXPECT_npoint "QBBBQBQQB$"
 #define EXPECT_round "QBBBBBBB$"
 #define EXPECT_ring "QBBBBBBBB$"
 static const struct Registration { const char *procedure; const char *name; const char *type; const char *help; } expected_rows[] = {
