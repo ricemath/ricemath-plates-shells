@@ -43,10 +43,12 @@ The crate has no fixed units. Give every value in one consistent unit system, fo
 
 Other languages (the page of each language has the details):
 
+- Perl: `cpanm Math::RiceMath::PlatesShells` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md).
 - Python: `pip install pyrmathplatesshells` (PyPI, version 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/plates-shells` (npm, version 0.1.1, Node 22 or later).
 - Go: not released yet, so `go get` does not work yet. Build it from a checkout; [docs/go.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/go.md) shows how.
 - C and Perl: in this repository, in no package registry. Build them from a checkout; see [docs/c-api.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) and [docs/perl.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md).
+- MATLAB and Octave: in this repository, not published. Build the functions from a checkout; see [docs/matlab.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
 
 ## Quick start
 

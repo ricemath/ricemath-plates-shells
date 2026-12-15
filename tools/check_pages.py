@@ -20,6 +20,8 @@ _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under construction)]({UC}{k})"
            for n, k in _UC]
 LANGUAGES = "**Languages:** " + " | ".join(_items)
+MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
+MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -80,7 +82,10 @@ def plain(body: str) -> str | None:
 
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
-    errs = [f"{rel}: the Languages line is missing or changed"] * (LANGUAGES not in text)
+    languages = (LANGUAGES, LANGUAGES.replace(MATLAB_OLD, MATLAB_LINK))
+    errs = [f"{rel}: the Languages line is missing or changed"] * (
+        not any(line in text for line in languages)
+    )
     errs += [f"{rel}: the footer text is missing or changed"] * (FOOTER not in text)
     if not rel.endswith(NOT_LANG_FILES) and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: the header '## Release notes' is missing")
@@ -154,6 +159,7 @@ def _cases() -> list[tuple[str, str, str | None]]:
     both = one + "### beamLoad\n\n**In plain words:** Tells you a thing.\n\n"
     return [
         ("clean page", _page(both), None),
+        ("MATLAB direct link", _page(both).replace(MATLAB_OLD, MATLAB_LINK), None),
         ("Go New prefix", _page(both.replace("RafterLength", "NewRafterLength")), None),
         ("Not in this language", _page(one + "\nNot in this language: `beam_load`\n"), None),
         ("missing function", _page(one), "beamload is not documented"),
