@@ -16,47 +16,6 @@ is
        then (False, V)
        else Fail (Name, "the result is outside the finite range"));
 
-   function Circular_Point
-     (Plate : Plates.Plate; Support : Edge; A, P, R : Real)
-      return Load_Result
-   is
-      Nu  : constant Real := Plate.Nu;
-      Pi  : constant Real := Math.Pi;
-      Rho, Lg, Om, K, M4, Sk : Real;
-      V   : Load_Values;
-   begin
-      if not (A'Valid and then A > 0.0) then
-         return Fail ("a", "must be finite and greater than 0");
-      end if;
-      if not P'Valid then
-         return Fail ("p", "must be finite");
-      end if;
-      if not (R'Valid and then R > 0.0 and then R <= A) then
-         return Fail ("r", Bad_Range);
-      end if;
-      Rho := R / A;
-      Lg := Math.Ln_Ratio (R, A);
-      Om := (A - R) / A * ((A + R) / A);
-      K := P / (Sixteen * Pi) * (A * A) / Plate.D;
-      M4 := P / (Four * Pi);
-      Sk := P / (Four * Pi) * R / Plate.D;
-      V (4) := -(P / (Two * Pi)) / R;
-      case Support is
-         when Clamped          =>
-            V (0) := K * (Two * Rho * Rho * Lg + Om);
-            V (1) := Sk * Lg;
-            V (2) := -(M4 * (One + (One + Nu) * Lg));
-            V (3) := -(M4 * (Nu + (One + Nu) * Lg));
-         when Simply_Supported =>
-            V (0) := K * ((Three + Nu) / (One + Nu) * Om
-                         + Two * Rho * Rho * Lg);
-            V (1) := Sk * (Lg - One / (One + Nu));
-            V (2) := -(M4 * (One + Nu) * Lg);
-            V (3) := M4 * ((One - Nu) - (One + Nu) * Lg);
-      end case;
-      return Finish (V, "r");
-   end Circular_Point;
-
    function Circular_Patch
      (Plate : Plates.Plate; Support : Edge; A, Q, C, R : Real)
       return Load_Result
@@ -131,4 +90,45 @@ is
       end if;
       return Finish (V, "q");
    end Circular_Patch;
+
+   function Circular_Point
+     (Plate : Plates.Plate; Support : Edge; A, P, R : Real)
+      return Load_Result
+   is
+      Nu  : constant Real := Plate.Nu;
+      Pi  : constant Real := Math.Pi;
+      Rho, Lg, Om, K, M4, Sk : Real;
+      V   : Load_Values;
+   begin
+      if not (A'Valid and then A > 0.0) then
+         return Fail ("a", "must be finite and greater than 0");
+      end if;
+      if not P'Valid then
+         return Fail ("p", "must be finite");
+      end if;
+      if not (R'Valid and then R > 0.0 and then R <= A) then
+         return Fail ("r", Bad_Range);
+      end if;
+      Rho := R / A;
+      Lg := Math.Ln_Ratio (R, A);
+      Om := (A - R) / A * ((A + R) / A);
+      K := P / (Sixteen * Pi) * (A * A) / Plate.D;
+      M4 := P / (Four * Pi);
+      Sk := P / (Four * Pi) * R / Plate.D;
+      V (4) := -(P / (Two * Pi)) / R;
+      case Support is
+         when Clamped          =>
+            V (0) := K * (Two * Rho * Rho * Lg + Om);
+            V (1) := Sk * Lg;
+            V (2) := -(M4 * (One + (One + Nu) * Lg));
+            V (3) := -(M4 * (Nu + (One + Nu) * Lg));
+         when Simply_Supported =>
+            V (0) := K * ((Three + Nu) / (One + Nu) * Om
+                         + Two * Rho * Rho * Lg);
+            V (1) := Sk * (Lg - One / (One + Nu));
+            V (2) := -(M4 * (One + Nu) * Lg);
+            V (3) := M4 * ((One - Nu) - (One + Nu) * Lg);
+      end case;
+      return Finish (V, "r");
+   end Circular_Point;
 end Ricemath_Plates_Shells.Circular_Load;
