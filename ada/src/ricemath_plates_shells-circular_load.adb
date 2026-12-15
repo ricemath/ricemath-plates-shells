@@ -47,16 +47,12 @@ is
             V (1) := Sk * Lg;
             V (2) := -(M4 * (One + (One + Nu) * Lg));
             V (3) := -(M4 * (Nu + (One + Nu) * Lg));
-
          when Simply_Supported =>
-            declare
-               Cc : constant Real := (Three + Nu) / (One + Nu);
-            begin
-               V (0) := K * (Cc * Om + Two * Rho * Rho * Lg);
-               V (1) := Sk * (Lg - One / (One + Nu));
-               V (2) := -(M4 * (One + Nu) * Lg);
-               V (3) := M4 * ((One - Nu) - (One + Nu) * Lg);
-            end;
+            V (0) := K * ((Three + Nu) / (One + Nu) * Om
+                         + Two * Rho * Rho * Lg);
+            V (1) := Sk * (Lg - One / (One + Nu));
+            V (2) := -(M4 * (One + Nu) * Lg);
+            V (3) := M4 * ((One - Nu) - (One + Nu) * Lg);
       end case;
       return Finish (V, "r");
    end Circular_Point;
@@ -90,7 +86,6 @@ is
       case Support is
          when Clamped          =>
             K1 := Four * G2 * Lg - G4;
-
          when Simply_Supported =>
             K1 :=
               ((One - Nu) * G4 + Four * G2 * ((One + Nu) * Lg - One))

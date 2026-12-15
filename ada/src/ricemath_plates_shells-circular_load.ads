@@ -14,7 +14,6 @@ is
       case Failed is
          when False =>
             Value : Load_Values;
-
          when True =>
             Failure : Error (Invalid_Input);
       end case;
