@@ -183,13 +183,21 @@ fn readme_block_9_example() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
+#[rustfmt::skip]
 fn readme_block_10_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::{Plate, navier_patch};
 
     let p = Plate::new(210e9_f64, 0.01, 0.3)?;
     // Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at x = 0.3 m, y =
     // 0.2 m, 25 terms.
-    let r = navier_patch(&p, [1.0, 0.8], 1e4, [0.5, 0.4, 0.2, 0.2], [0.3, 0.2], 25)?;
+    let r = navier_patch(
+        &p,
+        [1.0, 0.8],
+        1e4,
+        [0.5, 0.4, 0.2, 0.2],
+        [0.3, 0.2],
+        25,
+    )?;
     for v in r {
         println!("{v:.6e}");
     }
