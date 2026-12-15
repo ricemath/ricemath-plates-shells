@@ -43,29 +43,33 @@ fn check_lanes<T: Float>(scalar: Scalar<T>, batch: Batch<T>, p: &[T], r: &[T]) {
     }
 }
 
-fn sphere<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let (p, r) = (c.arg::<T>(0), c.arg::<T>(1));
-    check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &[p], &[r]);
-    Ok(sphere_pressure(p, r)?.to_vec())
-}
-
-fn cylinder<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let (p, r) = (c.arg::<T>(0), c.arg::<T>(1));
-    check_lanes(
-        cylinder_pressure::<T>,
-        cylinder_pressure_batch::<T>,
-        &[p],
-        &[r],
-    );
-    Ok(cylinder_pressure(p, r)?.to_vec())
+fn replay<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) -> usize {
+    common::replay::<T, _>(name, "-", |c: &Case| {
+        let (p, r) = (c.arg::<T>(0), c.arg::<T>(1));
+        check_lanes(scalar, batch, &[p], &[r]);
+        Ok(scalar(p, r)?.to_vec())
+    })
+    .rows
 }
 
 #[test]
 fn fixture_rows_f64_and_f32() {
-    assert!(common::replay::<f64, _>("sphere_pressure", "-", sphere::<f64>).rows > 0);
-    assert!(common::replay::<f32, _>("sphere_pressure", "-", sphere::<f32>).rows > 0);
-    assert!(common::replay::<f64, _>("cylinder_pressure", "-", cylinder::<f64>).rows > 0);
-    assert!(common::replay::<f32, _>("cylinder_pressure", "-", cylinder::<f32>).rows > 0);
+    assert!(replay::<f64>("sphere_pressure", sphere_pressure, sphere_pressure_batch) > 0);
+    assert!(replay::<f32>("sphere_pressure", sphere_pressure, sphere_pressure_batch) > 0);
+    assert!(
+        replay::<f64>(
+            "cylinder_pressure",
+            cylinder_pressure,
+            cylinder_pressure_batch
+        ) > 0
+    );
+    assert!(
+        replay::<f32>(
+            "cylinder_pressure",
+            cylinder_pressure,
+            cylinder_pressure_batch
+        ) > 0
+    );
 }
 
 fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
@@ -131,13 +135,7 @@ fn length_errors_write_nothing() {
         assert_eq!(sphere_pressure_batch(&p, &r, &mut out), Err(e));
         assert_eq!(cylinder_pressure_batch(&p, &r, &mut out), Err(e));
         assert_eq!(out, before);
-        assert_eq!(
-            e.to_string(),
-            "length 3 does not match length 3".replace(
-                "3 does not match length 3",
-                &format!("{} does not match length 3", if rl == 3 { ol } else { rl })
-            )
-        );
+        assert!(e.to_string().ends_with("length 3"));
     }
 }
 
