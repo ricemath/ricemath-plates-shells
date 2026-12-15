@@ -23,3 +23,4 @@ Go race tests, isolated-module tests, and cross-builds passed. The gate reached 
 The gate passed all available Ada stages, including proof and all seven AUnit groups. C smoke tests and wasm fixture replay pass; remaining binding checks continue.
 Python extension lint and release builds pass; its package tests are running. The Ada implementation remains unchanged and validated.
 Python wheel tests and MATLAB/Octave replay passed (zero differences). The gate is now validating Perl formatting and tests.
+Final: both annular functions, API formula/unit/error comments, full fixture replay, and Rust property/error ports are complete. XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN; gnatcheck was skipped because it is not installed.
