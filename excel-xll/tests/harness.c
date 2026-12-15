@@ -13,11 +13,16 @@
 #include <windows.h>
 #include <math.h>
 #include <winnls.h>
-static unsigned registrations[4];
 static int failures;
 static int reject_registration;
 #define EXPECT_round "QBBBBBBB$"
 #define EXPECT_ring "QBBBBBBBB$"
+static const struct Registration { const char *procedure; const char *name; const char *type; const char *help; } expected_rows[] = {
+#define UDF(c, id, shape, help) {"xll_" #c, "PLATESSHELLS." #id, EXPECT_##shape, help},
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned registrations[sizeof(expected_rows) / sizeof(expected_rows[0])];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equals(const XLOPER12 *v, const char *s) {
     size_t n = strlen(s);
@@ -33,20 +38,17 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn == xlCoerce && count == 2 && args != NULL) { *out = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || args == NULL || count < 11) { return 1; }
     if (reject_registration) { return 1; }
-    unsigned index = 0;
-#define UDF(c, id, shape, help) \
-    if (equals(args[3], "PLATESSHELLS." #id)) { \
-        check(equals(args[0], "harness") && equals(args[1], "xll_" #c)); \
-        check(equals(args[2], EXPECT_##shape) && equals(args[9], help)); \
-        check(equals(args[6], "ricemath platesshells")); \
-        check(count == (int)strlen(EXPECT_##shape) + 8 && args[5]->xltype == xltypeNum && args[5]->val.num == 1); \
-        ++registrations[index]; \
-    } \
-    ++index;
-#include "udf_list.h"
-#undef UDF
-    out->xltype = xltypeNum; out->val.num = (double)index;
-    return xlretSuccess;
+    for (size_t i = 0; i < sizeof(expected_rows) / sizeof(expected_rows[0]); ++i) {
+        if (!equals(args[3], expected_rows[i].name)) { continue; }
+        check(equals(args[0], "harness")); check(equals(args[1], expected_rows[i].procedure));
+        check(equals(args[2], expected_rows[i].type)); check(equals(args[9], expected_rows[i].help));
+        check(equals(args[6], "ricemath platesshells"));
+        check(count == (int)strlen(expected_rows[i].type) + 8);
+        check(args[5]->xltype == xltypeNum); check(args[5]->val.num == 1);
+        ++registrations[i]; out->xltype = xltypeNum; out->val.num = (double)i + 1;
+        return xlretSuccess;
+    }
+    return 1;
 }
 static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
     const double values[] = {expected->w, expected->slope, expected->mr, expected->mt, expected->shear};
@@ -97,7 +99,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL);
     if (open == NULL || close == NULL) { return 1; }
     check(open() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
+    for (size_t i = 0; i < sizeof(registrations) / sizeof(registrations[0]); ++i) { check(registrations[i] == 1); }
     const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3};
 #define UDF(c, id, shape, help) TEST_##shape(c, GetProcAddress(module, "xll_" #c));
 #include "udf_list.h"
