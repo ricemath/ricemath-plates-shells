@@ -22,7 +22,7 @@ package body Fixtures is
       elsif Text = "inf" then (Positive_Infinity, 0.0)
       elsif Text = "-inf" then (Negative_Infinity, 0.0)
       else (Finite, Long_Float'Value (Text)));
-   function Parse_Row (Text : String; Line : Positive) return Row is
+   function Parse_Row (Text, Path : String; Line : Positive) return Row is
       F : constant Fields.Vector := Split (Text, Tab);
       R : Row;
       function U (I : Positive) return Unbounded_String is
@@ -41,17 +41,16 @@ package body Fixtures is
          end loop;
       end if;
       return R;
+   exception
+      when Constraint_Error | Ada.IO_Exceptions.Data_Error =>
+         raise Ada.IO_Exceptions.Data_Error
+           with Path & " line" & Line'Image & ": invalid fixture row";
    end Parse_Row;
    procedure Read (Path : String; Visit : not null access procedure (R : Row)) is
       File        : File_Type;
       Line        : Natural := 0;
       Have_Header : Boolean := False;
       R           : Row;
-      procedure Bad_Row is
-      begin
-         raise Ada.IO_Exceptions.Data_Error
-           with Path & " line" & Line'Image & ": invalid fixture row";
-      end Bad_Row;
    begin
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
@@ -66,22 +65,18 @@ package body Fixtures is
                null;
             elsif not Have_Header then
                if Text /= Header then
-                  Bad_Row;
+                  raise Ada.IO_Exceptions.Data_Error
+                    with Path & " line" & Line'Image & ": invalid header";
                end if;
                Have_Header := True;
             else
-               begin
-                  R := Parse_Row (Text, Line);
-               exception
-                  when Constraint_Error | Ada.IO_Exceptions.Data_Error =>
-                     Bad_Row;
-               end;
+               R := Parse_Row (Text, Path, Line);
                Visit (R);
             end if;
          end;
       end loop;
       if not Have_Header then
-         Bad_Row;
+         raise Ada.IO_Exceptions.Data_Error with Path & ": missing header";
       end if;
       Close (File);
    end Read;

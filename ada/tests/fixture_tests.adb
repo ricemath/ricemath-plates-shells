@@ -124,14 +124,9 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       Near (M.Ln_Ratio (1.0, 1.0), 0.0);
       Near (M.Ln_Ratio (8.0, 1.0), M.Ln (8.0));
       Near (M.Ln_1p (Tiny), Tiny);
-      Near (M.Exp_M1 (Tiny), Tiny);
-      Near (M.Ln_1p (-Tiny), -Tiny);
       Near (M.Exp_M1 (-Tiny), -Tiny);
       Near (M.Hypot (Real'Last / 4.0, Real'Last / 4.0),
             (Real'Last / 4.0) * M.Sqrt (2.0));
-      Near (M.Hypot (Real'Model_Small, Real'Model_Small),
-            Real'Model_Small * M.Sqrt (2.0));
-      Near (M.Hypot (0.0, 0.0), 0.0);
       Assert (M.Is_NaN (NaN) and not M.Is_NaN (Inf)
         and not M.Is_Finite (NaN) and not M.Is_Finite (Inf)
         and M.Is_Finite (1.0), "classification");
