@@ -8,3 +8,4 @@ Cross-target Rust build passed. Focused XLL compilation and lint run started; ex
 Focused compiler caught Windows printf size formatting; fixed it. Clang-tidy caught direct-header and explicit-pointer-cast requirements; fixed those. Wine currently fails creating its server directory on read-only /run/user.
 The full gate is running. Wine is sandbox-blocked by read-only /run/user, and a private namespace workaround is denied. Preparing native validation of the same XLL source while retaining required Wine checks in the gate.
 - 2026-12-15T09:17:29Z launcher: no commit for 60 s; 350 s elapsed. Files changed so far: docs/worker-notes/demand-adca05ff23f04f359a0ece5a1b3829bf.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/gate.sh.
+Native execution of unchanged XLL and docs-check sources failed for the missing guide as required, printing all UDF results. Wrote the guide and generated its example from those exported calls; native document check now passes.
