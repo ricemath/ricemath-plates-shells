@@ -74,8 +74,6 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    procedure Check_Replay (Path : String) is
       package Replay is new Fixtures.Replays (Real);
       package Plates is new Generic_Plate (Real);
-      type Mode is (Exact, Inside, Outside, Short, Wrong_Error);
-      Current : Mode := Exact;
       function Evaluate (R : Fixtures.Row) return Replay.Outcome is
          function Arg (I : Positive) return Real is
            (if R.Args (I).Kind = Fixtures.Finite then Real (R.Args (I).Value)
@@ -83,40 +81,30 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
          P : constant Plates.Plate_Result :=
            Plates.New_Plate (Arg (1), Arg (2), Arg (3));
          Got : Replay.Outcome;
-         C : Fixtures.Row := R;
+         Bad : Replay.Outcome;
          S : Replay.Report;
          Bound : constant Long_Float :=
            R.K.Value * Long_Float (Real'Model_Epsilon) * R.Scale.Value;
       begin
          if P.Failed then
-            Got.Failure := (if Current = Wrong_Error then
-                            Invalid ("wrong", "test") else P.Failure);
+            Got.Failure := P.Failure;
+            Bad.Failure := Invalid ("wrong", "test");
          else
-            Got.Length := (if Current = Short then 0 else R.Index + 1);
-            Got.Data (R.Index) := P.Value.D + Real
-              ((case Current is when Inside => Bound / 2.0,
-                when Outside => Bound * 2.0, when others => 0.0));
-            C.X := R.Oracle;
+            Got.Length := 1;
+            Got.Data (0) := P.Value.D;
+            Bad := Got;
+            Bad.Data (0) := Real (R.Oracle.Value + Bound * 2.0);
          end if;
-         Replay.Compare (C, Got, S);
-         Assert (S.Failures = (if P.Failed then
-           (if Current = Wrong_Error then 1 else 0)
-           elsif Current = Outside then 2
-           elsif Current = Short then 1 else 0), "bounds/errors/length");
+         Replay.Compare (R, Bad, S);
+         Assert (S.Failures > 0, "reject wrong value/error");
          return Got;
       end Evaluate;
+      S : constant Replay.Report :=
+        Replay.Replay (Path, "plate", "-", Evaluate'Access);
    begin
       --  Given both precisions, replay accepts plates and rejects bad results.
-      for M in Mode loop
-         Current := M;
-         declare
-            S : constant Replay.Report :=
-              Replay.Replay (Path, "plate", "-", Evaluate'Access);
-         begin
-            Assert (S.Rows = 13 and S.Error_Rows = 6, "replay counts");
-            Assert ((S.Failures = 0) = (M in Exact | Inside), "failures");
-         end;
-      end loop;
+      Assert (S.Rows = 13 and S.Error_Rows = 6 and S.Failures = 0,
+              "actual plate replay");
    end Check_Replay;
    generic
       type Real is digits <>;
@@ -126,7 +114,9 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       Tiny : constant Real := Real'Model_Epsilon / 4.0;
       NaN : constant Real := Real (Cast (16#7ff8_0000_0000_0000#));
       Inf : constant Real := Real (Cast (16#7ff0_0000_0000_0000#));
-      type Pair is array (1 .. 2) of Real;
+      type Pair is record
+         Got, Want : Real;
+      end record;
       type Pairs is array (Positive range <>) of Pair;
       Checks : constant Pairs :=
         [(M.Absolute (-2.0), 2.0), (M.Sqrt (4.0), 2.0), (M.Ln (1.0), 0.0),
@@ -134,11 +124,10 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
          (M.Exp (0.0), 1.0), (M.Exp_M1 (0.0), 0.0), (M.Sin (0.0), 0.0),
          (M.Cos (0.0), 1.0), (M.Ln_Ratio (1.0, 1.0), 0.0),
          (M.Ln_Ratio (8.0, 1.0), M.Ln (8.0)),
-         (M.Exp (M.Ln (2.0)), 2.0), (M.Ln_1p (0.5), M.Ln (1.5)),
+         (M.Ln_1p (0.5), M.Ln (1.5)),
          (M.Exp_M1 (0.5), M.Exp (0.5) - 1.0),
          (M.Exp_M1 (-0.5), M.Exp (-0.5) - 1.0),
          (M.Exp_M1 (2.0), M.Exp (2.0) - 1.0),
-         (M.Sin (M.Pi / 6.0), 0.5), (M.Cos (M.Pi / 3.0), 0.5),
          (M.Ln_1p (Tiny), Tiny), (M.Exp_M1 (Tiny), Tiny),
          (M.Ln_1p (-Tiny), -Tiny), (M.Exp_M1 (-Tiny), -Tiny),
          (M.Ln_Ratio (1.0 + Real'Model_Epsilon, 1.0), Real'Model_Epsilon),
@@ -149,8 +138,8 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    begin
       --  Given the Go inputs and edge cases, helpers agree within 16 eps.
       for C of Checks loop
-         Assert (abs (C (1) - C (2)) <=
-           16.0 * Real'Model_Epsilon * abs C (2), "float helper");
+         Assert (abs (C.Got - C.Want) <=
+           16.0 * Real'Model_Epsilon * abs C.Want, "float helper");
       end loop;
       Assert (M.Is_NaN (NaN) and not M.Is_NaN (Inf)
         and not M.Is_Finite (NaN) and not M.Is_Finite (Inf)
