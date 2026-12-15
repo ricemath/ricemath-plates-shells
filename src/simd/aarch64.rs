@@ -9,7 +9,7 @@ use crate::Float;
 
 macro_rules! kernel {
     ($name:ident, $ty:ty, $lanes:literal, $load:ident, $mul:ident, $div:ident, $set:ident, $store:ident) => {
-        /// NEON is present on ARM64. Caller checks, the lane type and equal slice lengths.
+        /// NEON is present on ARM64. Caller checks the lane type and equal slice lengths.
         #[target_feature(enable = "neon")]
         unsafe fn $name<T: Float>(p: &[T], r: &[T], vals: &mut [[T; 2]], sphere: bool) {
             let mut pc = p.chunks_exact($lanes);
@@ -66,7 +66,8 @@ kernel!(
     vst1q_f32
 );
 
-/// NEON is present on ARM64. Caller checks and equal slice lengths. Float is sealed to the two lane types.
+/// Caller checks equal slice lengths. NEON is present on ARM64.
+/// Float is sealed to the two lane types.
 pub(super) unsafe fn fill<T: Float>(p: &[T], r: &[T], vals: &mut [[T; 2]], sphere: bool) {
     if T::MANTISSA_DIGITS == 24 {
         // SAFETY: the sealed Float type with 24 significand bits is f32; NEON is present on ARM64.
