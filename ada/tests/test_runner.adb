@@ -125,6 +125,7 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
            Plates.New_Plate (Arg (1), Arg (2), Arg (3));
          Got : Replay.Outcome;
          S : Replay.Report;
+         C : Fixtures.Row := R;
       begin
          if P.Failed then
             Got.Failure := P.Failure;
@@ -134,6 +135,13 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
          end if;
          Replay.Compare (R, (others => <>), S);
          Assert (S.Failures > 0, "reject missing value/error");
+         if not P.Failed then
+            C.Oracle.Value := C.Oracle.Value + 2.0 * R.K.Value
+              * Long_Float (Real'Model_Epsilon) * R.Scale.Value;
+            C.X := C.Oracle;
+            Replay.Compare (C, Got, S);
+            Assert (S.Failures = 3, "reject results outside O and X bounds");
+         end if;
          return Got;
       end Evaluate;
       S : constant Replay.Report :=
