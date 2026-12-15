@@ -69,7 +69,7 @@ fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
 }
 
 fn counts<T: Float>() {
-    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (p, r) = lanes::<T>(n);
         check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
         check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
@@ -115,6 +115,10 @@ fn length_errors_write_nothing() {
 }
 
 fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none() {
+        return "neon";
+    }
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if option_env!("RICEMATH_PLATES_SHELLS_FORCE_SCALAR").is_none()
         && std::is_x86_feature_detected!("avx2")
