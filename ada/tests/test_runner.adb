@@ -1,4 +1,5 @@
 with Fixture_Tests;
+with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
@@ -72,8 +73,11 @@ procedure Test_Runner is
    end Suite;
 
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;

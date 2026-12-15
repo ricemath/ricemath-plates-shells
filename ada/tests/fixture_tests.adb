@@ -214,13 +214,52 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
         and Math.Maximum (2.0, 1.0) = 2.0, "min/max");
    end Check_Float;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Plate_Replay (Path : String);
+   procedure Check_Plate_Replay (Path : String) is
+      package Plates is new Generic_Plate (Real);
+      package Replay is new Fixtures.Replays (Real);
+      function Cast is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
+      function Evaluate (R : Fixtures.Row) return Replay.Outcome is
+         function Arg (I : Positive) return Real is
+            N : constant Fixtures.Number := R.Args (I);
+         begin
+            return (if N.Kind = Fixtures.Finite then Real (N.Value)
+                    else Real (Cast (16#7ff8_0000_0000_0000#)));
+         end Arg;
+         P : constant Plates.Plate_Result :=
+           Plates.New_Plate (Arg (1), Arg (2), Arg (3));
+         Got : Replay.Outcome;
+      begin
+         if P.Failed then
+            Got.Failure := P.Failure;
+         else
+            Got.Length := 1;
+            Got.Data (0) := P.Value.D;
+         end if;
+         return Got;
+      end Evaluate;
+      Stats : constant Replay.Report :=
+        Replay.Replay (Path, "plate", "-", Evaluate'Access);
+   begin
+      --  Given real plate results, replay accepts every O and error row.
+      Assert (Stats.Rows = 13 and Stats.Error_Rows = 6
+        and Stats.Failures = 0, "actual plate replay");
+   end Check_Plate_Replay;
+
    procedure Run (F : in out Fixture) is
       pragma Unreferenced (F);
+      procedure Plate_Single is new Check_Plate_Replay (Float);
+      procedure Plate_Double is new Check_Plate_Replay (Long_Float);
       procedure Float_Math is new Check_Float (Float);
       procedure Long_Math is new Check_Float (Long_Float);
       procedure Single is new Check_Replay (Float);
       procedure Double is new Check_Replay (Long_Float);
    begin
+      Plate_Single ("tests/fixtures/cases_f32.tsv");
+      Plate_Double ("tests/fixtures/cases.tsv");
       Float_Math;
       Long_Math;
       Test_Reader;
