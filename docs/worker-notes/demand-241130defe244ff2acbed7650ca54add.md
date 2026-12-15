@@ -14,3 +14,4 @@ The complete AUnit suite passes, including all ported input-order cases. The ful
 Final AUnit replay and Rust property/input tests pass in 2.33 seconds; the full gate has reached the Rust repository tests after passing initial lint steps.
 The full gate continues through repository verification tests; all completed checks pass. No fixture or shared implementation changes were needed.
 Rust verification and doctests pass; the gate is now checking SIMD and platform builds. Ada fixture replay remains green.
+SIMD checks pass. The full gate has reached ARM64 validation; the implementation is complete and only the remaining gate steps are pending.
