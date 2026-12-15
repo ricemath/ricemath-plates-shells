@@ -14,7 +14,7 @@ pub(crate) fn name() -> &'static str {
     "scalar"
 }
 
-/// Runs `lane` on chunks of at most `LANES` pairs `(p, radius)`. A chunk is computed on the
+/// Runs chunks of at most `LANES` pairs `(p, radius)`. A chunk is computed on the
 /// stack first; then each lane gets the checks of the scalar function, in its order.
 fn run<T: Float>(p: &[T], radius: &[T], out: &mut [Result<[T; 2], Error>], sphere: bool) {
     for ((cp, cr), co) in p

@@ -35,7 +35,7 @@ fn check_lanes<T: Float>(scalar: Scalar<T>, batch: Batch<T>, p: &[T], r: &[T]) {
 fn replay<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) -> usize {
     common::replay::<T, _>(name, "-", |c: &Case| {
         let (p, r) = (c.arg::<T>(0), c.arg::<T>(1));
-        check_lanes(scalar, batch, &[p], &[r]);
+        check_lanes(scalar, batch, &[p; 9], &[r; 9]);
         Ok(scalar(p, r)?.to_vec())
     })
     .rows
@@ -158,4 +158,30 @@ fn extremes<T: Float>() {
 fn extreme_values_have_scalar_bits_and_errors() {
     extremes::<f64>();
     extremes::<f32>();
+}
+
+#[test]
+fn unaligned_inputs_and_rounding_have_scalar_bits() {
+    let mut state = 1_u64;
+    let p: Vec<f64> = (0..259)
+        .map(|_| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            f64::from_bits(state)
+        })
+        .collect();
+    let r: Vec<f64> = p.iter().rev().map(|x| x.abs()).collect();
+    check_lanes(sphere_pressure, sphere_pressure_batch, &p[1..], &r[1..]);
+    check_lanes(cylinder_pressure, cylinder_pressure_batch, &p[1..], &r[1..]);
+    let p: Vec<f32> = p
+        .iter()
+        .map(|x| {
+            let [a, b, c, d, _, _, _, _] = x.to_bits().to_ne_bytes();
+            f32::from_bits(u32::from_ne_bytes([a, b, c, d]))
+        })
+        .collect();
+    let r: Vec<f32> = p.iter().rev().map(|x| x.abs()).collect();
+    check_lanes(sphere_pressure, sphere_pressure_batch, &p[1..], &r[1..]);
+    check_lanes(cylinder_pressure, cylinder_pressure_batch, &p[1..], &r[1..]);
 }
