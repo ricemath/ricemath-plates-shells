@@ -423,6 +423,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
+  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"],
   ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
