@@ -1,4 +1,5 @@
 with Ada.Unchecked_Conversion;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
