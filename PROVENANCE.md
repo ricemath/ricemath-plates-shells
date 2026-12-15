@@ -7,8 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values of the Navier series |
 | Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells | as published | book (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
-
-| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | Microsoft documentation terms; interface facts only | no text read (`read: none`), locator missing | Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | Interoperability facts only; no documentation text used | no text read (`read: none`), locator missing | Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
 ## Citations
 
