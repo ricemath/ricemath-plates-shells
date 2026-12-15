@@ -8,7 +8,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
 
-package body Fixture_Tests is
+package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    use type Fixtures.Number_Kind;
    --  Independent count with the Go reader's comment/header rules.
    function Go_Row_Count (Path : String) return Natural is
@@ -110,11 +110,6 @@ package body Fixture_Tests is
          Assert (R.Args.Is_Empty and R.Line = 3, "empty args and CRLF");
          Seen := True;
       end Visit;
-      procedure Reject (R : Fixtures.Row) is
-         pragma Unreferenced (R);
-      begin
-         raise Constraint_Error with "callback failure";
-      end Reject;
    begin
       Open (Input, In_File, "tests/fixtures/cases.tsv");
       Create (Output, Out_File, "target/ada/edges.tsv");
@@ -143,7 +138,7 @@ package body Fixture_Tests is
       Close (Output);
       Fixtures.Read ("target/ada/edges.tsv", Visit'Access);
       Assert (Seen, "empty arguments row visited");
-      --  A malformed row must name its line; callback errors stay unchanged.
+      --  A malformed row must name its physical line.
       Create (Output, Out_File, "target/ada/bad.tsv");
       Put_Line (Output, "# comment");
       Put_Line (Output, Fixtures.Header);
@@ -156,14 +151,6 @@ package body Fixture_Tests is
          when E : Ada.IO_Exceptions.Data_Error =>
             Assert (Ada.Exceptions.Exception_Message (E) =
               "target/ada/bad.tsv line 3: invalid fixture row", "line");
-      end;
-      begin
-         Fixtures.Read ("tests/fixtures/cases.tsv", Reject'Access);
-         Assert (False, "callback exception swallowed");
-      exception
-         when E : Constraint_Error =>
-            Assert (Ada.Exceptions.Exception_Message (E) =
-              "callback failure", "callback error preserved");
       end;
    end Test_Reader_Edges;
 

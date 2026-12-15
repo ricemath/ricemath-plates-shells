@@ -39,8 +39,7 @@ package Fixtures with SPARK_Mode => Off is --  Test IO and float arithmetic.
       end record;
       procedure Compare (R : Row; Got : Outcome; Stats : in out Report);
       --  Same O and X bounds and error-name matching as tests/common/mod.rs.
-      function Replay
-        (Path, Function_Name, Method : String;
+      function Replay (Path, Function_Name, Method : String;
          Evaluate : not null access function (R : Row) return Outcome)
          return Report;
    end Replays;

@@ -58,8 +58,7 @@ package body Fixtures is
       return R;
    end Parse_Row;
 
-   procedure Read (Path : String; Visit : not null access procedure (R : Row))
-   is
+   procedure Read (Path : String; Visit : not null access procedure (R : Row)) is
       File        : File_Type;
       Line        : Natural := 0;
       Have_Header : Boolean := False;
@@ -146,11 +145,9 @@ package body Fixtures is
          end if;
       end Compare;
 
-      function Replay
-        (Path, Function_Name, Method : String;
-         Evaluate                    :
-           not null access function (R : Row) return Outcome) return Report
-      is
+      function Replay (Path, Function_Name, Method : String;
+        Evaluate : not null access function (R : Row) return Outcome)
+        return Report is
          Stats : Report;
          procedure Visit (R : Row) is
          begin

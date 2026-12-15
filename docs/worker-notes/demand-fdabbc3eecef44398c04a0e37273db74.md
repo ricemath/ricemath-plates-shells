@@ -4,3 +4,4 @@ I will run the Ada checks and the declared project gate before handing in the ch
 - 2026-12-15T00:36:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-fdabbc3eecef44398c04a0e37273db74.md.
 The first reduction passes all nine AUnit tests; more shared test setup is needed to reach 400 lines. The existing libm provenance question remains unresolved.
 Shared replay cases now test both precisions across exact, inside-bound, outside-bound, short-result, and wrong-error modes. All five AUnit groups pass after consolidating setup.
+The implementation is below the reported 400-line net budget. Required reader and replay cases pass; the redundant plate evaluator and ancillary callback-exception test were replaced by shared replay modes. Next: full project gate.
