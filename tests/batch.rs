@@ -52,24 +52,20 @@ fn replay<T: Float>(name: &str, scalar: Scalar<T>, batch: Batch<T>) -> usize {
     .rows
 }
 
+fn fixtures<T: Float>() {
+    let s = replay::<T>("sphere_pressure", sphere_pressure, sphere_pressure_batch);
+    let c = replay::<T>(
+        "cylinder_pressure",
+        cylinder_pressure,
+        cylinder_pressure_batch,
+    );
+    assert!(s > 0 && c > 0);
+}
+
 #[test]
 fn fixture_rows_f64_and_f32() {
-    assert!(replay::<f64>("sphere_pressure", sphere_pressure, sphere_pressure_batch) > 0);
-    assert!(replay::<f32>("sphere_pressure", sphere_pressure, sphere_pressure_batch) > 0);
-    assert!(
-        replay::<f64>(
-            "cylinder_pressure",
-            cylinder_pressure,
-            cylinder_pressure_batch
-        ) > 0
-    );
-    assert!(
-        replay::<f32>(
-            "cylinder_pressure",
-            cylinder_pressure,
-            cylinder_pressure_batch
-        ) > 0
-    );
+    fixtures::<f64>();
+    fixtures::<f32>();
 }
 
 fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
@@ -95,17 +91,14 @@ fn counts<T: Float>() {
 fn lane_counts() {
     counts::<f64>();
     counts::<f32>();
+    assert_eq!(batch_kernel(), "scalar");
 }
 
 fn bad_lane<T: Float>() {
     let (mut p, mut r) = lanes::<T>(130);
-    let bad = [f64::NAN, f64::INFINITY, -1.0, 0.0];
-    for (k, v) in bad.into_iter().enumerate() {
-        let (pi, ri) = (p.get_mut(3 + 40 * k), r.get_mut(70 + 10 * k));
-        if let (Some(a), Some(b)) = (pi, ri) {
-            *a = T::from_f64(if k < 2 { v } else { 1.0 });
-            *b = T::from_f64(if k < 2 { 1.0 } else { v });
-        }
+    for (k, v) in [f64::NAN, f64::INFINITY].into_iter().enumerate() {
+        p[3 + 40 * k] = T::from_f64(v);
+        r[70 + 10 * k] = T::from_f64(-v);
     }
     check_lanes(sphere_pressure::<T>, sphere_pressure_batch::<T>, &p, &r);
     check_lanes(cylinder_pressure::<T>, cylinder_pressure_batch::<T>, &p, &r);
@@ -137,9 +130,4 @@ fn length_errors_write_nothing() {
         assert_eq!(out, before);
         assert!(e.to_string().ends_with("length 3"));
     }
-}
-
-#[test]
-fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
 }

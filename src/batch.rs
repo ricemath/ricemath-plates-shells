@@ -1,6 +1,5 @@
 //! Batch functions: slices in, slices out, for many inputs in one call.
-//!
-//! Each lane has the same bits, or the same error, as the scalar function for that element.
+//! Each lane has the bits, or the error, of the scalar function.
 //! Chosen: [`sphere_pressure_batch`] and [`cylinder_pressure_batch`], a fixed run of multiply
 //! and divide. Left out: cone, ellipsoid, torus (`cos`, `sin`, `hypot`) and the plate series
 //! (early stop, `exp`, `sin`, `cosh`). Chunks of at most 64 lanes live on the stack.
@@ -58,18 +57,12 @@ pub const fn batch_kernel() -> &'static str {
 }
 
 /// Checks that the three slices have the same length.
-fn check_lengths<T>(
-    p: &[T],
-    radius: &[T],
-    out: &[Result<[T; 2], Error>],
-) -> Result<(), BatchError> {
+fn check_lengths<T>(p: &[T], r: &[T], out: &[Result<[T; 2], Error>]) -> Result<(), BatchError> {
     let expected = p.len();
-    for found in [radius.len(), out.len()] {
-        if found != expected {
-            return Err(BatchError::Length { expected, found });
-        }
+    match [r.len(), out.len()].into_iter().find(|&n| n != expected) {
+        Some(found) => Err(BatchError::Length { expected, found }),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// [`sphere_pressure`](crate::sphere_pressure) for each lane: `out[i]` is its result for
@@ -77,8 +70,8 @@ fn check_lengths<T>(
 ///
 /// # Errors
 ///
-/// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
-/// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
+/// [`BatchError::Length`] when the slices differ in length; `out` is not written. A bad lane
+/// gets the `Error` of the scalar function.
 ///
 /// # Usage
 ///
@@ -111,8 +104,8 @@ pub fn sphere_pressure_batch<T: Float>(
 ///
 /// # Errors
 ///
-/// Returns [`BatchError::Length`] when the three slices differ in length; `out` is not
-/// written. A lane with a bad input gets the `Error` of the scalar function in `out[i]`.
+/// [`BatchError::Length`] when the slices differ in length; `out` is not written. A bad lane
+/// gets the `Error` of the scalar function.
 ///
 /// # Usage
 ///

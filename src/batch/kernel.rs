@@ -26,10 +26,10 @@ fn run<T: Float>(
         .zip(out.chunks_mut(LANES))
     {
         let mut vals = [[T::ZERO; 2]; LANES];
-        for (v, (&x, &y)) in vals.iter_mut().zip(cp.iter().zip(cr.iter())) {
+        for (v, (&x, &y)) in vals.iter_mut().zip(cp.iter().zip(cr)) {
             *v = lane(x, y);
         }
-        for ((o, v), (&x, &y)) in co.iter_mut().zip(vals).zip(cp.iter().zip(cr.iter())) {
+        for ((o, v), (&x, &y)) in co.iter_mut().zip(vals).zip(cp.iter().zip(cr)) {
             *o = check_finite("p", x)
                 .and_then(|()| check_positive("radius", y))
                 .and_then(|()| finite_result(v));
