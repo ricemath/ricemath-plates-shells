@@ -16,3 +16,4 @@ The gate recheck continues with writable tool caches; I am waiting for its resul
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
 The gate recheck continues with writable tool caches; I am waiting for its result before handing off the provenance question.
+Final: the unchanged project gate exited 0 with its last line GATE GREEN using writable caches under target/. All nine Ada AUnit tests passed. The fixture reader and replay are complete; native Float helpers, libm ports, and Rust-bit tests remain blocked on the source-policy approval described in NEEDS_OWNER.json. No libm source was read.
