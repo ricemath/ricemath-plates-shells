@@ -65,6 +65,11 @@ is
       if not (R'Valid and then R >= B and then R <= A) then
          return Invalid ("r", "must be finite and in its stated range");
       end if;
+      --  A zero ratio makes ln(B/A) nonfinite in the Rust evaluation.
+      --  Check it before calling the Ada logarithm, which raises at zero.
+      if B / A = 0.0 then
+         return Invalid ("result", "the result is outside the finite range");
+      end if;
       return (Kind => Ok);
    end Check;
 
