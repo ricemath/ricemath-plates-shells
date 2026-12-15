@@ -4,3 +4,4 @@ I will preserve the Rust checks and arithmetic order, and edit Ada files only ap
 I will run focused Ada checks and the declared project gate before handing in the work.
 The existing Ada replay and logarithm helper cover the shared needs; the annular test now covers all fixture groups and Rust properties in both precisions.
 The new tests first failed because the annular package did not exist. Both functions now follow the Rust operation order; focused compilation is running with warnings as errors.
+Focused Ada compilation now passes after adding helper declarations and ordering the bodies. The AUnit suite and full project gate are running.
