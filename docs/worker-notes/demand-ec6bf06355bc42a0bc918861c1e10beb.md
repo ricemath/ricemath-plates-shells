@@ -23,3 +23,5 @@ Rerun remains green through Rust and SIMD checks; waiting for gate completion wi
 Rust and no_std suites pass again on final rerun; no changes beyond the four Ada formatting fixes and required worker notes.
 Final rerun passed all Ada steps again (8 successful AUnit tests), C smoke checks, and WebAssembly replay; continuing toward XLL.
 Final rerun passed Python and MATLAB/Octave tests, including all 11130 fixture rows; package and binding checks continue.
+Installed Python wheel tests pass again; Perl lint passes and its test suite is running before Excel/XLL.
+Final result: all four retained Ada formatting findings fixed; formatter check and all 8 AUnit tests pass. Full gate repeatedly passes through XLL compilation and lint, then Wine fails on read-only /run/user/1000/wine despite XDG_RUNTIME_DIR override. No gate or unrelated source changes made; XLL harness needs a writable runtime environment.
