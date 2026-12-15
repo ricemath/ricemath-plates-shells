@@ -30,7 +30,7 @@ is
    package body Generic_Plate
      with SPARK_Mode => Off  --  float arithmetic
    is
-   function Finite (V : Real) return Boolean
+      function Finite (V : Real) return Boolean
       is (V'Valid);
 
       function New_Plate (E, H, Nu : Real) return Plate_Result is
@@ -50,7 +50,8 @@ is
          if not (Finite (D) and then D > 0.0) then
             return
               (True,
-               Invalid ("h", "the rigidity is not finite and > 0 in the type"));
+               Invalid
+                 ("h", "the rigidity is not finite and > 0 in the type"));
          end if;
          return (False, (E => E, H => H, Nu => Nu, D => D));
       end New_Plate;
