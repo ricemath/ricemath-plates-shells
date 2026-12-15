@@ -180,6 +180,11 @@ static void check_exports(void) {
 }
 /* Given malformed replay fields, parsing must reject them before calling a UDF. */
 static void test_replay_parser(void) {
+    double inputs[16] = {0};
+    inputs[8] = 0x1p53; check(!skip_integer(SHAPE_mom, inputs));
+    inputs[8] = 0x1.0000000000001p53; check(skip_integer(SHAPE_mom, inputs));
+    inputs[3] = inputs[8]; check(skip_integer(SHAPE_round, inputs));
+    check(!skip_integer(SHAPE_four, inputs));
     long ended = -1;
     check(!parse_end("END ", &ended)); check(!parse_end("END 0", &ended));
     check(!parse_end("END +1", &ended)); check(!parse_end("END 1x", &ended));

@@ -77,6 +77,13 @@ static int compare_result(const XLOPER12 *got, int status, const double *want, i
     for (int i = 0; ok && i < wanted; ++i) { ok = got->val.array.lparray[i].xltype == xltypeNum && same_bits(got->val.array.lparray[i].val.num, want[i]); }
     return ok;
 }
+/* Only the enum/count slots can lose an integer above the Excel exact-integer limit. */
+static int skip_integer(int shape, const double *in) {
+    double integer = 0;
+    if (shape <= SHAPE_ring) { integer = in[3]; }
+    if (shape >= SHAPE_mom) { integer = in[shape_values[shape] - 1]; }
+    return integer > 9007199254740992.0;
+}
 static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
     char *fields[8] = {0}; size_t n = 0;
     for (char *p = line; n < 8;) { fields[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
@@ -95,10 +102,7 @@ static int replay_line(char *line, ReplayCounts *counts, HMODULE module) {
     int wanted = parse_bits(fields[5], want, 8);
     if (wanted < 0) { return 0; }
     /* An integer argument above 2^53 gives #NUM! in the UDF: the exact rule skips those rows. */
-    double integer = 0;
-    if (shape <= SHAPE_ring) { integer = in[3]; }
-    if (shape >= SHAPE_mom) { integer = in[shape_values[shape] - 1]; }
-    if (integer > 9007199254740992.0) { ++counts->skipped; return 1; }
+    if (skip_integer(shape, in)) { ++counts->skipped; return 1; }
     int ok = compare_result(call_udf(shape, address, in), status, want, wanted);
     if (!ok && counts->shown++ < 10) { (void)fprintf(stderr, "replay difference: %s %s\n", fields[3], fields[4]); }
     if (ok) { ++counts->replayed; }
