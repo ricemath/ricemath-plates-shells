@@ -130,9 +130,18 @@ fn dispatch_matches_processor_and_scalar_hook() {
 }
 
 fn extremes<T: Float>() {
-    let cases = [T::ZERO, -T::ZERO, T::ONE, -T::ONE, T::MIN_POSITIVE,
-        T::MIN_POSITIVE * T::EPSILON, T::MAX, T::NAN, T::INFINITY,
-        -T::INFINITY];
+    let cases = [
+        T::ZERO,
+        -T::ZERO,
+        T::ONE,
+        -T::ONE,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::MAX,
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
+    ];
     let mut p = Vec::new();
     let mut r = Vec::new();
     for x in cases {
