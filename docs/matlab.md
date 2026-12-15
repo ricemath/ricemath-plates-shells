@@ -88,9 +88,10 @@ The results are the same bits as the Rust core. Compare them with `num2hex(r.w)`
 ## Lint and tests
 
 - `miss_hit` checks the `.m` files with `matlab/miss_hit.cfg`.
-- The gateway C file goes through the C lint of the gate.
+- The gateway C file is compiled with `-Wall -Wextra -Werror` by the gate.
 - The generated files are checked against `tools/matlab/gen_mex.py`.
 - `matlab/tests/run_tests.m` runs every `matlab/tests/test_*.m`, including the fixture replay.
+- A MISS_HIT exception uses `% mh:ignore_<kind>` on the affected line, with a reason in a comment.
 - Tests are Octave `%!test` blocks inside each `test_*.m` file. A function that a block uses is a
   `%!function` block placed before it.
 

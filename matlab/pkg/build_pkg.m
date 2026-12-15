@@ -21,6 +21,9 @@ function tarball = build_pkg(out_dir, mex_file)
     if strncmp([out_dir filesep], [root filesep], numel(root) + 1)
         error('build_pkg:in_tree', 'out_dir must be outside the source tree');
     end
+    if ~exist(out_dir, 'dir')
+        mkdir(out_dir);
+    end
     text = fileread(fullfile(here, 'DESCRIPTION'));
     version = regexp(text, 'Version:\s*(\S+)', 'tokens', 'once'){1};
     name = ['ricemath-platesshells-' version];
@@ -52,12 +55,13 @@ function copy_all(pattern, dest)
 end
 
 function path = absolute_name(path)
-    if ~exist(path, 'dir')
-        mkdir(path);
+    path = make_absolute_filename(path);
+    if exist(path, 'dir')
+        path = canonicalize_file_name(path);
+    else
+        [parent, name, ext] = fileparts(path);
+        path = fullfile(absolute_name(parent), [name ext]);
     end
-    old = cd(path);
-    path = pwd();
-    cd(old);
 end
 
 function write_index(file, root)
