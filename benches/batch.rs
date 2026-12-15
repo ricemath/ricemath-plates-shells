@@ -4,12 +4,13 @@
 #[cfg(test)]
 mod tests {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_plates_shells::{
         BatchError, Error, Float, batch_kernel, cylinder_pressure, cylinder_pressure_batch,
         sphere_pressure, sphere_pressure_batch,
     };
     use std::io::{self, Write};
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     type Scalar<T> = fn(T, T) -> Result<[T; 2], Error>;
     type Batch<T> = fn(&[T], &[T], &mut [Result<[T; 2], Error>]) -> Result<(), BatchError>;
