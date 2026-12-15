@@ -31,7 +31,7 @@ end
 %! actual = strsplit(evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))'), "\n");
 %! assert(numel(actual), numel(expected));
 %! for k = 1:numel(expected)
-%!   assert(actual{k}, expected{k}, sprintf('docs/matlab.md output line %d differs', k));
+%!   assert(strcmp(actual{k}, expected{k}), sprintf('docs/matlab.md output line %d differs', k));
 %! end
 
 %!test
