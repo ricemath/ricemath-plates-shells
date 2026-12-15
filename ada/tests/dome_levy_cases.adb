@@ -106,9 +106,26 @@ package body Dome_Levy_Cases is
             Bad_Levy ([2.0, 3.0], 1.0, [X, 0.0], 41, E, "at"); end loop;
          Bad_Levy ([2.0, 3.0], 1.0, [0.0, -1.6], 41, E, "at"); end loop;
    end Inputs;
+   procedure Result_Range is
+      V : D.Dome_Result;
+      W : L.Levy_Result;
+   begin
+      --  Given finite loads that overflow, calls return the Rust result error.
+      V := D.Spherical_Dome_Weight (Real'Last, 2.0, 0.0);
+      Bad (V, "result");
+      Assert (Message (V.Failure) =
+        "invalid input result: the result is outside the finite range", "result text");
+      Bad (D.Spherical_Dome_Snow (Real'Last, 2.0, 0.0), "result");
+      Bad (D.Conical_Roof_Weight (Real'Last, 0.0, 2.0), "result");
+      for E in Edge loop
+         W := Solve ([2.0, 3.0], Real'Last, [0.6, 0.4], 1, E);
+         Assert (W.Failed and then Message (W.Failure) =
+           "invalid input result: the result is outside the finite range", "Levy overflow");
+      end loop;
+   end Result_Range;
    procedure Run (Path : String) is
    begin Rows (Path, "spherical_dome_weight", 52); Rows (Path, "spherical_dome_snow", 44);
       Rows (Path, "conical_roof_weight", 52); Rows (Path, "levy_simply_supported", 244); Rows (Path, "levy_clamped", 244);
-      Properties; Inputs;
+      Properties; Inputs; Result_Range;
    end Run;
 end Dome_Levy_Cases;
