@@ -32,7 +32,12 @@ end
 %! mkdir(fullfile(work, 'prefix'));
 %! mkdir(fullfile(work, 'arch'));
 %! pkg('install', '-local', tarball);
+%! rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+%!         fileparts(mex_file));
+%! clear ricemath_platesshells_mex;
 %! pkg('load', 'ricemath-platesshells');
+%! installed_mex = which('ricemath_platesshells_mex');
+%! assert(strncmp(installed_mex, [work filesep], numel(work) + 1));
 %! r = ricemath.platesshells.sphere_pressure(2, 3);
 %! assert(r.n_hoop, 3);
 %! info = pkg('list');
@@ -49,3 +54,12 @@ end
 %! assert(regexp(desc, ['Version: ' regexptranslate('escape', tok{1}) '\n'], 'once') > 0);
 %! assert(! isempty(strfind(desc, 'License: MIT OR Apache-2.0')));
 %! assert(! isempty(strfind(desc, 'Depends: octave (>= 8.0.0)')));
+
+%!test
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! destination = tempname(fullfile(root, 'target'));
+%! cleanup = onCleanup(@() rmpath(fullfile(root, 'matlab', 'pkg')));
+%! fail('build_pkg(destination, which(''ricemath_platesshells_mex''))', ...
+%!      'out_dir must be outside the source tree');
+%! assert(exist(destination, 'dir'), 0, 'a rejected build must not create a folder');
