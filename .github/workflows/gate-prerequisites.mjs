@@ -248,34 +248,49 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed \(exit 1\): broken/);
 });
 
-test("release workflow: tag trigger, trusted publishing, pinned actions, no secrets", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const [check, publish] = workflow.split(/^  publish-crate:\n/m);
   assert.ok(publish, "job publish-crate must exist");
   assert.match(check, /^  check:\n    runs-on: ubuntu-24\.04$/m);
-  assert.doesNotMatch(check, /id-token/);
   assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
+  assert.match(publish, /^    permissions:\n      contents: read\n    steps:/m);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-plates-shells[\s\S]*found=true[\s\S]*found=false/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n        id: auth\n        if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
-  assert.equal(actions.length, 7);
+  assert.equal(actions.length, 6);
   for (const action of actions) {
     assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
-    if (!action.includes("crates-io-auth-action")) {
-      assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
-    }
+    assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
   }
-  assert.match(workflow, /^# This file has never run\. The owner publishes the first version by hand/);
+  assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
+}
+
+const releaseWorkflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+
+test("release workflow: tag trigger, organisation token once, pinned actions", () => {
+  checkReleaseWorkflow(releaseWorkflow);
+});
+
+test("release workflow: the token at job level fails the check", () => {
+  const changed = releaseWorkflow.replace("    environment: crates-io\n",
+    "    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n");
+  assert.notEqual(changed, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(changed));
+});
+
+test("release workflow: the token in a second step fails the check", () => {
+  const changed = releaseWorkflow.replace("      - id: exists\n",
+    "      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n      - id: exists\n");
+  assert.notEqual(changed, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(changed));
 });
 
 test("CFF explicitly empty owner fields pass", () => {
