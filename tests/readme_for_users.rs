@@ -103,16 +103,18 @@ fn readme_function_sections_have_all_parts() {
     }
 }
 
-// Given the README, when its links are read, then each link is absolute or a # link.
+// Given the README, links are absolute or in-page except the checked local XLL guide.
 #[test]
 fn readme_links_are_absolute_or_in_page() {
+    assert_eq!(README.matches("- [Excel XLL](docs/excel-xll.md)").count(), 1);
     for part in README.split("](").skip(1) {
         let link = part.split(')').next().unwrap_or_default();
         assert!(
-            link.starts_with('#')
+            link == "docs/excel-xll.md"
+                || link.starts_with('#')
                 || link.starts_with("https://github.com/ricemath/ricemath-plates-shells/")
                 || link.starts_with("https://justanyone.com"),
-            "link {link:?} is not absolute"
+            "link {link:?} is not absolute or the XLL guide"
         );
     }
 }
