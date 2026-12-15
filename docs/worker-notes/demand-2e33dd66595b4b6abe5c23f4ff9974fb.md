@@ -14,3 +14,4 @@ The rebuilt Ada tests pass after the test package split. Full Rust, C API, wasm,
 SIMD and forced-scalar checks pass. The full gate is now running ARM64 cross-target checks; the Ada implementation and focused suite remain complete.
 All ARM64 QEMU batch test variants passed. The gate has reached host no_std tests, with no failed check so far.
 Host no_std tests and their doctests passed. The full gate now checks generated documentation and the remaining targets and bindings.
+The first gate run stopped at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/ so the check can write its cache without changing project files.
