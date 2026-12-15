@@ -107,7 +107,8 @@ package body Test_Docs is
                exit;
             elsif Found then
                Call := Call or else T = "**Ada call:**";
-               Fail := Fail or else T = "**It fails when:**";
+               Fail := Fail or else (T'Length >= 18
+                 and then T (T'First .. T'First + 17) = "**It fails when:**");
                Show := Show or else T = "**Example:**";
             end if;
          end;
