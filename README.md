@@ -76,8 +76,10 @@ use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     // Steel plate: E = 210e9 N/m^2, h = 0.01 m, nu = 0.3.
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
-    // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at r = 0.25 m.
-    let [w, slope, mr, mt, qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
+    // Clamped edge, radius 0.5 m, pressure 1e4 N/m^2, result at r =
+    // 0.25 m.
+    let [w, slope, mr, mt, qr] =
+        circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
     println!("deflection {w:.6e}");
     println!("slope {slope:.6e}");
     println!("radial moment {mr:.6e}");
@@ -125,28 +127,26 @@ All items are at the crate root. `plate` is a `Plate` from `Plate::new(e, h, nu)
 
 The last two columns give the largest difference to a high-precision reference for the item. The unit is the rounding of the type, scaled to the row. See [Accuracy](#accuracy).
 
-| Item | What it gives | Stated range | Largest error `f64` | Largest error `f32` |
-|---|---|---|---|---|
-| [`Plate::new(e, h, nu)`](#platenew) | `Plate` with flexural rigidity `d = E h^3 / (12 (1 - nu^2))` | `e`, `h` > 0; `nu` in (-1, 0.5]; `d` finite | 0.852 | 0.856 |
-| [`circular_uniform(plate, edge, a, q, r)`](#circular_uniform) | `[w, slope, mr, mt, qr]` of a solid circular plate, uniform load | `a` > 0; `r` in [0, a] | 2.132 | 2.077 |
-| [`circular_point(plate, edge, a, p, r)`](#circular_point) | `[w, slope, mr, mt, qr]`, central point load | `a` > 0; `r` in (0, a] | 1.587 | 1.546 |
-| [`circular_patch(plate, edge, a, q, c, r)`](#circular_patch) | `[w, slope, mr, mt, qr]`, uniform load on a central disk | `a` > 0; `c` in (0, a]; `r` in [0, a] | 1.626 | 1.709 |
-| [`annular_uniform(plate, edge, a, b, q, r)`](#annular_uniform) | `[w, slope, mr, mt, qr]` of an annular plate, free inner edge, uniform load | `a` > 0; `b` in (0, a); `r` in [b, a] | 7.310 | 2.410 |
-| [`annular_inner_load(plate, edge, a, b, p, r)`](#annular_inner_load) | `[w, slope, mr, mt, qr]`, line load on the free inner edge | `a` > 0; `b` in (0, a); `r` in [b, a] | 1.948 | 1.897 |
-| [`navier_uniform(plate, size, q, at, terms)`](#navier_uniform) | `[w, mx, my, mxy]`, Navier double series (partial sum), uniform load | `a`, `b` > 0; `at` in the plate; `terms` >= 1 | 4.517 | 4.242 |
-| [`navier_patch(plate, size, q, patch, at, terms)`](#navier_patch) | `[w, mx, my, mxy]`, Navier series, uniform load on a rectangle | as above; the patch inside the plate | 0.657 | 0.820 |
-| [`navier_point(plate, size, p, load, at, terms)`](#navier_point) | `[w, mx, my, mxy]`, Navier series, point load | as above; the load point inside the plate | 1.569 | 3.157 |
-| [`levy_simply_supported(plate, size, q, at, terms)`](#levy_simply_supported) | `[w, mx, my, mxy]`, Levy single series, all edges simply supported | `a`, `b` > 0; `x` in [0, a]; `y` in [-b/2, b/2]; `terms` >= 1 | 3.840 | 3.691 |
-| [`levy_clamped(plate, size, q, at, terms)`](#levy_clamped) | `[w, mx, my, mxy]`, Levy series, edges `y = +-b/2` clamped | as `levy_simply_supported` | 2.943 | 3.965 |
-| [`sphere_pressure(p, radius)`](#sphere_pressure) | `[n, n]` membrane forces of a sphere | `radius` > 0 | 0 | 0.242 |
-| [`cylinder_pressure(p, radius)`](#cylinder_pressure) | `[axial, hoop]` forces of a closed cylinder | `radius` > 0 | 0 | 0.242 |
-| [`cone_pressure(p, alpha, r0)`](#cone_pressure) | `[meridian, hoop]` forces of a cone | `alpha` in [0, pi/2); `r0` > 0 | 0 | 0.829 |
-| [`ellipsoid_pressure(p, a, b, phi)`](#ellipsoid_pressure) | `[meridian, hoop]` forces of an ellipsoid of revolution | `a`, `b` > 0; `phi` in [0, pi] | 1.311 | 1.311 |
-| [`torus_pressure(p, a, r0, phi)`](#torus_pressure) | `[meridian, hoop]` forces of a torus | `a`, `r0` > 0; `r0` > `a` | 2.365 | 5.125 |
-| [`spherical_dome_weight(g, radius, phi)`](#spherical_dome_weight) | `[meridian, hoop]` forces of a spherical dome under its weight | `radius` > 0; `phi` in [0, pi) | 1.053 | 0.948 |
-| [`spherical_dome_snow(s, radius, phi)`](#spherical_dome_snow) | `[meridian, hoop]` forces of a spherical dome under snow | `radius` > 0; `phi` in [0, pi/2] | 0.457 | 0.513 |
-| [`conical_roof_weight(g, alpha, s)`](#conical_roof_weight) | `[meridian, hoop]` forces of a conical roof under its weight | `alpha` in [0, pi/2); `s` >= 0 | 0.995 | 1.523 |
-| [`cylinder_edge(plate, radius, loads, x)`](#cylinder_edge) | `[w, slope, mx, qx]` of a long thin cylinder under edge loads | `radius` > 0; `x` >= 0 | 80.2 | 58.97 |
+- [`Plate::new(e, h, nu)`](#platenew): gives `Plate` with flexural rigidity `d = E h^3 / (12 (1 - nu^2))`; stated range `e`, `h` > 0; `nu` in (-1, 0.5]; `d` finite; largest error `f64` 0.852, `f32` 0.856.
+- [`circular_uniform(plate, edge, a, q, r)`](#circular_uniform): gives `[w, slope, mr, mt, qr]` of a solid circular plate, uniform load; stated range `a` > 0; `r` in [0, a]; largest error `f64` 2.132, `f32` 2.077.
+- [`circular_point(plate, edge, a, p, r)`](#circular_point): gives `[w, slope, mr, mt, qr]`, central point load; stated range `a` > 0; `r` in (0, a]; largest error `f64` 1.587, `f32` 1.546.
+- [`circular_patch(plate, edge, a, q, c, r)`](#circular_patch): gives `[w, slope, mr, mt, qr]`, uniform load on a central disk; stated range `a` > 0; `c` in (0, a]; `r` in [0, a]; largest error `f64` 1.626, `f32` 1.709.
+- [`annular_uniform(plate, edge, a, b, q, r)`](#annular_uniform): gives `[w, slope, mr, mt, qr]` of an annular plate, free inner edge, uniform load; stated range `a` > 0; `b` in (0, a); `r` in [b, a]; largest error `f64` 7.310, `f32` 2.410.
+- [`annular_inner_load(plate, edge, a, b, p, r)`](#annular_inner_load): gives `[w, slope, mr, mt, qr]`, line load on the free inner edge; stated range `a` > 0; `b` in (0, a); `r` in [b, a]; largest error `f64` 1.948, `f32` 1.897.
+- [`navier_uniform(plate, size, q, at, terms)`](#navier_uniform): gives `[w, mx, my, mxy]`, Navier double series (partial sum), uniform load; stated range `a`, `b` > 0; `at` in the plate; `terms` >= 1; largest error `f64` 4.517, `f32` 4.242.
+- [`navier_patch(plate, size, q, patch, at, terms)`](#navier_patch): gives `[w, mx, my, mxy]`, Navier series, uniform load on a rectangle; stated range as above; the patch inside the plate; largest error `f64` 0.657, `f32` 0.820.
+- [`navier_point(plate, size, p, load, at, terms)`](#navier_point): gives `[w, mx, my, mxy]`, Navier series, point load; stated range as above; the load point inside the plate; largest error `f64` 1.569, `f32` 3.157.
+- [`levy_simply_supported(plate, size, q, at, terms)`](#levy_simply_supported): gives `[w, mx, my, mxy]`, Levy single series, all edges simply supported; stated range `a`, `b` > 0; `x` in [0, a]; `y` in [-b/2, b/2]; `terms` >= 1; largest error `f64` 3.840, `f32` 3.691.
+- [`levy_clamped(plate, size, q, at, terms)`](#levy_clamped): gives `[w, mx, my, mxy]`, Levy series, edges `y = +-b/2` clamped; stated range as `levy_simply_supported`; largest error `f64` 2.943, `f32` 3.965.
+- [`sphere_pressure(p, radius)`](#sphere_pressure): gives `[n, n]` membrane forces of a sphere; stated range `radius` > 0; largest error `f64` 0, `f32` 0.242.
+- [`cylinder_pressure(p, radius)`](#cylinder_pressure): gives `[axial, hoop]` forces of a closed cylinder; stated range `radius` > 0; largest error `f64` 0, `f32` 0.242.
+- [`cone_pressure(p, alpha, r0)`](#cone_pressure): gives `[meridian, hoop]` forces of a cone; stated range `alpha` in [0, pi/2); `r0` > 0; largest error `f64` 0, `f32` 0.829.
+- [`ellipsoid_pressure(p, a, b, phi)`](#ellipsoid_pressure): gives `[meridian, hoop]` forces of an ellipsoid of revolution; stated range `a`, `b` > 0; `phi` in [0, pi]; largest error `f64` 1.311, `f32` 1.311.
+- [`torus_pressure(p, a, r0, phi)`](#torus_pressure): gives `[meridian, hoop]` forces of a torus; stated range `a`, `r0` > 0; `r0` > `a`; largest error `f64` 2.365, `f32` 5.125.
+- [`spherical_dome_weight(g, radius, phi)`](#spherical_dome_weight): gives `[meridian, hoop]` forces of a spherical dome under its weight; stated range `radius` > 0; `phi` in [0, pi); largest error `f64` 1.053, `f32` 0.948.
+- [`spherical_dome_snow(s, radius, phi)`](#spherical_dome_snow): gives `[meridian, hoop]` forces of a spherical dome under snow; stated range `radius` > 0; `phi` in [0, pi/2]; largest error `f64` 0.457, `f32` 0.513.
+- [`conical_roof_weight(g, alpha, s)`](#conical_roof_weight): gives `[meridian, hoop]` forces of a conical roof under its weight; stated range `alpha` in [0, pi/2); `s` >= 0; largest error `f64` 0.995, `f32` 1.523.
+- [`cylinder_edge(plate, radius, loads, x)`](#cylinder_edge): gives `[w, slope, mx, qx]` of a long thin cylinder under edge loads; stated range `radius` > 0; `x` >= 0; largest error `f64` 80.2, `f32` 58.97.
 
 
 Inputs: `size = [a, b]`, `at = [x, y]`, `patch = [x, y, u, v]`, `load = [x, y]`, `loads = [m0, q0]`.
@@ -180,11 +180,9 @@ impl<T: Float> Plate<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | force per area (pressure) | Young's modulus of the material, in a pressure unit such as pascals. | It must be finite and more than 0. |
-| `h` | `T` | length | the thickness of the plate, in a length unit such as metres. | It must be finite and more than 0. |
-| `nu` | `T` | none | Poisson's ratio, with no unit. 5. | none |
+- `e` (type `T`, unit force per area (pressure)): Young's modulus of the material, in a pressure unit such as pascals. Limits: It must be finite and more than 0.
+- `h` (type `T`, unit length): the thickness of the plate, in a length unit such as metres. Limits: It must be finite and more than 0.
+- `nu` (type `T`, unit none): Poisson's ratio, with no unit. 5. Limits: none.
 
 - **Result:** `Result<Plate<T>, Error>`. The `Plate` has four public fields, all of type `T`: `e` (Young's modulus, pressure unit), `h` (thickness, length unit), `nu` (Poisson's ratio, no unit) and `d` (the flexural rigidity, force times length).
 
@@ -230,13 +228,11 @@ pub fn circular_uniform<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | none |
-| `a` | `T` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure, in force on each area. A positive value pushes in the direction of positive deflection. | It must be finite. |
-| `r` | `T` | length | the distance from the centre where you want the result, in the same length unit. | It must be from 0 to `a`. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `edge` (type `Edge`, unit none): how the rim is held: simply supported or clamped. Limits: none.
+- `a` (type `T`, unit length): the radius of the plate, in a length unit. Limits: It must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure, in force on each area. A positive value pushes in the direction of positive deflection. Limits: It must be finite.
+- `r` (type `T`, unit length): the distance from the centre where you want the result, in the same length unit. Limits: It must be from 0 to `a`.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. Units: `w`: length; `slope`: no unit (radian); `mr` and `mt`: moment per length; `qr`: force per length.
 
@@ -289,13 +285,11 @@ pub fn circular_point<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | none |
-| `a` | `T` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
-| `p` | `T` | force | the total force at the centre, in a force unit. | It must be finite. |
-| `r` | `T` | length | the distance from the centre where you want the result, in the same length unit. | It must be more than 0 and not more than `a`. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `edge` (type `Edge`, unit none): how the rim is held: simply supported or clamped. Limits: none.
+- `a` (type `T`, unit length): the radius of the plate, in a length unit. Limits: It must be finite and more than 0.
+- `p` (type `T`, unit force): the total force at the centre, in a force unit. Limits: It must be finite.
+- `r` (type `T`, unit length): the distance from the centre where you want the result, in the same length unit. Limits: It must be more than 0 and not more than `a`.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. Units: `w`: length; `slope`: no unit (radian); `mr` and `mt`: moment per length; `qr`: force per length.
 
@@ -347,14 +341,12 @@ pub fn circular_patch<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `edge` | `Edge` | none | how the rim is held: simply supported or clamped. | none |
-| `a` | `T` | length | the radius of the plate, in a length unit. | It must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure on the disk, in force on each area. | It must be finite. |
-| `c` | `T` | length | the radius of the loaded disk, in the same length unit. | It must be more than 0 and not more than `a`. |
-| `r` | `T` | length | the distance from the centre where you want the result, in the same length unit. | It must be from 0 to `a`. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `edge` (type `Edge`, unit none): how the rim is held: simply supported or clamped. Limits: none.
+- `a` (type `T`, unit length): the radius of the plate, in a length unit. Limits: It must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure on the disk, in force on each area. Limits: It must be finite.
+- `c` (type `T`, unit length): the radius of the loaded disk, in the same length unit. Limits: It must be more than 0 and not more than `a`.
+- `r` (type `T`, unit length): the distance from the centre where you want the result, in the same length unit. Limits: It must be from 0 to `a`.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. Units: `w`: length; `slope`: no unit (radian); `mr` and `mt`: moment per length; `qr`: force per length.
 
@@ -366,7 +358,8 @@ pub fn circular_patch<T: Float>(
 use ricemath_plates_shells::{Edge, Plate, circular_patch};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Radius 0.5 m, pressure 1e4 N/m^2 on a disk of radius 0.2 m, result at r = 0.1 m.
+// Radius 0.5 m, pressure 1e4 N/m^2 on a disk of radius 0.2 m, result at
+// r = 0.1 m.
 let r = circular_patch(&p, Edge::Clamped, 0.5, 1e4, 0.2, 0.1)?;
 for v in r {
     println!("{v:.6e}");
@@ -406,14 +399,12 @@ pub fn annular_uniform<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `edge` | `Edge` | none | how the outer rim is held: simply supported or clamped. | none |
-| `a` | `T` | length | the outer radius, in a length unit. | It must be finite and more than 0. |
-| `b` | `T` | length | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
-| `q` | `T` | force per area (pressure) | the pressure, in force on each area. | It must be finite. |
-| `r` | `T` | length | the distance from the centre where you want the result. | It must be from `b` to `a`. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `edge` (type `Edge`, unit none): how the outer rim is held: simply supported or clamped. Limits: none.
+- `a` (type `T`, unit length): the outer radius, in a length unit. Limits: It must be finite and more than 0.
+- `b` (type `T`, unit length): the inner radius, in the same length unit. Limits: It must be more than 0 and less than `a`.
+- `q` (type `T`, unit force per area (pressure)): the pressure, in force on each area. Limits: It must be finite.
+- `r` (type `T`, unit length): the distance from the centre where you want the result. Limits: It must be from `b` to `a`.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. Units: `w`: length; `slope`: no unit (radian); `mr` and `mt`: moment per length; `qr`: force per length.
 
@@ -425,7 +416,8 @@ pub fn annular_uniform<T: Float>(
 use ricemath_plates_shells::{Edge, Plate, annular_uniform};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Outer radius 0.5 m, inner radius 0.1 m, pressure 1e4 N/m^2, result at r = 0.3 m.
+// Outer radius 0.5 m, inner radius 0.1 m, pressure 1e4 N/m^2, result at
+// r = 0.3 m.
 let r = annular_uniform(&p, Edge::SimplySupported, 0.5, 0.1, 1e4, 0.3)?;
 for v in r {
     println!("{v:.6e}");
@@ -465,14 +457,12 @@ pub fn annular_inner_load<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `edge` | `Edge` | none | how the outer rim is held: simply supported or clamped. | none |
-| `a` | `T` | length | the outer radius, in a length unit. | It must be finite and more than 0. |
-| `b` | `T` | length | the inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
-| `p` | `T` | force | the total force on the whole inner edge, in a force unit. | It must be finite. Do not give a force for each length. |
-| `r` | `T` | length | the distance from the centre where you want the result. | It must be from `b` to `a`. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `edge` (type `Edge`, unit none): how the outer rim is held: simply supported or clamped. Limits: none.
+- `a` (type `T`, unit length): the outer radius, in a length unit. Limits: It must be finite and more than 0.
+- `b` (type `T`, unit length): the inner radius, in the same length unit. Limits: It must be more than 0 and less than `a`.
+- `p` (type `T`, unit force): the total force on the whole inner edge, in a force unit. Limits: It must be finite. Do not give a force for each length.
+- `r` (type `T`, unit length): the distance from the centre where you want the result. Limits: It must be from `b` to `a`.
 
 - **Result:** `Result<[T; 5], Error>`. Five numbers: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. Units: `w`: length; `slope`: no unit (radian); `mr` and `mt`: moment per length; `qr`: force per length.
 
@@ -484,7 +474,8 @@ pub fn annular_inner_load<T: Float>(
 use ricemath_plates_shells::{Edge, Plate, annular_inner_load};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Outer radius 0.5 m, inner radius 0.1 m, total force 1000 N, result at r = 0.3 m.
+// Outer radius 0.5 m, inner radius 0.1 m, total force 1000 N, result at
+// r = 0.3 m.
 let r = annular_inner_load(&p, Edge::Clamped, 0.5, 0.1, 1e3, 0.3)?;
 for v in r {
     println!("{v:.6e}");
@@ -523,13 +514,11 @@ pub fn navier_uniform<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `size` | `[T; 2]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure, in force on each area. | It must be finite. |
-| `at` | `[T; 2]` | length | the point `[x, y]` where you want the result. The origin is at one corner. | The point must be inside the plate. |
-| `terms` | `u32` | count | how many terms of the series to add. More terms give a better answer. | It must be 1 or more. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `size` (type `[T; 2]`, unit length): the two side lengths `[a, b]`, in a length unit. Limits: Each must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure, in force on each area. Limits: It must be finite.
+- `at` (type `[T; 2]`, unit length): the point `[x, y]` where you want the result. The origin is at one corner. Limits: The point must be inside the plate.
+- `terms` (type `u32`, unit count): how many terms of the series to add. More terms give a better answer. Limits: It must be 1 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. Units: `w`: length; the three moments: moment per length.
 
@@ -541,7 +530,8 @@ pub fn navier_uniform<T: Float>(
 use ricemath_plates_shells::{Plate, navier_uniform};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Plate 1.0 m by 0.8 m, pressure 1e4 N/m^2, result at x = 0.3 m, y = 0.2 m, 25 terms.
+// Plate 1.0 m by 0.8 m, pressure 1e4 N/m^2, result at x = 0.3 m, y =
+// 0.2 m, 25 terms.
 let r = navier_uniform(&p, [1.0, 0.8], 1e4, [0.3, 0.2], 25)?;
 for v in r {
     println!("{v:.6e}");
@@ -580,14 +570,12 @@ pub fn navier_patch<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `size` | `[T; 2]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure on the patch, in force on each area. | It must be finite. |
-| `patch` | `[T; 4]` | length | four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. | The sides must be more than 0. The whole patch must be inside the plate. |
-| `at` | `[T; 2]` | length | the point `[x, y]` where you want the result. The origin is at one corner. | The point must be inside the plate. |
-| `terms` | `u32` | count | how many terms of the series to add. | It must be 1 or more. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `size` (type `[T; 2]`, unit length): the two side lengths `[a, b]`, in a length unit. Limits: Each must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure on the patch, in force on each area. Limits: It must be finite.
+- `patch` (type `[T; 4]`, unit length): four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. Limits: The sides must be more than 0. The whole patch must be inside the plate.
+- `at` (type `[T; 2]`, unit length): the point `[x, y]` where you want the result. The origin is at one corner. Limits: The point must be inside the plate.
+- `terms` (type `u32`, unit count): how many terms of the series to add. Limits: It must be 1 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. Units: `w`: length; the three moments: moment per length.
 
@@ -599,8 +587,16 @@ pub fn navier_patch<T: Float>(
 use ricemath_plates_shells::{Plate, navier_patch};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at x = 0.3 m, y = 0.2 m, 25 terms.
-let r = navier_patch(&p, [1.0, 0.8], 1e4, [0.5, 0.4, 0.2, 0.2], [0.3, 0.2], 25)?;
+// Patch 0.2 m by 0.2 m centred at (0.5, 0.4); result at x = 0.3 m, y =
+// 0.2 m, 25 terms.
+let r = navier_patch(
+    &p,
+    [1.0, 0.8],
+    1e4,
+    [0.5, 0.4, 0.2, 0.2],
+    [0.3, 0.2],
+    25,
+)?;
 for v in r {
     println!("{v:.6e}");
 }
@@ -638,14 +634,12 @@ pub fn navier_point<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `size` | `[T; 2]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
-| `p` | `T` | force | the force, in a force unit. It is a force and not a pressure. | It must be finite. |
-| `load` | `[T; 2]` | length | the point `[x, y]` where the force acts. | It must be inside the plate. |
-| `at` | `[T; 2]` | length | the point `[x, y]` where you want the result. | It must be inside the plate. |
-| `terms` | `u32` | count | how many terms of the series to add. Use many terms near the load. | It must be 1 or more. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `size` (type `[T; 2]`, unit length): the two side lengths `[a, b]`, in a length unit. Limits: Each must be finite and more than 0.
+- `p` (type `T`, unit force): the force, in a force unit. It is a force and not a pressure. Limits: It must be finite.
+- `load` (type `[T; 2]`, unit length): the point `[x, y]` where the force acts. Limits: It must be inside the plate.
+- `at` (type `[T; 2]`, unit length): the point `[x, y]` where you want the result. Limits: It must be inside the plate.
+- `terms` (type `u32`, unit count): how many terms of the series to add. Use many terms near the load. Limits: It must be 1 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. Units: `w`: length; the three moments: moment per length.
 
@@ -695,13 +689,11 @@ pub fn levy_simply_supported<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `size` | `[T; 2]` | length | the two side lengths `[a, b]`, in a length unit. | Each must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure, in force on each area. | It must be finite. |
-| `at` | `[T; 2]` | length | the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. | none |
-| `terms` | `u32` | count | how many terms of the series to add. | It must be 1 or more. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `size` (type `[T; 2]`, unit length): the two side lengths `[a, b]`, in a length unit. Limits: Each must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure, in force on each area. Limits: It must be finite.
+- `at` (type `[T; 2]`, unit length): the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. Limits: none.
+- `terms` (type `u32`, unit count): how many terms of the series to add. Limits: It must be 1 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. Units: `w`: length; the three moments: moment per length.
 
@@ -713,7 +705,8 @@ pub fn levy_simply_supported<T: Float>(
 use ricemath_plates_shells::{Plate, levy_simply_supported};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// x runs from 0 to a; y runs from -b/2 to b/2. Result at the centre, 10 terms.
+// x runs from 0 to a; y runs from -b/2 to b/2. Result at the centre, 10
+// terms.
 let r = levy_simply_supported(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
 for v in r {
     println!("{v:.6e}");
@@ -751,13 +744,11 @@ pub fn levy_clamped<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the plate from `Plate::new`. | none |
-| `size` | `[T; 2]` | length | the two side lengths `[a, b]`, in a length unit. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`. | Each must be finite and more than 0. |
-| `q` | `T` | force per area (pressure) | the pressure, in force on each area. | It must be finite. |
-| `at` | `[T; 2]` | length | the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. | none |
-| `terms` | `u32` | count | how many terms of the series to add. | It must be 1 or more. |
+- `plate` (type `&Plate<T>`, unit none): the plate from `Plate::new`. Limits: none.
+- `size` (type `[T; 2]`, unit length): the two side lengths `[a, b]`, in a length unit. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`. Limits: Each must be finite and more than 0.
+- `q` (type `T`, unit force per area (pressure)): the pressure, in force on each area. Limits: It must be finite.
+- `at` (type `[T; 2]`, unit length): the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate. Limits: none.
+- `terms` (type `u32`, unit count): how many terms of the series to add. Limits: It must be 1 or more.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. Units: `w`: length; the three moments: moment per length.
 
@@ -769,7 +760,8 @@ pub fn levy_clamped<T: Float>(
 use ricemath_plates_shells::{Plate, levy_clamped};
 
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
-// The edges y = -0.4 m and y = 0.4 m are clamped. Result at the centre, 10 terms.
+// The edges y = -0.4 m and y = 0.4 m are clamped. Result at the centre,
+// 10 terms.
 let r = levy_clamped(&p, [1.0, 0.8], 1e4, [0.3, 0.1], 10)?;
 for v in r {
     println!("{v:.6e}");
@@ -794,17 +786,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
+pub fn sphere_pressure<T: Float>(
+    p: T,
+    radius: T,
+) -> Result<[T; 2], Error>
 ```
 
   `T` is `f32` or `f64`. All inputs have the same type `T`, except `terms` (`u32`).
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | force per area (pressure) | the inner pressure, in force on each area. | It must be finite. |
-| `radius` | `T` | length | the radius of the ball, in a length unit. | It must be finite and more than 0. |
+- `p` (type `T`, unit force per area (pressure)): the inner pressure, in force on each area. Limits: It must be finite.
+- `radius` (type `T`, unit length): the radius of the ball, in a length unit. Limits: It must be finite and more than 0.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. For a ball they are equal. Units: force per length.
 
@@ -838,17 +831,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
+pub fn cylinder_pressure<T: Float>(
+    p: T,
+    radius: T,
+) -> Result<[T; 2], Error>
 ```
 
   `T` is `f32` or `f64`. All inputs have the same type `T`, except `terms` (`u32`).
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | force per area (pressure) | the inner pressure, in force on each area. | It must be finite. |
-| `radius` | `T` | length | the radius of the cylinder, in a length unit. | It must be finite and more than 0. Do not give the diameter. |
+- `p` (type `T`, unit force per area (pressure)): the inner pressure, in force on each area. Limits: It must be finite.
+- `radius` (type `T`, unit length): the radius of the cylinder, in a length unit. Limits: It must be finite and more than 0. Do not give the diameter.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[axial force, hoop force]`, in force on each length. The hoop force is twice the axial force. Units: force per length.
 
@@ -893,11 +887,9 @@ pub fn cone_pressure<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | force per area (pressure) | the inner pressure, in force on each area. | It must be finite. |
-| `alpha` | `T` | radian | the half angle at the tip of the cone, in radians. 5708). | none |
-| `r0` | `T` | length | the radius of the ring where you want the result, in a length unit. | It must be finite and more than 0. Do not give the slant length. |
+- `p` (type `T`, unit force per area (pressure)): the inner pressure, in force on each area. Limits: It must be finite.
+- `alpha` (type `T`, unit radian): the half angle at the tip of the cone, in radians. 5708). Limits: none.
+- `r0` (type `T`, unit length): the radius of the ring where you want the result, in a length unit. Limits: It must be finite and more than 0. Do not give the slant length.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. Units: force per length.
 
@@ -943,12 +935,10 @@ pub fn ellipsoid_pressure<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | force per area (pressure) | the inner pressure, in force on each area. | It must be finite. |
-| `a` | `T` | length | the radius at the equator, in a length unit. | It must be finite and more than 0. |
-| `b` | `T` | length | the half height from the equator to a pole, in the same length unit. | It must be finite and more than 0. |
-| `phi` | `T` | radian | the angle between the wall normal and the axis, in radians. 14159. | none |
+- `p` (type `T`, unit force per area (pressure)): the inner pressure, in force on each area. Limits: It must be finite.
+- `a` (type `T`, unit length): the radius at the equator, in a length unit. Limits: It must be finite and more than 0.
+- `b` (type `T`, unit length): the half height from the equator to a pole, in the same length unit. Limits: It must be finite and more than 0.
+- `phi` (type `T`, unit radian): the angle between the wall normal and the axis, in radians. 14159. Limits: none.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. Units: force per length.
 
@@ -994,12 +984,10 @@ pub fn torus_pressure<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | force per area (pressure) | the inner pressure, in force on each area. | It must be finite. |
-| `a` | `T` | length | the radius of the tube, in a length unit. | It must be finite and more than 0. |
-| `r0` | `T` | length | the distance from the axis of the ring to the centre of the tube, in the same length unit. | It must be finite and more than `a`. |
-| `phi` | `T` | radian | the angle round the tube, in radians. | It must be finite. |
+- `p` (type `T`, unit force per area (pressure)): the inner pressure, in force on each area. Limits: It must be finite.
+- `a` (type `T`, unit length): the radius of the tube, in a length unit. Limits: It must be finite and more than 0.
+- `r0` (type `T`, unit length): the distance from the axis of the ring to the centre of the tube, in the same length unit. Limits: It must be finite and more than `a`.
+- `phi` (type `T`, unit radian): the angle round the tube, in radians. Limits: It must be finite.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. Units: force per length.
 
@@ -1010,7 +998,8 @@ pub fn torus_pressure<T: Float>(
 ```rust
 use ricemath_plates_shells::torus_pressure;
 
-// Pressure 1e5 N/m^2, tube radius 0.2 m, ring radius 1.0 m, phi = 1.0 rad.
+// Pressure 1e5 N/m^2, tube radius 0.2 m, ring radius 1.0 m, phi = 1.0
+// rad.
 let r = torus_pressure(1e5_f64, 0.2, 1.0, 1.0)?;
 for v in r {
     println!("{v:.6e}");
@@ -1044,11 +1033,9 @@ pub fn spherical_dome_weight<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `T` | force per area (pressure) | the weight of the dome skin on each area, in a force unit on each area. A weight that pulls down is positive. | It must be finite. |
-| `radius` | `T` | length | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `T` | radian | the angle from the top of the dome, in radians. 14159. | none |
+- `g` (type `T`, unit force per area (pressure)): the weight of the dome skin on each area, in a force unit on each area. A weight that pulls down is positive. Limits: It must be finite.
+- `radius` (type `T`, unit length): the radius of the sphere, in a length unit. Limits: It must be finite and more than 0.
+- `phi` (type `T`, unit radian): the angle from the top of the dome, in radians. 14159. Limits: none.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push. Units: force per length.
 
@@ -1093,11 +1080,9 @@ pub fn spherical_dome_snow<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `s` | `T` | force per area (pressure) | the load on each area of the ground, in a force unit on each area. | It must be finite. |
-| `radius` | `T` | length | the radius of the sphere, in a length unit. | It must be finite and more than 0. |
-| `phi` | `T` | radian | the angle from the top of the dome, in radians. 5708 (a quarter turn). | none |
+- `s` (type `T`, unit force per area (pressure)): the load on each area of the ground, in a force unit on each area. Limits: It must be finite.
+- `radius` (type `T`, unit length): the radius of the sphere, in a length unit. Limits: It must be finite and more than 0.
+- `phi` (type `T`, unit radian): the angle from the top of the dome, in radians. 5708 (a quarter turn). Limits: none.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push. Units: force per length.
 
@@ -1142,11 +1127,9 @@ pub fn conical_roof_weight<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `T` | force per area (pressure) | the weight of the roof skin on each area, in a force unit on each area. | It must be finite. |
-| `alpha` | `T` | radian | the half angle at the tip of the cone, in radians. 5708). It is not the angle to the ground. | none |
-| `s` | `T` | length | the distance from the tip along the roof surface, in a length unit. | It must be finite and not negative. |
+- `g` (type `T`, unit force per area (pressure)): the weight of the roof skin on each area, in a force unit on each area. Limits: It must be finite.
+- `alpha` (type `T`, unit radian): the half angle at the tip of the cone, in radians. 5708). It is not the angle to the ground. Limits: none.
+- `s` (type `T`, unit length): the distance from the tip along the roof surface, in a length unit. Limits: It must be finite and not negative.
 
 - **Result:** `Result<[T; 2], Error>`. Two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push. Units: force per length.
 
@@ -1192,12 +1175,10 @@ pub fn cylinder_edge<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plate` | `&Plate<T>` | none | the wall material and thickness, from `Plate::new`. | Its thickness must be the thickness of the shell. |
-| `radius` | `T` | length | the radius of the pipe, in a length unit. | It must be finite and more than 0. |
-| `loads` | `[T; 2]` | `m0`: moment per length; `q0`: force per length | two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. | Both must be finite. |
-| `x` | `T` | length | the distance from the loaded end along the pipe, in the same length unit. | It must be finite and not negative. |
+- `plate` (type `&Plate<T>`, unit none): the wall material and thickness, from `Plate::new`. Limits: Its thickness must be the thickness of the shell.
+- `radius` (type `T`, unit length): the radius of the pipe, in a length unit. Limits: It must be finite and more than 0.
+- `loads` (type `[T; 2]`, unit `m0`: moment per length; `q0`: force per length): two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. Limits: Both must be finite.
+- `x` (type `T`, unit length): the distance from the loaded end along the pipe, in the same length unit. Limits: It must be finite and not negative.
 
 - **Result:** `Result<[T; 4], Error>`. Four numbers: `[deflection, slope, bending moment, shear force]` at the distance `x`. The bending dies out as `x` grows. Units: `w`: length; `slope`: no unit (radian); `mx`: moment per length; `qx`: force per length.
 
@@ -1208,7 +1189,8 @@ pub fn cylinder_edge<T: Float>(
 ```rust
 use ricemath_plates_shells::{Plate, cylinder_edge};
 
-// Steel wall 0.01 m thick; radius 1.0 m; edge moment 100 N m/m, edge shear 0.
+// Steel wall 0.01 m thick; radius 1.0 m; edge moment 100 N m/m, edge
+// shear 0.
 let p = Plate::new(210e9_f64, 0.01, 0.3)?;
 let r = cylinder_edge(&p, 1.0, [100.0, 0.0], 0.05)?;
 for v in r {
