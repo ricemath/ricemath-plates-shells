@@ -43,7 +43,7 @@ static XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
         return CALL(Fnav, v[0], v[1], v[2], &first.operand, v[5], &second.operand, &third.operand, v[10]);
     }
 }
-static const int shape_values[] = {7, 8, 3, 2, 4, 6, 9, 13, 11};
+static const int shape_values[] = {7, 8, 3, 2, 4, 7, 9, 13, 11};
 static const struct { const char *name; int shape; } replay_names[] = {
 #define UDF(c, id, shape, help) {#c, SHAPE_##shape},
 #include "udf_list.h"
