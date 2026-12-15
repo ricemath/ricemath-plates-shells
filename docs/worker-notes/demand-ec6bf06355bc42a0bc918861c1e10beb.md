@@ -13,3 +13,4 @@ Gate rerun is active with a writable local cache; formatting-only Ada changes re
 Gate rerun continues through SIMD and no_std checks with the local cache setting; no new test or source failure observed.
 Local cache resolved the environmental failure: Go staticcheck and golangci-lint pass with 0 issues; gate proceeds through remaining language checks.
 Go race tests and cross builds pass; gate reached the standalone Go module check before Ada.
+Full gate passed Ada build, gnatformat, gnatprove, and all 8 AUnit tests; gnatcheck is unavailable and skipped by the gate. C and WebAssembly checks also pass.
