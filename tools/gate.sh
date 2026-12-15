@@ -388,6 +388,19 @@ crate_version=$(read_version "${GATE_CRATE_TOML:-Cargo.toml}")
 py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
 [[ -n $crate_version && $crate_version == "$py_version" ]] || fail "python version '$py_version' differs from crate version '$crate_version'"
 
+step "MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests"
+require_tool octave
+require_tool mkoctfile
+require_tool mh_lint
+python3 -I tools/matlab/gen_mex.py --check
+mh_lint matlab
+mkdir -p target/matlab
+mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
+  -o target/matlab/ricemath_platesshells_mex matlab/src/mex_core.c \
+  target/release/libricemath_plates_shells_capi.a -lm
+RICEMATH_PLATES_SHELLS_RESULTS="$PWD/target/python/fixture_results.tsv" \
+  octave --no-gui --quiet --eval "addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), fullfile(pwd, 'matlab/tests'), fullfile(pwd, 'target/matlab')); assert(run_tests() == 0);"
+
 step "Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib

@@ -26,7 +26,7 @@ end
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
-%! assert(block_after(doc, 'Example', 'matlab')(end - numel(script) + 1:end), script);
+%! assert(block_after(doc, '## Example', 'matlab'), script);
 %! expected = strsplit(block_after(doc, marker, 'text'), "\n");
 %! actual = strsplit(evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))'), "\n");
 %! assert(numel(actual), numel(expected));
