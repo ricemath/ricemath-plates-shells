@@ -1,0 +1,89 @@
+/* Registration and bit-preserving calls through the Windows loader. */
+#include "xll_abi.h"
+#include "ricemath_platesshells.h"
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+static unsigned registrations[4];
+static int failures;
+static void check(int ok) { if (!ok) { ++failures; } }
+static int equals(const XLOPER12 *v, const char *s) {
+    size_t n = strlen(s);
+    if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL || v->val.str[0] != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    static XCHAR module[] = {7, 'h', 'a', 'r', 'n', 'e', 's', 's'};
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = module; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce && count == 2 && args != NULL) { *out = *args[0]; return xlretSuccess; }
+    if (fn != xlfRegister || args == NULL || count < 11) { return 1; }
+    unsigned index = 0;
+#define UDF(c, id, shape, help) \
+    if (equals(args[3], "PLATESSHELLS." #id)) { \
+        check(equals(args[0], "harness") && equals(args[1], "xll_" #c)); \
+        check(equals(args[2], TYPE_##shape) && equals(args[9], help)); \
+        check(equals(args[6], "ricemath platesshells")); ++registrations[index]; \
+    } \
+    ++index;
+#include "udf_list.h"
+#undef UDF
+    out->xltype = xltypeNum; out->val.num = (double)index;
+    return xlretSuccess;
+}
+static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
+    const double values[] = {expected->w, expected->slope, expected->mr, expected->mt, expected->shear};
+    check(v != NULL);
+    if (v == NULL) { return; }
+    check(v->xltype == xltypeMulti && v->val.array.rows == 1 && v->val.array.columns == 5);
+    if (v->xltype != xltypeMulti || v->val.array.lparray == NULL || v->val.array.columns != 5) { return; }
+    for (size_t i = 0; i < 5; ++i) {
+        check(v->val.array.lparray[i].xltype == xltypeNum);
+        check(memcmp(&v->val.array.lparray[i].val.num, &values[i], sizeof(double)) == 0);
+    }
+}
+static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
+#define TEST_round(c, proc) do { \
+    typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double); \
+    Call call = NULL; FARPROC address = (proc); memcpy(&call, &address, sizeof(call)); \
+    check(call != NULL); if (call == NULL) { break; } \
+    RmPlatesshellsResult5 expected = {0}; \
+    check(rm_platesshells_##c(&plate, 1, 2, 3, 1, &expected, NULL) == 0); \
+    result(call(plate.e, plate.h, plate.nu, 1, 2, 3, 1), &expected); \
+    numeric_error(call(-1, plate.h, plate.nu, 1, 2, 3, 1)); \
+    numeric_error(call(plate.e, plate.h, plate.nu, 0.5, 2, 3, 1)); \
+    numeric_error(call(plate.e, plate.h, plate.nu, NAN, 2, 3, 1)); \
+    numeric_error(call(plate.e, plate.h, plate.nu, 0x1p54, 2, 3, 1)); \
+} while (0)
+#define TEST_ring(c, proc) do { \
+    typedef XLOPER12 *(WINAPI *Call)(double, double, double, double, double, double, double, double); \
+    Call call = NULL; FARPROC address = (proc); memcpy(&call, &address, sizeof(call)); \
+    check(call != NULL); if (call == NULL) { break; } \
+    RmPlatesshellsResult5 expected = {0}; \
+    check(rm_platesshells_##c(&plate, 1, 2, 0.5, 3, 1, &expected, NULL) == 0); \
+    result(call(plate.e, plate.h, plate.nu, 1, 2, 0.5, 3, 1), &expected); \
+    numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 3, 1)); \
+    numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 3, 1)); \
+} while (0)
+int main(int argc, char **argv) {
+    if (argc < 2) { return 2; }
+    HMODULE module = LoadLibraryA(argv[1]);
+    if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
+    typedef int (WINAPI *Lifecycle)(void);
+    Lifecycle open = NULL; Lifecycle close = NULL;
+    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &address, sizeof(open));
+    address = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
+    check(open != NULL && close != NULL);
+    if (open == NULL || close == NULL) { return 1; }
+    check(open() == 1);
+    for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
+    const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3};
+#define UDF(c, id, shape, help) TEST_##shape(c, GetProcAddress(module, "xll_" #c));
+#include "udf_list.h"
+#undef UDF
+    check(close() == 1); check(FreeLibrary(module) != 0);
+    (void)printf("XLL: four registrations, numeric bits and invalid inputs: %d failures\n", failures);
+    return failures != 0;
+}
