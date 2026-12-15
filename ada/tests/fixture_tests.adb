@@ -2,6 +2,7 @@ with Ada.Exceptions;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ada.IO_Exceptions;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO; use Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -20,13 +21,9 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
    begin
       Open (File, In_File, Path);
       while not End_Of_File (File) loop
-         declare
-            Text : constant String := Get_Line (File);
-         begin
-            if Text'Length = 0 or else Text (Text'First) /= '#' then
-               Count := Count + 1;
-            end if;
-         end;
+         if Ada.Strings.Fixed.Index (Get_Line (File), "#") /= 1 then
+            Count := Count + 1;
+         end if;
       end loop;
       Close (File);
       return Count - 1;
@@ -108,28 +105,33 @@ package body Fixture_Tests with SPARK_Mode => Off is -- Test float arithmetic.
       Tiny : constant Real := Real'Model_Epsilon / 4.0;
       NaN : constant Real := Real (Cast (16#7ff8_0000_0000_0000#));
       Inf : constant Real := Real (Cast (16#7ff0_0000_0000_0000#));
-      type Pair is record
-         Got, Want : Real;
-      end record;
-      type Pairs is array (Positive range <>) of Pair;
-      Checks : constant Pairs :=
-        [(M.Absolute (-2.0), 2.0), (M.Sqrt (4.0), 2.0), (M.Ln (1.0), 0.0),
-         (M.Ln_1p (0.0), 0.0), (M.Hypot (3.0, 4.0), 5.0),
-         (M.Exp (0.0), 1.0), (M.Exp_M1 (0.0), 0.0), (M.Sin (0.0), 0.0),
-         (M.Cos (0.0), 1.0), (M.Ln_Ratio (1.0, 1.0), 0.0),
-         (M.Ln_Ratio (8.0, 1.0), M.Ln (8.0)),
-         (M.Ln_1p (Tiny), Tiny), (M.Exp_M1 (Tiny), Tiny),
-         (M.Ln_1p (-Tiny), -Tiny), (M.Exp_M1 (-Tiny), -Tiny),
-         (M.Hypot (Real'Last / 4.0, Real'Last / 4.0),
-          (Real'Last / 4.0) * M.Sqrt (2.0)),
-         (M.Hypot (Real'Model_Small, Real'Model_Small),
-          Real'Model_Small * M.Sqrt (2.0)), (M.Hypot (0.0, 0.0), 0.0)];
+      procedure Near (Got, Want : Real) is
+      begin
+         Assert (abs (Got - Want) <= 16.0 * Real'Model_Epsilon * abs Want,
+                 "float helper");
+      end Near;
    begin
       --  Given the Go inputs and edge cases, helpers agree within 16 eps.
-      for C of Checks loop
-         Assert (abs (C.Got - C.Want) <=
-           16.0 * Real'Model_Epsilon * abs C.Want, "float helper");
-      end loop;
+      Near (M.Absolute (-2.0), 2.0);
+      Near (M.Sqrt (4.0), 2.0);
+      Near (M.Ln (1.0), 0.0);
+      Near (M.Ln_1p (0.0), 0.0);
+      Near (M.Hypot (3.0, 4.0), 5.0);
+      Near (M.Exp (0.0), 1.0);
+      Near (M.Exp_M1 (0.0), 0.0);
+      Near (M.Sin (0.0), 0.0);
+      Near (M.Cos (0.0), 1.0);
+      Near (M.Ln_Ratio (1.0, 1.0), 0.0);
+      Near (M.Ln_Ratio (8.0, 1.0), M.Ln (8.0));
+      Near (M.Ln_1p (Tiny), Tiny);
+      Near (M.Exp_M1 (Tiny), Tiny);
+      Near (M.Ln_1p (-Tiny), -Tiny);
+      Near (M.Exp_M1 (-Tiny), -Tiny);
+      Near (M.Hypot (Real'Last / 4.0, Real'Last / 4.0),
+            (Real'Last / 4.0) * M.Sqrt (2.0));
+      Near (M.Hypot (Real'Model_Small, Real'Model_Small),
+            Real'Model_Small * M.Sqrt (2.0));
+      Near (M.Hypot (0.0, 0.0), 0.0);
       Assert (M.Is_NaN (NaN) and not M.Is_NaN (Inf)
         and not M.Is_Finite (NaN) and not M.Is_Finite (Inf)
         and M.Is_Finite (1.0), "classification");
