@@ -24,3 +24,4 @@ Writable cache environment resolved staticcheck; Go staticcheck and golangci-lin
 Go race tests, benchmarks and cross-builds passed; gate reached Ada build, formatting, lint and proof checks. Commit-note requirement R6(h): tests/readme_for_users.rs now permits exactly the task-requested relative XLL guide link and asserts its one bullet.
 - 2026-12-15T09:28:24Z launcher: no commit for 60 s; 1004 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-adca05ff23f04f359a0ece5a1b3829bf.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tests/readme_for_users.rs, tools/gate.sh.
 Ada proof and AUnit tests passed, as did C ABI/header/smoke/example checks and WebAssembly replay/example checks. Gate now checking Python packages; no additional changes required.
+Python ctypes/pyo3 tests and wheel replay passed; MATLAB/Octave generated-wrapper checks and tests reported zero failures. Gate is now checking Perl before Excel and XLL.
