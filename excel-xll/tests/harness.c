@@ -104,8 +104,9 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     compare_cells(call_udf(SHAPE_duo, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_duo, a, (const double[]){2, -3})); \
 } while (0)
+/* Shared ellipsoid/torus dimensions: both positive, with torus r0 > a. */
 #define TEST_four(c, proc) do { \
-    FARPROC a = (proc); const double s[] = {2, 3.0, 2.5, 0.7}; RmPlatesshellsResult2 r = {0}; \
+    FARPROC a = (proc); const double s[] = {2, 2.5, 3.0, 0.7}; RmPlatesshellsResult2 r = {0}; \
     valid(#c, rm_platesshells_##c(s[0], s[1], s[2], s[3], &r, NULL)); const double w[] = {r.n_meridian, r.n_hoop}; \
     compare_cells(call_udf(SHAPE_four, a, s), w, 2); \
     numeric_error(call_udf(SHAPE_four, a, (const double[]){2, -3, 2, 0.7})); \
