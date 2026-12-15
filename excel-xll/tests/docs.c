@@ -61,7 +61,7 @@ static int compare_example(FILE *file, char lines[4][256], size_t *line_number) 
         if (fgets(line, sizeof(line), file) == NULL) { (void)strcpy(line, "<end of file>"); }
         line[strcspn(line, "\r\n")] = '\0';
         if (strcmp(line, expected) != 0) {
-            (void)fprintf(stderr, "docs/excel-xll.md:%zu: expected [%s], found [%s]\n", *line_number, expected, line);
+            (void)fprintf(stderr, "docs/excel-xll.md:%llu: expected [%s], found [%s]\n", (unsigned long long)*line_number, expected, line);
             return 0;
         }
     }
