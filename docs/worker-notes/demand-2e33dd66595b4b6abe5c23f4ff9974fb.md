@@ -18,3 +18,5 @@ The first gate run stopped at staticcheck because its default cache is read-only
 Independent Ada build, library format check, and all seven AUnit groups passed after the final test edits. The gate rerun with a writable cache has reached the SIMD checks again.
 The gate rerun passes SIMD and ARM64 checks again. I am waiting for the remaining gate stages; no further implementation change is needed.
 The writable-cache rerun passed the previously blocked Go staticcheck/golangci-lint stage with zero issues. Go race tests and benchmarks are now running.
+- 2026-12-15T06:47:18Z launcher: no commit for 60 s; 1016 s elapsed. Files changed so far: ada/src/ricemath_plates_shells-annular.adb, ada/src/ricemath_plates_shells-annular.ads, ada/tests/annular_cases.adb, ada/tests/annular_cases.ads, ada/tests/test_annular.adb, ada/tests/test_runner.adb, docs/worker-notes/demand-2e33dd66595b4b6abe5c23f4ff9974fb.md.
+Go race tests, isolated-module tests, and cross-builds passed. The gate reached Ada: build and formatting pass; gnatcheck is unavailable and was skipped by the existing gate.
