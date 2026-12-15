@@ -72,6 +72,10 @@ procedure Test_Runner is
         ("Fixture bad row", Fixture_Tests.Test_Bad_Row'Access));
       S.Add_Test (Fixture_Caller.Create
         ("Fixture replay", Fixture_Tests.Test_Replay'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Replay bounds", Fixture_Tests.Test_Comparison'Access));
+      S.Add_Test (Fixture_Caller.Create
+        ("Reader edge cases", Fixture_Tests.Test_Reader_Edges'Access));
       return S;
    end Suite;
 

@@ -1,5 +1,6 @@
 with Ada.Exceptions;
 with Ada.IO_Exceptions;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
@@ -107,6 +108,98 @@ package body Fixture_Tests is
               "plate replay");
       Assert (Bad.Failures > 0, "reject wrong values and missing errors");
    end Check_Replay;
+
+   procedure Test_Comparison (F : in out Fixture) is
+      pragma Unreferenced (F);
+      package Replay is new Fixtures.Replays (Long_Float);
+      Checked : Boolean := False;
+      procedure Visit (R : Fixtures.Row) is
+         C : Fixtures.Row := R;
+         S : Replay.Report;
+         Got : Replay.Outcome;
+         Bound : Long_Float;
+      begin
+         if Checked or else To_String (R.Error_Name) /= "-" then
+            return;
+         end if;
+         Checked := True;
+         Got.Length := R.Index + 1;
+         Got.Data (R.Index) := R.Oracle.Value;
+         Replay.Compare (R, Got, S);
+         Assert (S.Failures = 0, "oracle value accepted");
+         Bound := R.K.Value * Long_Float'Model_Epsilon * R.Scale.Value;
+         Got.Data (R.Index) := R.Oracle.Value + Bound / 2.0;
+         Replay.Compare (R, Got, S);
+         Assert (S.Failures = 0, "inside O bound accepted");
+         Got.Data (R.Index) := R.Oracle.Value + Bound * 2.0;
+         Replay.Compare (R, Got, S);
+         Assert (S.Failures = 1, "outside O bound rejected");
+         C.X := R.Oracle;
+         Got.Data (R.Index) := R.Oracle.Value;
+         Replay.Compare (C, Got, S);
+         Assert (S.X_Rows = 1 and S.Failures = 1, "X value checked");
+         Got.Data (R.Index) := R.Oracle.Value + Bound * 2.0;
+         Replay.Compare (C, Got, S);
+         Assert (S.X_Rows = 2 and S.Failures = 3, "O and X reject");
+         Got.Length := 0;
+         Replay.Compare (C, Got, S);
+         Assert (S.Failures = 4, "short result rejected");
+         C.Error_Name := To_Unbounded_String ("InvalidInput:e");
+         Got.Failure := Invalid ("h", "test");
+         Replay.Compare (C, Got, S);
+         Assert (S.Failures = 5, "wrong error field rejected");
+         Got.Failure := Invalid ("e", "test");
+         Replay.Compare (C, Got, S);
+         Assert (S.Failures = 5 and S.Error_Rows = 2, "error field accepted");
+      end Visit;
+   begin
+      --  Given a generated row, the comparison rejects values outside each bound.
+      Fixtures.Read ("tests/fixtures/cases.tsv", Visit'Access);
+      Assert (Checked, "comparison row found");
+   end Test_Comparison;
+
+   procedure Test_Reader_Edges (F : in out Fixture) is
+      pragma Unreferenced (F);
+      Input, Output : Ada.Text_IO.File_Type;
+      Seen : Boolean := False;
+      procedure Visit (R : Fixtures.Row) is
+      begin
+         Assert (R.Args.Is_Empty, "empty arguments preserved");
+         Assert (R.Line = 3, "CRLF physical line");
+         Seen := True;
+      end Visit;
+   begin
+      --  Given a generated row with empty args and CRLF, the reader keeps it.
+      Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, "tests/fixtures/cases.tsv");
+      Ada.Text_IO.Create (Output, Ada.Text_IO.Out_File, "target/ada/edges.tsv");
+      Ada.Text_IO.Put_Line (Output, "# comment" & Character'Val (13));
+      Ada.Text_IO.Put_Line (Output, Fixtures.Header & Character'Val (13));
+      while not Ada.Text_IO.End_Of_File (Input) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (Input);
+            Tabs : Natural := 0;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' and then
+              Line /= Fixtures.Header
+            then
+               for Ch of Line loop
+                  if Ch = Fixtures.Tab then
+                     Tabs := Tabs + 1;
+                  end if;
+                  if Tabs /= 3 or Ch = Fixtures.Tab then
+                     Ada.Text_IO.Put (Output, Ch);
+                  end if;
+               end loop;
+               Ada.Text_IO.Put_Line (Output, "" & Character'Val (13));
+               exit;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (Input);
+      Ada.Text_IO.Close (Output);
+      Fixtures.Read ("target/ada/edges.tsv", Visit'Access);
+      Assert (Seen, "empty arguments row visited");
+   end Test_Reader_Edges;
 
    procedure Test_Replay (F : in out Fixture) is
       pragma Unreferenced (F);
