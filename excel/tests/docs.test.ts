@@ -102,7 +102,10 @@ await test("each function has its own section with all seven parts", async (): P
     for (const part of parts) {
       assert.ok(body.includes(part), `${f.id} lacks ${part}`);
     }
-    assert.ok(body.includes("| Name | Type | Unit | Meaning | Limits |"), `${f.id}: no inputs table`);
+    assert.ok(
+      body.includes("| Name | Type | Unit | Meaning | Limits |"),
+      `${f.id}: no inputs table`,
+    );
   }
 });
 
