@@ -87,6 +87,13 @@ static void numeric_error(const XLOPER12 *v) { check(v != NULL && v->xltype == x
     numeric_error(call(-1, plate.h, plate.nu, 1, 2, 0.5, 3, 1)); \
     numeric_error(call(plate.e, plate.h, plate.nu, 2, 2, 0.5, 3, 1)); \
 } while (0)
+#define UDF(c, id, shape, help) \
+    static void test_##c(HMODULE module) { \
+        const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3}; \
+        TEST_##shape(c, GetProcAddress(module, "xll_" #c)); \
+    }
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024] = {0};
@@ -101,8 +108,7 @@ int main(int argc, char **argv) {
     if (open == NULL || close == NULL) { return 1; }
     check(open() == 1);
     for (size_t i = 0; i < sizeof(registrations) / sizeof(registrations[0]); ++i) { check(registrations[i] == 1); }
-    const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3};
-#define UDF(c, id, shape, help) TEST_##shape(c, GetProcAddress(module, "xll_" #c));
+#define UDF(c, id, shape, help) test_##c(module);
 #include "udf_list.h"
 #undef UDF
     typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
