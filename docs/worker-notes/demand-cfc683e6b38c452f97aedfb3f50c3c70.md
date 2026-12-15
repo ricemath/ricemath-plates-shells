@@ -25,3 +25,4 @@ Continuing the full gate with a writable cache; monitoring its output for comple
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
 Continuing the full gate with a writable cache; monitoring its output for completion or failures.
+Completed: full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target/. Ada build, format, proof step and all AUnit tests passed; gnatcheck was unavailable and skipped. The existing circular API needed no source correction; added regression coverage is complete.
