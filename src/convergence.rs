@@ -62,6 +62,16 @@ fn check_rel_tol<T: Float>(rel_tol: T) -> Result<(), Error> {
 /// .unwrap();
 /// assert!((s - 2.0 / 3.0).abs() < 1e-9);
 /// ```
+///
+/// # Usage
+///
+/// Use it for a series whose terms shrink quickly relative to the running sum. For an extrapolated
+/// sum of an alternating or geometric-like series use [`series_sum_aitken`]. The rule is not a
+/// divergence test: check convergence separately.
+///
+/// # See also
+///
+/// - [`series_sum_aitken`]: method A2, Aitken delta-squared extrapolation.
 pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,
@@ -112,6 +122,16 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// .unwrap();
 /// assert!((s - core::f64::consts::FRAC_PI_4).abs() < 1e-9);
 /// ```
+///
+/// # Usage
+///
+/// Use it for an alternating series or a series whose partial sums converge geometrically. It is
+/// exact after four terms for a geometric sequence of partial sums. For a plain stop on the last
+/// term use [`series_sum_st`]. The rule is not a divergence test: check convergence separately.
+///
+/// # See also
+///
+/// - [`series_sum_st`]: method ST, small-term stop.
 pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,
