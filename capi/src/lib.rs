@@ -26,6 +26,8 @@ mod consts {
     #[doc = "Detail bit: `found_value` is set."] pub const RM_PLATESSHELLS_DETAIL_FOUND_VALUE: u32 = 16;
 }
 pub use consts::*;
+mod convergence;
+pub use convergence::*;
 /// The error detail that the caller owns. A function writes the whole struct once.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
