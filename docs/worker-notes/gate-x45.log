@@ -2599,3 +2599,17 @@ ok 15 - every f64 member has a custom function and every result row replays
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/excel-xll/tests/harness.c.
 150013 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/excel-xll/tests/docs.c.
+225838 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+circular: 0.00106640625 -0 812.5 812.5 -0
+navier: 0.000843870482783 326.454045116 202.048855282 -4.42565009287e-31
+dome: -5325.99748366 -3449.82813524
+invalid thickness: #NUM!
+replay: 5565 lines replayed, 5565 skipped (f32 or above 2^53), 0 of functions not registered, 0 differences
+XLL: registrations, numeric bits, invalid inputs and replay: 0 failures
+
+GATE GREEN
