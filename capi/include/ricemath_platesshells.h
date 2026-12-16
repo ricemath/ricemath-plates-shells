@@ -128,12 +128,6 @@ int32_t rm_platesshells_error_kind(int32_t code);
 /* The name of a kind as a static 0 terminated text; `unknown` for another value. */
 const char *rm_platesshells_error_kind_name(int32_t code);
 /* The version of the library as a static 0 terminated text. */
-/* Term callback of the series helper: the k-th term (from 0) of the series. */
-typedef double (*RmPlatesshellsTermFn)(uint32_t k, void *ctx);
-/* Series sum, method ST: stops when a term is at most rel_tol times the partial sum. Not a divergence test. */
-int32_t rm_platesshells_series_sum_st(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
-/* Series sum, method A2 (Aitken): needs max_terms >= 3. */
-int32_t rm_platesshells_series_sum_aitken(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
 const char *rm_platesshells_version(void);
 #ifdef __cplusplus
 }
