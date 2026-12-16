@@ -47,7 +47,10 @@ fn st_basel_error_is_below_tail_bound() {
 fn st_leibniz_error_is_below_first_omitted_term() {
     let (s, n) = series_sum_st(10_000, 1e-3, leibniz).unwrap();
     let err = (s - FRAC_PI_4).abs();
-    assert!(err <= 1.0 / (2.0 * f64::from(n) + 1.0), "err {err} terms {n}");
+    assert!(
+        err <= 1.0 / (2.0 * f64::from(n) + 1.0),
+        "err {err} terms {n}"
+    );
 }
 
 #[test]

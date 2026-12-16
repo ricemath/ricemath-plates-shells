@@ -81,7 +81,10 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
             return Ok((sum, k + 1));
         }
     }
-    Err(invalid("max_terms", "no stop rule holds within max_terms terms"))
+    Err(invalid(
+        "max_terms",
+        "no stop rule holds within max_terms terms",
+    ))
 }
 
 /// Sums the series `term(0) + term(1) + ...` with Aitken delta-squared extrapolation (method A2).
@@ -130,7 +133,11 @@ pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
         if k >= 2 {
             let d1 = sum - prev1;
             let dd = sum - (T::TWO * prev1) + prev2;
-            let est = if dd == T::ZERO { sum } else { sum - (d1 * d1) / dd };
+            let est = if dd == T::ZERO {
+                sum
+            } else {
+                sum - (d1 * d1) / dd
+            };
             check_finite("extrapolated sum", est)?;
             if let Some(old) = last {
                 if (est - old).abs() <= rel_tol * est.abs() {
@@ -142,5 +149,8 @@ pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
         prev2 = prev1;
         prev1 = sum;
     }
-    Err(invalid("max_terms", "extrapolated sums do not agree within max_terms terms"))
+    Err(invalid(
+        "max_terms",
+        "extrapolated sums do not agree within max_terms terms",
+    ))
 }
