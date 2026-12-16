@@ -688,3 +688,98 @@ check_specs: 10 specs (10 implemented), 23 items, all consistent
     Checking ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
     Checking ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/capi)
     Checking ricemath-plates-shells-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.83s
+
+== lint standard v1
+TAP version 13
+# Subtest: Given conditional expect, when counted, then each lint enters baseline
+ok 1 - Given conditional expect, when counted, then each lint enters baseline
+  ---
+  duration_ms: 149.717989
+  type: 'test'
+  ...
+# Subtest: Given conditional expect without reason, when checked, then it fails
+ok 2 - Given conditional expect without reason, when checked, then it fails
+  ---
+  duration_ms: 143.311802
+  type: 'test'
+  ...
+# Subtest: Given Python noqa comments, when checked, then spacing cannot bypass ban
+ok 3 - Given Python noqa comments, when checked, then spacing cannot bypass ban
+  ---
+  duration_ms: 148.138676
+  type: 'test'
+  ...
+# Subtest: Given noqa text in a string, when checked, then no comment is reported
+ok 4 - Given noqa text in a string, when checked, then no comment is reported
+  ---
+  duration_ms: 166.582963
+  type: 'test'
+  ...
+# Subtest: Given failed Ruff process, when checked, then empty output cannot pass
+ok 5 - Given failed Ruff process, when checked, then empty output cannot pass
+  ---
+  duration_ms: 186.515407
+  type: 'test'
+  ...
+# Subtest: Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+ok 6 - Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+  ---
+  duration_ms: 167.43253
+  type: 'test'
+  ...
+# Subtest: Given unavailable Ruff, when checked, then no process starts
+ok 7 - Given unavailable Ruff, when checked, then no process starts
+  ---
+  duration_ms: 191.107736
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1301.095197
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (7 planted faults found)
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+fn docs: ok, 25 public functions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.22s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== Go binding test environment without HOME
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/ef0deba6ad657f69/out/sverif-ef0deba6ad657f69)
+
+running 1 test
+test go_environment_without_home ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.01s
+
+
+== cargo test
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/capi)
+   Compiling ricemath-plates-shells-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work/wasm)
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
