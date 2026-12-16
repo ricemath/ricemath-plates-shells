@@ -4,3 +4,4 @@
 - Next: check capi/wasm layout and gate, then edit.
 - Found C binding already built (capi + header + capi test). Wasm deferred per hint; doc line and tests/convergence_bindings.rs added. Next: run cargo test for these, then gate.
 - gate failed only at cargo fmt (capi/convergence files); ran cargo fmt --all, rerunning gate.
+- clippy: unsafe blocks lacked SAFETY comments in capi/src/convergence.rs; refactored. Rerunning gate.
