@@ -1,6 +1,6 @@
 //! C functions for the series convergence helper. A term is a C callback `double f(uint32_t k, void *ctx)`
 //! with `k` counted from 0, as the core takes it. The callback gets the caller's `ctx` unchanged.
-use super::{Fault, RmPlatesshellsErrorDetail, finish, fault_of, null_fault, put, run};
+use super::{Fault, RmPlatesshellsErrorDetail, fault_of, finish, null_fault, put, run};
 use core::ffi::c_void;
 use ricemath_plates_shells::convergence::{series_sum_aitken, series_sum_st};
 

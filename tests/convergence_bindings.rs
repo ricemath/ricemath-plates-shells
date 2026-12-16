@@ -25,6 +25,9 @@ fn deferred_wasm_list_matches_the_doc() {
 #[test]
 fn wasm_crate_does_not_export_deferred_functions() {
     for name in DEFERRED_WASM {
-        assert!(!WASM_LIB.contains(name), "wasm exports {name}; update the doc and this test");
+        assert!(
+            !WASM_LIB.contains(name),
+            "wasm exports {name}; update the doc and this test"
+        );
     }
 }
