@@ -54,6 +54,8 @@ mod plate;
 
 pub mod circular;
 
+pub mod convergence;
+
 pub mod annular;
 pub mod batch;
 pub mod circular_load;
