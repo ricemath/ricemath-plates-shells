@@ -197,7 +197,7 @@ def read_exports(text: str, abi: dict[str, str], structs: dict[str, bool]) -> li
 
 
 def read_callbacks(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]:
-    """Return (name, text) of each callback typedef `pub type X = unsafe extern "C" fn(...) -> R;`."""
+    """Return (name, text) of each callback typedef `pub type X = unsafe extern "C" fn(...)`."""
     pattern = re.compile(
         r'pub type (\w+) = unsafe extern "C" fn\(([^)]*)\) -> ([^;]+);'
     )
