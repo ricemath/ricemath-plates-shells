@@ -7,7 +7,7 @@
 //!   bounded by its first omitted term, here 1/(2n+1).
 use ricemath_plates_shells::convergence::{series_sum_aitken, series_sum_st};
 
-use std::f64::consts::FRAC_PI_4;
+use core::f64::consts::FRAC_PI_4;
 
 fn geometric(r: f64) -> impl FnMut(u32) -> f64 {
     let mut t = 1.0;
