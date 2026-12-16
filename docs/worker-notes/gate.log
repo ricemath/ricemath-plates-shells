@@ -2091,3 +2091,43 @@ ok  	ricemath.com/plates-shells	2.420s
 SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2, silver
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Version
+OK Error text
+OK Plate Float
+OK Plate Long_Float
+OK Fixtures and replay
+OK Circular Float and Long_Float
+OK Annular Float and Long_Float
+OK Circular load and cylinder edge
+OK Dome and Levy
+OK Membrane and Navier
+OK Docs example equals program
+OK Docs name every function
+
+Total Tests Run:   12
+Successful Tests:  12
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+--- target/capi/declared.txt	2026-12-16 17:50:07.866692073 -0600
++++ target/capi/exported.txt	2026-12-16 17:50:07.891692277 -0600
+@@ -30,6 +30,8 @@
+ rm_platesshells_navier_point_f32
+ rm_platesshells_navier_uniform
+ rm_platesshells_navier_uniform_f32
++rm_platesshells_series_sum_aitken
++rm_platesshells_series_sum_st
+ rm_platesshells_sphere_pressure
+ rm_platesshells_sphere_pressure_f32
+ rm_platesshells_spherical_dome_snow
