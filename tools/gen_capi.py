@@ -16,7 +16,8 @@ SCALARS |= {"usize": "size_t", "f64": "double", "c_char": "char", "c_void": "voi
 FLOATS = {"f64": ("double", ""), "f32": ("float", "_f32")}
 DEFINE_TYPES = {"i32": "", "u32": "u"}
 DETAIL = "RmPlatesshellsErrorDetail"
-# Callback typedefs (Rust `pub type X = unsafe extern "C" fn(...)`); a parameter of type Option<X> is X.
+# Callback typedefs (Rust `pub type X = unsafe extern "C" fn(...)`).
+# A parameter of type Option<X> is X.
 CALLBACKS = {"RmPlatesshellsTermFn"}
 # Sources read for the C declarations: lib.rs, and convergence.rs (its functions and callback type).
 CONVERGENCE_SOURCE = ROOT / "capi" / "src" / "convergence.rs"
@@ -197,7 +198,9 @@ def read_exports(text: str, abi: dict[str, str], structs: dict[str, bool]) -> li
 
 def read_callbacks(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]:
     """Return (name, text) of each callback typedef `pub type X = unsafe extern "C" fn(...) -> R;`."""
-    pattern = re.compile(r'pub type (\w+) = unsafe extern "C" fn\(([^)]*)\) -> ([^;]+);')
+    pattern = re.compile(
+        r'pub type (\w+) = unsafe extern "C" fn\(([^)]*)\) -> ([^;]+);'
+    )
     found = []
     for match in pattern.finditer(text):
         name, params, result = match.groups()
@@ -206,7 +209,9 @@ def read_callbacks(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]
             pname, rust = param.split(":")
             arguments.append(ctype(rust, "f64", structs, name) + pname.strip())
         doc = doc_before(text, match.start())
-        line = f"typedef {ctype(result, 'f64', structs, name).strip()} (*{name})({', '.join(arguments)});"
+        result_type = ctype(result, "f64", structs, name).strip()
+        params = ", ".join(arguments)
+        line = f"typedef {result_type} (*{name})({params});"
         found.append((name, (comment(doc) + "\n" if doc else "") + line))
     return found
 
