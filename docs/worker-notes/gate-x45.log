@@ -2067,3 +2067,5 @@ ok  	ricemath.com/plates-shells	0.005s
 ?   	ricemath.com/plates-shells/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
