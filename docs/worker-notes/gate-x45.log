@@ -1248,3 +1248,453 @@ test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
     Checking ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.54s
    Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.40s
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells/bf64297d4c7ed7d9/out/ricemath_plates_shells-bf64297d4c7ed7d9)
+
+running 9 tests
+test circular::tests::centre_and_edge_values ... ok
+test circular::tests::input_errors ... ok
+test error::tests::checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test error::tests::errors_display ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::ln_ratio_keeps_ratios_near_one ... ok
+test plate::tests::rigidity_and_checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/annular.rs (target/debug/build/ricemath-plates-shells/db581a8c2f0794a2/out/annular-db581a8c2f0794a2)
+
+running 5 tests
+test free_inner_edge_and_outer_support ... ok
+test rejects_bad_radii_and_a_non_finite_load ... ok
+test small_hole_approaches_the_solid_plate ... ok
+test annular_inner_load_rows_f64_and_f32 ... ok
+test annular_uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/batch.rs (target/debug/build/ricemath-plates-shells/27f900e931479d16/out/batch-27f900e931479d16)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test invalid_input_in_one_lane ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/circular.rs (target/debug/build/ricemath-plates-shells/1eb64d9de4ff61ec/out/circular-1eb64d9de4ff61ec)
+
+running 3 tests
+test centre_deflection_ratio_and_edge_conditions ... ok
+test shear_from_statics ... ok
+test circular_uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/circular_load.rs (target/debug/build/ricemath-plates-shells/630c66c24de4b0fe/out/circular_load-630c66c24de4b0fe)
+
+running 6 tests
+test patch_covering_the_plate_matches_uniform ... ok
+test point_load_edge_conditions ... ok
+test shear_matches_statics ... ok
+test rejected_inputs ... ok
+test circular_point_rows_f64_and_f32 ... ok
+test circular_patch_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/convergence.rs (target/debug/build/ricemath-plates-shells/acf968bd5a200152/out/convergence-acf968bd5a200152)
+
+running 11 tests
+test aitken_f32_geometric ... ok
+test aitken_geometric_is_exact_after_four_terms ... ok
+test invalid_inputs_give_errors ... ok
+test aitken_leibniz_matches_pi_over_four ... ok
+test non_finite_term_is_an_error ... ok
+test st_geometric_matches_closed_form ... ok
+test st_basel_error_is_below_tail_bound ... ok
+test st_is_not_a_divergence_test ... ok
+test st_zero_terms_stop_at_once ... ok
+test no_convergence_within_max_terms_is_an_error ... ok
+test st_leibniz_error_is_below_first_omitted_term ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_edge.rs (target/debug/build/ricemath-plates-shells/072d0044c7628a2c/out/cylinder_edge-072d0044c7628a2c)
+
+running 5 tests
+test deflection_decays_over_one_half_wave ... ok
+test input_errors ... ok
+test edge_moment_and_shear_at_the_loaded_edge ... ok
+test loads_are_linear ... ok
+test cylinder_edge_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-plates-shells/4b2656979f24aa66/out/doc_examples-4b2656979f24aa66)
+
+running 44 tests
+w=0.000521666404195501 m, slope=-0.0016009922111265079, Mr=-0.00000000000001734723475976807, Mt=280.17363694713885 N m/m, Qr=-0 N/m
+result=[0.00041306064149274465, -0.002101779544605519, 40.51212688473636, 134.75744483407618, -530.5164769729845]
+w=0.0005078124999999999 m, slope=-0, Mr=203.12499999999997, Mt=203.12499999999997 N m/m, Qr=-0 N/m
+test annular_plate_deflection_and_moments_block_1_example ... ok
+point=[0.000596954074726665, -0.0009842998845285996, 166.49749958620225, 222.20172966836563, -1591.5494309189535], patch=[0.0006983528819425439, -0.0, 216.3177951436402, 216.3177951436402, -0.0]
+test annular_plate_deflection_and_moments_block_3_example ... ok
+test annular_plate_deflection_and_moments_block_2_example ... ok
+test circular_plate_deflection_and_moments_block_1_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_1_example ... ok
+test circular_plate_deflection_and_moments_block_3_example ... ok
+test circular_plate_deflection_and_moments_block_2_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_2_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_3_example ... ok
+test long_cylinder_edge_bending_block_1_example ... ok
+test long_cylinder_edge_bending_block_2_example ... ok
+test readme_block_10_example ... ok
+test readme_block_12_example ... ok
+test readme_block_11_example ... ok
+test readme_block_13_example ... ok
+test readme_block_14_example ... ok
+test readme_block_15_example ... ok
+test readme_block_16_example ... ok
+test readme_block_18_example ... ok
+test readme_block_17_example ... ok
+test readme_block_1_example ... ok
+test readme_block_19_example ... ok
+test readme_block_20_example ... ok
+test readme_block_21_example ... ok
+test readme_block_22_example ... ok
+test readme_block_2_example ... ok
+test readme_block_23_example ... ok
+test readme_block_3_example ... ok
+test readme_block_24_example ... ok
+test readme_block_4_example ... ok
+test readme_block_5_example ... ok
+test readme_block_7_example ... ok
+test readme_block_8_example ... ok
+w=0.002112423945066211 m, Mx=478.91137973195174, My=478.9113797319517, Mxy=-0.0000000000000000000000000000016524923352766502 N m/m
+test readme_block_6_example ... ok
+simply supported w=0.002112423663445909 m, clamped w=0.0009969120352400125 m
+test rectangular_plate_navier_and_levy_series_block_1_example ... ok
+axial=250000 N/m, hoop=500000 N/m
+test rectangular_plate_navier_and_levy_series_block_3_example ... ok
+meridian=250000 N/m, hoop=250000 N/m
+test readme_block_9_example ... ok
+test rectangular_plate_navier_and_levy_series_block_2_example ... ok
+test shell_membrane_forces_under_pressure_block_1_example ... ok
+test shell_membrane_forces_under_pressure_block_2_example ... ok
+test shell_membrane_forces_under_pressure_block_3_example ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test guide_blocks_match_runnable_tests ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dome.rs (target/debug/build/ricemath-plates-shells/fc8774b3d39aaed5/out/dome-fc8774b3d39aaed5)
+
+running 10 tests
+test cone_apex_has_zero_forces ... ok
+test nonfinite_inputs_and_validation_order ... ok
+test excluded_endpoints_and_negative_distance ... ok
+test snow_equator_and_cone_axis_are_included ... ok
+test snow_normal_equilibrium ... ok
+test weight_cap_vertical_equilibrium ... ok
+test weight_hoop_changes_from_compression_to_tension ... ok
+test spherical_dome_snow_rows_f64_and_f32 ... ok
+test spherical_dome_weight_rows_f64_and_f32 ... ok
+test conical_roof_weight_rows_f64_and_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/levy.rs (target/debug/build/ricemath-plates-shells/5cdbc26cda9a5dec/out/levy-5cdbc26cda9a5dec)
+
+running 5 tests
+test invalid_inputs_and_check_order ... ok
+test long_plate_centre_approaches_strip_deflection ... ok
+test deflection_vanishes_at_both_edges ... ok
+test reflection_preserves_deflection_and_bending_and_reverses_twist ... ok
+test replay_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/membrane.rs (target/debug/build/ricemath-plates-shells/33cddc889998f4d3/out/membrane-33cddc889998f4d3)
+
+running 5 tests
+test ellipsoid_laplace_equilibrium ... ok
+test invalid_inputs_and_check_order ... ok
+test sphere_and_cylinder_limits ... ok
+test torus_hoop_force_is_constant ... ok
+test pressure_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/mutants_1_float_levy.rs (target/debug/build/ricemath-plates-shells/55bbf973e65339f9/out/mutants_1_float_levy-55bbf973e65339f9)
+
+running 2 tests
+test ln_ratio_retains_one_ulp_increment_at_nonunit_scale ... ok
+test levy_clamped_fixture_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_2_float_levy.rs (target/debug/build/ricemath-plates-shells/1fef577a793782f3/out/mutants_2_float_levy-1fef577a793782f3)
+
+running 3 tests
+test conversion_overflows_at_and_above_two_to_the_128 ... ok
+test conversion_preserves_nan_sign_and_leading_payload_and_quiets_nan ... ok
+test levy_clamped_replays_independent_references ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_3_float_levy.rs (target/debug/build/ricemath-plates-shells/49d415728150633d/out/mutants_3_float_levy-49d415728150633d)
+
+running 2 tests
+test levy_twisting_moment_changes_sign_exactly_with_y ... ok
+test narrowing_matches_exact_rounding_at_branch_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/navier.rs (target/debug/build/ricemath-plates-shells/63084618bcfff755/out/navier-63084618bcfff755)
+
+running 6 tests
+test input_errors_and_validation_order ... ok
+test whole_plate_patch_equals_uniform ... ok
+test square_symmetry_and_supported_edge ... ok
+test uniform_rows_f64_and_f32 ... ok
+test patch_rows_f64_and_f32 ... ok
+test point_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/plate.rs (target/debug/build/ricemath-plates-shells/d3601651b1b114ba/out/plate-d3601651b1b114ba)
+
+running 2 tests
+test rigidity_scales_with_the_cube_of_the_thickness ... ok
+test plate_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-plates-shells/9635092fe7877ad7/out/readme_for_users-9635092fe7877ad7)
+
+running 5 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_function_sections_have_all_parts ... ok
+test readme_links_are_absolute_or_in_page ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_are_in_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-plates-shells/18ef477e679632ce/out/replay_guard-18ef477e679632ce)
+
+running 3 tests
+test moved_value_fails ... ok
+test oracle_values_pass ... ok
+test wrong_or_missing_error_fails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/96686060d0970139/out/sverif-96686060d0970139)
+
+running 35 tests
+test circular_centre_deflection_support_ratio ... ok
+test circular_overflow_is_an_error_in_f32 ... ok
+test cylinder_far_field_decays_without_nan ... ok
+test dome_snow_and_roof_distance ... ok
+test cylinder_edge_periodic_envelope_decay ... ok
+test dome_weight_sign_change ... ok
+test bindings::failed_child_message_starts_with_its_stderr - should panic ... ok
+test bindings::live_wasm_status_kinds_and_failures ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test go_environment_preserves_configured_directories ... ok
+test go_environment_reports_directories ... ok
+test bindings::go_probe_runs_without_home_in_the_environment ... ok
+test go_environment_without_home ... ok
+test levy_centre_partial_sums_and_support_comparison ... ok
+test levy_exponential_ratios_stay_finite_for_both_types ... ok
+test membrane_ranges ... ok
+test nan_names_each_argument_in_order ... ok
+test fresh_points_go_binding_within_row_bound_of_rust ... ok
+test navier_symmetry_and_point_edge_moments ... ok
+test nonfinite_inputs_name_the_first_argument_in_both_types ... ok
+test patch_with_full_radius_equals_uniform ... ok
+test plate_new_edges ... ok
+test fresh_points_go_binding_within_scaled_bound_of_rust ... ok
+test shells_satisfy_laplace_and_cap_equilibrium ... ok
+test shrinking_patch_approaches_point_load ... ok
+test shared_replay_helper_runs ... ok
+test terms_zero_and_navier_levy_ranges ... ok
+test spec_ranges_and_continuity_for_both_types ... ok
+test fresh_points_python_binding_bits_equal_rust ... ok
+test fresh_points_wasm_binding_bits_equal_rust ... ok
+test bindings::negative_radius_is_rejected_by_all_four_bindings ... ok
+test fresh_points_c_binding_bits_equal_rust ... ok
+test navier_2001_terms_agrees_with_levy_and_converges ... ok
+test independent_annular_routes_and_square_centre_at_sixty_digits ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-plates-shells/f6f16348c4b73796/out/validation_report-f6f16348c4b73796)
+
+running 2 tests
+test navier_and_levy_agree_at_the_centre ... ok
+test validation_report_matches_committed_output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+
+   Doc-tests ricemath_plates_shells
+
+running 27 tests
+test src/batch.rs - batch::batch_kernel (line 43) ... ok
+test src/annular.rs - annular::annular_inner_load (line 274) ... ok
+test src/annular.rs - annular::annular_uniform (line 216) ... ok
+test src/batch.rs - batch::cylinder_pressure_batch (line 112) ... ok
+test src/circular.rs - circular::circular_uniform (line 51) ... ok
+test src/circular_load.rs - circular_load::circular_patch (line 174) ... ok
+test src/circular_load.rs - circular_load::circular_point (line 83) ... ok
+test src/batch.rs - batch::sphere_pressure_batch (line 78) ... ok
+test src/convergence.rs - convergence::series_sum_aitken (line 115) ... ok
+test src/cylinder_edge.rs - cylinder_edge::cylinder_edge (line 62) ... ok
+test src/convergence.rs - convergence (line 21) ... ok
+test src/dome.rs - dome::conical_roof_weight (line 153) ... ok
+test src/levy.rs - levy::levy_clamped (line 138) ... ok
+test src/convergence.rs - convergence::series_sum_st (line 55) ... ok
+test src/dome.rs - dome::spherical_dome_snow (line 111) ... ok
+test src/dome.rs - dome::spherical_dome_weight (line 67) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/levy.rs - levy::levy_simply_supported (line 87) ... ok
+test src/membrane.rs - membrane::cone_pressure (line 136) ... ok
+test src/membrane.rs - membrane::cylinder_pressure (line 101) ... ok
+test src/membrane.rs - membrane::torus_pressure (line 219) ... ok
+test src/navier.rs - navier::navier_patch (line 122) ... ok
+test src/membrane.rs - membrane::sphere_pressure (line 67) ... ok
+test src/membrane.rs - membrane::ellipsoid_pressure (line 176) ... ok
+test src/navier.rs - navier::navier_point (line 179) ... ok
+test src/plate.rs - plate::Plate<T>::new (line 49) ... ok
+test src/navier.rs - navier::navier_uniform (line 77) ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.51s; merged doctests compilation took 0.50s
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running tests/batch.rs (target/debug/build/ricemath-plates-shells/27f900e931479d16/out/batch-27f900e931479d16)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test length_errors_write_nothing ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running tests/batch.rs (target/debug/build/ricemath-plates-shells/51d1681153518cbc/out/batch-51d1681153518cbc)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test length_errors_write_nothing ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+== SIMD: ARM64 NEON clippy and batch tests under QEMU
+TAP version 13
+# Subtest: missing aarch64-linux-gnu-gcc fails by name
+ok 1 - missing aarch64-linux-gnu-gcc fails by name
+  ---
+  duration_ms: 8.983398
+  type: 'test'
+  ...
+# Subtest: missing qemu-aarch64 fails by name
+ok 2 - missing qemu-aarch64 fails by name
+  ---
+  duration_ms: 4.282499
+  type: 'test'
+  ...
+# Subtest: missing ARM64 Rust target fails by name
+ok 3 - missing ARM64 Rust target fails by name
+  ---
+  duration_ms: 7.908374
+  type: 'test'
+  ...
+# Subtest: qemu-aarch64 satisfies the emulator requirement
+ok 4 - qemu-aarch64 satisfies the emulator requirement
+  ---
+  duration_ms: 8.12724
+  type: 'test'
+  ...
+# Subtest: qemu-aarch64-static satisfies the emulator requirement
+ok 5 - qemu-aarch64-static satisfies the emulator requirement
+  ---
+  duration_ms: 5.91701
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.472599
+   Compiling libm v0.2.16
+    Checking ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.38s
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.16s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-plates-shells/13d36f7506147053/out/batch-13d36f7506147053)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.60s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-plates-shells/dd519cab1f31c213/out/batch-dd519cab1f31c213)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134748-720d930e667540fd9d8735114b1bd0e5/demand-a5b03a31552f459990ebd404e34b7058-20261215-231016/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-plates-shells/13d36f7506147053/out/batch-13d36f7506147053)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
