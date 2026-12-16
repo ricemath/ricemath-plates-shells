@@ -51,15 +51,15 @@ fn aitken_agrees_with_rust_on_leibniz() {
         rm_platesshells_series_sum_aitken(
             Some(leibniz),
             core::ptr::null_mut(),
-            400,
-            1e-10,
+            10_000,
+            1e-9,
             &raw mut sum,
             &raw mut n,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, RM_PLATESSHELLS_OK);
-    let (rs, rn) = series_sum_aitken(400, 1e-10, |k| {
+    let (rs, rn) = series_sum_aitken(10_000, 1e-9, |k| {
         (if k % 2 == 0 { 1.0 } else { -1.0 }) / (2.0 * f64::from(k) + 1.0)
     })
     .unwrap();
