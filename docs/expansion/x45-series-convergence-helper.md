@@ -49,3 +49,17 @@ divergence test.
 The function names above are the names to carry over: `series_sum_st` (method ST) and
 `series_sum_aitken` (method A2). The semantics are the ones in the module doc of `src/convergence.rs`.
 The divergence caveat applies to every port.
+
+## Bindings (C and wasm)
+
+- C: built. `capi/src/convergence.rs` exports `rm_platesshells_series_sum_st` and
+  `rm_platesshells_series_sum_aitken`, declared in `capi/include/ricemath_platesshells.h`, with a
+  C callback for the term. `capi/tests/convergence.rs` checks that the C results equal the Rust results bit for bit.
+- wasm and JavaScript/TypeScript: deferred (owner answer, rule R5(f)). A term is a function, and a
+  JavaScript callback across the wasm boundary is a design choice that no standing rule settles.
+  Rust and C stay the bindings for these two functions.
+
+Deferred to wasm (not exported): series_sum_st, series_sum_aitken.
+
+The guard test `tests/convergence_bindings.rs` fails if this list changes or if `wasm/src/lib.rs`
+exports one of these functions.
