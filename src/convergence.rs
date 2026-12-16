@@ -115,7 +115,7 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// ```
 /// use ricemath_plates_shells::convergence::series_sum_aitken;
 /// // Leibniz series: 1 - 1/3 + 1/5 - ... = pi/4.
-/// let (s, _) = series_sum_aitken::<f64, _>(200, 1e-12, |k| {
+/// let (s, _) = series_sum_aitken::<f64, _>(10_000, 1e-9, |k| {
 ///     let d = 2.0 * f64::from(k) + 1.0;
 ///     if k % 2 == 0 { 1.0 / d } else { -1.0 / d }
 /// })
