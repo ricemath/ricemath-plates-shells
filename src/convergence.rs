@@ -51,7 +51,7 @@ fn check_rel_tol<T: Float>(rel_tol: T) -> Result<(), Error> {
 /// [`Error::InvalidInput`] when an input is not valid, a term or the sum is not finite, or no
 /// stop rule holds within `max_terms` terms.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_plates_shells::convergence::series_sum_st;
 /// // Alternating series 1 - 1/2 + 1/4 - ... = 2/3.
@@ -111,7 +111,7 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// [`Error::InvalidInput`] when an input is not valid, a term or the sum is not finite, or the
 /// extrapolated values do not agree within `max_terms` terms.
 ///
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_plates_shells::convergence::series_sum_aitken;
 /// // Leibniz series: 1 - 1/3 + 1/5 - ... = pi/4.
