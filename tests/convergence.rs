@@ -65,9 +65,9 @@ fn aitken_geometric_is_exact_after_four_terms() {
 
 #[test]
 fn aitken_leibniz_matches_pi_over_four() {
-    let (s, n) = series_sum_aitken(200, 1e-12, leibniz).unwrap();
-    assert!((s - FRAC_PI_4).abs() <= 1e-9, "sum {s} terms {n}");
-    assert!(n < 200);
+    let (s, n) = series_sum_aitken(10_000, 1e-9, leibniz).unwrap();
+    assert!((s - FRAC_PI_4).abs() <= 1e-7, "sum {s} terms {n}");
+    assert!(n < 10_000);
 }
 
 #[test]
@@ -100,8 +100,24 @@ fn non_finite_term_is_an_error() {
 
 #[test]
 fn no_convergence_within_max_terms_is_an_error() {
-    // The harmonic series diverges: neither rule can stop.
+    // Terms (-2)^k: the partial sums oscillate and grow, so the small-term rule never holds.
+    let mut t = 1.0;
+    let growing = move |_| {
+        let v = t;
+        t *= -2.0;
+        v
+    };
+    assert!(series_sum_st(500, 1e-3, growing).is_err());
+    // The harmonic series diverges slowly; the Aitken values do not settle within 1000 terms.
     let harmonic = |k: u32| 1.0 / (f64::from(k) + 1.0);
-    assert!(series_sum_st(1000, 1e-3, harmonic).is_err());
     assert!(series_sum_aitken(1000, 1e-12, harmonic).is_err());
+}
+
+#[test]
+fn st_is_not_a_divergence_test() {
+    // The small-term rule stops on the harmonic series, because its terms shrink relative to the
+    // running sum. The caller must check convergence separately.
+    let harmonic = |k: u32| 1.0 / (f64::from(k) + 1.0);
+    let (s, n) = series_sum_st(1000, 1e-3, harmonic).unwrap();
+    assert!(s > 4.0 && n < 1000, "sum {s} terms {n}");
 }

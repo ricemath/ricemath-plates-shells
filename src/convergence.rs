@@ -44,6 +44,8 @@ fn check_rel_tol<T: Float>(rel_tol: T) -> Result<(), Error> {
 /// `|term(k)| <= rel_tol * |sum|`. Units: dimensionless. Valid range: `rel_tol > 0` and finite,
 /// `max_terms >= 1`, every term and the sum finite. Gives the sum and the number of terms used.
 /// Citation: the small-term stop is the usual rule (see the module doc); read: none.
+/// Not a divergence test: a slowly divergent series such as the harmonic series can satisfy the
+/// rule, so the caller must check convergence separately.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when an input is not valid, a term or the sum is not finite, or no
