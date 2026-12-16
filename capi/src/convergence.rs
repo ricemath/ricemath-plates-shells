@@ -7,6 +7,23 @@ use ricemath_plates_shells::convergence::{series_sum_aitken, series_sum_st};
 /// The term callback: the `k`-th term (from 0) of the series, with the caller context.
 pub type RmPlatesshellsTermFn = unsafe extern "C" fn(k: u32, ctx: *mut c_void) -> f64;
 
+/// Wraps the C callback as a Rust closure over the term index.
+fn term_at(f: RmPlatesshellsTermFn, ctx: *mut c_void) -> impl FnMut(u32) -> f64 {
+    move |k| {
+        // SAFETY: the caller of the C entry point promised that `f` is a valid function and that
+        // `ctx` is valid for the callback; both are passed through unchanged.
+        unsafe { f(k, ctx) }
+    }
+}
+
+/// Writes the sum and the term count to the caller's pointers, which the entry point checked for null.
+fn write_out(sum: f64, n: u32, out_sum: *mut f64, out_terms: *mut u32) {
+    // SAFETY: `out_sum` was checked for null by the caller and is valid for one write.
+    unsafe { put(out_sum, sum) };
+    // SAFETY: `out_terms` was checked for null by the caller and is valid for one write.
+    unsafe { put(out_terms, n) };
+}
+
 /// Method ST: sums terms until a term is at most `rel_tol` times the partial sum. Writes the sum and
 /// the number of terms used. Not a divergence test.
 ///
@@ -31,17 +48,15 @@ pub unsafe extern "C" fn rm_platesshells_series_sum_st(
         if out_terms.is_null() {
             return Err(null_fault(5, "out_terms"));
         }
-        series_sum_st(max_terms, rel_tol, |k| unsafe { f(k, ctx) }).map_err(|e| fault_of(&e, &[]))
+        series_sum_st(max_terms, rel_tol, term_at(f, ctx)).map_err(|e| fault_of(&e, &[]))
     });
     match result {
         Ok((sum, n)) => {
-            // SAFETY: both pointers were checked for null and are valid for one write.
-            unsafe {
-                put(out_sum, sum);
-                put(out_terms, n);
-            }
+            write_out(sum, n, out_sum, out_terms);
+            // SAFETY: `detail` is null or valid for one write, as the caller promised.
             unsafe { finish(Ok(()), detail) }
         }
+        // SAFETY: `detail` is null or valid for one write, as the caller promised.
         Err(fault) => unsafe { finish(Err::<(), Fault>(fault), detail) },
     }
 }
@@ -69,18 +84,15 @@ pub unsafe extern "C" fn rm_platesshells_series_sum_aitken(
         if out_terms.is_null() {
             return Err(null_fault(5, "out_terms"));
         }
-        series_sum_aitken(max_terms, rel_tol, |k| unsafe { f(k, ctx) })
-            .map_err(|e| fault_of(&e, &[]))
+        series_sum_aitken(max_terms, rel_tol, term_at(f, ctx)).map_err(|e| fault_of(&e, &[]))
     });
     match result {
         Ok((sum, n)) => {
-            // SAFETY: both pointers were checked for null and are valid for one write.
-            unsafe {
-                put(out_sum, sum);
-                put(out_terms, n);
-            }
+            write_out(sum, n, out_sum, out_terms);
+            // SAFETY: `detail` is null or valid for one write, as the caller promised.
             unsafe { finish(Ok(()), detail) }
         }
+        // SAFETY: `detail` is null or valid for one write, as the caller promised.
         Err(fault) => unsafe { finish(Err::<(), Fault>(fault), detail) },
     }
 }
