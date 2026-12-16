@@ -2221,4 +2221,98 @@ All checks passed!
     Finished `release` profile [optimized] target(s) in 27.84s
 
 == Python: package tests under pytest (ctypes over the C library, and the pyo3 module)
-......................................................s.............
+......................................................s................. [ 80%]
+................ss                                                       [100%]
+87 passed, 3 skipped in 14.09s
+
+== python/pyproject.toml version equals the root Cargo.toml version
+
+== MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 20 file(s) excluded from analysis
+test_docs: 3 of 3 passed
+test_errors: 6 of 6 passed
+test_part1: 7 of 7 passed
+warning: load_path: matlab/src: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: load-path: update failed for 'matlab/src', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: load_path: matlab/generated: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: load-path: update failed for 'matlab/generated', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: load_path: target/matlab: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: load-path: update failed for 'target/matlab', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+warning: doc_cache_create: unusable help text found in file 'ricemath_platesshells_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 18 column 10
+
+test_pkg: 3 of 3 passed
+replayed 11130 lines, 0 differences, 9.5 s
+test_replay: 1 of 1 passed
+failures: 0
+
+== Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
