@@ -129,6 +129,12 @@ int32_t rm_platesshells_error_kind(int32_t code);
 const char *rm_platesshells_error_kind_name(int32_t code);
 /* The version of the library as a static 0 terminated text. */
 const char *rm_platesshells_version(void);
+/* The term callback: the `k`-th term (from 0) of the series, with the caller context. */
+typedef double (*RmPlatesshellsTermFn)(uint32_t k, void *ctx);
+/* Method ST: sums terms until a term is at most `rel_tol` times the partial sum. Writes the sum and the number of terms used. Not a divergence test.  # Safety `term` is a valid function, `ctx` is passed through unchanged, `out_sum` and `out_terms` are null or valid for one write. `detail` is null or valid for one write. */
+int32_t rm_platesshells_series_sum_st(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
+/* Method A2: Aitken delta-squared on the partial sums; stops when two successive estimates agree to `rel_tol`. Needs `max_terms >= 3`. Writes the sum and the number of terms used.  # Safety As [`rm_platesshells_series_sum_st`]. */
+int32_t rm_platesshells_series_sum_aitken(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif
