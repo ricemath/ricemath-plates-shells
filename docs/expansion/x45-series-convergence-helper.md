@@ -67,3 +67,14 @@ Deferred to wasm (not exported): series_sum_st, series_sum_aitken.
 
 The guard test `tests/convergence_bindings.rs` fails if this list changes or if `wasm/src/lib.rs`
 exports one of these functions.
+
+## MATLAB/Octave and Excel (PLATES-X45-SERIES-CONVERGENCE-HELPER-MLXL)
+
+- Office.js (`excel/`): not built. The wasm binding is deferred (rule R5(f)), so there is no Office.js function for `series_sum_st` or `series_sum_aitken`.
+- XLL (`excel-xll/`): not built. The C API takes a term callback, which a worksheet cell cannot pass; `excel-xll/tests/harness.c` skips both names by design.
+- MATLAB/Octave (`matlab/`): deferred (owner answer, rule R5(f)), like wasm. The C API is built, but a MATLAB function handle as the term needs a callback design (mexCallMATLAB from the C callback, error and re-entry rules) that no standing rule settles. Rust, C and Go stay the bindings for these two functions.
+
+Deferred to MATLAB/Octave (not bound): series_sum_st, series_sum_aitken.
+Deferred to Office.js (not bound): series_sum_st, series_sum_aitken.
+
+The guard test `tests/convergence_bindings.rs` checks these two deferred lines against the function list.
