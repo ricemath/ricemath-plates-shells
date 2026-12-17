@@ -1,0 +1,15 @@
+# LF line ends on every system: the document tests compare text files.
+* text=auto eol=lf
+
+# Binary types: build products and packages of the bindings.
+*.wasm binary
+*.dll binary
+*.xll binary
+*.so binary
+*.dylib binary
+*.a binary
+*.lib binary
+*.whl binary
+*.gz binary
+*.zip binary
+*.png binary
