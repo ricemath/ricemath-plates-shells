@@ -24,6 +24,8 @@ MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
 ADA_LINK = f"[Ada]({U}docs/ada.md)"
 ADA_OLD = f"[Ada (under construction)]({UC}ada)"
+FORTRAN_LINK = f"[Fortran]({U}fortran/README.md)"
+FORTRAN_OLD = f"[Fortran (under construction)]({UC}fortran)"
 EXCEL_LINK = f"[Excel]({U}docs/excel.md)"
 EXCEL_OLD = f"[Excel (under construction)]({UC}excel)"
 MARKER = "<!-- user-page -->"
@@ -41,7 +43,7 @@ BANNED = [
 ]
 PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 PAGE_GLOBS = [
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md", "docs/*.md",
     "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
@@ -87,7 +89,8 @@ def plain(body: str) -> str | None:
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
     languages = (LANGUAGES,)
-    for old, new in ((MATLAB_OLD, MATLAB_LINK), (ADA_OLD, ADA_LINK), (EXCEL_OLD, EXCEL_LINK)):
+    for old, new in ((MATLAB_OLD, MATLAB_LINK), (ADA_OLD, ADA_LINK), (EXCEL_OLD, EXCEL_LINK),
+                     (FORTRAN_OLD, FORTRAN_LINK)):
         languages += tuple(s.replace(old, new) for s in languages)
     errs = [f"{rel}: the Languages line is missing or changed"] * (
         not any(line in text for line in languages)
