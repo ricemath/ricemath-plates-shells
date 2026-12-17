@@ -465,7 +465,7 @@ function assertToolSetup(calls, workflow, gateText = gate) {
     ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
   ]) need(name, pattern.test(workflow));
   const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(), ...jsTools.keys(),
-    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin", "mh_lint"]);
+    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin", "mh_lint", "fpm"]);
   const required = gateText.match(/for tool in ([^;]+); do/);
   assert.ok(required, "gate must declare its tool prerequisites");
   for (const name of [...required[1].split(/\s+/),
