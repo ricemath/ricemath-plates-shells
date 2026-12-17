@@ -25,6 +25,8 @@ MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
 ADA_LINK = f"[Ada]({U}docs/ada.md)"
 ADA_OLD = f"[Ada (under construction)]({UC}ada)"
+FORTRAN_LINK = f"[Fortran]({U}fortran/README.md)"
+LANGUAGES = LANGUAGES.replace(f"[Fortran (under construction)]({UC}fortran)", FORTRAN_LINK)
 EXCEL_LINK = f"[Excel]({U}docs/excel.md)"
 EXCEL_OLD = f"[Excel (under construction)]({UC}excel)"
 MARKER = "<!-- user-page -->"
@@ -42,7 +44,7 @@ BANNED = [
 ]
 PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 PAGE_GLOBS = [
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "fortran/README.md",
     "docs/*.md", "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"

@@ -66,3 +66,5 @@ with the modules and public exports in `src/lib.rs`.
    abbreviation in the function name.
 
 No Petri net change.
+
+Go port (go/): X47 lists no function as built, so the Go part has nothing to port and adds no code.
