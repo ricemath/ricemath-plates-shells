@@ -67,7 +67,9 @@ Each function returns a status. It is 0 when the call worked. Otherwise the kind
 
 Each function also has a `_f32` version with `COMP-1` values. The names below are the C names.
 
-### `rm_platesshells_circular_uniform`
+### `circular_uniform`
+
+**C name:** `rm_platesshells_circular_uniform`
 
 **In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
 
@@ -79,7 +81,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
 
-### `rm_platesshells_circular_point`
+### `circular_point`
+
+**C name:** `rm_platesshells_circular_point`
 
 **In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
 
@@ -91,7 +95,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
 
-### `rm_platesshells_circular_patch`
+### `circular_patch`
+
+**C name:** `rm_platesshells_circular_patch`
 
 **In plain words:** Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. Use it when the load covers the middle of the plate and not all of it.
 
@@ -103,7 +109,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
 
-### `rm_platesshells_annular_uniform`
+### `annular_uniform`
+
+**C name:** `rm_platesshells_annular_uniform`
 
 **In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
 
@@ -115,7 +123,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
 
-### `rm_platesshells_annular_inner_load`
+### `annular_inner_load`
+
+**C name:** `rm_platesshells_annular_inner_load`
 
 **In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
 
@@ -127,7 +137,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
 
-### `rm_platesshells_navier_uniform`
+### `navier_uniform`
+
+**C name:** `rm_platesshells_navier_uniform`
 
 **In plain words:** Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. Use it for a floor panel or a window pane under an even load.
 
@@ -139,7 +151,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
 
-### `rm_platesshells_navier_patch`
+### `navier_patch`
+
+**C name:** `rm_platesshells_navier_patch`
 
 **In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
 
@@ -151,7 +165,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It adds the terms of a double sine series with the load of the patch.
 
-### `rm_platesshells_navier_point`
+### `navier_point`
+
+**C name:** `rm_platesshells_navier_point`
 
 **In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
 
@@ -163,7 +179,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It adds the terms of a double sine series with the load of one force.
 
-### `rm_platesshells_levy_simply_supported`
+### `levy_simply_supported`
+
+**C name:** `rm_platesshells_levy_simply_supported`
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
 
@@ -175,7 +193,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
 
-### `rm_platesshells_levy_clamped`
+### `levy_clamped`
+
+**C name:** `rm_platesshells_levy_clamped`
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
 
@@ -187,7 +207,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
 
-### `rm_platesshells_sphere_pressure`
+### `sphere_pressure`
+
+**C name:** `rm_platesshells_sphere_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
 
@@ -199,7 +221,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
 
-### `rm_platesshells_cylinder_pressure`
+### `cylinder_pressure`
+
+**C name:** `rm_platesshells_cylinder_pressure`
 
 **In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
 
@@ -211,7 +235,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin cylinder with closed ends.
 
-### `rm_platesshells_cone_pressure`
+### `cone_pressure`
+
+**C name:** `rm_platesshells_cone_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
 
@@ -223,7 +249,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
 
-### `rm_platesshells_ellipsoid_pressure`
+### `ellipsoid_pressure`
+
+**C name:** `rm_platesshells_ellipsoid_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
 
@@ -235,7 +263,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
 
-### `rm_platesshells_torus_pressure`
+### `torus_pressure`
+
+**C name:** `rm_platesshells_torus_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
 
@@ -247,7 +277,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
 
-### `rm_platesshells_spherical_dome_weight`
+### `spherical_dome_weight`
+
+**C name:** `rm_platesshells_spherical_dome_weight`
 
 **In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
 
@@ -259,7 +291,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
 
-### `rm_platesshells_spherical_dome_snow`
+### `spherical_dome_snow`
+
+**C name:** `rm_platesshells_spherical_dome_snow`
 
 **In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
 
@@ -271,7 +305,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
 
-### `rm_platesshells_conical_roof_weight`
+### `conical_roof_weight`
+
+**C name:** `rm_platesshells_conical_roof_weight`
 
 **In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
 
@@ -283,7 +319,9 @@ Each function also has a `_f32` version with `COMP-1` values. The names below ar
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
 
-### `rm_platesshells_cylinder_edge`
+### `cylinder_edge`
+
+**C name:** `rm_platesshells_cylinder_edge`
 
 **In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
 
