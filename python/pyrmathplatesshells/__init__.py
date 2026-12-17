@@ -10,5 +10,6 @@ globals().update({name: getattr(_active, name) for name in __all__ if hasattr(_a
 globals().update({value.__name__: value for value in _functions.TYPES.values()})
 globals().update(_functions.FUNCTIONS)
 Edge = _functions.Edge
+from ._series import series_sum_aitken, series_sum_st  # noqa: E402
 LibraryNotFoundError = _native.LibraryNotFoundError
 __version__ = _native.LIB.rm_platesshells_version().decode()
