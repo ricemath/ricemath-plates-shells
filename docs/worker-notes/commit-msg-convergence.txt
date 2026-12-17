@@ -1,7 +1,0 @@
-PLATES-REFACTORY-7-CONVERGENCE: name the series sum results in Go
-
-Clear the two gocritic unnamedResult findings in go/convergence.go.
-The result types, arithmetic and behaviour are unchanged.
-tools/lint/baseline.txt holds no entry for this file.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
