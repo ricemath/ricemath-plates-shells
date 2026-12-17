@@ -61,7 +61,8 @@ module ricemath_platesshells
   public :: rm_platesshells_text
 
   interface
-    function rm_platesshells_circular_uniform(plate, edge, a, q, r, out, detail) bind(c, name='rm_platesshells_circular_uniform') result(code)
+    function rm_platesshells_circular_uniform(plate, edge, a, q, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_uniform') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -72,8 +73,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_uniform
-    function rm_platesshells_circular_uniform_f32(plate, edge, a, q, r, out, detail) bind(c, name='rm_platesshells_circular_uniform_f32') result(code)
+    function rm_platesshells_circular_uniform_f32(plate, edge, a, q, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_uniform_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -84,8 +85,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_uniform_f32
-    function rm_platesshells_annular_uniform(plate, edge, a, b, q, r, out, detail) bind(c, name='rm_platesshells_annular_uniform') result(code)
+    function rm_platesshells_annular_uniform(plate, edge, a, b, q, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_uniform') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -97,8 +98,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_annular_uniform
-    function rm_platesshells_annular_uniform_f32(plate, edge, a, b, q, r, out, detail) bind(c, name='rm_platesshells_annular_uniform_f32') result(code)
+    function rm_platesshells_annular_uniform_f32(plate, edge, a, b, q, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_uniform_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -110,8 +111,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_annular_uniform_f32
-    function rm_platesshells_annular_inner_load(plate, edge, a, b, p, r, out, detail) bind(c, name='rm_platesshells_annular_inner_load') result(code)
+    function rm_platesshells_annular_inner_load(plate, edge, a, b, p, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_inner_load') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -123,8 +124,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_annular_inner_load
-    function rm_platesshells_annular_inner_load_f32(plate, edge, a, b, p, r, out, detail) bind(c, name='rm_platesshells_annular_inner_load_f32') result(code)
+    function rm_platesshells_annular_inner_load_f32(plate, edge, a, b, p, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_inner_load_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -136,8 +137,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_annular_inner_load_f32
-    function rm_platesshells_circular_point(plate, edge, a, p, r, out, detail) bind(c, name='rm_platesshells_circular_point') result(code)
+    function rm_platesshells_circular_point(plate, edge, a, p, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_point') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -148,8 +149,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_point
-    function rm_platesshells_circular_point_f32(plate, edge, a, p, r, out, detail) bind(c, name='rm_platesshells_circular_point_f32') result(code)
+    function rm_platesshells_circular_point_f32(plate, edge, a, p, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_point_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -160,8 +161,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_point_f32
-    function rm_platesshells_circular_patch(plate, edge, a, q, c, r, out, detail) bind(c, name='rm_platesshells_circular_patch') result(code)
+    function rm_platesshells_circular_patch(plate, edge, a, q, c, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_patch') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -173,8 +174,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_patch
-    function rm_platesshells_circular_patch_f32(plate, edge, a, q, c, r, out, detail) bind(c, name='rm_platesshells_circular_patch_f32') result(code)
+    function rm_platesshells_circular_patch_f32(plate, edge, a, q, c, r, out, detail) &
+        bind(c, name='rm_platesshells_circular_patch_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       integer(c_int32_t), value :: edge
@@ -186,8 +187,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_circular_patch_f32
-    function rm_platesshells_cylinder_edge(plate, radius, loads, x, out, detail) bind(c, name='rm_platesshells_cylinder_edge') result(code)
+    function rm_platesshells_cylinder_edge(plate, radius, loads, x, out, detail) &
+        bind(c, name='rm_platesshells_cylinder_edge') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), value :: radius
@@ -197,8 +198,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cylinder_edge
-    function rm_platesshells_cylinder_edge_f32(plate, radius, loads, x, out, detail) bind(c, name='rm_platesshells_cylinder_edge_f32') result(code)
+    function rm_platesshells_cylinder_edge_f32(plate, radius, loads, x, out, detail) &
+        bind(c, name='rm_platesshells_cylinder_edge_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), value :: radius
@@ -208,8 +209,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cylinder_edge_f32
-    function rm_platesshells_spherical_dome_weight(g, radius, phi, out, detail) bind(c, name='rm_platesshells_spherical_dome_weight') result(code)
+    function rm_platesshells_spherical_dome_weight(g, radius, phi, out, detail) &
+        bind(c, name='rm_platesshells_spherical_dome_weight') result(code)
       import
       real(c_double), value :: g
       real(c_double), value :: radius
@@ -218,8 +219,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_spherical_dome_weight
-    function rm_platesshells_spherical_dome_weight_f32(g, radius, phi, out, detail) bind(c, name='rm_platesshells_spherical_dome_weight_f32') result(code)
+    function rm_platesshells_spherical_dome_weight_f32(g, radius, phi, out, detail) &
+        bind(c, name='rm_platesshells_spherical_dome_weight_f32') result(code)
       import
       real(c_float), value :: g
       real(c_float), value :: radius
@@ -228,8 +229,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_spherical_dome_weight_f32
-    function rm_platesshells_spherical_dome_snow(s, radius, phi, out, detail) bind(c, name='rm_platesshells_spherical_dome_snow') result(code)
+    function rm_platesshells_spherical_dome_snow(s, radius, phi, out, detail) &
+        bind(c, name='rm_platesshells_spherical_dome_snow') result(code)
       import
       real(c_double), value :: s
       real(c_double), value :: radius
@@ -238,8 +239,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_spherical_dome_snow
-    function rm_platesshells_spherical_dome_snow_f32(s, radius, phi, out, detail) bind(c, name='rm_platesshells_spherical_dome_snow_f32') result(code)
+    function rm_platesshells_spherical_dome_snow_f32(s, radius, phi, out, detail) &
+        bind(c, name='rm_platesshells_spherical_dome_snow_f32') result(code)
       import
       real(c_float), value :: s
       real(c_float), value :: radius
@@ -248,8 +249,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_spherical_dome_snow_f32
-    function rm_platesshells_conical_roof_weight(g, alpha, s, out, detail) bind(c, name='rm_platesshells_conical_roof_weight') result(code)
+    function rm_platesshells_conical_roof_weight(g, alpha, s, out, detail) &
+        bind(c, name='rm_platesshells_conical_roof_weight') result(code)
       import
       real(c_double), value :: g
       real(c_double), value :: alpha
@@ -258,8 +259,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_conical_roof_weight
-    function rm_platesshells_conical_roof_weight_f32(g, alpha, s, out, detail) bind(c, name='rm_platesshells_conical_roof_weight_f32') result(code)
+    function rm_platesshells_conical_roof_weight_f32(g, alpha, s, out, detail) &
+        bind(c, name='rm_platesshells_conical_roof_weight_f32') result(code)
       import
       real(c_float), value :: g
       real(c_float), value :: alpha
@@ -268,8 +269,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_conical_roof_weight_f32
-    function rm_platesshells_levy_simply_supported(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_levy_simply_supported') result(code)
+    function rm_platesshells_levy_simply_supported(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_simply_supported') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), intent(in) :: dims(2)
@@ -280,8 +281,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_levy_simply_supported
-    function rm_platesshells_levy_simply_supported_f32(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_levy_simply_supported_f32') result(code)
+    function rm_platesshells_levy_simply_supported_f32(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_simply_supported_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), intent(in) :: dims(2)
@@ -292,8 +293,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_levy_simply_supported_f32
-    function rm_platesshells_levy_clamped(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_levy_clamped') result(code)
+    function rm_platesshells_levy_clamped(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_clamped') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), intent(in) :: dims(2)
@@ -304,8 +305,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_levy_clamped
-    function rm_platesshells_levy_clamped_f32(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_levy_clamped_f32') result(code)
+    function rm_platesshells_levy_clamped_f32(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_clamped_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), intent(in) :: dims(2)
@@ -316,8 +317,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_levy_clamped_f32
-    function rm_platesshells_sphere_pressure(p, radius, out, detail) bind(c, name='rm_platesshells_sphere_pressure') result(code)
+    function rm_platesshells_sphere_pressure(p, radius, out, detail) &
+        bind(c, name='rm_platesshells_sphere_pressure') result(code)
       import
       real(c_double), value :: p
       real(c_double), value :: radius
@@ -325,8 +326,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_sphere_pressure
-    function rm_platesshells_sphere_pressure_f32(p, radius, out, detail) bind(c, name='rm_platesshells_sphere_pressure_f32') result(code)
+    function rm_platesshells_sphere_pressure_f32(p, radius, out, detail) &
+        bind(c, name='rm_platesshells_sphere_pressure_f32') result(code)
       import
       real(c_float), value :: p
       real(c_float), value :: radius
@@ -334,8 +335,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_sphere_pressure_f32
-    function rm_platesshells_cylinder_pressure(p, radius, out, detail) bind(c, name='rm_platesshells_cylinder_pressure') result(code)
+    function rm_platesshells_cylinder_pressure(p, radius, out, detail) &
+        bind(c, name='rm_platesshells_cylinder_pressure') result(code)
       import
       real(c_double), value :: p
       real(c_double), value :: radius
@@ -343,8 +344,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cylinder_pressure
-    function rm_platesshells_cylinder_pressure_f32(p, radius, out, detail) bind(c, name='rm_platesshells_cylinder_pressure_f32') result(code)
+    function rm_platesshells_cylinder_pressure_f32(p, radius, out, detail) &
+        bind(c, name='rm_platesshells_cylinder_pressure_f32') result(code)
       import
       real(c_float), value :: p
       real(c_float), value :: radius
@@ -352,8 +353,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cylinder_pressure_f32
-    function rm_platesshells_cone_pressure(p, alpha, r0, out, detail) bind(c, name='rm_platesshells_cone_pressure') result(code)
+    function rm_platesshells_cone_pressure(p, alpha, r0, out, detail) &
+        bind(c, name='rm_platesshells_cone_pressure') result(code)
       import
       real(c_double), value :: p
       real(c_double), value :: alpha
@@ -362,8 +363,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cone_pressure
-    function rm_platesshells_cone_pressure_f32(p, alpha, r0, out, detail) bind(c, name='rm_platesshells_cone_pressure_f32') result(code)
+    function rm_platesshells_cone_pressure_f32(p, alpha, r0, out, detail) &
+        bind(c, name='rm_platesshells_cone_pressure_f32') result(code)
       import
       real(c_float), value :: p
       real(c_float), value :: alpha
@@ -372,8 +373,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_cone_pressure_f32
-    function rm_platesshells_ellipsoid_pressure(p, a, b, phi, out, detail) bind(c, name='rm_platesshells_ellipsoid_pressure') result(code)
+    function rm_platesshells_ellipsoid_pressure(p, a, b, phi, out, detail) &
+        bind(c, name='rm_platesshells_ellipsoid_pressure') result(code)
       import
       real(c_double), value :: p
       real(c_double), value :: a
@@ -383,8 +384,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_ellipsoid_pressure
-    function rm_platesshells_ellipsoid_pressure_f32(p, a, b, phi, out, detail) bind(c, name='rm_platesshells_ellipsoid_pressure_f32') result(code)
+    function rm_platesshells_ellipsoid_pressure_f32(p, a, b, phi, out, detail) &
+        bind(c, name='rm_platesshells_ellipsoid_pressure_f32') result(code)
       import
       real(c_float), value :: p
       real(c_float), value :: a
@@ -394,8 +395,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_ellipsoid_pressure_f32
-    function rm_platesshells_torus_pressure(p, a, r0, phi, out, detail) bind(c, name='rm_platesshells_torus_pressure') result(code)
+    function rm_platesshells_torus_pressure(p, a, r0, phi, out, detail) &
+        bind(c, name='rm_platesshells_torus_pressure') result(code)
       import
       real(c_double), value :: p
       real(c_double), value :: a
@@ -405,8 +406,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_torus_pressure
-    function rm_platesshells_torus_pressure_f32(p, a, r0, phi, out, detail) bind(c, name='rm_platesshells_torus_pressure_f32') result(code)
+    function rm_platesshells_torus_pressure_f32(p, a, r0, phi, out, detail) &
+        bind(c, name='rm_platesshells_torus_pressure_f32') result(code)
       import
       real(c_float), value :: p
       real(c_float), value :: a
@@ -416,8 +417,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_torus_pressure_f32
-    function rm_platesshells_navier_uniform(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_navier_uniform') result(code)
+    function rm_platesshells_navier_uniform(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_uniform') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), intent(in) :: dims(2)
@@ -428,8 +429,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_uniform
-    function rm_platesshells_navier_uniform_f32(plate, dims, q, at, terms, out, detail) bind(c, name='rm_platesshells_navier_uniform_f32') result(code)
+    function rm_platesshells_navier_uniform_f32(plate, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_uniform_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), intent(in) :: dims(2)
@@ -440,8 +441,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_uniform_f32
-    function rm_platesshells_navier_patch(plate, dims, q, patch, at, terms, out, detail) bind(c, name='rm_platesshells_navier_patch') result(code)
+    function rm_platesshells_navier_patch(plate, dims, q, patch, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_patch') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), intent(in) :: dims(2)
@@ -453,8 +454,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_patch
-    function rm_platesshells_navier_patch_f32(plate, dims, q, patch, at, terms, out, detail) bind(c, name='rm_platesshells_navier_patch_f32') result(code)
+    function rm_platesshells_navier_patch_f32(plate, dims, q, patch, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_patch_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), intent(in) :: dims(2)
@@ -466,8 +467,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_patch_f32
-    function rm_platesshells_navier_point(plate, dims, p, load, at, terms, out, detail) bind(c, name='rm_platesshells_navier_point') result(code)
+    function rm_platesshells_navier_point(plate, dims, p, load, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_point') result(code)
       import
       type(rm_platesshells_plate), intent(in) :: plate
       real(c_double), intent(in) :: dims(2)
@@ -479,8 +480,8 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_point
-    function rm_platesshells_navier_point_f32(plate, dims, p, load, at, terms, out, detail) bind(c, name='rm_platesshells_navier_point_f32') result(code)
+    function rm_platesshells_navier_point_f32(plate, dims, p, load, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_navier_point_f32') result(code)
       import
       type(rm_platesshells_plate_f32), intent(in) :: plate
       real(c_float), intent(in) :: dims(2)
@@ -492,13 +493,13 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
-    public :: rm_platesshells_navier_point_f32
     function rm_platesshells_error_kind(code) bind(c, name='rm_platesshells_error_kind') result(kind)
       import
       integer(c_int32_t), value :: code
       integer(c_int32_t) :: kind
     end function
-    function rm_platesshells_error_kind_name(code) bind(c, name='rm_platesshells_error_kind_name') result(name)
+    function rm_platesshells_error_kind_name(code) &
+      bind(c, name='rm_platesshells_error_kind_name') result(name)
       import
       integer(c_int32_t), value :: code
       type(c_ptr) :: name
@@ -508,6 +509,45 @@ module ricemath_platesshells
       type(c_ptr) :: text
     end function
   end interface
+
+  public :: rm_platesshells_circular_uniform, &
+    rm_platesshells_circular_uniform_f32, &
+    rm_platesshells_annular_uniform, &
+    rm_platesshells_annular_uniform_f32, &
+    rm_platesshells_annular_inner_load, &
+    rm_platesshells_annular_inner_load_f32, &
+    rm_platesshells_circular_point, &
+    rm_platesshells_circular_point_f32, &
+    rm_platesshells_circular_patch, &
+    rm_platesshells_circular_patch_f32, &
+    rm_platesshells_cylinder_edge, &
+    rm_platesshells_cylinder_edge_f32, &
+    rm_platesshells_spherical_dome_weight, &
+    rm_platesshells_spherical_dome_weight_f32, &
+    rm_platesshells_spherical_dome_snow, &
+    rm_platesshells_spherical_dome_snow_f32, &
+    rm_platesshells_conical_roof_weight, &
+    rm_platesshells_conical_roof_weight_f32, &
+    rm_platesshells_levy_simply_supported, &
+    rm_platesshells_levy_simply_supported_f32, &
+    rm_platesshells_levy_clamped, &
+    rm_platesshells_levy_clamped_f32, &
+    rm_platesshells_sphere_pressure, &
+    rm_platesshells_sphere_pressure_f32, &
+    rm_platesshells_cylinder_pressure, &
+    rm_platesshells_cylinder_pressure_f32, &
+    rm_platesshells_cone_pressure, &
+    rm_platesshells_cone_pressure_f32, &
+    rm_platesshells_ellipsoid_pressure, &
+    rm_platesshells_ellipsoid_pressure_f32, &
+    rm_platesshells_torus_pressure, &
+    rm_platesshells_torus_pressure_f32, &
+    rm_platesshells_navier_uniform, &
+    rm_platesshells_navier_uniform_f32, &
+    rm_platesshells_navier_patch, &
+    rm_platesshells_navier_patch_f32, &
+    rm_platesshells_navier_point, &
+    rm_platesshells_navier_point_f32
 
 contains
 
