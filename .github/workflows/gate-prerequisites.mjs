@@ -428,6 +428,7 @@ const aptTools = new Map([
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
   ["FFI::Platypus", "libffi-platypus-perl"], ["Test2::V0", "libtest2-suite-perl"],
+  ["R", "r-base"], ["Rscript", "r-base"], ["testthat", "r-cran-testthat"],
 ]);
 const goTools = new Map([
   ["gofumpt", "mvdan.cc/gofumpt@v0.8.0"],
