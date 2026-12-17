@@ -771,3 +771,16 @@ All checks passed!
 
 == Go binding test environment without HOME
    Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.96s
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/ef0deba6ad657f69/out/sverif-ef0deba6ad657f69)
+
+running 1 test
+test go_environment_without_home ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.10s
+
+
+== cargo test
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/capi)
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work)
+   Compiling ricemath-plates-shells-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/wasm)
