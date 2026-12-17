@@ -185,97 +185,199 @@ contains
       select case (f)
       case (0)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_circular_uniform(plate, int(a(4), c_int32_t), real(a(5), c_double), real(a(6), c_double), real(a(7), c_double), r5, d)
+        st = rm_platesshells_circular_uniform(plate, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_double), &
+            real(a(6), c_double), &
+            real(a(7), c_double), &
+            r5, &
+            d)
         if (st == 0) res(1:5) = transfer(r5, res(1:5))
         n = 5
       case (1)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_annular_uniform(plate, int(a(4), c_int32_t), real(a(5), c_double), real(a(6), c_double), real(a(7), c_double), real(a(8), c_double), r5, d)
+        st = rm_platesshells_annular_uniform(plate, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_double), &
+            real(a(6), c_double), &
+            real(a(7), c_double), &
+            real(a(8), c_double), &
+            r5, &
+            d)
         if (st == 0) res(1:5) = transfer(r5, res(1:5))
         n = 5
       case (2)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_annular_inner_load(plate, int(a(4), c_int32_t), real(a(5), c_double), real(a(6), c_double), real(a(7), c_double), real(a(8), c_double), r5, d)
+        st = rm_platesshells_annular_inner_load(plate, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_double), &
+            real(a(6), c_double), &
+            real(a(7), c_double), &
+            real(a(8), c_double), &
+            r5, &
+            d)
         if (st == 0) res(1:5) = transfer(r5, res(1:5))
         n = 5
       case (3)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_circular_point(plate, int(a(4), c_int32_t), real(a(5), c_double), real(a(6), c_double), real(a(7), c_double), r5, d)
+        st = rm_platesshells_circular_point(plate, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_double), &
+            real(a(6), c_double), &
+            real(a(7), c_double), &
+            r5, &
+            d)
         if (st == 0) res(1:5) = transfer(r5, res(1:5))
         n = 5
       case (4)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_circular_patch(plate, int(a(4), c_int32_t), real(a(5), c_double), real(a(6), c_double), real(a(7), c_double), real(a(8), c_double), r5, d)
+        st = rm_platesshells_circular_patch(plate, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_double), &
+            real(a(6), c_double), &
+            real(a(7), c_double), &
+            real(a(8), c_double), &
+            r5, &
+            d)
         if (st == 0) res(1:5) = transfer(r5, res(1:5))
         n = 5
       case (5)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_cylinder_edge(plate, real(a(4), c_double), real(a(5:6), c_double), real(a(7), c_double), r4, d)
+        st = rm_platesshells_cylinder_edge(plate, &
+            real(a(4), c_double), &
+            real(a(5:6), c_double), &
+            real(a(7), c_double), &
+            r4, &
+            d)
         if (st == 0) res(1:4) = transfer(r4, res(1:4))
         n = 4
       case (6)
 
-        st = rm_platesshells_spherical_dome_weight(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), r2, d)
+        st = rm_platesshells_spherical_dome_weight(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (7)
 
-        st = rm_platesshells_spherical_dome_snow(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), r2, d)
+        st = rm_platesshells_spherical_dome_snow(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (8)
 
-        st = rm_platesshells_conical_roof_weight(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), r2, d)
+        st = rm_platesshells_conical_roof_weight(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (9)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_levy_simply_supported(plate, real(a(4:5), c_double), real(a(6), c_double), real(a(7:8), c_double), int(a(9), c_int32_t), rm, d)
+        st = rm_platesshells_levy_simply_supported(plate, &
+            real(a(4:5), c_double), &
+            real(a(6), c_double), &
+            real(a(7:8), c_double), &
+            int(a(9), c_int32_t), &
+            rm, &
+            d)
         if (st == 0) res(1:4) = transfer(rm, res(1:4))
         n = 4
       case (10)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_levy_clamped(plate, real(a(4:5), c_double), real(a(6), c_double), real(a(7:8), c_double), int(a(9), c_int32_t), rm, d)
+        st = rm_platesshells_levy_clamped(plate, &
+            real(a(4:5), c_double), &
+            real(a(6), c_double), &
+            real(a(7:8), c_double), &
+            int(a(9), c_int32_t), &
+            rm, &
+            d)
         if (st == 0) res(1:4) = transfer(rm, res(1:4))
         n = 4
       case (11)
 
-        st = rm_platesshells_sphere_pressure(real(a(1), c_double), real(a(2), c_double), r2, d)
+        st = rm_platesshells_sphere_pressure(real(a(1), c_double), &
+            real(a(2), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (12)
 
-        st = rm_platesshells_cylinder_pressure(real(a(1), c_double), real(a(2), c_double), r2, d)
+        st = rm_platesshells_cylinder_pressure(real(a(1), c_double), &
+            real(a(2), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (13)
 
-        st = rm_platesshells_cone_pressure(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), r2, d)
+        st = rm_platesshells_cone_pressure(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (14)
 
-        st = rm_platesshells_ellipsoid_pressure(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), real(a(4), c_double), r2, d)
+        st = rm_platesshells_ellipsoid_pressure(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            real(a(4), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (15)
 
-        st = rm_platesshells_torus_pressure(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), real(a(4), c_double), r2, d)
+        st = rm_platesshells_torus_pressure(real(a(1), c_double), &
+            real(a(2), c_double), &
+            real(a(3), c_double), &
+            real(a(4), c_double), &
+            r2, &
+            d)
         if (st == 0) res(1:2) = transfer(r2, res(1:2))
         n = 2
       case (16)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_navier_uniform(plate, real(a(4:5), c_double), real(a(6), c_double), real(a(7:8), c_double), int(a(9), c_int32_t), rm, d)
+        st = rm_platesshells_navier_uniform(plate, &
+            real(a(4:5), c_double), &
+            real(a(6), c_double), &
+            real(a(7:8), c_double), &
+            int(a(9), c_int32_t), &
+            rm, &
+            d)
         if (st == 0) res(1:4) = transfer(rm, res(1:4))
         n = 4
       case (17)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_navier_patch(plate, real(a(4:5), c_double), real(a(6), c_double), real(a(7:10), c_double), real(a(11:12), c_double), int(a(13), c_int32_t), rm, d)
+        st = rm_platesshells_navier_patch(plate, &
+            real(a(4:5), c_double), &
+            real(a(6), c_double), &
+            real(a(7:10), c_double), &
+            real(a(11:12), c_double), &
+            int(a(13), c_int32_t), &
+            rm, &
+            d)
         if (st == 0) res(1:4) = transfer(rm, res(1:4))
         n = 4
       case (18)
         plate = rm_platesshells_plate(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double))
-        st = rm_platesshells_navier_point(plate, real(a(4:5), c_double), real(a(6), c_double), real(a(7:8), c_double), real(a(9:10), c_double), int(a(11), c_int32_t), rm, d)
+        st = rm_platesshells_navier_point(plate, &
+            real(a(4:5), c_double), &
+            real(a(6), c_double), &
+            real(a(7:8), c_double), &
+            real(a(9:10), c_double), &
+            int(a(11), c_int32_t), &
+            rm, &
+            d)
         if (st == 0) res(1:4) = transfer(rm, res(1:4))
         n = 4
       end select
@@ -283,7 +385,13 @@ contains
       select case (f)
       case (0)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_circular_uniform_f32(plate_f32, int(a(4), c_int32_t), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), r5_f32, d)
+        st = rm_platesshells_circular_uniform_f32(plate_f32, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_float), &
+            real(a(6), c_float), &
+            real(a(7), c_float), &
+            r5_f32, &
+            d)
         if (st == 0) then
           t32(1:5) = transfer(r5_f32, t32(1:5))
           res(1:5) = real(t32(1:5), c_double)
@@ -291,7 +399,14 @@ contains
         n = 5
       case (1)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_annular_uniform_f32(plate_f32, int(a(4), c_int32_t), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), real(a(8), c_float), r5_f32, d)
+        st = rm_platesshells_annular_uniform_f32(plate_f32, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_float), &
+            real(a(6), c_float), &
+            real(a(7), c_float), &
+            real(a(8), c_float), &
+            r5_f32, &
+            d)
         if (st == 0) then
           t32(1:5) = transfer(r5_f32, t32(1:5))
           res(1:5) = real(t32(1:5), c_double)
@@ -299,7 +414,14 @@ contains
         n = 5
       case (2)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_annular_inner_load_f32(plate_f32, int(a(4), c_int32_t), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), real(a(8), c_float), r5_f32, d)
+        st = rm_platesshells_annular_inner_load_f32(plate_f32, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_float), &
+            real(a(6), c_float), &
+            real(a(7), c_float), &
+            real(a(8), c_float), &
+            r5_f32, &
+            d)
         if (st == 0) then
           t32(1:5) = transfer(r5_f32, t32(1:5))
           res(1:5) = real(t32(1:5), c_double)
@@ -307,7 +429,13 @@ contains
         n = 5
       case (3)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_circular_point_f32(plate_f32, int(a(4), c_int32_t), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), r5_f32, d)
+        st = rm_platesshells_circular_point_f32(plate_f32, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_float), &
+            real(a(6), c_float), &
+            real(a(7), c_float), &
+            r5_f32, &
+            d)
         if (st == 0) then
           t32(1:5) = transfer(r5_f32, t32(1:5))
           res(1:5) = real(t32(1:5), c_double)
@@ -315,7 +443,14 @@ contains
         n = 5
       case (4)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_circular_patch_f32(plate_f32, int(a(4), c_int32_t), real(a(5), c_float), real(a(6), c_float), real(a(7), c_float), real(a(8), c_float), r5_f32, d)
+        st = rm_platesshells_circular_patch_f32(plate_f32, &
+            int(a(4), c_int32_t), &
+            real(a(5), c_float), &
+            real(a(6), c_float), &
+            real(a(7), c_float), &
+            real(a(8), c_float), &
+            r5_f32, &
+            d)
         if (st == 0) then
           t32(1:5) = transfer(r5_f32, t32(1:5))
           res(1:5) = real(t32(1:5), c_double)
@@ -323,7 +458,12 @@ contains
         n = 5
       case (5)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_cylinder_edge_f32(plate_f32, real(a(4), c_float), real(a(5:6), c_float), real(a(7), c_float), r4_f32, d)
+        st = rm_platesshells_cylinder_edge_f32(plate_f32, &
+            real(a(4), c_float), &
+            real(a(5:6), c_float), &
+            real(a(7), c_float), &
+            r4_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(r4_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)
@@ -331,7 +471,11 @@ contains
         n = 4
       case (6)
 
-        st = rm_platesshells_spherical_dome_weight_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r2_f32, d)
+        st = rm_platesshells_spherical_dome_weight_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -339,7 +483,11 @@ contains
         n = 2
       case (7)
 
-        st = rm_platesshells_spherical_dome_snow_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r2_f32, d)
+        st = rm_platesshells_spherical_dome_snow_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -347,7 +495,11 @@ contains
         n = 2
       case (8)
 
-        st = rm_platesshells_conical_roof_weight_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r2_f32, d)
+        st = rm_platesshells_conical_roof_weight_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -355,7 +507,13 @@ contains
         n = 2
       case (9)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_levy_simply_supported_f32(plate_f32, real(a(4:5), c_float), real(a(6), c_float), real(a(7:8), c_float), int(a(9), c_int32_t), rm_f32, d)
+        st = rm_platesshells_levy_simply_supported_f32(plate_f32, &
+            real(a(4:5), c_float), &
+            real(a(6), c_float), &
+            real(a(7:8), c_float), &
+            int(a(9), c_int32_t), &
+            rm_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(rm_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)
@@ -363,7 +521,13 @@ contains
         n = 4
       case (10)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_levy_clamped_f32(plate_f32, real(a(4:5), c_float), real(a(6), c_float), real(a(7:8), c_float), int(a(9), c_int32_t), rm_f32, d)
+        st = rm_platesshells_levy_clamped_f32(plate_f32, &
+            real(a(4:5), c_float), &
+            real(a(6), c_float), &
+            real(a(7:8), c_float), &
+            int(a(9), c_int32_t), &
+            rm_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(rm_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)
@@ -371,7 +535,10 @@ contains
         n = 4
       case (11)
 
-        st = rm_platesshells_sphere_pressure_f32(real(a(1), c_float), real(a(2), c_float), r2_f32, d)
+        st = rm_platesshells_sphere_pressure_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -379,7 +546,10 @@ contains
         n = 2
       case (12)
 
-        st = rm_platesshells_cylinder_pressure_f32(real(a(1), c_float), real(a(2), c_float), r2_f32, d)
+        st = rm_platesshells_cylinder_pressure_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -387,7 +557,11 @@ contains
         n = 2
       case (13)
 
-        st = rm_platesshells_cone_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), r2_f32, d)
+        st = rm_platesshells_cone_pressure_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -395,7 +569,12 @@ contains
         n = 2
       case (14)
 
-        st = rm_platesshells_ellipsoid_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r2_f32, d)
+        st = rm_platesshells_ellipsoid_pressure_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            real(a(4), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -403,7 +582,12 @@ contains
         n = 2
       case (15)
 
-        st = rm_platesshells_torus_pressure_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), real(a(4), c_float), r2_f32, d)
+        st = rm_platesshells_torus_pressure_f32(real(a(1), c_float), &
+            real(a(2), c_float), &
+            real(a(3), c_float), &
+            real(a(4), c_float), &
+            r2_f32, &
+            d)
         if (st == 0) then
           t32(1:2) = transfer(r2_f32, t32(1:2))
           res(1:2) = real(t32(1:2), c_double)
@@ -411,7 +595,13 @@ contains
         n = 2
       case (16)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_navier_uniform_f32(plate_f32, real(a(4:5), c_float), real(a(6), c_float), real(a(7:8), c_float), int(a(9), c_int32_t), rm_f32, d)
+        st = rm_platesshells_navier_uniform_f32(plate_f32, &
+            real(a(4:5), c_float), &
+            real(a(6), c_float), &
+            real(a(7:8), c_float), &
+            int(a(9), c_int32_t), &
+            rm_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(rm_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)
@@ -419,7 +609,14 @@ contains
         n = 4
       case (17)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_navier_patch_f32(plate_f32, real(a(4:5), c_float), real(a(6), c_float), real(a(7:10), c_float), real(a(11:12), c_float), int(a(13), c_int32_t), rm_f32, d)
+        st = rm_platesshells_navier_patch_f32(plate_f32, &
+            real(a(4:5), c_float), &
+            real(a(6), c_float), &
+            real(a(7:10), c_float), &
+            real(a(11:12), c_float), &
+            int(a(13), c_int32_t), &
+            rm_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(rm_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)
@@ -427,7 +624,14 @@ contains
         n = 4
       case (18)
         plate_f32 = rm_platesshells_plate_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float))
-        st = rm_platesshells_navier_point_f32(plate_f32, real(a(4:5), c_float), real(a(6), c_float), real(a(7:8), c_float), real(a(9:10), c_float), int(a(11), c_int32_t), rm_f32, d)
+        st = rm_platesshells_navier_point_f32(plate_f32, &
+            real(a(4:5), c_float), &
+            real(a(6), c_float), &
+            real(a(7:8), c_float), &
+            real(a(9:10), c_float), &
+            int(a(11), c_int32_t), &
+            rm_f32, &
+            d)
         if (st == 0) then
           t32(1:4) = transfer(rm_f32, t32(1:4))
           res(1:4) = real(t32(1:4), c_double)

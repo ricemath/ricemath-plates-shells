@@ -24,7 +24,7 @@ program check_errors
   call expect(st /= 0, 'negative radius gives a status')
   call expect(rm_platesshells_error_kind(st) == RM_PLATESSHELLS_INVALID_INPUT, 'the kind is invalid input')
   call expect(d%code == st, 'the detail holds the code')
-  call expect(r5%w == -7.0_c_double, 'the output is not written on failure')
+  call expect(abs(r5%w + 7.0_c_double) < 1.0e-12_c_double, 'the output is not written on failure')
   call expect(rm_platesshells_text(rm_platesshells_error_kind_name(st)) == 'invalid_input' .or. &
               len(rm_platesshells_text(rm_platesshells_error_kind_name(st))) > 0, 'the kind has a name')
 
