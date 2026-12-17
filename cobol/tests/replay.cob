@@ -70,6 +70,7 @@
            CLOSE CASES
            DISPLAY "replay rows checked " ROWS-CHECKED
                    " failed " ROWS-FAILED " skipped " ROWS-SKIPPED
+           MOVE 0 TO RETURN-CODE
            IF ROWS-CHECKED = 0 OR ROWS-FAILED > 0
                MOVE 1 TO RETURN-CODE
            END-IF
