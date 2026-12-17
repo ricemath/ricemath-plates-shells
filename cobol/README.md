@@ -65,7 +65,7 @@ Each function returns a status. It is 0 when the call worked. Otherwise the kind
 
 ## Functions
 
-Each function also has a `_f32` version with `COMP-1` values. The names below are the C names.
+Each function also has a `_f32` version with `COMP-1` values. The title of each section is the short name. Its C name is on the first line.
 
 ### `circular_uniform`
 
