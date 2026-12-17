@@ -4,3 +4,4 @@
 - If a Go part exists and the Rust functions are listed, port them to go/ with tests agreeing with Rust.
 - If nothing is listed as built, or no Go part exists, record that in the expansion doc and stop.
 - Run tools/gate.sh last; its last line must be GATE GREEN.
+- 00:59 wrote go/convergence.go (SeriesSumST, SeriesSumAitken) mirroring src/convergence.rs; next: go/convergence_test.go, expansion doc, gate
