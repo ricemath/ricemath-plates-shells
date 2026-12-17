@@ -49,3 +49,18 @@ divergence test.
 The function names above are the names to carry over: `series_sum_st` (method ST) and
 `series_sum_aitken` (method A2). The semantics are the ones in the module doc of `src/convergence.rs`.
 The divergence caveat applies to every port.
+
+## Go port (task PLATES-X45-SERIES-CONVERGENCE-HELPER-GO)
+
+Module `go/`, file `go/convergence.go`, tests `go/convergence_test.go`. Both functions of the table
+above are ported with the same names in Go form, and they keep the Rust stop rules and error
+checks in the same order:
+
+| Rust function | Go function |
+|---|---|
+| `series_sum_st` | `SeriesSumST` |
+| `series_sum_aitken` | `SeriesSumAitken` |
+
+Each returns `(sum, terms, error)`. The Go tests use the same closed-form references as
+`tests/convergence.rs` (geometric, Basel, Leibniz) and the same invalid-input and divergence cases.
+The Go port uses the standard library only. The divergence caveat applies to the Go port as well.
