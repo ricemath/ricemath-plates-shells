@@ -54,7 +54,6 @@
            05  LD               COMP-2 OCCURS 2.
        01  PATCH-ARR.
            05  PT               COMP-2 OCCURS 4.
-       01  FNAME-ARG            PIC X(256).
        PROCEDURE DIVISION.
        MAIN.
            ACCEPT FNAME FROM COMMAND-LINE
@@ -101,9 +100,6 @@
            ELSE
                MOVE 1 TO EDGE
            END-IF
-           IF A(13) < 0 OR A(9) < 0 OR A(11) < 0
-               CONTINUE
-           END-IF
            MOVE "Y" TO KNOWN
            PERFORM CALL-FUNCTION
            IF KNOWN = "N"
@@ -125,7 +121,7 @@
            CALL "rm_cobol_strtod" USING TMP O-VAL
            MOVE SPACES TO TMP
            STRING F-SCALE DELIMITED BY SPACE X"00" INTO TMP
-           CALL "rm_cobol-strtod" USING TMP SCALE-VAL
+           CALL "rm_cobol_strtod" USING TMP SCALE-VAL
            MOVE SPACES TO TMP
            STRING F-K DELIMITED BY SPACE X"00" INTO TMP
            CALL "rm_cobol_strtod" USING TMP K-VAL

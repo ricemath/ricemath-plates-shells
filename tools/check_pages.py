@@ -19,6 +19,7 @@ _UC = [
 _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under construction)]({UC}{k})"
            for n, k in _UC]
+_items += [f"[COBOL]({U}cobol/README.md)"]
 LANGUAGES = "**Languages:** " + " | ".join(_items)
 MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
@@ -41,7 +42,8 @@ BANNED = [
 ]
 PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 PAGE_GLOBS = [
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "docs/*.md",
     "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
