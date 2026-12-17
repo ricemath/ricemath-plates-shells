@@ -1,3 +1,0 @@
-Fortran binding already committed (5923c909); verifying gate step, pages, README, tests.
-- 2026-12-17T14:41:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/include/ricemath_platesshells.h, capi/src/convergence.rs, capi/src/lib.rs, capi/tests/convergence.rs, docs/c-api.md, docs/expansion/x45-series-convergence-helper.md, docs/expansion/x46-levy-free-mixed-edges-hydros.md, docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-bcdb7aa4d69b465893cac861ad342eac.md, excel-xll/tests/harness.c, go/convergence.go, go/platesshells_test.go.
-README rewritten as user page, check_pages and Languages lines updated, UC section removed; commit next.
