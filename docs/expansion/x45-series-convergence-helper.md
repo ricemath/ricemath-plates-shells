@@ -73,6 +73,14 @@ Deferred to wasm (not exported): series_sum_st, series_sum_aitken.
 The guard test `tests/convergence_bindings.rs` fails if this list changes or if `wasm/src/lib.rs`
 exports one of these functions.
 
+## Ada and Perl (PLATES-X45-SERIES-CONVERGENCE-HELPER-ADAPL)
+
+Not built in this row. The owner split this work into two rows: an Ada row scoped to `ada/` and a
+Perl row scoped to `perl/`, each with its own gate step. The functions `series_sum_st` and
+`series_sum_aitken` (listed as built above in Rust, Go and C) have no Ada port and no Perl binding yet.
+This row's scope covers only this file, AGENTS.md and `tools/gate.sh`, so no code was written under
+`ada/` or `perl/`.
+
 ## MATLAB/Octave and Excel (PLATES-X45-SERIES-CONVERGENCE-HELPER-MLXL)
 
 - Office.js (`excel/`): not built. The wasm binding is deferred (rule R5(f)), so there is no Office.js function for `series_sum_st` or `series_sum_aitken`.
