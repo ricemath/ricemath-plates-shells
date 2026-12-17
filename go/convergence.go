@@ -3,14 +3,13 @@ package platesshells
 // SeriesSumST sums term(0) + term(1) + ... with the small-term stop (method ST, as the
 // Rust series_sum_st): stop after term k when |term(k)| <= relTol*|sum|. Not a divergence test.
 // Returns the sum and the number of terms used.
-func SeriesSumST[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (T, uint32, error) {
+func SeriesSumST[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (sum T, terms uint32, err error) {
 	if err := checkRelTol(relTol); err != nil {
 		return 0, 0, err
 	}
 	if maxTerms == 0 {
 		return 0, 0, &InvalidInputError{Name: "max_terms", Reason: "must be at least 1"}
 	}
-	var sum T
 	for k := range maxTerms {
 		t := term(k)
 		if err := checkFinite("term", t); err != nil {
@@ -30,14 +29,14 @@ func SeriesSumST[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (T, 
 // SeriesSumAitken sums the series with Aitken delta-squared extrapolation (method A2, as the
 // Rust series_sum_aitken). Stops when two successive extrapolated values agree to relTol.
 // Needs maxTerms >= 3. Not a divergence test. Returns the sum and the number of terms used.
-func SeriesSumAitken[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (T, uint32, error) {
+func SeriesSumAitken[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (sum T, terms uint32, err error) {
 	if err := checkRelTol(relTol); err != nil {
 		return 0, 0, err
 	}
 	if maxTerms < 3 {
 		return 0, 0, &InvalidInputError{Name: "max_terms", Reason: "Aitken needs at least 3 terms"}
 	}
-	var sum, prev1, prev2, last T
+	var prev1, prev2, last T
 	haveLast := false
 	for k := range maxTerms {
 		t := term(k)
