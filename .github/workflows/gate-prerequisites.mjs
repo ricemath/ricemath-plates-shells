@@ -396,7 +396,7 @@ test("Given a new nested lockfile, when setup runs, then it is fetched too", () 
 });
 
 const pythonPackages = ["ruff==0.17.6", "pytest==9.2.0", "maturin==1.16.0",
-  "setuptools==78.1.1", "wheel==0.46.3", "miss-hit==0.9.44"];
+  "setuptools==78.1.1", "wheel==0.46.3", "miss-hit==0.9.44", "fpm==0.14.0"];
 function assertPythonSetup(calls) {
   for (const dependency of pythonPackages) {
     assert.ok(calls.some(call => call[0] === "python3" && call.includes("pip") &&
@@ -423,7 +423,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
-  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"],
+  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"], ["gfortran", "gfortran"],
   ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
