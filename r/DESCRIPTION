@@ -1,0 +1,13 @@
+Package: ricemathplatesshells
+Type: Package
+Title: Plate and Shell Formulas from the Ricemath Plates and Shells Library
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre"))
+Description: Closed-form results for round plates, rectangular plates,
+    cylinder edges and shell membranes. The package calls the C library of the
+    ricemath plates and shells project.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: the ricemath_plates_shells_capi C library
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

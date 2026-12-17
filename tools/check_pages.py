@@ -10,9 +10,10 @@ UC = U + "docs/pages/under-construction.md#"
 _L = [
     ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+    ("R", "r/README.md"),
 ]
 _UC = [
-    ("R", "r"), ("Perl", None), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
+    ("Perl", None), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
     ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
     ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"),
 ]
@@ -43,8 +44,8 @@ BANNED = [
 ]
 PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 PAGE_GLOBS = [
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-    "docs/*.md", "docs/pages/*.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    "fortran/README.md", "docs/*.md", "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
 NOT_LANG_FILES = ("functions.md", "under-construction.md")
