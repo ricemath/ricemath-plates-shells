@@ -165,13 +165,12 @@ The gate runs clang-tidy using `excel-xll/.clang-tidy` with the Windows GNU
 target and mingw include directory. It runs cppcheck with `--platform=win64`,
 `--enable=warning,style,performance,portability`, `--error-exitcode=1`,
 `--inline-suppr`, and `--std=c11`. Both check the XLL source, harness and
-separate `excel-xll/tests/docs.c` unit.
+separate `excel-xll/tests/replay.c` and `excel-xll/tests/docs.c` units.
 
 A lint exception has the form `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`, on the smallest affected item, and is
-counted in `tools/lint/baseline.txt`. The existing replay inclusion has a
-`bugprone-suspicious-include` exception because it forms part of the harness
-translation unit. The document check is compiled separately.
+counted in `tools/lint/baseline.txt`. The XLL sources have no exception. The
+replay and the document check are compiled separately from the harness.
 
 The gate builds `target/xll/harness.exe`, exports an Excel callback stub from
 it, and loads the XLL through the Windows loader under Wine. It verifies
