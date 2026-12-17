@@ -1,0 +1,4 @@
+- Plan: Go port of series helper already exists in go/convergence.go and go/convergence_test.go.
+- Bloat finding: 2 files over budget of 1. Fix by folding the new test file into an existing go test file, so only one new file remains.
+- Then run go test in go/ and tools/gate.sh; last line must be GATE GREEN.
+- Folded go/convergence_test.go into go/platesshells_test.go, deleted the separate file, updated doc line 55.

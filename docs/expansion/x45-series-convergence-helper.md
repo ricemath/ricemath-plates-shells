@@ -52,7 +52,7 @@ The divergence caveat applies to every port.
 
 ## Go port (task PLATES-X45-SERIES-CONVERGENCE-HELPER-GO)
 
-Module `go/`, file `go/convergence.go`, tests `go/convergence_test.go`. Both functions of the table
+Module `go/`, file `go/convergence.go`, tests in `go/platesshells_test.go` (folded in to keep one new file). Both functions of the table
 above are ported with the same names in Go form, and they keep the Rust stop rules and error
 checks in the same order:
 
