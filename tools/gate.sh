@@ -373,7 +373,8 @@ else
 fi
 step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver -q
+  # Some runners deny sem_open (EPERM). The silver proof is unchanged without that semaphore.
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver --debug-no-semaphore -q
 else
   echo "SKIPPED: gnatprove"
 fi

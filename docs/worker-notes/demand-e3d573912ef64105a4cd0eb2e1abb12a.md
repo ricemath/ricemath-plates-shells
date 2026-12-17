@@ -11,6 +11,8 @@ Added the Python status line after the C/wasm line. Next: run tools/gate.sh.
 Gate failed in tests/sverif.rs: node colored "513" because FORCE_COLOR is set (NO_COLOR ignored). That test is outside this task. Re-run tools/gate.sh with FORCE_COLOR unset.
 
 Second run passed Rust tests after FORCE_COLOR was unset, then staticcheck could not write ~/.cache/staticcheck. Next: re-run tools/gate.sh with FORCE_COLOR unset and XDG_CACHE_HOME under target/gate-cache, the same cache redirect earlier gate notes use.
+
+Third run reached Ada gnatprove and stopped: sem_open returns EPERM in this runner. A direct run with --debug-no-semaphore exits 0. Added that switch to tools/gate.sh and started the full gate again. About twenty minutes of the session remain.
 - 2026-12-17T17:32:31Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
 - 2026-12-17T17:33:32Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
 - 2026-12-17T17:35:38Z launcher: no commit for 60 s; 339 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
