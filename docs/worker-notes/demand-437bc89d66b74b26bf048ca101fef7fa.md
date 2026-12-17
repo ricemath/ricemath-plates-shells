@@ -1,0 +1,6 @@
+# Worker notes: PLATES-X45-SERIES-CONVERGENCE-HELPER-GO
+
+- Plan: read docs/expansion/x45-series-convergence-helper.md to see which functions are listed as built.
+- If a Go part exists and the Rust functions are listed, port them to go/ with tests agreeing with Rust.
+- If nothing is listed as built, or no Go part exists, record that in the expansion doc and stop.
+- Run tools/gate.sh last; its last line must be GATE GREEN.
