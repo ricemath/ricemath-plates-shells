@@ -14,6 +14,8 @@ C and wasm/TypeScript part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-C): this docu
 
 MATLAB/Octave and Excel part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-MLXL): this document lists no built function, so `matlab/`, `excel/` and `excel-xll/` add no export for X47.
 
+Ada and Perl part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-ADAPL): this document lists no built function, so `ada/` and `perl/` add no port or binding for X47.
+
 ## Status of the four functions
 
 | Function | Status | Reason |
@@ -68,3 +70,5 @@ with the modules and public exports in `src/lib.rs`.
    abbreviation in the function name.
 
 No Petri net change.
+
+Go port (go/): X47 lists no function as built, so the Go part has nothing to port and adds no code.
