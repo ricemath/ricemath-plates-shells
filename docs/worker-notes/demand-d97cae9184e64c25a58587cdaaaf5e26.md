@@ -4,3 +4,6 @@
 - Step 1: run tools/gate.sh and read the first real failure.
 - Step 2: fix the smallest set of lint/format/import problems, without changing the series semantics.
 - Step 3: rerun the gate; it must end with GATE GREEN.
+- Tried: running tools/gate.sh was refused with "requires approval" (a permission prompt). I did not reword it. Gate not run here.
+- Done: added a blank line before the local `from .test_replay` / `from .test_pyo3` import block in 5 python/tests files (the ruff I001 errors from the last review). python/tests/__init__.py exists, so the relative imports are valid.
+- Next: commit, then report that the gate result is unverified on this machine.
