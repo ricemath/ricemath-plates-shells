@@ -6,7 +6,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
+#include <libloaderapi.h>
+#include <minwindef.h>
 typedef struct { XLOPER12 operand; XLOPER12 cells[4]; } Slice;
 static void fill_slice(Slice *slice, const double *values, int32_t count) {
     for (int32_t i = 0; i < count; ++i) { slice->cells[i].xltype = xltypeNum; slice->cells[i].val.num = values[i]; }
