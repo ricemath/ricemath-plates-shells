@@ -630,7 +630,7 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
   cd fortran
   RICEMATH_PLATES_SHELLS_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
     fpm test --flag "-Wall -Wextra -Werror -std=f2018" \
-    --link-flag "$OLDPWD/target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm"
+    --link-flag "-L$OLDPWD/target/release -Wl,-rpath,$OLDPWD/target/release"
 )
 step "Fortran: the build left no file under fortran/"
 if git status --porcelain --untracked-files=all -- fortran | grep -E '/build/|\.(mod|o)$'; then fail "build left files under fortran/"; fi

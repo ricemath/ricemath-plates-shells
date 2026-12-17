@@ -8,5 +8,6 @@ description = "Fortran binding (iso_c_binding) of the ricemath platesshells C li
 auto-executables = false
 auto-tests = true
 auto-examples = false
-
-# The caller links the C library: fpm build --link-flag "<path of libricemath_plates_shells_capi.a> -ldl -lpthread -lm".
+# fpm puts this library after the object files on the link line. The caller gives its folder:
+# fpm build --link-flag "-L<folder> -Wl,-rpath,<folder>".
+link = "ricemath_plates_shells_capi"

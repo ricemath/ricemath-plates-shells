@@ -10,7 +10,7 @@ The Fortran package is a module named `ricemath_platesshells`. It calls the C li
 
 ## Install
 
-You need a Fortran 2018 compiler such as `gfortran`, the `fpm` build tool, and the C library of this project as a static file, `libricemath_plates_shells_capi.a`.
+You need a Fortran 2018 compiler such as `gfortran`, the `fpm` build tool, and the C library of this project.
 
 Get the source and build the C library:
 
@@ -27,10 +27,11 @@ Add the Fortran folder to the `fpm.toml` of your own project:
 ricemath-platesshells = { path = "ricemath-plates-shells/fortran" }
 ```
 
-Then build your project and name the C library for the linker:
+Then build your project and tell the linker which folder holds the C library. The second part of the flag lets the program find the library when it runs.
 
 ```sh
-fpm run --link-flag "ricemath-plates-shells/target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm"
+lib="$PWD/ricemath-plates-shells/target/release"
+fpm run --link-flag "-L$lib -Wl,-rpath,$lib"
 ```
 
 ## How to use it
