@@ -12,6 +12,8 @@ from X47 until the Rust functions exist.
 
 C and wasm/TypeScript part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-C): this document lists no built function, so `capi/` and `wasm/` add no export for X47.
 
+MATLAB/Octave and Excel part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-MLXL): this document lists no built function, so `matlab/`, `excel/` and `excel-xll/` add no export for X47.
+
 ## Status of the four functions
 
 | Function | Status | Reason |
