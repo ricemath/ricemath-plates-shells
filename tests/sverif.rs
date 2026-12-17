@@ -137,6 +137,31 @@ fn shared_replay_helper_runs() {
     assert!(r.rows > 0 && common::PLAN.len() == 25);
 }
 
+/// Reports whether `program` is not installed, and writes why `test` skips. Only tests of the
+/// repository tools use this; library tests never skip.
+fn skips_without(program: &str, test: &str) -> bool {
+    use std::io::{ErrorKind, Write};
+    let missing = std::process::Command::new(program)
+        .arg("--version")
+        .output()
+        .is_err_and(|error| error.kind() == ErrorKind::NotFound);
+    if missing {
+        // Written to stderr itself, so the test harness does not capture the reason.
+        writeln!(
+            std::io::stderr(),
+            "SKIP {test}: {program} is not installed"
+        )
+        .unwrap();
+    }
+    missing
+}
+
+#[test]
+fn only_a_missing_program_skips() {
+    assert!(skips_without("no-such-program-for-sverif", "example"));
+    assert!(!skips_without(env!("CARGO"), "example"));
+}
+
 fn name_of(e: Error) -> &'static str {
     match e {
         Error::InvalidInput { name, .. } => name,
@@ -885,6 +910,9 @@ print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0
 #[test]
 fn independent_annular_routes_and_square_centre_at_sixty_digits() {
     // D2.5, D2.21: independent biharmonic solve; O/S agree to 1e-25 at fresh points.
+    if skips_without("python3", "independent_annular_routes") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", ANNULAR_DECIMAL])
         .arg(concat!(
@@ -1467,11 +1495,15 @@ mod bindings {
     }
 
     #[test]
-    #[should_panic(expected = "child failed: reason-from-stderr")]
     fn failed_child_message_starts_with_its_stderr() {
+        if super::skips_without("python3", "failed_child_message_starts_with_its_stderr") {
+            return;
+        }
         let mut command = Command::new("python3");
         command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
-        run(command);
+        let panic = std::panic::catch_unwind(|| run(command)).unwrap_err();
+        let message = panic.downcast_ref::<String>().unwrap();
+        assert!(message.starts_with("child failed: reason-from-stderr"));
     }
 
     fn build(args: &[&str]) {
