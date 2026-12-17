@@ -50,7 +50,7 @@ four functions.
 
 ## Search record
 
-Part 1 searched `src/` by name (`vibrat`, `orthotrop`, `large`, `karman`, `shell`, `frequen`) and found
+Part 3 re-ran the same name search on the merged head and found no hit in `src/`, `tests/` or `spec/`. Part 1 searched `src/` by name (`vibrat`, `orthotrop`, `large`, `karman`, `shell`, `frequen`) and found
 no function or type for the four functions. Part 2 re-checked this record. Part 3 compared this document
 with the modules and public exports in `src/lib.rs`.
 
