@@ -1,0 +1,13 @@
+name = "ricemath_platesshells"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding (iso_c_binding) of the ricemath platesshells C library"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+# fpm puts this library after the object files on the link line. The caller gives its folder:
+# fpm build --link-flag "-L<folder> -Wl,-rpath,<folder>".
+link = "ricemath_plates_shells_capi"

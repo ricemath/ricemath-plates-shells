@@ -40,4 +40,6 @@ C ABI and wasm/JavaScript/TypeScript part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDR
 
 Python part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-PY): nothing is listed as built, so no ctypes or pyo3 binding was added.
 
+MATLAB/Octave and Excel (Office.js and XLL) part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-MLXL): nothing is listed as built, so no function was added.
+
 Go part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-GO): nothing is listed as built, so no Go function was added to `go/`.
