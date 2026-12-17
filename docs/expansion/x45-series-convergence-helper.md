@@ -49,3 +49,45 @@ divergence test.
 The function names above are the names to carry over: `series_sum_st` (method ST) and
 `series_sum_aitken` (method A2). The semantics are the ones in the module doc of `src/convergence.rs`.
 The divergence caveat applies to every port.
+
+## Go port (PLATES-X45-SERIES-CONVERGENCE-HELPER-GO)
+
+`go/convergence.go` ports both functions as `SeriesSumST` and `SeriesSumAitken` with the same stop rules and error checks; tests are in `go/platesshells_test.go` (closed forms only). The divergence caveat applies.
+
+## Bindings (C and wasm)
+
+- C: built. `capi/src/convergence.rs` exports `rm_platesshells_series_sum_st` and
+  `rm_platesshells_series_sum_aitken`, declared in `capi/include/ricemath_platesshells.h`, with a
+  C callback for the term. `capi/tests/convergence.rs` checks that the C results equal the Rust results bit for bit.
+- Python: built (PLATES-X45-SERIES-CONVERGENCE-HELPER-PY). `python/pyrmathplatesshells/_series.py`
+  wraps `rm_platesshells_series_sum_st` and `rm_platesshells_series_sum_aitken` through ctypes and
+  exports `series_sum_st` and `series_sum_aitken`, with the same signatures as the Rust functions
+  but with a Python callable as the term. Tests: `python/tests/test_series.py` (closed forms, and the
+  term-exception path). A Python exception in the term is re-raised after the native call.
+- wasm and JavaScript/TypeScript: deferred (owner answer, rule R5(f)). A term is a function, and a
+  JavaScript callback across the wasm boundary is a design choice that no standing rule settles.
+  Rust and C stay the bindings for these two functions.
+
+Deferred to wasm (not exported): series_sum_st, series_sum_aitken.
+
+The guard test `tests/convergence_bindings.rs` fails if this list changes or if `wasm/src/lib.rs`
+exports one of these functions.
+
+## Ada and Perl (PLATES-X45-SERIES-CONVERGENCE-HELPER-ADAPL)
+
+Not built in this row. The owner split this work into two rows: an Ada row scoped to `ada/` and a
+Perl row scoped to `perl/`, each with its own gate step. The functions `series_sum_st` and
+`series_sum_aitken` (listed as built above in Rust, Go and C) have no Ada port and no Perl binding yet.
+This row's scope covers only this file, AGENTS.md and `tools/gate.sh`, so no code was written under
+`ada/` or `perl/`.
+
+## MATLAB/Octave and Excel (PLATES-X45-SERIES-CONVERGENCE-HELPER-MLXL)
+
+- Office.js (`excel/`): not built. The wasm binding is deferred (rule R5(f)), so there is no Office.js function for `series_sum_st` or `series_sum_aitken`.
+- XLL (`excel-xll/`): not built. The C API takes a term callback, which a worksheet cell cannot pass; `excel-xll/tests/harness.c` skips both names by design.
+- MATLAB/Octave (`matlab/`): deferred (owner answer, rule R5(f)), like wasm. The C API is built, but a MATLAB function handle as the term needs a callback design (mexCallMATLAB from the C callback, error and re-entry rules) that no standing rule settles. Rust, C and Go stay the bindings for these two functions.
+
+Deferred to MATLAB/Octave (not bound): series_sum_st, series_sum_aitken.
+Deferred to Office.js (not bound): series_sum_st, series_sum_aitken.
+
+The guard test `tests/convergence_bindings.rs` checks these two deferred lines against the function list.

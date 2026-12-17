@@ -329,7 +329,9 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 # Another run on the same machine holds the golangci-lint lock: wait for it, do not fail.
-(cd go && golangci-lint run --allow-serial-runners ./...)
+# The default cache is under $HOME, which a gate runner may not be able to write: use target/.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
+(cd go&& golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -488,7 +490,7 @@ repo=$PWD
   env -u RICEMATH_PLATES_SHELLS_LIB -u RICEMATH_PLATES_SHELLS_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
     RICEMATH_PLATES_SHELLS_WHEEL="$repo/${wheels[0]}" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
-    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
     "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
 )
 

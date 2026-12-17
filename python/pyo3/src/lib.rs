@@ -14,6 +14,7 @@ use ricemath_plates_shells::Error;
 use ricemath_plates_shells_capi::error_code;
 
 mod functions;
+mod series;
 
 /// The class source. `_kind` and `_kind_name` are set on this module from Rust before use.
 const CLASSES: &CStr = cr#"
@@ -182,5 +183,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_invalid_input, m)?)?;
     functions::register(m)?;
+    series::register(m)?;
     Ok(())
 }

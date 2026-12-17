@@ -161,7 +161,9 @@ static void check_exports(void) {
         char name[96] = {0}; size_t n = strcspn(line + sizeof(prefix) - 1, "(");
         if (n >= sizeof(name)) { continue; }
         memcpy(name, line + sizeof(prefix) - 1, n);
+        /* The series helpers take a C callback for the term, which a worksheet cell cannot pass: no row. */
         if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strcmp(name, "error_kind") == 0) { continue; }
+        if (strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(names[i], name) == 0) { found = 1; } }
         if (!found) { (void)fprintf(stderr, "no UDF row for export %s\n", name); }

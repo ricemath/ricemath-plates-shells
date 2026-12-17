@@ -13,7 +13,8 @@ import tomllib
 from pathlib import Path
 
 import pyrmathplatesshells as plates
-from test_replay import require
+
+from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
