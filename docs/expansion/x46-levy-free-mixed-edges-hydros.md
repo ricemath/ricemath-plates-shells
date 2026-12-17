@@ -39,6 +39,8 @@ fixtures task. Where two published methods differ, give both, with the method ab
 C ABI and wasm/JavaScript/TypeScript part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-C): nothing is listed as built, so no export was added.
 Ada and Perl part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-ADAPL): nothing is listed as built, so no Ada port and no Perl binding was added.
 
+Python part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-PY): nothing is listed as built, so no ctypes or pyo3 binding was added.
+
 MATLAB/Octave and Excel (Office.js and XLL) part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-MLXL): nothing is listed as built, so no function was added.
 
 Go part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-GO): nothing is listed as built, so no Go function was added to `go/`.
