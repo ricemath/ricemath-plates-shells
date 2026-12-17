@@ -29,7 +29,11 @@ where
     }
     match outcome {
         Ok(result) => Ok(result),
-        Err(error) => Err(to_pyerr(py, &error, &[&["term"], &["max_terms"], &["rel_tol"]])?),
+        Err(error) => Err(to_pyerr(
+            py,
+            &error,
+            &[&["term"], &["max_terms"], &["rel_tol"]],
+        )?),
     }
 }
 
@@ -41,7 +45,9 @@ pub(crate) fn series_sum_st(
     max_terms: u32,
     rel_tol: f64,
 ) -> PyResult<(f64, u32)> {
-    run(py, term, |call| convergence::series_sum_st(max_terms, rel_tol, call))
+    run(py, term, |call| {
+        convergence::series_sum_st(max_terms, rel_tol, call)
+    })
 }
 
 /// Method A2: the Aitken delta-squared sum of `term(k)`; returns `(sum, terms used)`.
@@ -52,7 +58,9 @@ pub(crate) fn series_sum_aitken(
     max_terms: u32,
     rel_tol: f64,
 ) -> PyResult<(f64, u32)> {
-    run(py, term, |call| convergence::series_sum_aitken(max_terms, rel_tol, call))
+    run(py, term, |call| {
+        convergence::series_sum_aitken(max_terms, rel_tol, call)
+    })
 }
 
 /// Adds the series functions to the module.
