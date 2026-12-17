@@ -2123,3 +2123,45 @@ SKIPPED: gnatcheck
 == Ada: gnatprove level 2, silver
 
 == Ada: AUnit tests (Float and Long_Float)
+
+OK Version
+OK Error text
+OK Plate Float
+OK Plate Long_Float
+OK Fixtures and replay
+OK Circular Float and Long_Float
+OK Annular Float and Long_Float
+OK Circular load and cylinder edge
+OK Dome and Levy
+OK Membrane and Navier
+OK Docs example equals program
+OK Docs name every function
+
+Total Tests Run:   12
+Successful Tests:  12
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.16s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+702 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work)
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/capi)
+   Compiling ricemath-plates-shells-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/wasm)
+    Finished `release` profile [optimized] target(s) in 17.82s
+types check: 3 value exports and 20 members
