@@ -125,7 +125,7 @@ jobs:
                                   archive.addfile(info, source)
           PYTHON
           if [ "$RUNNER_OS" = Windows ]; then
-            unzip -t "dist/$PACKAGE.zip"
+            python -m zipfile -t "dist/$PACKAGE.zip"
           else
             tar -tzf "dist/$PACKAGE.tar.gz"
           fi
