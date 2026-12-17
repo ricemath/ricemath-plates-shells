@@ -13,8 +13,7 @@
 #include <windows.h>
 #include <math.h>
 #include <winnls.h>
-/* The replay unit is part of this program. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include)
+#include "replay.h"
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002 && xlfRegister == 149, "engine function numbers");
 int check_docs(HMODULE module);
 static int failures;
@@ -171,27 +170,6 @@ static void check_exports(void) {
     }
     (void)fclose(file);
 }
-/* Given malformed replay fields, parsing must reject them before calling a UDF. */
-static void test_replay_parser(void) {
-    double inputs[16] = {0};
-    inputs[8] = 0x1p53; check(!skip_integer(SHAPE_mom, inputs));
-    inputs[8] = 0x1.0000000000001p53; check(skip_integer(SHAPE_mom, inputs));
-    inputs[3] = inputs[8]; check(skip_integer(SHAPE_round, inputs));
-    check(!skip_integer(SHAPE_four, inputs));
-    long ended = -1;
-    check(!parse_end("END ", &ended)); check(!parse_end("END 0", &ended));
-    check(!parse_end("END +1", &ended)); check(!parse_end("END 1x", &ended));
-    check(parse_end("END 1", &ended) && ended == 1);
-    check(!parse_end("END 1", &ended));
-    double values[2] = {0};
-    check(parse_bits("-", values, 2) == 0);
-    check(parse_bits("0000000000000000,8000000000000000", values, 2) == 2);
-    check(same_bits(values[0], 0.0) && same_bits(values[1], -0.0));
-    check(parse_bits("+000000000000000", values, 2) == -1);
-    check(parse_bits(" 000000000000000", values, 2) == -1);
-    check(parse_bits("0000000000000000,", values, 2) == -1);
-    check(parse_bits("0000000000000000", values, 0) == -1);
-}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024] = {0};
@@ -220,7 +198,7 @@ int main(int argc, char **argv) {
         const XLOPER12 *bad = info(NULL); check(bad != NULL);
         if (bad != NULL) { check(bad->xltype == xltypeErr && bad->val.err == xlerrValue); }
     }
-    test_replay_parser();
+    failures += test_replay_parser();
     check_exports();
     check(check_docs(module));
     check(argc > 2);
