@@ -1696,3 +1696,40 @@ test extreme_values_have_scalar_bits_and_errors ... ok
 test invalid_input_in_one_lane ... ok
 test unaligned_inputs_and_rounding_have_scalar_bits ... ok
 test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.03s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-plates-shells/dd519cab1f31c213/out/batch-dd519cab1f31c213)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.97s
+
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-plates-shells/13d36f7506147053/out/batch-13d36f7506147053)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test length_errors_write_nothing ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.44s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
