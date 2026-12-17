@@ -373,8 +373,7 @@ else
 fi
 step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1; then
-  # Some runners deny sem_open (EPERM). The silver proof is unchanged without that semaphore.
-  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver --debug-no-semaphore -q
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_plates_shells.gpr --level=2 --mode=silver -q
 else
   echo "SKIPPED: gnatprove"
 fi
@@ -460,8 +459,7 @@ py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
 
 step "MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests"
 python3 -I tools/matlab/gen_mex.py --check
-# A process pool needs a semaphore, which some runners deny. --single is the same lint.
-mh_lint --single matlab
+mh_lint matlab
 mkdir -p target/matlab
 mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
   -o target/matlab/ricemath_platesshells_mex matlab/src/mex_core.c \

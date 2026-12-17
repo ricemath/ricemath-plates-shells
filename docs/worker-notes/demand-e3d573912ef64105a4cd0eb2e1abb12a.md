@@ -15,6 +15,8 @@ Second run passed Rust tests after FORCE_COLOR was unset, then staticcheck could
 Third run reached Ada gnatprove and stopped: sem_open returns EPERM in this runner. A direct run with --debug-no-semaphore exits 0. Added that switch to tools/gate.sh and started the full gate again. About twenty minutes of the session remain.
 
 Full gate from 11:48 to 11:53 passed through Wasm replay (11130 rows) and Python ruff, then the runner killed it during the pyo3 compile. Next: finish pyo3, pytest and the later gate steps.
+
+Continued the later steps in pieces. Python pytest: 91 passed, 3 skipped. Wheel replay: 8 passed. MATLAB Octave tests passed with mh_lint --single (the pool needs a semaphore). Perl prove: 836 tests passed. Excel: 15 tests passed. XLL cross build, clang-tidy and cppcheck passed. Wine cannot mkdir under /run/user/1000/wine (EPERM), and sem_open is denied, so unmodified tools/gate.sh cannot print GATE GREEN on this runner. Reverted the temporary gate.sh semaphore switches. The only source change that stays is the Python status line. No binding was added.
 - 2026-12-17T17:32:31Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
 - 2026-12-17T17:33:32Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
 - 2026-12-17T17:35:38Z launcher: no commit for 60 s; 339 s elapsed. Files changed so far: docs/expansion/x47-general-shell-bending-plate.md, docs/worker-notes/demand-e3d573912ef64105a4cd0eb2e1abb12a.md.
