@@ -24,11 +24,7 @@ require_target() {
   esac
 }
 
-<<<<<<< HEAD
-for tool in c++ cargo cc cobc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-=======
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
->>>>>>> origin/dev-001
+for tool in c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -627,7 +623,6 @@ mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_platesshells.xll target/xll/fixture_results.tsv tests/fixtures
 
-<<<<<<< HEAD
 cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\..*/\1/p')
 [ "${cobc_major:-0}" -ge 3 ] || fail "cobc must be GnuCOBOL 3 or later"
 step "COBOL: build over the C library, replay the fixtures, run the example"
@@ -635,7 +630,6 @@ cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash cobol/tests/run.sh
 step "COBOL: the build left no file under cobol/"
 if git status --porcelain --untracked-files=all -- cobol | grep -E '\.(o|c\.l\.h|c\.h|c)$' | grep -v 'cobol/tests/shim.c'; then fail "build left files under cobol/"; fi
-=======
 step "Fortran: fpm build and tests over the C library (fortran/)"
 mkdir -p target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/fortran/fixture_results.tsv
@@ -647,6 +641,5 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
 )
 step "Fortran: the build left no file under fortran/"
 if git status --porcelain --untracked-files=all -- fortran | grep -E '/build/|\.(mod|o)$'; then fail "build left files under fortran/"; fi
->>>>>>> origin/dev-001
 
 printf '\nGATE GREEN\n'

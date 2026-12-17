@@ -44,14 +44,9 @@ BANNED = [
 ]
 PARTS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 PAGE_GLOBS = [
-<<<<<<< HEAD
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md", "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
-=======
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-    "docs/*.md", "docs/pages/*.md",
->>>>>>> origin/dev-001
 ]
 FUNCTIONS = "docs/pages/functions.md"
 NOT_LANG_FILES = ("functions.md", "under-construction.md")
