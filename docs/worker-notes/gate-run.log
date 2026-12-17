@@ -2118,3 +2118,43 @@ ok  	ricemath.com/plates-shells	2.446s
 SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2, silver
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Version
+OK Error text
+OK Plate Float
+OK Plate Long_Float
+OK Fixtures and replay
+OK Circular Float and Long_Float
+OK Annular Float and Long_Float
+OK Circular load and cylinder edge
+OK Dome and Levy
+OK Membrane and Navier
+OK Docs example equals program
+OK Docs name every function
+
+Total Tests Run:   12
+Successful Tests:  12
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+702 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
