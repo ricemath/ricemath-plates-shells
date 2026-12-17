@@ -59,6 +59,11 @@ The divergence caveat applies to every port.
 - C: built. `capi/src/convergence.rs` exports `rm_platesshells_series_sum_st` and
   `rm_platesshells_series_sum_aitken`, declared in `capi/include/ricemath_platesshells.h`, with a
   C callback for the term. `capi/tests/convergence.rs` checks that the C results equal the Rust results bit for bit.
+- Python: built (PLATES-X45-SERIES-CONVERGENCE-HELPER-PY). `python/pyrmathplatesshells/_series.py`
+  wraps `rm_platesshells_series_sum_st` and `rm_platesshells_series_sum_aitken` through ctypes and
+  exports `series_sum_st` and `series_sum_aitken`, with the same signatures as the Rust functions
+  but with a Python callable as the term. Tests: `python/tests/test_series.py` (closed forms, and the
+  term-exception path). A Python exception in the term is re-raised after the native call.
 - wasm and JavaScript/TypeScript: deferred (owner answer, rule R5(f)). A term is a function, and a
   JavaScript callback across the wasm boundary is a design choice that no standing rule settles.
   Rust and C stay the bindings for these two functions.
