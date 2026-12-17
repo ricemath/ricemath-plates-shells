@@ -11,6 +11,7 @@ A later task for another language (C, WebAssembly, Python, Go, Perl, Excel, Ada)
 from X47 until the Rust functions exist.
 
 C and wasm/TypeScript part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-C): this document lists no built function, so `capi/` and `wasm/` add no export for X47.
+Python part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-PY): this document lists no built function, so `python/` adds no ctypes or pyo3 binding for X47.
 
 ## Status of the four functions
 
