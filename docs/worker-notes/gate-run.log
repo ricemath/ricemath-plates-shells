@@ -2563,3 +2563,19 @@ ok 15 - every f64 member has a custom function and every result row replays
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/excel-xll/src/xll.c.
+72832 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/excel-xll/tests/harness.c.
+150013 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/excel-xll/tests/docs.c.
+225838 warnings generated.
+
+== XLL: UDF harness under wine
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+circular: 0.00106640625 -0 812.5 812.5 -0
+navier: 0.000843870482783 326.454045116 202.048855282 -4.42565009287e-31
+dome: -5325.99748366 -3449.82813524
+invalid thickness: #NUM!
+replay: 5565 lines replayed, 5565 skipped (f32 or above 2^53), 0 of functions not registered, 0 differences
+XLL: registrations, numeric bits, invalid inputs and replay: 0 failures
+
+GATE GREEN
