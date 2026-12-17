@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pyrmathplatesshells as plates
 import pytest
-from test_replay import require
+from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ("python-install.md", "python-wheels.md", "python-notes.md")

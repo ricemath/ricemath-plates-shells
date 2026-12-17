@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from test_pyo3 import NATIVE, ROOT, copy_native, expect, run_python
+from .test_pyo3 import NATIVE, ROOT, copy_native, expect, run_python
 
 FORMS = 38  # 19 functions, each with an f64 and an f32 form
 MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
