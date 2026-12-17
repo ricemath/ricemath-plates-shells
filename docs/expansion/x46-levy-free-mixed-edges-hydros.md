@@ -37,3 +37,5 @@ Follow-up: open one row per item above after the owner adds the source row to `P
 fixtures task. Where two published methods differ, give both, with the method abbreviation in the name.
 
 C ABI and wasm/JavaScript/TypeScript part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-C): nothing is listed as built, so no export was added.
+
+Python part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-PY): nothing is listed as built, so no ctypes or pyo3 binding was added.
