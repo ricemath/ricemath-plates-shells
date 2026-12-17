@@ -1,0 +1,201 @@
+/* .Call layer of the R package: one entry point over the C library of capi/. */
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <math.h>
+#include <string.h>
+
+#include "ricemath_platesshells.h"
+
+typedef RmPlatesshellsErrorDetail Detail;
+typedef RmPlatesshellsPlate Plate;
+
+typedef struct {
+  int count;                  /* number of doubles the caller passes */
+  int nout;                   /* number of result values */
+  const char *const *labels;  /* names of the result values */
+} Spec;
+
+static const char *const L5[] = {"w", "slope", "mr", "mt", "shear"};
+static const char *const L4[] = {"w", "slope", "mx", "qx"};
+static const char *const L2[] = {"n_meridian", "n_hoop"};
+static const char *const LM[] = {"w", "mx", "my", "mxy"};
+
+/* The order is the order of the function list in R/functions.R. */
+static const Spec SPECS[] = {
+    {7, 5, L5},  /* 0 circular_uniform */
+    {8, 5, L5},  /* 1 annular_uniform */
+    {8, 5, L5},  /* 2 annular_inner_load */
+    {7, 5, L5},  /* 3 circular_point */
+    {8, 5, L5},  /* 4 circular_patch */
+    {7, 4, L4},  /* 5 cylinder_edge */
+    {3, 2, L2},  /* 6 spherical_dome_weight */
+    {3, 2, L2},  /* 7 spherical_dome_snow */
+    {3, 2, L2},  /* 8 conical_roof_weight */
+    {9, 4, LM},  /* 9 levy_simply_supported */
+    {9, 4, LM},  /* 10 levy_clamped */
+    {2, 2, L2},  /* 11 sphere_pressure */
+    {2, 2, L2},  /* 12 cylinder_pressure */
+    {3, 2, L2},  /* 13 cone_pressure */
+    {4, 2, L2},  /* 14 ellipsoid_pressure */
+    {4, 2, L2},  /* 15 torus_pressure */
+    {9, 4, LM},  /* 16 navier_uniform */
+    {13, 4, LM}, /* 17 navier_patch */
+    {11, 4, LM}, /* 18 navier_point */
+};
+#define NSPECS ((int)(sizeof SPECS / sizeof SPECS[0]))
+
+static int to_int(double v, int *ok) {
+  if (!isfinite(v) || v != floor(v) || v < -2147483648.0 || v > 2147483647.0) {
+    *ok = 0;
+    return 0;
+  }
+  return (int)v;
+}
+
+static void put_moments(double *out, const RmPlatesshellsResultMoments *m) {
+  out[0] = m->w;
+  out[1] = m->mx;
+  out[2] = m->my;
+  out[3] = m->mxy;
+}
+
+static int32_t call_round(int id, const double *a, double *out, Detail *d, int *ok) {
+  Plate p = {a[0], a[1], a[2]};
+  RmPlatesshellsResult5 r;
+  int32_t code;
+  int e = to_int(a[3], ok);
+  if (!*ok) return 0;
+  switch (id) {
+  case 0: code = rm_platesshells_circular_uniform(&p, e, a[4], a[5], a[6], &r, d); break;
+  case 1: code = rm_platesshells_annular_uniform(&p, e, a[4], a[5], a[6], a[7], &r, d); break;
+  case 2: code = rm_platesshells_annular_inner_load(&p, e, a[4], a[5], a[6], a[7], &r, d); break;
+  case 3: code = rm_platesshells_circular_point(&p, e, a[4], a[5], a[6], &r, d); break;
+  default: code = rm_platesshells_circular_patch(&p, e, a[4], a[5], a[6], a[7], &r, d); break;
+  }
+  out[0] = r.w;
+  out[1] = r.slope;
+  out[2] = r.mr;
+  out[3] = r.mt;
+  out[4] = r.shear;
+  return code;
+}
+
+static int32_t call_shell(int id, const double *a, double *out, Detail *d) {
+  RmPlatesshellsResult2 r;
+  int32_t code;
+  switch (id) {
+  case 6: code = rm_platesshells_spherical_dome_weight(a[0], a[1], a[2], &r, d); break;
+  case 7: code = rm_platesshells_spherical_dome_snow(a[0], a[1], a[2], &r, d); break;
+  case 8: code = rm_platesshells_conical_roof_weight(a[0], a[1], a[2], &r, d); break;
+  case 11: code = rm_platesshells_sphere_pressure(a[0], a[1], &r, d); break;
+  case 12: code = rm_platesshells_cylinder_pressure(a[0], a[1], &r, d); break;
+  case 13: code = rm_platesshells_cone_pressure(a[0], a[1], a[2], &r, d); break;
+  case 14: code = rm_platesshells_ellipsoid_pressure(a[0], a[1], a[2], a[3], &r, d); break;
+  default: code = rm_platesshells_torus_pressure(a[0], a[1], a[2], a[3], &r, d); break;
+  }
+  out[0] = r.n_meridian;
+  out[1] = r.n_hoop;
+  return code;
+}
+
+static int32_t call_rect(int id, const double *a, double *out, Detail *d, int *ok) {
+  Plate p = {a[0], a[1], a[2]};
+  RmPlatesshellsResultMoments r;
+  int32_t code;
+  int t;
+  int last = id == 17 ? 12 : (id == 18 ? 10 : 8);
+  t = to_int(a[last], ok);
+  if (!*ok || t < 0) {
+    *ok = 0;
+    return 0;
+  }
+  switch (id) {
+  case 9: code = rm_platesshells_levy_simply_supported(&p, a + 3, a[5], a + 6, (uint32_t)t, &r, d); break;
+  case 10: code = rm_platesshells_levy_clamped(&p, a + 3, a[5], a + 6, (uint32_t)t, &r, d); break;
+  case 16: code = rm_platesshells_navier_uniform(&p, a + 3, a[5], a + 6, (uint32_t)t, &r, d); break;
+  case 17: code = rm_platesshells_navier_patch(&p, a + 3, a[5], a + 6, a + 10, (uint32_t)t, &r, d); break;
+  default: code = rm_platesshells_navier_point(&p, a + 3, a[5], a + 6, a + 8, (uint32_t)t, &r, d); break;
+  }
+  put_moments(out, &r);
+  return code;
+}
+
+static int32_t dispatch(int id, const double *a, double *out, Detail *d, int *ok) {
+  if (id <= 4) return call_round(id, a, out, d, ok);
+  if (id == 5) {
+    Plate p = {a[0], a[1], a[2]};
+    RmPlatesshellsResult4 r;
+    int32_t code = rm_platesshells_cylinder_edge(&p, a[3], a + 4, a[6], &r, d);
+    out[0] = r.w;
+    out[1] = r.slope;
+    out[2] = r.mx;
+    out[3] = r.qx;
+    return code;
+  }
+  if (id == 9 || id == 10 || id >= 16) return call_rect(id, a, out, d, ok);
+  return call_shell(id, a, out, d);
+}
+
+/* .Call(C_rm_call, id, x): list(values, code, field, reason). A bad whole-number argument gives code -1. */
+SEXP C_rm_call(SEXP sid, SEXP sx) {
+  if (TYPEOF(sid) != INTSXP || Rf_length(sid) != 1 || TYPEOF(sx) != REALSXP) {
+    Rf_error("bad call: id must be one integer and x a numeric vector");
+  }
+  int id = INTEGER(sid)[0];
+  if (id < 0 || id >= NSPECS || Rf_length(sx) != SPECS[id].count) {
+    Rf_error("bad call: wrong function number or argument count");
+  }
+  const Spec *s = &SPECS[id];
+  double out[5] = {0, 0, 0, 0, 0};
+  Detail d;
+  memset(&d, 0, sizeof d);
+  int ok = 1;
+  int32_t code = dispatch(id, REAL(sx), out, &d, &ok);
+  const char *names[] = {"values", "code", "field", "reason", ""};
+  SEXP res = PROTECT(Rf_mkNamed(VECSXP, names));
+  if (!ok) {
+    SET_VECTOR_ELT(res, 1, Rf_ScalarInteger(-1));
+    SET_VECTOR_ELT(res, 2, Rf_mkString("-"));
+    SET_VECTOR_ELT(res, 3, Rf_mkString("an integer argument is not a whole number in range"));
+    UNPROTECT(1);
+    return res;
+  }
+  SET_VECTOR_ELT(res, 1, Rf_ScalarInteger(code));
+  if (code == 0) {
+    SEXP v = PROTECT(Rf_allocVector(REALSXP, s->nout));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, s->nout));
+    for (int i = 0; i < s->nout; i++) {
+      REAL(v)[i] = out[i];
+      SET_STRING_ELT(nm, i, Rf_mkChar(s->labels[i]));
+    }
+    Rf_setAttrib(v, R_NamesSymbol, nm);
+    SET_VECTOR_ELT(res, 0, v);
+    UNPROTECT(2);
+  } else {
+    d.field[sizeof d.field - 1] = 0;
+    d.reason[sizeof d.reason - 1] = 0;
+    SET_VECTOR_ELT(res, 2, Rf_mkString(d.field));
+    SET_VECTOR_ELT(res, 3, Rf_mkString(d.reason));
+  }
+  UNPROTECT(1);
+  return res;
+}
+
+SEXP C_rm_version(void) { return Rf_mkString(rm_platesshells_version()); }
+
+SEXP C_rm_kind_name(SEXP scode) {
+  return Rf_mkString(rm_platesshells_error_kind_name(Rf_asInteger(scode)));
+}
+
+static const R_CallMethodDef CALLS[] = {
+    {"C_rm_call", (DL_FUNC)&C_rm_call, 2},
+    {"C_rm_version", (DL_FUNC)&C_rm_version, 0},
+    {"C_rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
+    {NULL, NULL, 0},
+};
+
+void R_init_ricemathplatesshells(DllInfo *dll) {
+  R_registerRoutines(dll, NULL, CALLS, NULL, NULL);
+  R_useDynamicSymbols(dll, FALSE);
+}

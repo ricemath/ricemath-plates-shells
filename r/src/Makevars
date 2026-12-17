@@ -1,0 +1,4 @@
+## The C library of capi/ is found through RICEMATH_PLATES_SHELLS_LIBDIR (default: target/release).
+RM_LIBDIR = $(or $(RICEMATH_PLATES_SHELLS_LIBDIR),$(CURDIR)/../../target/release)
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = -L$(RM_LIBDIR) -lricemath_plates_shells_capi -Wl,-rpath,$(RM_LIBDIR)

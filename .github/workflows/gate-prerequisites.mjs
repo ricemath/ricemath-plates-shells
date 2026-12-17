@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
 const tools = ["c++", "cargo", "cc", "cobc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go",
   "gofumpt", "goimports", "golangci-lint", "nm", "node", "octave", "mkoctfile", "mh_lint", "perl", "perlcritic",
-  "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
+  "perltidy", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
 
 function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {
@@ -428,6 +428,7 @@ const aptTools = new Map([
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
   ["FFI::Platypus", "libffi-platypus-perl"], ["Test2::V0", "libtest2-suite-perl"],
+  ["R", "r-base"], ["testthat", "r-cran-testthat"],
 ]);
 const goTools = new Map([
   ["gofumpt", "mvdan.cc/gofumpt@v0.8.0"],
@@ -465,7 +466,7 @@ function assertToolSetup(calls, workflow, gateText = gate) {
     ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
   ]) need(name, pattern.test(workflow));
   const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(), ...jsTools.keys(),
-    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin", "mh_lint", "fpm"]);
+    "tsc", "cargo", "rustup", "node", "go", "Rscript", "ruff", "maturin", "mh_lint", "fpm"]);
   const required = gateText.match(/for tool in ([^;]+); do/);
   assert.ok(required, "gate must declare its tool prerequisites");
   for (const name of [...required[1].split(/\s+/),
