@@ -50,6 +50,10 @@ The function names above are the names to carry over: `series_sum_st` (method ST
 `series_sum_aitken` (method A2). The semantics are the ones in the module doc of `src/convergence.rs`.
 The divergence caveat applies to every port.
 
+## Go port (PLATES-X45-SERIES-CONVERGENCE-HELPER-GO)
+
+`go/convergence.go` ports both functions as `SeriesSumST` and `SeriesSumAitken` with the same stop rules and error checks; tests are in `go/platesshells_test.go` (closed forms only). The divergence caveat applies.
+
 ## Bindings (C and wasm)
 
 - C: built. `capi/src/convergence.rs` exports `rm_platesshells_series_sum_st` and
