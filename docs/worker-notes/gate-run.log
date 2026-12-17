@@ -2158,3 +2158,86 @@ Unexpected Errors: 0
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
    Compiling libm v0.2.16
    Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/capi)
+   Compiling ricemath-plates-shells-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.92s
+types check: 3 value exports and 20 members
+wasm replay: 11130 fixture rows with equal bits
+TAP version 13
+# Subtest: the Node examples of Quick start run on the built package and print the expected output
+ok 1 - the Node examples of Quick start run on the built package and print the expected output
+  ---
+  duration_ms: 416.174458
+  type: 'test'
+  ...
+# Subtest: every function has its own section and its example output is the one on the page
+ok 2 - every function has its own section and its example output is the one on the page
+  ---
+  duration_ms: 80.765635
+  type: 'test'
+  ...
+# Subtest: the single precision example of Number types prints the page output
+ok 3 - the single precision example of Number types prints the page output
+  ---
+  duration_ms: 73.926026
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 4 - the sections are in the order of the row
+  ---
+  duration_ms: 0.847609
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names the old repository
+ok 5 - every link starts with https:// and no line names the old repository
+  ---
+  duration_ms: 0.957027
+  type: 'test'
+  ...
+# Subtest: the checks find a bad line
+ok 6 - the checks find a bad line
+  ---
+  duration_ms: 0.495944
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 738.527947
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+19 files already formatted
+
+== pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
+    Checking once_cell v1.21.4
+    Checking ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/capi)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathplatesshells-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.17s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
