@@ -12,6 +12,8 @@ from X47 until the Rust functions exist.
 
 C and wasm/TypeScript part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-C): this document lists no built function, so `capi/` and `wasm/` add no export for X47.
 
+Ada and Perl part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-ADAPL): this document lists no built function, so `ada/` and `perl/` add no port or binding for X47.
+
 ## Status of the four functions
 
 | Function | Status | Reason |
