@@ -22,6 +22,34 @@ fn deferred_wasm_list_matches_the_doc() {
     assert_eq!(listed, DEFERRED_WASM.to_vec());
 }
 
+/// The functions whose MATLAB/Octave and Office.js bindings are deferred (owner answer, rule R5(f)).
+const DEFERRED_OTHER: [&str; 2] = ["series_sum_st", "series_sum_aitken"];
+
+fn listed_names(prefix: &str) -> Vec<String> {
+    let line = DOC
+        .lines()
+        .find(|l| l.starts_with(prefix))
+        .unwrap_or_else(|| panic!("the doc names the deferred functions: {prefix}"));
+    line.trim_start_matches(prefix)
+        .trim_end_matches('.')
+        .split(", ")
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn deferred_matlab_and_office_lists_match_the_doc() {
+    let expected: Vec<String> = DEFERRED_OTHER.iter().map(|s| (*s).to_owned()).collect();
+    assert_eq!(
+        listed_names("Deferred to MATLAB/Octave (not bound): "),
+        expected
+    );
+    assert_eq!(
+        listed_names("Deferred to Office.js (not bound): "),
+        expected
+    );
+}
+
 #[test]
 fn wasm_crate_does_not_export_deferred_functions() {
     for name in DEFERRED_WASM {
