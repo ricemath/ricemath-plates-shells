@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -40,6 +40,7 @@ done
 require_target aarch64-unknown-linux-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
@@ -553,6 +554,9 @@ step "Perl: standalone CPAN tarball test"
   esac
   RICEMATH_PLATES_SHELLS_LIB="$repo/target/release/$native_name" make test
 )
+
+step "R: build the package, replay the fixtures and run the testthat tests (r/)"
+bash r/tools/check.sh
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 
