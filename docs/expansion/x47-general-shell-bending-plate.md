@@ -1,50 +1,66 @@
 # X47: general shell bending, plate vibration, orthotropic plates, large deflection
 
-Task PLATES-X47-GENERAL-SHELL-BENDING-PLATE-RS-1. Owner request 2026-12-15. Part 1 of the large task.
+Owner request 2026-12-15. Large task PLATES-X47-GENERAL-SHELL-BENDING-PLATE-RS, parts 1 to 3.
 
-## Search result (before the change)
+## Result
 
-Search of `src/` by name (`vibrat`, `orthotrop`, `large`, `karman`, `shell`, `frequen`): no function, type or
-comment for plate vibration, orthotropic plates, large deflection or general shell bending.
-`src/` holds: `navier`, `levy`, `circular`, `circular_load`, `annular`, `membrane`, `dome`, `cylinder_edge`,
-`convergence`, `batch` (isotropic static bending, membrane and edge-effect shells).
+X47 builds nothing. All four functions are left out, and none of them was already present.
+Parts 1 to 3 change no source, test, spec, fixture or `src/lib.rs` line.
 
-## Decision
-
-Nothing is built. No public item added; no code or test changed.
-
-Reasons (same as X46):
-- `PROVENANCE.md` has no readable text source for these methods (the book is `read: none`).
-- Independent reference values need the oracle (mpmath, route O/S). AGENTS.md section 2 forbids a row to
-  edit `tests/fixtures/`, `tools/` or `tests/common/`, and forbids typing a fixture value.
-- A new public module needs a line in `src/lib.rs`, which a function row may not edit (AGENTS.md section 3).
-- Scope of this task lists `src/` but no `tests/` or `spec/` path.
+A later task for another language (C, WebAssembly, Python, Go, Perl, Excel, Ada) has nothing to port
+from X47 until the Rust functions exist.
 
 ## Status of the four functions
 
-| Function | Status |
+| Function | Status | Reason |
+|---|---|---|
+| General shell bending | left out | no text source read, no reference values, `src/lib.rs` closed to rows |
+| Plate vibration (natural frequencies) | left out | same |
+| Orthotropic plates | left out | same; also needs a new plate type (`src/plate.rs` is closed to rows) |
+| Large deflection | left out | same as general shell bending |
+
+## New public functions
+
+None. X47 adds no public function, type or constant to the crate, so there is no signature to list.
+There are also no new reference checks: no new function exists for `cargo test` to check.
+
+## Left out: reasons and evidence
+
+| Reason | Evidence |
 |---|---|
-| General shell bending | left out: no source, no oracle fixture; not requested to be built here |
-| Plate vibration (natural frequencies) | left out: no source row, no oracle fixture, `lib.rs` closed to rows |
-| Orthotropic plates | left out: same |
-| Large deflection | left out: not requested to be built here (only vibration and orthotropic are) |
+| Not in the scope of the release | `PLAN.md`, "Scope" and "Later (not 0.1)": general shell bending, vibration of plates, orthotropic plates and large deflections are later work (the scope text also allows other crates) |
+| No text source was read for these methods | `PROVENANCE.md`: the only methods source listed, the book of Timoshenko and Woinowsky-Krieger, is `read: none`. `AGENTS.md` section 1: read only listed sources, and do not write the code of other plate or shell programs from memory |
+| No independent reference values | `tools/oracle/` has no formulas for these methods. `AGENTS.md` section 2: a row may not edit `tools/` or `tests/fixtures/`, and no one types a fixture value |
+| A new public module cannot be exported | `AGENTS.md` section 3, rule 1: a function row adds nothing to `src/lib.rs` |
+| A new plate type cannot be added (orthotropic) | `Plate` is in `src/plate.rs`, which a function row may not edit (`AGENTS.md` section 3, rule 1); `docs/sverif/expansion.md` item 17 names the same need |
 
-Already present: none of the four.
+Licence: no licence bars these methods as such. The limit is that no permitted text was read. The
+denylist in `PROVENANCE.md` (Numerical Recipes, GSL and other GPL or LGPL code) stays in force.
 
-## Follow-up
+## Existing function paths
 
-The owner adds the source row to `PROVENANCE.md`, an oracle fixtures task (plate vibration, orthotropic
-bending) and the `lib.rs` module line. Then open one row per function. Where two published methods differ,
-give both, with the method abbreviation in the function name. No Petri net change.
+These are the nearest functions in the crate. They are older than X47 and do not provide any of the
+four functions.
 
-## Part 2 (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-RS-2): general shell bending and large deflection
+- Shell bending: only the long cylinder under edge loads, `src/cylinder_edge.rs`:
+  `pub fn cylinder_edge<T: Float>(plate: &Plate<T>, radius: T, loads: [T; 2], x: T) -> Result<[T; 4], Error>`
+- Plate bending: isotropic, static, small deflection only (`src/circular.rs`, `src/circular_load.rs`,
+  `src/annular.rs`, `src/navier.rs`, `src/levy.rs`).
+- Shells: membrane forces only (`src/membrane.rs`, `src/dome.rs`).
 
-Search record re-checked: part 1 added nothing, so src/ still has no general shell bending and no large deflection function. Nothing is built in part 2. No public item, test, fixture or lib.rs line is changed.
+## Search record
 
-Blocking rules (evidence in AGENTS.md):
-- Section 1.3 and PROVENANCE.md: no readable text source for these methods; code of other plate or shell programs may not be written from memory.
-- Sections 2.1 and 2.2: reference values must come from tools/oracle; a row may not edit tools/ or tests/fixtures/ or type a value. The task needs independent mpmath values, so the owner must extend the oracle first.
-- Section 3.1: a new public module needs a line in src/lib.rs, which is closed to rows.
-- The task scope lists no src/, tests/ or spec/ path.
+Part 1 searched `src/` by name (`vibrat`, `orthotrop`, `large`, `karman`, `shell`, `frequen`) and found
+no function or type for the four functions. Part 2 re-checked this record. Part 3 compared this document
+with the modules and public exports in `src/lib.rs`.
 
-Follow-up for the owner: add a source row to PROVENANCE.md, an oracle fixtures task for general shell bending and large deflection (two methods with abbreviations where they differ), and the lib.rs module line. Then open one row per function. No Petri net change.
+## Follow-up for the owner
+
+1. Decide which crate owns plate vibration (`docs/sverif/expansion.md` item 15 leaves this open).
+2. Add a readable source row to `PROVENANCE.md` for each method.
+3. Open an oracle task that generates the reference values with a named source.
+4. Add the `src/lib.rs` module lines, and the orthotropic plate type.
+5. Open one row per function. Where two published methods differ, give both, with the method
+   abbreviation in the function name.
+
+No Petri net change.
