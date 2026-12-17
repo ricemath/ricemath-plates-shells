@@ -460,7 +460,8 @@ py_version=$(read_version "${GATE_PYPROJECT_TOML:-python/pyproject.toml}")
 
 step "MATLAB/Octave: generated wrappers, lint, MEX build and all Octave tests"
 python3 -I tools/matlab/gen_mex.py --check
-mh_lint matlab
+# A process pool needs a semaphore, which some runners deny. --single is the same lint.
+mh_lint --single matlab
 mkdir -p target/matlab
 mkoctfile --mex -Wall -Wextra -Werror -Icapi/include -Imatlab/generated \
   -o target/matlab/ricemath_platesshells_mex matlab/src/mex_core.c \
