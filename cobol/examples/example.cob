@@ -27,4 +27,5 @@
                BY VALUE STATUS-CODE RETURNING KIND
            DISPLAY "status " STATUS-CODE " kind " KIND
                " field " FUNCTION TRIM(RM-DETAIL-FIELD)
+           MOVE 0 TO RETURN-CODE
            STOP RUN.
