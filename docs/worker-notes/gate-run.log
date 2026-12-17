@@ -2629,3 +2629,10 @@ ok 15 - every f64 member has a custom function and every result row replays
     Finished `release` profile [optimized] target(s) in 7.18s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/excel-xll/src/xll.c.
+72832 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/excel-xll/tests/harness.c.
+150013 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/excel-xll/tests/docs.c.
