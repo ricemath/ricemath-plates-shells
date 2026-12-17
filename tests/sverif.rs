@@ -147,11 +147,7 @@ fn skips_without(program: &str, test: &str) -> bool {
         .is_err_and(|error| error.kind() == ErrorKind::NotFound);
     if missing {
         // Written to stderr itself, so the test harness does not capture the reason.
-        writeln!(
-            std::io::stderr(),
-            "SKIP {test}: {program} is not installed"
-        )
-        .unwrap();
+        writeln!(std::io::stderr(), "SKIP {test}: {program} is not installed").unwrap();
     }
     missing
 }
