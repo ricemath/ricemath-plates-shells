@@ -1,12 +1,11 @@
-/* Replay of the native fixture results through the registered UDFs (included by harness.c). */
-#include "xll_abi.h"
+/* Replay of the native fixture results through the registered UDFs (a separate unit of the harness). */
+#include "replay.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <windows.h>
-enum Shape { SHAPE_round, SHAPE_ring, SHAPE_tri, SHAPE_duo, SHAPE_four, SHAPE_cyl, SHAPE_mom, SHAPE_npatch, SHAPE_npoint };
 typedef struct { XLOPER12 operand; XLOPER12 cells[4]; } Slice;
 static void fill_slice(Slice *slice, const double *values, int32_t count) {
     for (int32_t i = 0; i < count; ++i) { slice->cells[i].xltype = xltypeNum; slice->cells[i].val.num = values[i]; }
@@ -23,7 +22,7 @@ typedef XLOPER12 *(WINAPI *Fmom)(double, double, double, XLOPER12 *, double, XLO
 typedef XLOPER12 *(WINAPI *Fnav)(double, double, double, XLOPER12 *, double, XLOPER12 *, XLOPER12 *, double);
 /* One typed call per shape: the Windows x64 ABI needs the exact signature. */
 #define CALL(type, ...) (((type)(void (*)(void))address)(__VA_ARGS__))
-static XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
+XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
     Slice first = {0}; Slice second = {0}; Slice third = {0};
     switch (shape) {
     case SHAPE_round: return CALL(F7, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
@@ -70,7 +69,7 @@ static int find_shape(const char *name) {
     for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) { if (strcmp(replay_names[i].name, name) == 0) { return replay_names[i].shape; } }
     return -1;
 }
-static int compare_result(const XLOPER12 *got, int status, const double *want, int wanted) {
+int compare_result(const XLOPER12 *got, int status, const double *want, int wanted) {
     if (got == NULL) { return 0; }
     if (status != 0) { return got->xltype == xltypeErr && got->val.err == ((status & 255) == 1 ? xlerrNum : xlerrValue); }
     int ok = got->xltype == xltypeMulti && got->val.array.lparray != NULL && got->val.array.columns == wanted && got->val.array.rows == 1;
@@ -117,7 +116,7 @@ static int parse_end(const char *line, long *ended) {
     *ended = count; return 1;
 }
 /* Returns the number of failures; prints the counts. */
-static int run_replay(HMODULE module, const char *path) {
+int run_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)fprintf(stderr, "results file missing: %s\n", path); return 1; }
     static char line[4096];
@@ -137,4 +136,27 @@ static int run_replay(HMODULE module, const char *path) {
     if (ended != total) { ++differences; (void)fprintf(stderr, "END count %ld, lines %d\n", ended, total); }
     (void)printf("replay: %d lines replayed, %d skipped (f32 or above 2^53), %d of functions not registered, %d differences\n", counts.replayed, counts.skipped, counts.unregistered, differences);
     return differences;
+}
+/* Given malformed replay fields, parsing must reject them before calling a UDF. */
+int test_replay_parser(void) {
+    int failures = 0;
+    double inputs[16] = {0};
+    inputs[8] = 0x1p53; failures += !(!skip_integer(SHAPE_mom, inputs));
+    inputs[8] = 0x1.0000000000001p53; failures += !(skip_integer(SHAPE_mom, inputs));
+    inputs[3] = inputs[8]; failures += !(skip_integer(SHAPE_round, inputs));
+    failures += !(!skip_integer(SHAPE_four, inputs));
+    long ended = -1;
+    failures += !(!parse_end("END ", &ended)); failures += !(!parse_end("END 0", &ended));
+    failures += !(!parse_end("END +1", &ended)); failures += !(!parse_end("END 1x", &ended));
+    failures += !(parse_end("END 1", &ended) && ended == 1);
+    failures += !(!parse_end("END 1", &ended));
+    double values[2] = {0};
+    failures += !(parse_bits("-", values, 2) == 0);
+    failures += !(parse_bits("0000000000000000,8000000000000000", values, 2) == 2);
+    failures += !(same_bits(values[0], 0.0) && same_bits(values[1], -0.0));
+    failures += !(parse_bits("+000000000000000", values, 2) == -1);
+    failures += !(parse_bits(" 000000000000000", values, 2) == -1);
+    failures += !(parse_bits("0000000000000000,", values, 2) == -1);
+    failures += !(parse_bits("0000000000000000", values, 0) == -1);
+    return failures;
 }
