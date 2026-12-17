@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 import pyrmathplatesshells as plates
-from test_replay import require
+
+from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 BLOCK = r"<!-- expected output of {} -->\s*```text\n(.*?)```"

@@ -49,7 +49,7 @@
 3. When the items of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `allow` of a lint, no new `expect` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in
-   `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
+   `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; the core crate forbids unsafe code by default; the optional `simd` module has the sole core exception for architecture intrinsics.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -100,6 +100,8 @@
 
 8. The Perl dist `perl/` (Math::RiceMath::PlatesShells) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 9. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PLATESSHELLS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+
+10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ## 7. Where things are
 

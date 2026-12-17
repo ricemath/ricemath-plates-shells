@@ -24,11 +24,20 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+require_target x86_64-pc-windows-gnu
+qemu_aarch64=qemu-aarch64
+if ! command -v "$qemu_aarch64" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
+  qemu_aarch64=qemu-aarch64-static
+fi
+for tool in aarch64-linux-gnu-gcc "$qemu_aarch64"; do
+  require_tool "$tool"
+done
+require_target aarch64-unknown-linux-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -275,6 +284,24 @@ cargo test --offline --locked $J -p ricemath-plates-shells --test sverif go_envi
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
+step "SIMD: AVX2, forced scalar, and no_std fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RICEMATH_PLATES_SHELLS_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "SIMD: ARM64 NEON clippy and batch tests under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$qemu_aarch64 -L /usr/aarch64-linux-gnu"
+node --test tests/gate-neon.mjs
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+RICEMATH_PLATES_SHELLS_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -302,7 +329,9 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 # Another run on the same machine holds the golangci-lint lock: wait for it, do not fail.
-(cd go && golangci-lint run --allow-serial-runners ./...)
+# The default cache is under $HOME, which a gate runner may not be able to write: use target/.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint-cache}"
+(cd go&& golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -461,7 +490,7 @@ repo=$PWD
   env -u RICEMATH_PLATES_SHELLS_LIB -u RICEMATH_PLATES_SHELLS_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
     RICEMATH_PLATES_SHELLS_WHEEL="$repo/${wheels[0]}" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
-    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
     "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
 )
 
@@ -571,5 +600,27 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-plates-shells-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-plates-shells-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_plates_shells_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_platesshells.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+XLL_INCLUDE=$($XLL_CC -print-sysroot)/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c
+step "XLL: UDF harness under wine"
+cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_platesshells.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

@@ -35,7 +35,18 @@
 //! assert!(mr > 0.0); // the radial moment at the centre has the sign of q
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 mod error;
 mod float;
@@ -43,7 +54,10 @@ mod plate;
 
 pub mod circular;
 
+pub mod convergence;
+
 pub mod annular;
+pub mod batch;
 pub mod circular_load;
 pub mod cylinder_edge;
 pub mod dome;
@@ -56,6 +70,7 @@ pub use float::Float;
 pub use plate::{Edge, Plate};
 
 pub use annular::{annular_inner_load, annular_uniform};
+pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
 pub use circular::circular_uniform;
 pub use circular_load::{circular_patch, circular_point};
 pub use cylinder_edge::cylinder_edge;

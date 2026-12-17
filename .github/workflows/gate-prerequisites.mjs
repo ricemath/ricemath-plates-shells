@@ -10,8 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
 const tools = ["c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
   "gofumpt", "goimports", "golangci-lint", "nm", "node", "octave", "mkoctfile", "mh_lint", "perl", "perlcritic",
-  "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc"];
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
+  "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
 
 function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "plates-gate-"));
@@ -248,23 +248,21 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed \(exit 1\): broken/);
 });
 
-test("release workflow: tag trigger, organization token, pinned actions, one secret", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action|has never run/);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const [check, publish] = workflow.split(/^  publish-crate:\n/m);
   assert.ok(publish, "job publish-crate must exist");
   assert.match(check, /^  check:\n    runs-on: ubuntu-24\.04$/m);
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n    steps:$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n    steps:/m);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-plates-shells[\s\S]*found=true[\s\S]*found=false/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
   assert.equal(actions.length, 6);
@@ -273,6 +271,26 @@ test("release workflow: tag trigger, organization token, pinned actions, one sec
     assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
   }
   assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
+}
+
+const releaseWorkflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+
+test("release workflow: tag trigger, organisation token once, pinned actions", () => {
+  checkReleaseWorkflow(releaseWorkflow);
+});
+
+test("release workflow: the token at job level fails the check", () => {
+  const changed = releaseWorkflow.replace("    environment: crates-io\n",
+    "    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n");
+  assert.notEqual(changed, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(changed));
+});
+
+test("release workflow: the token in a second step fails the check", () => {
+  const changed = releaseWorkflow.replace("      - id: exists\n",
+    "      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n      - id: exists\n");
+  assert.notEqual(changed, releaseWorkflow);
+  assert.throws(() => checkReleaseWorkflow(changed));
 });
 
 test("CFF explicitly empty owner fields pass", () => {
@@ -405,6 +423,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
+  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"],
   ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],

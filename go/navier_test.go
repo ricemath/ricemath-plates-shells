@@ -3,6 +3,7 @@ package platesshells
 import (
 	"math"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -99,7 +100,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ident := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	for _, m := range regexp.MustCompile(`(?s)pub use\s+[A-Za-z_][A-Za-z_0-9]*::([^;]+);`).FindAllStringSubmatch(string(data), -1) {
 		for _, name := range ident.FindAllString(m[1], -1) {
-			if name != "Error" && name != "Float" && name != "Edge" && name != "Plate" {
+			if name != "Error" && name != "Float" && name != "Edge" && name != "Plate" && name != "BatchError" && name != "batch_kernel" && !strings.HasSuffix(name, "_batch") {
 				exports[name] = true
 			}
 		}

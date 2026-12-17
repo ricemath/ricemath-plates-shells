@@ -771,6 +771,10 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - The wrapper `plates-shells.js` loads `plates-shells.wasm`, checks each call and turns a status code into a `PlatesShellsError`. The module interface is in [docs/wasm.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/wasm.md).
 - The gate runs these checks: `node wasm/tests/check-types.mjs` (types), `node wasm/tests/replay.mjs` (same bits as the native build) and `node --test wasm/tests/readme.mjs` (this page: each example is run and its output compared with the page).
 
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

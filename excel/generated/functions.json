@@ -1,0 +1,933 @@
+{
+  "functions": [
+    {
+      "id": "CIRCULAR",
+      "name": "CIRCULAR",
+      "description": "Solid circular plate under a uniform pressure.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure in force per area (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR",
+      "name": "ANNULAR",
+      "description": "Annular plate under a uniform pressure.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Outer radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Inner radius in length (0 < b < a).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure in force per area (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [b, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_INNER_LOAD",
+      "name": "ANNULAR_INNER_LOAD",
+      "description": "Annular plate under a line load on the inner edge.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Outer radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Inner radius in length (0 < b < a).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Line load in force per length (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [b, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_LOAD",
+      "name": "CIRCULAR_LOAD",
+      "description": "Solid circular plate under a central point force.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Point force in force (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_PATCH",
+      "name": "CIRCULAR_PATCH",
+      "description": "Central disk pressure on a circular plate.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Loaded disk radius (length), in (0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Evaluation radius (length), in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_EDGE",
+      "name": "CYLINDER_EDGE",
+      "description": "Long cylinder bending under edge loads.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m0",
+          "description": "Edge moment per circumference length, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q0",
+          "description": "Edge force per circumference length, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Distance from loaded edge (length), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_DOME_WEIGHT",
+      "name": "SPHERICAL_DOME_WEIGHT",
+      "description": "Spherical dome membrane forces under shell weight.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Shell weight (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Crown angle (rad), finite in [0, pi).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_DOME_SNOW",
+      "name": "SPHERICAL_DOME_SNOW",
+      "description": "Spherical dome membrane forces under snow.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Snow load per horizontal area (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Crown angle (rad), finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_ROOF_WEIGHT",
+      "name": "CONICAL_ROOF_WEIGHT",
+      "description": "Conical roof membrane forces under shell weight.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Shell weight (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Apex half angle (rad), finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Distance along generator (length), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEVY_SIMPLY_SUPPORTED",
+      "name": "LEVY_SIMPLY_SUPPORTED",
+      "description": "Uniform pressure with all edges simply supported, Levy sum.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "X side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Y side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Evaluation x (length), finite in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Evaluation y from middle (length), in [-b/2, b/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Largest series index, integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEVY_CLAMPED",
+      "name": "LEVY_CLAMPED",
+      "description": "Uniform pressure with the two y edges clamped, Levy sum.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "X side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Y side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Evaluation x (length), finite in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Evaluation y from middle (length), in [-b/2, b/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Largest series index, integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_PRESSURE",
+      "name": "SPHERE_PRESSURE",
+      "description": "Spherical shell membrane forces under internal pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE",
+      "name": "CYLINDER_PRESSURE",
+      "description": "Closed cylinder membrane forces under internal pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONE_PRESSURE",
+      "name": "CONE_PRESSURE",
+      "description": "Conical shell membrane forces under internal pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Apex half angle (rad), finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Parallel radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOID_PRESSURE",
+      "name": "ELLIPSOID_PRESSURE",
+      "description": "Ellipsoid membrane forces under internal pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Equatorial semi-axis (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Polar semi-axis (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Normal angle (rad), finite in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORUS_PRESSURE",
+      "name": "TORUS_PRESSURE",
+      "description": "Torus membrane forces under internal pressure.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Tube radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Tube centre radius (length), finite > a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Normal angle (rad), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NAVIER_UNIFORM",
+      "name": "NAVIER_UNIFORM",
+      "description": "Uniform pressure on a simply supported plate, Navier sum.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "X side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Y side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Evaluation x (length), finite in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Evaluation y (length), finite in [0, b].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Largest series index, integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NAVIER_PATCH",
+      "name": "NAVIER_PATCH",
+      "description": "Patch pressure on a simply supported plate, Navier sum.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "X side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Y side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "xi",
+          "description": "Load centre x (length), inside the plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Load centre y (length), inside the plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Patch x side (length), > 0; whole patch inside plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Patch y side (length), > 0; whole patch inside plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Evaluation x (length), finite in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Evaluation y (length), finite in [0, b].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Largest series index, integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NAVIER_POINT",
+      "name": "NAVIER_POINT",
+      "description": "Point force on a simply supported plate, Navier sum.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "X side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Y side (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Point force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "xi",
+          "description": "Load centre x (length), inside the plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Load centre y (length), inside the plate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Evaluation x (length), finite in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Evaluation y (length), finite in [0, b].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Largest series index, integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 # ricemath-plates-shells: languages under construction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb)
 
-These languages do not have a package yet. Each section tells you what the package will do and which page to use now.
+These sections describe language packages in preparation. A section with an available package links to its user page.
 
 <a id="r"></a>
 
@@ -15,12 +15,6 @@ Under construction. The R package will give you R functions for plates and shell
 ## Java
 
 Under construction. The Java package will give you a Java library for plates and shells that you can call from Java programs. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
-
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The Ada package will give you an Ada package for plates and shells that you can use in Ada programs. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
 
 <a id="kotlin"></a>
 
@@ -38,7 +32,7 @@ Under construction. The Fortran package will give you a Fortran module for plate
 
 ## MATLAB and Octave
 
-Under construction. The MATLAB and Octave package will give you functions for plates and shells that you can call from MATLAB and Octave scripts. Until it is ready, use the [Python page](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md).
+The package is available from a source checkout. See the [MATLAB and Octave page](../matlab.md) for installation and function examples.
 
 <a id="csharp"></a>
 
@@ -50,7 +44,7 @@ Under construction. The C# and .NET package will give you a .NET library for pla
 
 ## Excel
 
-Under construction. The Excel package will give you worksheet functions for plates and shells that you can use in a spreadsheet. Until it is ready, use the [JavaScript and TypeScript page](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md).
+The Excel add-in is available from a source checkout. See the [Excel page](../excel.md) for installation and function examples. Before you build it, use the [JavaScript and TypeScript page](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md).
 
 <a id="php"></a>
 
