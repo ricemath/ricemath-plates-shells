@@ -59,7 +59,7 @@ def parity(tmp_path_factory: pytest.TempPathFactory) -> dict:
     if not NATIVE:
         pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
     native = copy_native(tmp_path_factory.mktemp("parity"))
-    return {**run_python(native, SCRIPT), "path": str(native)}
+    return run_python(native, SCRIPT) | {"path": str(native)}
 
 
 def test_same_public_names(parity: dict) -> None:
