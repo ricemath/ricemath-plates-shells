@@ -22,12 +22,13 @@ for _name, (_args, _return) in SERIES_PROTOTYPES.items():
 
 def _series(name: str, term: Callable[[int], float], max_terms: int, rel_tol: float) -> tuple:
     """Run a native series method; a Python exception in term is re-raised after the call."""
-    failure: list[BaseException] = []
+    failure: list[Exception] = []
 
     def callback(k: int, _ctx: int) -> float:
         try:
             return float(term(k))
-        except BaseException as error:  # noqa: BLE001 - re-raised below, C cannot carry it
+        except Exception as error:
+            # Re-raised after the native call: a C callback cannot carry a Python exception.
             failure.append(error)
             return float("nan")
 
