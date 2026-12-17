@@ -40,8 +40,14 @@ fn listed_names(prefix: &str) -> Vec<String> {
 #[test]
 fn deferred_matlab_and_office_lists_match_the_doc() {
     let expected: Vec<String> = DEFERRED_OTHER.iter().map(|s| (*s).to_owned()).collect();
-    assert_eq!(listed_names("Deferred to MATLAB/Octave (not bound): "), expected);
-    assert_eq!(listed_names("Deferred to Office.js (not bound): "), expected);
+    assert_eq!(
+        listed_names("Deferred to MATLAB/Octave (not bound): "),
+        expected
+    );
+    assert_eq!(
+        listed_names("Deferred to Office.js (not bound): "),
+        expected
+    );
 }
 
 #[test]
