@@ -10,6 +10,8 @@ Parts 1 to 3 change no source, test, spec, fixture or `src/lib.rs` line.
 A later task for another language (C, WebAssembly, Python, Go, Perl, Excel, Ada) has nothing to port
 from X47 until the Rust functions exist.
 
+C and wasm/TypeScript part (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-C): this document lists no built function, so `capi/` and `wasm/` add no export for X47.
+
 ## Status of the four functions
 
 | Function | Status | Reason |
