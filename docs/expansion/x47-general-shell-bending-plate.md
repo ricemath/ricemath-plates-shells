@@ -36,3 +36,15 @@ Already present: none of the four.
 The owner adds the source row to `PROVENANCE.md`, an oracle fixtures task (plate vibration, orthotropic
 bending) and the `lib.rs` module line. Then open one row per function. Where two published methods differ,
 give both, with the method abbreviation in the function name. No Petri net change.
+
+## Part 2 (PLATES-X47-GENERAL-SHELL-BENDING-PLATE-RS-2): general shell bending and large deflection
+
+Search record re-checked: part 1 added nothing, so src/ still has no general shell bending and no large deflection function. Nothing is built in part 2. No public item, test, fixture or lib.rs line is changed.
+
+Blocking rules (evidence in AGENTS.md):
+- Section 1.3 and PROVENANCE.md: no readable text source for these methods; code of other plate or shell programs may not be written from memory.
+- Sections 2.1 and 2.2: reference values must come from tools/oracle; a row may not edit tools/ or tests/fixtures/ or type a value. The task needs independent mpmath values, so the owner must extend the oracle first.
+- Section 3.1: a new public module needs a line in src/lib.rs, which is closed to rows.
+- The task scope lists no src/, tests/ or spec/ path.
+
+Follow-up for the owner: add a source row to PROVENANCE.md, an oracle fixtures task for general shell bending and large deflection (two methods with abbreviations where they differ), and the lib.rs module line. Then open one row per function. No Petri net change.
