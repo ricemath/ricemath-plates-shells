@@ -2346,3 +2346,14 @@ warning: called from
     run_tests at line 18 column 10
 
 test_pkg: 3 of 3 passed
+replayed 11130 lines, 0 differences, 8.7 s
+test_replay: 1 of 1 passed
+failures: 0
+
+== Python: wheel built with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathplatesshells/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathplatesshells-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
