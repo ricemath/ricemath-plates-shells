@@ -62,7 +62,7 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then flags=(-ldl -lpthread -lm); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$directory/include" \
             capi/examples/example.c "$directory/lib/libricemath_plates_shells_capi.a" \
-            "${flags[@]}" -o target/c-smoke-static
+            ${flags[@]+"${flags[@]}"} -o target/c-smoke-static
           target/c-smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$directory/include" \
             capi/examples/example.c -L "$directory/lib" -lricemath_plates_shells_capi \
@@ -159,7 +159,7 @@ jobs:
           test "${tag#v}" = "$version"
           test "$version" = "$root_version"
           targets=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc)
-          for target in "${targets[@]}"; do
+          for target in ${targets[@]+"${targets[@]}"}; do
             extension=tar.gz
             if [ "$target" = x86_64-pc-windows-msvc ]; then extension=zip; fi
             name="ricemath-plates-shells-capi-${version}-${target}.${extension}"
