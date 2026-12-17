@@ -2241,3 +2241,20 @@ All checks passed!
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathplatesshells-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 30.02s
+
+== Python: package tests under pytest (ctypes over the C library, and the pyo3 module)
+......
