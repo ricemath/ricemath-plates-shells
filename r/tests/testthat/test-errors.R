@@ -18,7 +18,8 @@ test_that("input the C library rejects gives an R error and the session goes on"
 
 test_that("a bad edge, count or whole number is an error and not a crash", {
   expect_error(circular_uniform(p, "free", 1, 1, 0), "edge")
-  expect_error(circular_uniform(p, "ss", 1, 1), "argument count")
+  expect_error(ricemathplatesshells:::rm_run(0, "circular_uniform", c(1, 2)), "argument count")
+  expect_error(circular_uniform(p, "ss", 1, 1), "missing")
   expect_error(navier_uniform(p, c(1, 1), 1, c(0.5, 0.5), 2.5), class = "ricemath_error")
   expect_error(navier_uniform(p, c(1, 1), 1, c(0.5, 0.5), -3), class = "ricemath_error")
   expect_error(circular_uniform(p, 1e30, 1, 1, 0), class = "ricemath_error")
