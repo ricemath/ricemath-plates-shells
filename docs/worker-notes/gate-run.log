@@ -2121,3 +2121,5 @@ ok  	ricemath.com/plates-shells	3.519s
 SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2, silver
+
+== Ada: AUnit tests (Float and Long_Float)
