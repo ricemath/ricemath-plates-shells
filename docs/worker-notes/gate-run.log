@@ -2103,3 +2103,18 @@ ok  	ricemath.com/plates-shells	0.006s
 ?   	ricemath.com/plates-shells/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/plates-shells	2.446s
+?   	ricemath.com/plates-shells/internal/fixture	[no test files]
+
+== Ada: Version equals Cargo.toml
+
+== Ada: build, warnings are errors
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver
