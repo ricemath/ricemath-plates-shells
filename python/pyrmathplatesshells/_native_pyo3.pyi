@@ -32,10 +32,14 @@ class UnknownError(PlatesShellsError, ArithmeticError): ...
 ERRORS: dict[int, type[PlatesShellsError]]
 
 def series_sum_st(
-    term: Callable[[int], float], max_terms: int, rel_tol: float
+    term: Callable[[int], float],
+    max_terms: int,
+    rel_tol: float,
 ) -> tuple[float, int]: ...
 def series_sum_aitken(
-    term: Callable[[int], float], max_terms: int, rel_tol: float
+    term: Callable[[int], float],
+    max_terms: int,
+    rel_tol: float,
 ) -> tuple[float, int]: ...
 def raise_status(status: int, field: str, reason: str) -> None: ...
 def raise_invalid_input(name: str, reason: str, params: list[list[str]]) -> None: ...

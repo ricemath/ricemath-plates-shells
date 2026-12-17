@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Python checks of the series convergence helper (methods ST and A2) against closed forms."""
 
@@ -41,7 +40,9 @@ def test_leibniz_series_aitken() -> None:
     """Method A2 sums the Leibniz series to pi/4 within LEIBNIZ_TOL."""
     # Sum of (-1)^k/(2k+1) = pi/4 (Gregory-Leibniz); A2 accelerates this alternating series.
     total, _ = plates.series_sum_aitken(
-        lambda k: (-1.0) ** k / (2 * k + 1), LEIBNIZ_MAX_TERMS, 1e-10
+        lambda k: (-1.0) ** k / (2 * k + 1),
+        LEIBNIZ_MAX_TERMS,
+        1e-10,
     )
     expect(abs(total - math.pi / 4) < LEIBNIZ_TOL, f"Leibniz: {total}")
 

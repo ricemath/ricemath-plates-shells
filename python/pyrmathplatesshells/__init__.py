@@ -10,5 +10,7 @@ globals().update({name: getattr(_active, name) for name in __all__ if hasattr(_a
 globals().update({value.__name__: value for value in _functions.TYPES.values()})
 globals().update(_functions.FUNCTIONS)
 Edge = _functions.Edge
+series_sum_st = _series.series_sum_st
+series_sum_aitken = _series.series_sum_aitken
 LibraryNotFoundError = _native.LibraryNotFoundError
 __version__ = _native.LIB.rm_platesshells_version().decode()

@@ -8,12 +8,30 @@ from . import _errors, _native
 
 TERM_FN = ct.CFUNCTYPE(ct.c_double, ct.c_uint32, ct.c_void_p)
 SERIES_PROTOTYPES = {
-    "rm_platesshells_series_sum_st": ([TERM_FN, ct.c_void_p, ct.c_uint32, ct.c_double,
-                                       ct.POINTER(ct.c_double), ct.POINTER(ct.c_uint32),
-                                       ct.POINTER(_native.ErrorDetail)], ct.c_int32),
-    "rm_platesshells_series_sum_aitken": ([TERM_FN, ct.c_void_p, ct.c_uint32, ct.c_double,
-                                           ct.POINTER(ct.c_double), ct.POINTER(ct.c_uint32),
-                                           ct.POINTER(_native.ErrorDetail)], ct.c_int32),
+    "rm_platesshells_series_sum_st": (
+        [
+            TERM_FN,
+            ct.c_void_p,
+            ct.c_uint32,
+            ct.c_double,
+            ct.POINTER(ct.c_double),
+            ct.POINTER(ct.c_uint32),
+            ct.POINTER(_native.ErrorDetail),
+        ],
+        ct.c_int32,
+    ),
+    "rm_platesshells_series_sum_aitken": (
+        [
+            TERM_FN,
+            ct.c_void_p,
+            ct.c_uint32,
+            ct.c_double,
+            ct.POINTER(ct.c_double),
+            ct.POINTER(ct.c_uint32),
+            ct.POINTER(_native.ErrorDetail),
+        ],
+        ct.c_int32,
+    ),
 }
 for _name, (_args, _return) in SERIES_PROTOTYPES.items():
     _function = getattr(_native.LIB, _name)
