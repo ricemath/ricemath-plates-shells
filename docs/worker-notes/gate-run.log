@@ -1,3 +1,1079 @@
 
 == gate prerequisite regression tests
 TAP version 13
+# Subtest: missing tool c++ stops before cargo
+ok 1 - missing tool c++ stops before cargo
+  ---
+  duration_ms: 20.168023
+  type: 'test'
+  ...
+# Subtest: missing tool cargo stops before cargo
+ok 2 - missing tool cargo stops before cargo
+  ---
+  duration_ms: 17.449732
+  type: 'test'
+  ...
+# Subtest: missing tool cc stops before cargo
+ok 3 - missing tool cc stops before cargo
+  ---
+  duration_ms: 13.568006
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy stops before cargo
+ok 4 - missing tool clang-tidy stops before cargo
+  ---
+  duration_ms: 14.529365
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck stops before cargo
+ok 5 - missing tool cppcheck stops before cargo
+  ---
+  duration_ms: 13.083295
+  type: 'test'
+  ...
+# Subtest: missing tool g++ stops before cargo
+ok 6 - missing tool g++ stops before cargo
+  ---
+  duration_ms: 15.53167
+  type: 'test'
+  ...
+# Subtest: missing tool gcc stops before cargo
+ok 7 - missing tool gcc stops before cargo
+  ---
+  duration_ms: 11.655111
+  type: 'test'
+  ...
+# Subtest: missing tool go stops before cargo
+ok 8 - missing tool go stops before cargo
+  ---
+  duration_ms: 11.665228
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt stops before cargo
+ok 9 - missing tool gofumpt stops before cargo
+  ---
+  duration_ms: 10.01532
+  type: 'test'
+  ...
+# Subtest: missing tool goimports stops before cargo
+ok 10 - missing tool goimports stops before cargo
+  ---
+  duration_ms: 14.581268
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint stops before cargo
+ok 11 - missing tool golangci-lint stops before cargo
+  ---
+  duration_ms: 12.241276
+  type: 'test'
+  ...
+# Subtest: missing tool nm stops before cargo
+ok 12 - missing tool nm stops before cargo
+  ---
+  duration_ms: 11.451334
+  type: 'test'
+  ...
+# Subtest: missing tool node stops before cargo
+ok 13 - missing tool node stops before cargo
+  ---
+  duration_ms: 12.308864
+  type: 'test'
+  ...
+# Subtest: missing tool octave stops before cargo
+ok 14 - missing tool octave stops before cargo
+  ---
+  duration_ms: 9.760263
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile stops before cargo
+ok 15 - missing tool mkoctfile stops before cargo
+  ---
+  duration_ms: 13.09255
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint stops before cargo
+ok 16 - missing tool mh_lint stops before cargo
+  ---
+  duration_ms: 11.082518
+  type: 'test'
+  ...
+# Subtest: missing tool perl stops before cargo
+ok 17 - missing tool perl stops before cargo
+  ---
+  duration_ms: 12.910168
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic stops before cargo
+ok 18 - missing tool perlcritic stops before cargo
+  ---
+  duration_ms: 10.791956
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy stops before cargo
+ok 19 - missing tool perltidy stops before cargo
+  ---
+  duration_ms: 12.955838
+  type: 'test'
+  ...
+# Subtest: missing tool prove stops before cargo
+ok 20 - missing tool prove stops before cargo
+  ---
+  duration_ms: 14.381468
+  type: 'test'
+  ...
+# Subtest: missing tool python3 stops before cargo
+ok 21 - missing tool python3 stops before cargo
+  ---
+  duration_ms: 13.536838
+  type: 'test'
+  ...
+# Subtest: missing tool ruff stops before cargo
+ok 22 - missing tool ruff stops before cargo
+  ---
+  duration_ms: 14.977291
+  type: 'test'
+  ...
+# Subtest: missing tool rustup stops before cargo
+ok 23 - missing tool rustup stops before cargo
+  ---
+  duration_ms: 14.736496
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck stops before cargo
+ok 24 - missing tool staticcheck stops before cargo
+  ---
+  duration_ms: 14.433539
+  type: 'test'
+  ...
+# Subtest: missing tool tsc stops before cargo
+ok 25 - missing tool tsc stops before cargo
+  ---
+  duration_ms: 12.458809
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64 stops before cargo
+ok 26 - missing tool qemu-aarch64 stops before cargo
+  ---
+  duration_ms: 18.52509
+  type: 'test'
+  ...
+# Subtest: missing tool aarch64-linux-gnu-gcc stops before cargo
+ok 27 - missing tool aarch64-linux-gnu-gcc stops before cargo
+  ---
+  duration_ms: 17.872203
+  type: 'test'
+  ...
+# Subtest: missing tool wine stops before cargo
+ok 28 - missing tool wine stops before cargo
+  ---
+  duration_ms: 19.331431
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc stops before cargo
+ok 29 - missing tool x86_64-w64-mingw32-gcc stops before cargo
+  ---
+  duration_ms: 15.286571
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 30 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 15.260122
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 31 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 17.443921
+  type: 'test'
+  ...
+# Subtest: missing Rust target aarch64-unknown-linux-gnu
+ok 32 - missing Rust target aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 27.171493
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu
+ok 33 - missing Rust target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 19.741214
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported
+ok 34 - rustup failure is reported
+  ---
+  duration_ms: 18.303581
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus
+ok 35 - missing module FFI::Platypus
+  ---
+  duration_ms: 34.642713
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0
+ok 36 - missing module Test2::V0
+  ---
+  duration_ms: 26.784671
+  type: 'test'
+  ...
+# Subtest: missing module pytest
+ok 37 - missing module pytest
+  ---
+  duration_ms: 28.796655
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt
+ok 38 - missing Rust component rustfmt
+  ---
+  duration_ms: 36.071218
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy
+ok 39 - missing Rust component clippy
+  ---
+  duration_ms: 42.843717
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+ok 40 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@v4
+  ---
+  duration_ms: 102.691277
+  type: 'test'
+  ...
+# Subtest: reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+ok 41 - reject unpinned or unannotated action: steps:\\n  - uses: actions/checkout@0123456789012345678901234567890123456789
+  ---
+  duration_ms: 97.798256
+  type: 'test'
+  ...
+# Subtest: no workflows passes prerequisites and workflow validation
+ok 42 - no workflows passes prerequisites and workflow validation
+  ---
+  duration_ms: 229.174959
+  type: 'test'
+  ...
+# Subtest: pinned action passes prerequisites and workflow validation
+ok 43 - pinned action passes prerequisites and workflow validation
+  ---
+  duration_ms: 217.096952
+  type: 'test'
+  ...
+# Subtest: pinned nested action passes prerequisites and workflow validation
+ok 44 - pinned nested action passes prerequisites and workflow validation
+  ---
+  duration_ms: 265.439398
+  type: 'test'
+  ...
+# Subtest: only the repository-file guard can skip a step
+ok 45 - only the repository-file guard can skip a step
+  ---
+  duration_ms: 1.803165
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 46 - real release files pass with empty owner fields
+  ---
+  duration_ms: 49.196746
+  type: 'test'
+  ...
+# Subtest: release files reject filled CITATION doi
+ok 47 - release files reject filled CITATION doi
+  ---
+  duration_ms: 51.533504
+  type: 'test'
+  ...
+# Subtest: release files reject filled Zenodo doi
+ok 48 - release files reject filled Zenodo doi
+  ---
+  duration_ms: 48.630465
+  type: 'test'
+  ...
+# Subtest: CI runs the setup, prerequisite tests and gate on push and pull request
+ok 49 - CI runs the setup, prerequisite tests and gate on push and pull request
+  ---
+  duration_ms: 1.564779
+  type: 'test'
+  ...
+# Subtest: release files reject malformed JSON
+ok 50 - release files reject malformed JSON
+  ---
+  duration_ms: 54.157393
+  type: 'test'
+  ...
+# Subtest: release files reject non-object JSON
+ok 51 - release files reject non-object JSON
+  ---
+  duration_ms: 47.556662
+  type: 'test'
+  ...
+# Subtest: release files reject different title
+ok 52 - release files reject different title
+  ---
+  duration_ms: 47.013401
+  type: 'test'
+  ...
+# Subtest: release files reject wrong Zenodo license
+ok 53 - release files reject wrong Zenodo license
+  ---
+  duration_ms: 46.46547
+  type: 'test'
+  ...
+# Subtest: release files reject filled publication date
+ok 54 - release files reject filled publication date
+  ---
+  duration_ms: 48.381492
+  type: 'test'
+  ...
+# Subtest: release files reject filled creator ORCID
+ok 55 - release files reject filled creator ORCID
+  ---
+  duration_ms: 67.996565
+  type: 'test'
+  ...
+# Subtest: release files reject missing creators
+ok 56 - release files reject missing creators
+  ---
+  duration_ms: 47.265688
+  type: 'test'
+  ...
+# Subtest: release files reject missing DOI
+ok 57 - release files reject missing DOI
+  ---
+  duration_ms: 68.90363
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF version
+ok 58 - release files reject wrong CFF version
+  ---
+  duration_ms: 45.195299
+  type: 'test'
+  ...
+# Subtest: release files reject missing CFF title
+ok 59 - release files reject missing CFF title
+  ---
+  duration_ms: 49.544011
+  type: 'test'
+  ...
+# Subtest: release files reject wrong CFF license
+ok 60 - release files reject wrong CFF license
+  ---
+  duration_ms: 51.846695
+  type: 'test'
+  ...
+# Subtest: release files reject filled CFF release date
+ok 61 - release files reject filled CFF release date
+  ---
+  duration_ms: 47.050029
+  type: 'test'
+  ...
+# Subtest: release files reject filled nested CFF ORCID
+ok 62 - release files reject filled nested CFF ORCID
+  ---
+  duration_ms: 48.005553
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 63 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 78.4738
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails
+ok 64 - crates.io package: an extra path fails
+  ---
+  duration_ms: 90.521422
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 65 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 76.498878
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 66 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 73.251484
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, organisation token once, pinned actions
+ok 67 - release workflow: tag trigger, organisation token once, pinned actions
+  ---
+  duration_ms: 1.445192
+  type: 'test'
+  ...
+# Subtest: release workflow: the token at job level fails the check
+ok 68 - release workflow: the token at job level fails the check
+  ---
+  duration_ms: 1.988629
+  type: 'test'
+  ...
+# Subtest: release workflow: the token in a second step fails the check
+ok 69 - release workflow: the token in a second step fails the check
+  ---
+  duration_ms: 0.612966
+  type: 'test'
+  ...
+# Subtest: CFF explicitly empty owner fields pass
+ok 70 - CFF explicitly empty owner fields pass
+  ---
+  duration_ms: 55.986548
+  type: 'test'
+  ...
+# Subtest: macos runner check: a workflow naming macos-13 or macos-14 fails
+ok 71 - macos runner check: a workflow naming macos-13 or macos-14 fails
+  ---
+  duration_ms: 114.55749
+  type: 'test'
+  ...
+# Subtest: macos runner check: macos-15, macos-15-intel and macos-latest pass
+ok 72 - macos runner check: macos-15, macos-15-intel and macos-latest pass
+  ---
+  duration_ms: 155.300961
+  type: 'test'
+  ...
+# Subtest: macos runner check: the real repository passes
+ok 73 - macos runner check: the real repository passes
+  ---
+  duration_ms: 49.302817
+  type: 'test'
+  ...
+# Subtest: Given every Cargo.lock, when setup runs, then each manifest is fetched locked
+ok 74 - Given every Cargo.lock, when setup runs, then each manifest is fetched locked
+  ---
+  duration_ms: 719.096461
+  type: 'test'
+  ...
+# Subtest: Given a new nested lockfile, when setup runs, then it is fetched too
+ok 75 - Given a new nested lockfile, when setup runs, then it is fetched too
+  ---
+  duration_ms: 815.670228
+  type: 'test'
+  ...
+# Subtest: Given the wheel gate, when setup runs, then Python prerequisites are installed
+ok 76 - Given the wheel gate, when setup runs, then Python prerequisites are installed
+  ---
+  duration_ms: 784.824729
+  type: 'test'
+  ...
+# Subtest: Given ruff==0.17.6 removed, when setup is checked, then it names the omission
+ok 77 - Given ruff==0.17.6 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 676.903868
+  type: 'test'
+  ...
+# Subtest: Given pytest==9.2.0 removed, when setup is checked, then it names the omission
+ok 78 - Given pytest==9.2.0 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 658.818517
+  type: 'test'
+  ...
+# Subtest: Given maturin==1.16.0 removed, when setup is checked, then it names the omission
+ok 79 - Given maturin==1.16.0 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 654.770034
+  type: 'test'
+  ...
+# Subtest: Given setuptools==78.1.1 removed, when setup is checked, then it names the omission
+ok 80 - Given setuptools==78.1.1 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 673.459894
+  type: 'test'
+  ...
+# Subtest: Given wheel==0.46.3 removed, when setup is checked, then it names the omission
+ok 81 - Given wheel==0.46.3 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 651.895392
+  type: 'test'
+  ...
+# Subtest: Given miss-hit==0.9.44 removed, when setup is checked, then it names the omission
+ok 82 - Given miss-hit==0.9.44 removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 808.70976
+  type: 'test'
+  ...
+# Subtest: Given python3-venv removed, when setup is checked, then it names the omission
+ok 83 - Given python3-venv removed, when setup is checked, then it names the omission
+  ---
+  duration_ms: 669.826615
+  type: 'test'
+  ...
+# Subtest: Given gate prerequisites, when ci.yml setup is checked, then each is supplied
+ok 84 - Given gate prerequisites, when ci.yml setup is checked, then each is supplied
+  ---
+  duration_ms: 1.228511
+  type: 'test'
+  ...
+# Subtest: Given gate prerequisites, when release.yml setup is checked, then each is supplied
+ok 85 - Given gate prerequisites, when release.yml setup is checked, then each is supplied
+  ---
+  duration_ms: 0.500912
+  type: 'test'
+  ...
+# Subtest: Given wine removed from setup, when prerequisites are checked, then wine is named
+ok 86 - Given wine removed from setup, when prerequisites are checked, then wine is named
+  ---
+  duration_ms: 0.507963
+  type: 'test'
+  ...
+# Subtest: Given x86_64-w64-mingw32-gcc removed from setup, when prerequisites are checked, then x86_64-w64-mingw32-gcc is named
+ok 87 - Given x86_64-w64-mingw32-gcc removed from setup, when prerequisites are checked, then x86_64-w64-mingw32-gcc is named
+  ---
+  duration_ms: 0.370113
+  type: 'test'
+  ...
+# Subtest: Given clang-tidy removed from setup, when prerequisites are checked, then clang-tidy is named
+ok 88 - Given clang-tidy removed from setup, when prerequisites are checked, then clang-tidy is named
+  ---
+  duration_ms: 0.265815
+  type: 'test'
+  ...
+# Subtest: Given cppcheck removed from setup, when prerequisites are checked, then cppcheck is named
+ok 89 - Given cppcheck removed from setup, when prerequisites are checked, then cppcheck is named
+  ---
+  duration_ms: 0.356856
+  type: 'test'
+  ...
+# Subtest: Given octave removed from setup, when prerequisites are checked, then octave is named
+ok 90 - Given octave removed from setup, when prerequisites are checked, then octave is named
+  ---
+  duration_ms: 0.252632
+  type: 'test'
+  ...
+# Subtest: Given mkoctfile removed from setup, when prerequisites are checked, then mkoctfile is named
+ok 91 - Given mkoctfile removed from setup, when prerequisites are checked, then mkoctfile is named
+  ---
+  duration_ms: 0.234096
+  type: 'test'
+  ...
+# Subtest: Given perlcritic removed from setup, when prerequisites are checked, then perlcritic is named
+ok 92 - Given perlcritic removed from setup, when prerequisites are checked, then perlcritic is named
+  ---
+  duration_ms: 0.216129
+  type: 'test'
+  ...
+# Subtest: Given perltidy removed from setup, when prerequisites are checked, then perltidy is named
+ok 93 - Given perltidy removed from setup, when prerequisites are checked, then perltidy is named
+  ---
+  duration_ms: 0.194699
+  type: 'test'
+  ...
+# Subtest: Given FFI::Platypus removed from setup, when prerequisites are checked, then FFI::Platypus is named
+ok 94 - Given FFI::Platypus removed from setup, when prerequisites are checked, then FFI::Platypus is named
+  ---
+  duration_ms: 0.216809
+  type: 'test'
+  ...
+# Subtest: Given Test2::V0 removed from setup, when prerequisites are checked, then Test2::V0 is named
+ok 95 - Given Test2::V0 removed from setup, when prerequisites are checked, then Test2::V0 is named
+  ---
+  duration_ms: 0.24141
+  type: 'test'
+  ...
+# Subtest: Given gofumpt removed from setup, when prerequisites are checked, then gofumpt is named
+ok 96 - Given gofumpt removed from setup, when prerequisites are checked, then gofumpt is named
+  ---
+  duration_ms: 0.271521
+  type: 'test'
+  ...
+# Subtest: Given goimports removed from setup, when prerequisites are checked, then goimports is named
+ok 97 - Given goimports removed from setup, when prerequisites are checked, then goimports is named
+  ---
+  duration_ms: 0.212034
+  type: 'test'
+  ...
+# Subtest: Given staticcheck removed from setup, when prerequisites are checked, then staticcheck is named
+ok 98 - Given staticcheck removed from setup, when prerequisites are checked, then staticcheck is named
+  ---
+  duration_ms: 0.225997
+  type: 'test'
+  ...
+# Subtest: Given golangci-lint removed from setup, when prerequisites are checked, then golangci-lint is named
+ok 99 - Given golangci-lint removed from setup, when prerequisites are checked, then golangci-lint is named
+  ---
+  duration_ms: 0.215285
+  type: 'test'
+  ...
+# Subtest: Given eslint removed from setup, when prerequisites are checked, then eslint is named
+ok 100 - Given eslint removed from setup, when prerequisites are checked, then eslint is named
+  ---
+  duration_ms: 0.285325
+  type: 'test'
+  ...
+# Subtest: Given prettier removed from setup, when prerequisites are checked, then prettier is named
+ok 101 - Given prettier removed from setup, when prerequisites are checked, then prettier is named
+  ---
+  duration_ms: 0.223464
+  type: 'test'
+  ...
+# Subtest: Given typescript-eslint removed from setup, when prerequisites are checked, then typescript-eslint is named
+ok 102 - Given typescript-eslint removed from setup, when prerequisites are checked, then typescript-eslint is named
+  ---
+  duration_ms: 0.265342
+  type: 'test'
+  ...
+# Subtest: Given @types/node removed from setup, when prerequisites are checked, then @types/node is named
+ok 103 - Given @types/node removed from setup, when prerequisites are checked, then @types/node is named
+  ---
+  duration_ms: 0.311308
+  type: 'test'
+  ...
+# Subtest: Given tsc removed from setup, when prerequisites are checked, then tsc is named
+ok 104 - Given tsc removed from setup, when prerequisites are checked, then tsc is named
+  ---
+  duration_ms: 0.221403
+  type: 'test'
+  ...
+# Subtest: Given apt packages, when setup runs, then apt installs no recommended packages
+ok 105 - Given apt packages, when setup runs, then apt installs no recommended packages
+  ---
+  duration_ms: 0.186298
+  type: 'test'
+  ...
+# Subtest: Given a new gate tool, when prerequisites are checked, then missing setup is reported
+ok 106 - Given a new gate tool, when prerequisites are checked, then missing setup is reported
+  ---
+  duration_ms: 0.620352
+  type: 'test'
+  ...
+1..106
+# tests 106
+# suites 0
+# pass 106
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11309.423599
+
+== workflow actions are pinned by full commit hash
+
+== no workflow names a retired macOS runner (macos-13, macos-14)
+
+== action pins: no known-bad pypa pin, every ref a full commit hash (standard-library check)
+check_action_pins: self-test ok
+action pins: ok
+
+== npm workflow: publish only on tag npm-v*, environment npm, dry run on manual run (standard-library check)
+self-test ok: 6 cases
+npm workflow ok: .github/workflows/npm.yml
+
+== wheels.yml publishes py-v* tags only, with trusted publishing
+
+== workflows: dtolnay/rust-toolchain by commit id has a toolchain input; Linux before script makes a folder only with a chmod (standard-library check)
+check_wheels_workflow self-test: ok
+workflow toolchain inputs and Linux library folders: ok
+workflow toolchain inputs and Linux library folders: ok
+
+== release files: CITATION.cff and .zenodo.json
+release files: ok
+
+== crates.io package: file list and size
+crates.io package: 52 files, archive 357449 bytes
+
+== user pages: functions.md and pages with the user-page line (standard-library check)
+check_pages self-test: ok
+check_pages: ok
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 10 specs (10 implemented), 23 items, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+
+== lint standard v1
+TAP version 13
+# Subtest: Given conditional expect, when counted, then each lint enters baseline
+ok 1 - Given conditional expect, when counted, then each lint enters baseline
+  ---
+  duration_ms: 154.915067
+  type: 'test'
+  ...
+# Subtest: Given conditional expect without reason, when checked, then it fails
+ok 2 - Given conditional expect without reason, when checked, then it fails
+  ---
+  duration_ms: 165.06599
+  type: 'test'
+  ...
+# Subtest: Given Python noqa comments, when checked, then spacing cannot bypass ban
+ok 3 - Given Python noqa comments, when checked, then spacing cannot bypass ban
+  ---
+  duration_ms: 173.875322
+  type: 'test'
+  ...
+# Subtest: Given noqa text in a string, when checked, then no comment is reported
+ok 4 - Given noqa text in a string, when checked, then no comment is reported
+  ---
+  duration_ms: 154.062866
+  type: 'test'
+  ...
+# Subtest: Given failed Ruff process, when checked, then empty output cannot pass
+ok 5 - Given failed Ruff process, when checked, then empty output cannot pass
+  ---
+  duration_ms: 183.732835
+  type: 'test'
+  ...
+# Subtest: Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+ok 6 - Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+  ---
+  duration_ms: 204.138693
+  type: 'test'
+  ...
+# Subtest: Given unavailable Ruff, when checked, then no process starts
+ok 7 - Given unavailable Ruff, when checked, then no process starts
+  ---
+  duration_ms: 153.521934
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1312.07694
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (7 planted faults found)
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+fn docs: ok, 25 public functions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.24s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-135332-dcc1146256ff4dc48d4e62fbd46d443c/demand-3daa6bd4ebe04169a2e43c2be353b93e-20261216-181936/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== Go binding test environment without HOME
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/ef0deba6ad657f69/out/sverif-ef0deba6ad657f69)
+
+running 1 test
+test go_environment_without_home ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.01s
+
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-plates-shells/712388a9501d2e28/out/ricemath_plates_shells-712388a9501d2e28)
+
+running 9 tests
+test circular::tests::centre_and_edge_values ... ok
+test circular::tests::input_errors ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::ln_ratio_keeps_ratios_near_one ... ok
+test plate::tests::rigidity_and_checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/annular.rs (target/debug/build/ricemath-plates-shells/d1f8da8019ed1742/out/annular-d1f8da8019ed1742)
+
+running 5 tests
+test rejects_bad_radii_and_a_non_finite_load ... ok
+test free_inner_edge_and_outer_support ... ok
+test small_hole_approaches_the_solid_plate ... ok
+test annular_inner_load_rows_f64_and_f32 ... ok
+test annular_uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/batch.rs (target/debug/build/ricemath-plates-shells/f7453c3b5a4628a3/out/batch-f7453c3b5a4628a3)
+
+running 7 tests
+test dispatch_matches_processor_and_scalar_hook ... ok
+test extreme_values_have_scalar_bits_and_errors ... ok
+test length_errors_write_nothing ... ok
+test invalid_input_in_one_lane ... ok
+test unaligned_inputs_and_rounding_have_scalar_bits ... ok
+test lane_counts ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/circular.rs (target/debug/build/ricemath-plates-shells/a621b6d3d659016f/out/circular-a621b6d3d659016f)
+
+running 3 tests
+test centre_deflection_ratio_and_edge_conditions ... ok
+test shear_from_statics ... ok
+test circular_uniform_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/circular_load.rs (target/debug/build/ricemath-plates-shells/5726b0b42c055cd7/out/circular_load-5726b0b42c055cd7)
+
+running 6 tests
+test point_load_edge_conditions ... ok
+test patch_covering_the_plate_matches_uniform ... ok
+test shear_matches_statics ... ok
+test rejected_inputs ... ok
+test circular_point_rows_f64_and_f32 ... ok
+test circular_patch_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/convergence.rs (target/debug/build/ricemath-plates-shells/4644c39b687c618e/out/convergence-4644c39b687c618e)
+
+running 11 tests
+test aitken_f32_geometric ... ok
+test aitken_geometric_is_exact_after_four_terms ... ok
+test invalid_inputs_give_errors ... ok
+test aitken_leibniz_matches_pi_over_four ... ok
+test non_finite_term_is_an_error ... ok
+test no_convergence_within_max_terms_is_an_error ... ok
+test st_basel_error_is_below_tail_bound ... ok
+test st_geometric_matches_closed_form ... ok
+test st_is_not_a_divergence_test ... ok
+test st_leibniz_error_is_below_first_omitted_term ... ok
+test st_zero_terms_stop_at_once ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/convergence_bindings.rs (target/debug/build/ricemath-plates-shells/d0a24f6b27580e7e/out/convergence_bindings-d0a24f6b27580e7e)
+
+running 2 tests
+test deferred_wasm_list_matches_the_doc ... ok
+test wasm_crate_does_not_export_deferred_functions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_edge.rs (target/debug/build/ricemath-plates-shells/bdd125c5942cd80e/out/cylinder_edge-bdd125c5942cd80e)
+
+running 5 tests
+test deflection_decays_over_one_half_wave ... ok
+test edge_moment_and_shear_at_the_loaded_edge ... ok
+test input_errors ... ok
+test loads_are_linear ... ok
+test cylinder_edge_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-plates-shells/32dda806caed35a1/out/doc_examples-32dda806caed35a1)
+
+running 44 tests
+w=0.000521666404195501 m, slope=-0.0016009922111265079, Mr=-0.00000000000001734723475976807, Mt=280.17363694713885 N m/m, Qr=-0 N/m
+w=0.0005078124999999999 m, slope=-0, Mr=203.12499999999997, Mt=203.12499999999997 N m/m, Qr=-0 N/m
+result=[0.00041306064149274465, -0.002101779544605519, 40.51212688473636, 134.75744483407618, -530.5164769729845]
+test annular_plate_deflection_and_moments_block_1_example ... ok
+test circular_plate_deflection_and_moments_block_1_example ... ok
+test annular_plate_deflection_and_moments_block_2_example ... ok
+point=[0.000596954074726665, -0.0009842998845285996, 166.49749958620225, 222.20172966836563, -1591.5494309189535], patch=[0.0006983528819425439, -0.0, 216.3177951436402, 216.3177951436402, -0.0]
+test annular_plate_deflection_and_moments_block_3_example ... ok
+test circular_plate_deflection_and_moments_block_3_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_1_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_2_example ... ok
+test circular_plate_deflection_and_moments_block_2_example ... ok
+test long_cylinder_edge_bending_block_2_example ... ok
+test long_cylinder_edge_bending_block_1_example ... ok
+test dome_and_conical_roof_forces_under_weight_and_snow_block_3_example ... ok
+test readme_block_12_example ... ok
+test readme_block_14_example ... ok
+test readme_block_11_example ... ok
+test readme_block_13_example ... ok
+test readme_block_10_example ... ok
+test readme_block_15_example ... ok
+test readme_block_16_example ... ok
+test readme_block_1_example ... ok
+test readme_block_19_example ... ok
+test readme_block_17_example ... ok
+test readme_block_21_example ... ok
+test readme_block_20_example ... ok
+test readme_block_22_example ... ok
+test readme_block_18_example ... ok
+test readme_block_2_example ... ok
+test readme_block_23_example ... ok
+test readme_block_4_example ... ok
+test readme_block_3_example ... ok
+test readme_block_24_example ... ok
+test readme_block_7_example ... ok
+test readme_block_6_example ... ok
+test readme_block_8_example ... ok
+test readme_block_5_example ... ok
+simply supported w=0.002112423663445909 m, clamped w=0.0009969120352400125 m
+test rectangular_plate_navier_and_levy_series_block_2_example ... ok
+w=0.002112423945066211 m, Mx=478.91137973195174, My=478.9113797319517, Mxy=-0.0000000000000000000000000000016524923352766502 N m/m
+axial=250000 N/m, hoop=500000 N/m
+test readme_block_9_example ... ok
+test rectangular_plate_navier_and_levy_series_block_3_example ... meridian=250000 N/m, hoop=250000 N/m
+ok
+test rectangular_plate_navier_and_levy_series_block_1_example ... ok
+test shell_membrane_forces_under_pressure_block_1_example ... ok
+test shell_membrane_forces_under_pressure_block_2_example ... ok
+test shell_membrane_forces_under_pressure_block_3_example ... ok
+test readme_task_groups_have_indexed_guides ... ok
+test guide_blocks_match_runnable_tests ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dome.rs (target/debug/build/ricemath-plates-shells/bbb5adec2746e68a/out/dome-bbb5adec2746e68a)
+
+running 10 tests
+test cone_apex_has_zero_forces ... ok
+test excluded_endpoints_and_negative_distance ... ok
+test nonfinite_inputs_and_validation_order ... ok
+test snow_equator_and_cone_axis_are_included ... ok
+test snow_normal_equilibrium ... ok
+test weight_cap_vertical_equilibrium ... ok
+test weight_hoop_changes_from_compression_to_tension ... ok
+test spherical_dome_snow_rows_f64_and_f32 ... ok
+test conical_roof_weight_rows_f64_and_f32 ... ok
+test spherical_dome_weight_rows_f64_and_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/levy.rs (target/debug/build/ricemath-plates-shells/74d12407597dfb7a/out/levy-74d12407597dfb7a)
+
+running 5 tests
+test invalid_inputs_and_check_order ... ok
+test long_plate_centre_approaches_strip_deflection ... ok
+test reflection_preserves_deflection_and_bending_and_reverses_twist ... ok
+test deflection_vanishes_at_both_edges ... ok
+test replay_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/membrane.rs (target/debug/build/ricemath-plates-shells/a6a7dcb4a16f4426/out/membrane-a6a7dcb4a16f4426)
+
+running 5 tests
+test ellipsoid_laplace_equilibrium ... ok
+test invalid_inputs_and_check_order ... ok
+test torus_hoop_force_is_constant ... ok
+test sphere_and_cylinder_limits ... ok
+test pressure_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/mutants_1_float_levy.rs (target/debug/build/ricemath-plates-shells/a63c1dbc8368bbb1/out/mutants_1_float_levy-a63c1dbc8368bbb1)
+
+running 2 tests
+test ln_ratio_retains_one_ulp_increment_at_nonunit_scale ... ok
+test levy_clamped_fixture_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/mutants_2_float_levy.rs (target/debug/build/ricemath-plates-shells/7353db26b836e809/out/mutants_2_float_levy-7353db26b836e809)
+
+running 3 tests
+test conversion_overflows_at_and_above_two_to_the_128 ... ok
+test conversion_preserves_nan_sign_and_leading_payload_and_quiets_nan ... ok
+test levy_clamped_replays_independent_references ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_3_float_levy.rs (target/debug/build/ricemath-plates-shells/b2176d43606bb940/out/mutants_3_float_levy-b2176d43606bb940)
+
+running 2 tests
+test levy_twisting_moment_changes_sign_exactly_with_y ... ok
+test narrowing_matches_exact_rounding_at_branch_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/navier.rs (target/debug/build/ricemath-plates-shells/3f12421d6d03216c/out/navier-3f12421d6d03216c)
+
+running 6 tests
+test input_errors_and_validation_order ... ok
+test square_symmetry_and_supported_edge ... ok
+test whole_plate_patch_equals_uniform ... ok
+test uniform_rows_f64_and_f32 ... ok
+test patch_rows_f64_and_f32 ... ok
+test point_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/plate.rs (target/debug/build/ricemath-plates-shells/3d7b91c39995bf55/out/plate-3d7b91c39995bf55)
+
+running 2 tests
+test rigidity_scales_with_the_cube_of_the_thickness ... ok
+test plate_rows_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-plates-shells/9288d11eeb5920c1/out/readme_for_users-9288d11eeb5920c1)
+
+running 5 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_links_are_absolute_or_in_page ... ok
+test readme_function_sections_have_all_parts ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_are_in_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-plates-shells/577038e56d60c7ff/out/replay_guard-577038e56d60c7ff)
+
+running 3 tests
+test moved_value_fails ... ok
+test wrong_or_missing_error_fails ... ok
+test oracle_values_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/ef0deba6ad657f69/out/sverif-ef0deba6ad657f69)
+
+running 35 tests
+test circular_centre_deflection_support_ratio ... ok
+test circular_overflow_is_an_error_in_f32 ... ok
+test cylinder_edge_periodic_envelope_decay ... ok
+test cylinder_far_field_decays_without_nan ... ok
+test dome_snow_and_roof_distance ... ok
+test dome_weight_sign_change ... ok
+test bindings::failed_child_message_starts_with_its_stderr - should panic ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test bindings::live_wasm_status_kinds_and_failures ... ok
+test go_environment_preserves_configured_directories ... ok
+test go_environment_reports_directories ... ok
+test bindings::go_probe_runs_without_home_in_the_environment ... ok
+test go_environment_without_home ... ok
+test levy_centre_partial_sums_and_support_comparison ... ok
+test levy_exponential_ratios_stay_finite_for_both_types ... ok
+test membrane_ranges ... ok
+test nan_names_each_argument_in_order ... ok
+test fresh_points_go_binding_within_row_bound_of_rust ... ok
+test navier_symmetry_and_point_edge_moments ... ok
+test nonfinite_inputs_name_the_first_argument_in_both_types ... ok
+test patch_with_full_radius_equals_uniform ... ok
+test plate_new_edges ... ok
+test shared_replay_helper_runs ... ok
+test shells_satisfy_laplace_and_cap_equilibrium ... ok
+test shrinking_patch_approaches_point_load ... ok
+test spec_ranges_and_continuity_for_both_types ... ok
+test terms_zero_and_navier_levy_ranges ... ok
+test fresh_points_go_binding_within_scaled_bound_of_rust ... ok
+test fresh_points_python_binding_bits_equal_rust ... ok
+test fresh_points_wasm_binding_bits_equal_rust ... ok
+test bindings::negative_radius_is_rejected_by_all_four_bindings ... ok
+test fresh_points_c_binding_bits_equal_rust ... ok
+test navier_2001_terms_agrees_with_levy_and_converges ... ok
+test independent_annular_routes_and_square_centre_at_sixty_digits ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-plates-shells/68ad5194b019c67d/out/validation_report-68ad5194b019c67d)
+
+running 2 tests
+test navier_and_levy_agree_at_the_centre ... ok
