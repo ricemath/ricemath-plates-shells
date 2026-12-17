@@ -4,7 +4,7 @@ with "ricemath_plates_shells";
 project Ricemath_Plates_Shells_Tests is
    Obj_Dir := external ("RICEMATH_ADA_OBJ", "obj");
 
-   for Source_Dirs use ("tests");
+   for Source_Dirs use ("tests", "examples");
    for Object_Dir use Obj_Dir & "/tests";
    for Exec_Dir use Obj_Dir & "/tests";
    for Main use ("test_runner.adb");

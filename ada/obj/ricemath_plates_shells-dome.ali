@@ -1,0 +1,127 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyo
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_plates_shells.dome%b  ricemath_plates_shells-dome.adb  0d7ceeaf NE OO PK GE
+W ricemath_plates_shells%s  ricemath_plates_shells.adb  ricemath_plates_shells.ali
+
+U ricemath_plates_shells.dome%s  ricemath_plates_shells-dome.ads  2045a8d5 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ricemath_plates_shells%s  ricemath_plates_shells.adb  ricemath_plates_shells.ali
+W ricemath_plates_shells.generic_float%s  ricemath_plates_shells-generic_float.adb  ricemath_plates_shells-generic_float.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_plates_shells.ads  20261215141855 961d4975 ricemath_plates_shells%s
+D ricemath_plates_shells-dome.ads  20261215141855 2b71edf8 ricemath_plates_shells.dome%s
+D ricemath_plates_shells-dome.adb  20261215141855 260d0357 ricemath_plates_shells.dome%b
+D ricemath_plates_shells-generic_float.ads  20261215141855 9d290c58 ricemath_plates_shells.generic_float%s
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [dome ricemath_plates_shells 7 32 none]
+X 12 ricemath_plates_shells.ads
+4K9*Ricemath_Plates_Shells 68e27 13|2r6 7r9 33r5 14|1r14 73r5
+10n25*Ok{10E9} 14|46r23 51r20 62r20
+10n29*Invalid_Input{10E9} 13|17r30
+17R9*Error 28e14 13|17r23 14|11r62 35r62 49r20 59r24
+17e16*Kind{10E9} 14|46m15 51r12 62r12
+34V13*Invalid{17R9} 14|5s14 38s17 41s17 44s17
+X 13 ricemath_plates_shells-dome.ads
+5F9 Real 6r44 10r56 24r53 28r51 32r48 14|11r34 12r48 13r15 27r55 35r34 48r51
+. 58r53 60r15
+6K17 Math[15|6] 14|20r33 24r19 30r12 31r13 49r59 56r55 59r63 65r17 68r13
+. 71r61
+7k32*Dome 12|4k9 13|5z9 6z17 33l28 33e32 14|1b37 73l28 73t32
+10A9*Dome_Values(5F9)<integer> 14r21 14|6r25
+11R9*Dome_Result 11d22 19e14 24r66 28r64 32r61 14|4r49 6r45 12r61 48r64 58r66
+11b22 Failed{boolean} 12r12
+14a13 Value{10A9}
+17r13 Failure{12|17R9}
+24V13*Spherical_Dome_Weight{11R9} 24>36 24>39 24>47 14|58b13 72l8 72t29
+24*36 G{5F9} 14|58b36 59r47 71r20 71r37
+24*39 Radius{5F9} 14|58b39 59r50 71r24 71r41
+24*47 Phi{5F9} 14|58b47 59r58 65r10 68r23 71r71
+28V13*Spherical_Dome_Snow{11R9} 28>34 28>37 28>45 14|48b13 57l8 57t27
+28*34 S{5F9} 14|48b34 49r43 56r15 56r36
+28*37 Radius{5F9} 14|48b37 49r46 56r19 56r40
+28*45 Phi{5F9} 14|48b45 49r54 56r71
+32V13*Conical_Roof_Weight{11R9} 32>34 32>37 32>44 14|12b13 33l8 33t27
+32*34 G{5F9} 14|12b34 15r14 32r25 32r45
+32*37 Alpha{5F9} 14|12b37 18r15 19r24 20r24 24r10 30r22 31r23
+32*44 S{5F9} 14|12b44 27r15 27r32 27r50 32r29 32r49
+X 14 ricemath_plates_shells-dome.adb
+4V13 Fail{13|11R9} 4>19 4>25 9s13 16s17 22s17 25s17 28s17 66s17
+4a19 Name{string} 5r23
+4a25 Reason{string} 5r29
+6V13 Finish{13|11R9} 6>21 32s14 55s9 71s9
+6a21 V{13|10A9} 7r25 8r21
+7*20 X{13|5F9} 7r30
+10V13 Sphere_Check{12|17R9} 11>7 11>13 11>21 11>26 11>40 34b13 47l8 47t20
+. 49s29 59s33
+11*7 Load{13|5F9} 35b7 37r14
+11*13 Radius{13|5F9} 35b13 40r15 40r37
+11*21 Phi{13|5F9} 35b21 43r15 43r34 43r54
+11*26 Limit{13|5F9} 35b26 43r61
+11a40 Name{string} 35b40 38r26
+13*7 C{13|5F9} 30m7 32r33 32r65
+13*10 Sa{13|5F9} 31m7 32r54 32r59
+49r7 E{12|17R9} 51r10 52r24
+59r7 E{12|17R9} 62r10 63r24
+60*7 Hc{13|5F9} 68m7 69r19 69r24
+60*11 C{13|5F9} 69m7 71r34 71r57
+X 15 ricemath_plates_shells-generic_float.ads
+6k32*Generic_Float 13|2w29 6r29 15|38e41
+11*4 Pi{13|5F9} 14|20r38[13|6] 24r24[13|6] 49r64[13|6] 59r68[13|6] 65r22[13|6]
+17V13 Sin=17:59 14|31s18[13|6]
+18V13 Cos=18:59 14|30s17[13|6] 56s60[13|6] 68s18[13|6] 71s66[13|6]
+

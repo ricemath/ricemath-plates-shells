@@ -1,0 +1,106 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyo
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_plates_shells%b  ricemath_plates_shells.adb  231a3cdb NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_plates_shells%s  ricemath_plates_shells.ads  961d4975 BN NE OO PU PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_plates_shells.ads  20261215141855 961d4975 ricemath_plates_shells%s
+D ricemath_plates_shells.adb  20261215141855 b50775ae ricemath_plates_shells%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [invalid ricemath_plates_shells 34 13 none]
+G c Z s b [message ricemath_plates_shells 38 13 none]
+G c Z s s [errorIP ricemath_plates_shells 17 9 none]
+X 4 ricemath_plates_shells.ads
+4K9*Ricemath_Plates_Shells 68l5 68e27 5|1b14 61l5 61t27
+8a4*Version{string}
+10E9*Status_Kind 10e43 17r23
+10n25*Ok{10E9} 17r38 19r15 5|18r15
+10n29*Invalid_Input{10E9} 22r15 59r33 5|6r23 21r15
+12N4*Max_Text 14r46 25r42 26r42 35r31 35r66
+14I12*Text_Length{natural} 23r29 24r29
+17R9*Error 17d16 28e14 34r61 38r26 59r26 5|5r61 6r16 15r26
+17e16*Kind{10E9} 18r12 5|17r14
+23i13*Name_Length{14I12} 5|8m14 24r32
+24i13*Reason_Length{14I12} 5|9m14 26r34
+25a13*Name{string} 5|10m14 24r19
+26a13*Reason{string} 5|11m14 26r19
+31E9*Edge 31e44
+31n18*Simply_Supported{31E9}
+31n36*Clamped{31E9}
+34V13*Invalid{17R9} 34>22 34>37 5|5b13 13l8 13t15 41s27 44s27 47s27 53s16
+34a22 Name{string} 35r16 5|5b22 8r29 10r25 10r41
+34a37 Reason{string} 35r49 5|5b37 9r31 11r27 11r45
+38V13*Message{string} 38>22 5|15b13 28l8 28t15
+38r22 E{17R9} 5|15b22 17r12 24r17 24r30 26r17 26r32
+42F12 Real 47r15 48r15 49r15 50r15 64r38 5|33r28 36r38 37r28 38r19
+43k12*Generic_Plate 42z12 66l8 66e21 5|30b17 59l8 59t21
+46R12*Plate 51e17 56r24
+47*10 E{42F12} 5|56m26
+48*10 H{42F12} 5|56m34
+49*10 Nu{42F12} 5|56m42
+50*10 D{42F12} 5|56m52
+53R12*Plate_Result 53d26 61e17 64r51 5|36r51
+53b26 Failed{boolean} 54r15
+56r16 Value{46R12}
+59r16 Failure{17R9}
+64V16*New_Plate{53R12} 64>27 64>30 64>33 5|36b16 57l11 57t20
+64*27 E{42F12} 5|36b27 40r26 40r38 49r15 56r31
+64*30 H{42F12} 5|36b30 43r26 43r38 49r19 49r23 49r27 56r39
+64*33 Nu{42F12} 5|36b33 46r26 46r39 46r58 49r49 49r62 56r48
+X 5 ricemath_plates_shells.adb
+6r7 Result{4|17R9} 8m7 9m7 10m7 11m7 12r14
+33V16 Finite{boolean} 33>24 40s18 43s18 46s18 50s18
+33*24 V{4|42F12} 34r11
+37*10 Twelve{4|42F12} 49r32
+38*10 D{4|42F12} 49m10 50r26 50r38 56r57
+

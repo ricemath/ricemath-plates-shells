@@ -1,0 +1,2 @@
+ricemath_plates_shells-membrane.adb:43:13: warning: constant "R2" is not referenced [-gnatwu]
+ricemath_plates_shells-membrane.adb:71:13: warning: constant "R" is not referenced [-gnatwu]
