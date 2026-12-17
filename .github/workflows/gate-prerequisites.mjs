@@ -8,7 +8,7 @@ import test from "node:test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
-const tools = ["c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
+const tools = ["c++", "cargo", "cc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go",
   "gofumpt", "goimports", "golangci-lint", "nm", "node", "octave", "mkoctfile", "mh_lint", "perl", "perlcritic",
   "perltidy", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
@@ -396,7 +396,7 @@ test("Given a new nested lockfile, when setup runs, then it is fetched too", () 
 });
 
 const pythonPackages = ["ruff==0.17.6", "pytest==9.2.0", "maturin==1.16.0",
-  "setuptools==78.1.1", "wheel==0.46.3", "miss-hit==0.9.44"];
+  "setuptools==78.1.1", "wheel==0.46.3", "miss-hit==0.9.44", "fpm==0.14.0"];
 function assertPythonSetup(calls) {
   for (const dependency of pythonPackages) {
     assert.ok(calls.some(call => call[0] === "python3" && call.includes("pip") &&
@@ -423,7 +423,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "rm", "mkdir", "cp", "cmp", "basename", "tr", "awk", "diff", "env", "nice",
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
-  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"],
+  ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"], ["gfortran", "gfortran"],
   ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
@@ -465,7 +465,7 @@ function assertToolSetup(calls, workflow, gateText = gate) {
     ["node", /node-version: 22\.22\.1/], ["go", /go-version: '1\.26\.11'/],
   ]) need(name, pattern.test(workflow));
   const provided = new Set([...imageTools, ...aptTools.keys(), ...goTools.keys(), ...jsTools.keys(),
-    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin", "mh_lint"]);
+    "tsc", "cargo", "rustup", "node", "go", "ruff", "maturin", "mh_lint", "fpm"]);
   const required = gateText.match(/for tool in ([^;]+); do/);
   assert.ok(required, "gate must declare its tool prerequisites");
   for (const name of [...required[1].split(/\s+/),
