@@ -1,5 +1,6 @@
 /* Replay of the native fixture results through the registered UDFs (a separate unit of the harness). */
 #include "replay.h"
+#include "xll_abi.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -122,7 +123,8 @@ int run_replay(HMODULE module, const char *path) {
     static char line[4096];
     ReplayCounts counts = {0}; int differences = 0; int total = 0; long ended = -1;
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        char *stop = strpbrk(line, "\r\n");
+        if (stop != NULL) { *stop = '\0'; }
         if (strncmp(line, "END ", 4) == 0) {
             if (!parse_end(line, &ended)) { ++differences; }
             continue;
