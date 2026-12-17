@@ -1039,3 +1039,28 @@ Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+### `series_sum_st`
+
+- **In plain words:** Adds up the terms of a series one at a time, and stops when the next term is small against the sum. Use it for a series of terms you can compute one by one. It is not a test that the series converges: a divergent series can also stop this way.
+
+- **Call:** `rm_platesshells_series_sum_st` takes `double` only. The term is a C callback that gives the `k`-th term, counted from 0. The declaration in the header is:
+
+```c
+int32_t rm_platesshells_series_sum_st(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
+```
+
+- **Inputs:** `term` (not null) is called with `k` and the caller's `ctx`, which is passed through unchanged. `max_terms` is at least 1; `rel_tol` is finite and greater than 0. `out_sum` and `out_terms` are not null and are written only on success. `detail` may be `NULL`.
+
+### `series_sum_aitken`
+
+- **In plain words:** Adds up the terms of a series and uses Aitken's delta-squared step to speed up an alternating or slowly settling series. Use it when the plain sum settles slowly.
+
+- **Call:** `rm_platesshells_series_sum_aitken` takes `double` only, with the same term callback as `series_sum_st`. The declaration in the header is:
+
+```c
+int32_t rm_platesshells_series_sum_aitken(RmPlatesshellsTermFn term, void *ctx, uint32_t max_terms, double rel_tol, double *out_sum, uint32_t *out_terms, RmPlatesshellsErrorDetail *detail);
+```
+
+- **Inputs:** as for `series_sum_st`, but `max_terms` is at least 3. The results agree with the Rust functions `series_sum_st` and `series_sum_aitken` in the module `convergence` of the crate.
