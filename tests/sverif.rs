@@ -1501,7 +1501,8 @@ mod bindings {
         }
         let mut command = Command::new("python3");
         command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
-        let panic = std::panic::catch_unwind(|| run(command)).unwrap_err();
+        let unwinding = std::panic::AssertUnwindSafe(|| run(command));
+        let panic = std::panic::catch_unwind(unwinding).unwrap_err();
         let message = panic.downcast_ref::<String>().unwrap();
         assert!(message.starts_with("child failed: reason-from-stderr"));
     }
