@@ -33,7 +33,8 @@ def both(name, args):
     return [call(_functions.FUNCTIONS[name], args), call(getattr(n, name), args)]
 out = {"ctypes": sorted(_functions.FUNCTIONS), "sig": {}, "calls": {}, "buffers": []}
 out["pyo3"] = sorted(k for k, v in vars(n).items() if callable(v) and not isinstance(v, type)
-                     and not k.startswith("_") and k not in ("raise_status", "raise_invalid_input"))
+                     and not k.startswith("_") and k not in ("raise_status", "raise_invalid_input",
+                                                             "series_sum_st", "series_sum_aitken"))
 for name, f in _functions.FUNCTIONS.items():
     out["sig"][name] = [[(q.name, str(q.kind), repr(q.default)) for q in
                          inspect.signature(x).parameters.values()] for x in (f, getattr(n, name))]
