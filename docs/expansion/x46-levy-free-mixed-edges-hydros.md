@@ -35,3 +35,5 @@ Already present: `levy_simply_supported`, `levy_clamped` (uniform load), `circul
 
 Follow-up: open one row per item above after the owner adds the source row to `PROVENANCE.md` and an oracle
 fixtures task. Where two published methods differ, give both, with the method abbreviation in the name.
+
+C ABI and wasm/JavaScript/TypeScript part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-C): nothing is listed as built, so no export was added.
