@@ -2417,3 +2417,215 @@ perl/t/02-part2.t ... ok
 	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
 	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
 perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=836, 14 wallclock secs ( 0.15 usr  0.02 sys + 10.29 cusr  3.20 csys = 13.66 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::PlatesShells
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-PlatesShells-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-PlatesShells-v0.1.1', 'best');"
+mkdir Math-RiceMath-PlatesShells-v0.1.1
+mkdir Math-RiceMath-PlatesShells-v0.1.1/lib
+mkdir Math-RiceMath-PlatesShells-v0.1.1/lib/Math
+mkdir Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/PlatesShells
+mkdir Math-RiceMath-PlatesShells-v0.1.1/t
+mkdir Math-RiceMath-PlatesShells-v0.1.1/examples
+mkdir Math-RiceMath-PlatesShells-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-PlatesShells-v0.1.1.tar Math-RiceMath-PlatesShells-v0.1.1
+Math-RiceMath-PlatesShells-v0.1.1/
+Math-RiceMath-PlatesShells-v0.1.1/META.json
+Math-RiceMath-PlatesShells-v0.1.1/META.yml
+Math-RiceMath-PlatesShells-v0.1.1/LICENSE
+Math-RiceMath-PlatesShells-v0.1.1/MANIFEST
+Math-RiceMath-PlatesShells-v0.1.1/.perlcriticrc
+Math-RiceMath-PlatesShells-v0.1.1/Makefile.PL
+Math-RiceMath-PlatesShells-v0.1.1/Changes
+Math-RiceMath-PlatesShells-v0.1.1/.perltidyrc
+Math-RiceMath-PlatesShells-v0.1.1/README.md
+Math-RiceMath-PlatesShells-v0.1.1/examples/
+Math-RiceMath-PlatesShells-v0.1.1/examples/example.pl
+Math-RiceMath-PlatesShells-v0.1.1/t/
+Math-RiceMath-PlatesShells-v0.1.1/t/22-pod.t
+Math-RiceMath-PlatesShells-v0.1.1/t/21-dist.t
+Math-RiceMath-PlatesShells-v0.1.1/t/00-dist.t
+Math-RiceMath-PlatesShells-v0.1.1/t/lib/
+Math-RiceMath-PlatesShells-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-PlatesShells-v0.1.1/t/03-part3.t
+Math-RiceMath-PlatesShells-v0.1.1/t/01-smoke.t
+Math-RiceMath-PlatesShells-v0.1.1/t/02-part2.t
+Math-RiceMath-PlatesShells-v0.1.1/t/10-replay.t
+Math-RiceMath-PlatesShells-v0.1.1/t/20-docs.t
+Math-RiceMath-PlatesShells-v0.1.1/lib/
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/PlatesShells.pm
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/PlatesShells/
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/PlatesShells/Error.pm
+Math-RiceMath-PlatesShells-v0.1.1/lib/Math/RiceMath/PlatesShells/FFI.pm
+rm -rf Math-RiceMath-PlatesShells-v0.1.1
+gzip --best Math-RiceMath-PlatesShells-v0.1.1.tar
+Created Math-RiceMath-PlatesShells-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::PlatesShells
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/PlatesShells.pm blib/lib/Math/RiceMath/PlatesShells.pm
+cp lib/Math/RiceMath/PlatesShells/Error.pm blib/lib/Math/RiceMath/PlatesShells/Error.pm
+cp lib/Math/RiceMath/PlatesShells/FFI.pm blib/lib/Math/RiceMath/PlatesShells/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required
+t/03-part3.t ... skipped: repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required
+t/10-replay.t .. skipped: repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=92,  1 wallclock secs ( 0.05 usr  0.02 sys +  1.48 cusr  0.24 csys =  1.79 CPU)
+Result: PASS
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 19 functions
+ok 1 - functions.json matches the JSDoc and holds 19 functions
+  ---
+  duration_ms: 64.419894
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and name the function
+ok 2 - one changed @param makes --check fail and name the function
+  ---
+  duration_ms: 95.425113
+  type: 'test'
+  ...
+# Subtest: a block without a description, and a @param without text, fail
+ok 3 - a block without a description, and a @param without text, fail
+  ---
+  duration_ms: 156.890703
+  type: 'test'
+  ...
+# Subtest: the manifest passes; a wrong namespace or a missing resource fails
+ok 4 - the manifest passes; a wrong namespace or a missing resource fails
+  ---
+  duration_ms: 174.473066
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 5 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 1.898696
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 4.021588
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper f64 members bit for bit
+ok 7 - functions equal the wrapper f64 members bit for bit
+  ---
+  duration_ms: 16.688498
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 5.493307
+  type: 'test'
+  ...
+# Subtest: error kinds and the custom factory preserve Excel codes and details
+ok 9 - error kinds and the custom factory preserve Excel codes and details
+  ---
+  duration_ms: 0.620545
+  type: 'test'
+  ...
+# Subtest: the example output equals the text block of docs/excel.md
+ok 10 - the example output equals the text block of docs/excel.md
+  ---
+  duration_ms: 172.225153
+  type: 'test'
+  ...
+# Subtest: the ts block equals excel/examples/example.ts
+ok 11 - the ts block equals excel/examples/example.ts
+  ---
+  duration_ms: 6.487208
+  type: 'test'
+  ...
+# Subtest: the document names every id, has its sections and no TODO
+ok 12 - the document names every id, has its sections and no TODO
+  ---
+  duration_ms: 4.400365
+  type: 'test'
+  ...
+# Subtest: each function has its own section with all seven parts
+ok 13 - each function has its own section with all seven parts
+  ---
+  duration_ms: 9.251901
+  type: 'test'
+  ...
+# Subtest: the page has the marker, the order and no internal text
+ok 14 - the page has the marker, the order and no internal text
+  ---
+  duration_ms: 5.974209
+  type: 'test'
+  ...
+# Excel replay: 5565 f64 rows with equal bits; 0 unbound rows
+# Subtest: every f64 member has a custom function and every result row replays
+ok 15 - every f64 member has a custom function and every result row replays
+  ---
+  duration_ms: 389.794922
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 710.570738
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work)
+   Compiling ricemath-plates-shells-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136571-f205d1ddb7df46ab8c106f5d669e134d/demand-7f635fa1424c4f7797a46218ee47c25b-20261216-234929/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.18s
+
+== XLL: cross build with -Werror
