@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Plate, Levy, Navier and shell membrane mechanics; units are caller-defined."""
 
-from . import _errors, _functions, _native
+from . import _errors, _functions, _native, _series
 from ._functions import exports as __all__
-from ._series import series_sum_aitken, series_sum_st
 
 # The error classes of the pyo3 module when it is built, else those of the ctypes layer.
 _active = _errors.ACTIVE

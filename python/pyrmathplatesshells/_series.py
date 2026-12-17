@@ -28,14 +28,20 @@ def _series(name: str, term: Callable[[int], float], max_terms: int, rel_tol: fl
         try:
             return float(term(k))
         except Exception as error:
-            # Re-raised after the native call: a C callback cannot carry a Python exception.
+            # Kept for the re-raise after the native call: a C callback cannot carry an exception.
             failure.append(error)
-            return float("nan")
+            raise
 
     native = TERM_FN(callback)  # kept alive by this frame until the call returns
     total, count, detail = ct.c_double(), ct.c_uint32(), _native.ErrorDetail()
     status = getattr(_native.LIB, name)(
-        native, None, max_terms, rel_tol, ct.byref(total), ct.byref(count), ct.byref(detail)
+        native,
+        None,
+        max_terms,
+        rel_tol,
+        ct.byref(total),
+        ct.byref(count),
+        ct.byref(detail),
     )
     if failure:
         raise failure[0]
@@ -43,18 +49,19 @@ def _series(name: str, term: Callable[[int], float], max_terms: int, rel_tol: fl
     return total.value, count.value
 
 
-
 def series_sum_st(term: Callable[[int], float], max_terms: int, rel_tol: float) -> tuple:
-    """Method ST: sum of term(k), k from 0, stopping when |term| <= rel_tol * |sum|. Not a divergence test.
+    """Sum term(k) from k = 0 by method ST, stopping when |term| <= rel_tol * |sum|.
 
-    Returns (sum, terms used). Raises if no stop rule holds within max_terms terms.
+    ST is not a divergence test. Returns (sum, terms used). Raises if no stop rule holds
+    within max_terms terms.
     """
     return _series("rm_platesshells_series_sum_st", term, max_terms, rel_tol)
 
 
 def series_sum_aitken(term: Callable[[int], float], max_terms: int, rel_tol: float) -> tuple:
-    """Method A2: Aitken delta-squared on the partial sums, stopping when two estimates agree to rel_tol.
+    """Sum term(k) from k = 0 by method A2, Aitken delta-squared on the partial sums.
 
-    Needs max_terms >= 3. Returns (sum, terms used).
+    Stops when two successive estimates agree to rel_tol. Needs max_terms >= 3.
+    Returns (sum, terms used).
     """
     return _series("rm_platesshells_series_sum_aitken", term, max_terms, rel_tol)
