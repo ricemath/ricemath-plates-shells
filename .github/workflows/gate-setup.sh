@@ -3,11 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-<<<<<<< HEAD
-sudo apt-get install -y --no-install-recommends binutils build-essential clang-tidy cppcheck gnucobol octave liboctave-dev libffi-platypus-perl libperl-critic-perl libtest2-suite-perl perltidy python3-venv qemu-user gcc-aarch64-linux-gnu wine gcc-mingw-w64-x86-64 gfortran
-=======
-sudo apt-get install -y --no-install-recommends binutils build-essential clang-tidy cppcheck octave liboctave-dev libffi-platypus-perl libperl-critic-perl libtest2-suite-perl r-base r-cran-testthat perltidy python3-venv qemu-user gcc-aarch64-linux-gnu wine gcc-mingw-w64-x86-64 gfortran
->>>>>>> origin/dev-001
+sudo apt-get install -y --no-install-recommends binutils build-essential clang-tidy cppcheck gnucobol octave liboctave-dev libffi-platypus-perl libperl-critic-perl libtest2-suite-perl r-base r-cran-testthat perltidy python3-venv qemu-user gcc-aarch64-linux-gnu wine gcc-mingw-w64-x86-64 gfortran
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 sudo npm install --prefix "${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}" typescript@5.9.3 eslint@9.39.5 typescript-eslint@8.74.0 prettier@3.10.1 @types/node@22.20.7

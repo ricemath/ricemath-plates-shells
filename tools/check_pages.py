@@ -8,15 +8,14 @@ from pathlib import Path
 U = "https://github.com/ricemath/ricemath-plates-shells/blob/main/"
 UC = U + "docs/pages/under-construction.md#"
 _L = [
-<<<<<<< HEAD
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
     ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"),
     ("C", "docs/c-api.md"),
+    ("R", "r/README.md"),
 ]
 _UC = [
-    ("R", "r"),
     ("Perl", None),
     ("Java", "java"),
     ("Ada", "ada"),
@@ -28,16 +27,6 @@ _UC = [
     ("PHP", "php"),
     ("Swift", "swift"),
     ("Visual Basic", "vb"),
-=======
-    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R", "r/README.md"),
-]
-_UC = [
-    ("Perl", None), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
-    ("Fortran", "fortran"), ("MATLAB and Octave", "matlab"), ("C# and .NET", "csharp"),
-    ("Excel", "excel"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"),
->>>>>>> origin/dev-001
 ]
 _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [
@@ -85,19 +74,15 @@ PARTS = [
     "**Method:**",
 ]
 PAGE_GLOBS = [
-<<<<<<< HEAD
     "README.md",
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "r/README.md",
     "cobol/README.md",
     "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
-=======
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-    "fortran/README.md", "docs/*.md", "docs/pages/*.md",
->>>>>>> origin/dev-001
 ]
 FUNCTIONS = "docs/pages/functions.md"
 NOT_LANG_FILES = ("functions.md", "under-construction.md")
