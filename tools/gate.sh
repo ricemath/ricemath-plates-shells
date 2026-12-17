@@ -490,7 +490,7 @@ repo=$PWD
   env -u RICEMATH_PLATES_SHELLS_LIB -u RICEMATH_PLATES_SHELLS_PYO3 -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_PLATES_SHELLS_RESULTS="$repo/target/python/fixture_results.tsv" \
     RICEMATH_PLATES_SHELLS_WHEEL="$repo/${wheels[0]}" RICEMATH_PLATES_SHELLS_REQUIRE_PYO3=1 \
-    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+    "$repo/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
     "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
 )
 
