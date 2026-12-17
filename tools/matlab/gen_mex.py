@@ -63,7 +63,7 @@ def parse() -> list[Func]:
     funcs = []
     for doc, cname, params in PROTO.findall(text):
         name = cname[len("rm_platesshells_") :]
-        if name.endswith("_f32") or "out" not in params:
+        if name.endswith("_f32") or not re.search(r"\bout\b", params):
             continue
         kinds, names, result = [], [], ""
         for par in [p.strip() for p in params.split(",")]:
