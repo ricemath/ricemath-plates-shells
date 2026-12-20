@@ -9,7 +9,7 @@ use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @functions = (
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
@@ -150,7 +150,7 @@ Math::RiceMath::PlatesShells - Deflections, moments and forces in thin plates an
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

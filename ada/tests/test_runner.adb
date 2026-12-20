@@ -30,7 +30,7 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
-      Assert (Version'Length = 5 and then Version (1 .. 5) = "0.1.1", "Version equals Cargo.toml");
+      Assert (Version'Length = 5 and then Version (1 .. 5) = "0.1.2", "Version equals Cargo.toml");
    end Test_Version;
    procedure Test_Text (F : in out Fixture) is
       pragma Unreferenced (F);

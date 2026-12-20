@@ -5,7 +5,7 @@ function text = version()
 % Inputs: none.
 %
 % Outputs:
-%   text: version text, for example 0.1.1.
+%   text: version text, for example 0.1.2.
 %
 % Errors: none.
 %

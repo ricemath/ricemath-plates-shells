@@ -1,6 +1,6 @@
 name = "ricemath_plates_shells"
 description = "Plates and shells: bending and membrane closed forms and series"
-version = "0.1.1"
+version = "0.1.2"
 licenses = "MIT OR Apache-2.0"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
