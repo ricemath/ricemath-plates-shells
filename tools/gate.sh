@@ -478,8 +478,8 @@ rm -rf python/pyrmathplatesshells/_lib
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
-  pyrmathplatesshells-0.1.1-cp311-abi3-*.whl) ;;
-  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.1-cp311-abi3-<platform>" ;;
+  pyrmathplatesshells-0.1.2-cp311-abi3-*.whl) ;;
+  *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.2-cp311-abi3-<platform>" ;;
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
@@ -543,8 +543,8 @@ step "Perl: standalone CPAN tarball test"
   perl Makefile.PL
   make distcheck
   make dist
-  tar -xzf Math-RiceMath-PlatesShells-v0.1.1.tar.gz -C "$out_tmp"
-  cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.1
+  tar -xzf Math-RiceMath-PlatesShells-v0.1.2.tar.gz -C "$out_tmp"
+  cd "$out_tmp"/Math-RiceMath-PlatesShells-v0.1.2
   perl Makefile.PL
   unset RICEMATH_PLATES_SHELLS_RESULTS
   case "$(uname -s)" in
