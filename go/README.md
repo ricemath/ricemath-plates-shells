@@ -838,7 +838,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-The release tags of this package have the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/CHANGELOG.md).
+The release tags of this package have the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [go/CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/CHANGELOG.md).
 
 The tests replay the reference rows of the repository. Go tests run the examples of this page: each example block is compiled and run, and its output is compared with the text block after it. The docs of the binding are in https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/go.md and on https://pkg.go.dev/ricemath.com/plates-shells.
 

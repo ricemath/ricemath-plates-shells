@@ -55,7 +55,7 @@ You can also install the Octave package from a local archive:
 ```octave
 addpath('matlab/pkg');
 tarball = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_platesshells_mex.mex');
-pkg install -local /tmp/ricemath-pkg/ricemath-platesshells-0.1.1.tar.gz
+pkg install -local /tmp/ricemath-pkg/ricemath-platesshells-0.1.2.tar.gz
 pkg load ricemath-platesshells
 ```
 

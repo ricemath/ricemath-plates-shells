@@ -1273,6 +1273,7 @@ The crate makes no other accuracy claim.
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-08):** This release adds a C interface and bindings for other languages to the repository. See the Languages line at the top. The Python package `pyrmathplatesshells` and the JavaScript package `@ricemath/plates-shells` have the version 0.1.1 from 2026-12-12. Go, Perl and C are not in a package registry.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. It has the plate functions (circular, annular, Navier and Levy), the shell functions (pressure, domes and roofs), `cylinder_edge`, the types `Plate`, `Edge` and `Error`, and works with `f32` and `f64`. The only dependency is `libm`.
 

@@ -8,6 +8,13 @@ The optional `simd` feature uses AVX2 for sphere and cylinder pressure batches o
 
 Rust library only: the batch functions `sphere_pressure_batch` and `cylinder_pressure_batch` take slices and give one result for each lane, with the same bits as the scalar function. The other languages do not have them.
 
+## 0.1.2 (2026-12-14)
+
+Rust crate `ricemath-plates-shells` and Python package `pyrmathplatesshells`.
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## 0.1.1 (2026-12-08)
 
 Rust crate `ricemath-plates-shells` on crates.io. The Python package `pyrmathplatesshells` on PyPI and the JavaScript package `@ricemath/plates-shells` on npm have the version 0.1.1 from 2026-12-12.
