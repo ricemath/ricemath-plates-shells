@@ -948,7 +948,7 @@ fprintf('%s\n', ricemath.platesshells.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Reads the version string from the C library.
