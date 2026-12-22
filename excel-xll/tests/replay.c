@@ -243,7 +243,7 @@ int replay_plate_cases(HMODULE module) {
             if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
             char *f[10] = {0}; size_t n = 0;
             for (char *p = line; n < 10;) { f[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
-            if (n != (table == 0 ? 9U : 10U)) { ++bad; continue; }
+            if (n != 10U) { ++bad; continue; }
             double a[8] = {0}; char *p = f[3];
             for (size_t i = 0; i < 8; ++i) { char *end = NULL; a[i] = strtod(p, &end); if (*end != ',') { break; } p = end+1; }
             double v[13] = {a[0], a[1], a[2]}; char name[64] = {0}; int index = 0; double expected = 0; double bound = 0;
