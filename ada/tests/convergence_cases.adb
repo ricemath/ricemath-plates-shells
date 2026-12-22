@@ -26,7 +26,7 @@ package body Convergence_Cases is
    function Harmonic (K : Interfaces.Unsigned_32) return Real
    is (1.0 / (Real (K) + 1.0));
    function Growing (K : Interfaces.Unsigned_32) return Real
-   is ((if K mod 2 = 0 then 1.0 else -1.0) * 2.0**Natural (K mod 100));
+   is ((if K mod 2 = 0 then 1.0 else -1.0) * 2.0**Natural (K));
    function Nan_At_3 (K : Interfaces.Unsigned_32) return Real
    is (if K = 3 then Nan_Value else 1.0);
    function Infinite (K : Interfaces.Unsigned_32) return Real
@@ -63,6 +63,13 @@ package body Convergence_Cases is
       begin
          Assert (not R.Failed and then abs (R.Sum - 2.0) <= Tight
                  and then R.Terms < 60, "ST geometric");
+      end;
+      --  Given the documented tolerance, ST returns this binary-exact sum.
+      declare
+         R : constant Geo.Sum_Result := Geo.Series_Sum_St (200, 1.0E-4);
+      begin
+         Assert (not R.Failed and then R.Sum = 1.9998779296875
+                 and then R.Terms = 14, "ST documented example");
       end;
       declare
          R : constant Bas.Sum_Result := Bas.Series_Sum_St (100_000, 1.0E-3);
@@ -119,7 +126,9 @@ package body Convergence_Cases is
       declare
          A : constant Nan.Sum_Result := Nan.Series_Sum_St (10, 1.0E-6);
          B : constant Inf.Sum_Result := Inf.Series_Sum_Aitken (10, 1.0E-6);
-         C : constant Gro.Sum_Result := Gro.Series_Sum_St (500, 1.0E-3);
+         --  Keep every growing term and partial sum finite for each type.
+         C : constant Gro.Sum_Result := Gro.Series_Sum_St
+             ((if Real'Digits < 10 then 100 else 500), 1.0E-3);
          D : constant Har.Sum_Result := Har.Series_Sum_Aitken
              ((if Real'Digits < 10 then 3 else 1000), Rel);
       begin
@@ -140,6 +149,16 @@ package body Convergence_Cases is
             Assert (not R.Failed, "exception swallowed");
          end;
          Assert (False, "exception swallowed");
+      exception
+         when Program_Error => null;
+      end;
+      begin
+         declare
+            R : constant Ras.Sum_Result := Ras.Series_Sum_Aitken (10, 1.0E-9);
+         begin
+            Assert (not R.Failed, "A2 exception swallowed");
+         end;
+         Assert (False, "A2 exception swallowed");
       exception
          when Program_Error => null;
       end;

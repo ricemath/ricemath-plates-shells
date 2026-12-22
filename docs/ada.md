@@ -767,6 +767,8 @@ package Ricemath_Plates_Shells.Convergence is
 
 ```ada
 R : constant Geometric.Sum_Result := Geometric.Series_Sum_St (200, 1.0E-4);
+--  R.Failed is False, R.Sum is 1.9998779296875 and R.Terms is 14
+--  for the terms 0.5**K. Tested for Float and Long_Float.
 ```
 
 ### `Series_Sum_Aitken`
