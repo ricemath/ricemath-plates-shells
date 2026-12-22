@@ -57,6 +57,7 @@ pub mod circular;
 pub mod convergence;
 
 pub mod annular;
+pub mod annular_edges;
 pub mod batch;
 pub mod circular_load;
 pub mod cylinder_edge;

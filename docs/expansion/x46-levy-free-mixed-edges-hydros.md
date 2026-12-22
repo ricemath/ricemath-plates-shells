@@ -44,3 +44,34 @@ Python part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-PY): nothing is listed as b
 MATLAB/Octave and Excel (Office.js and XLL) part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-MLXL): nothing is listed as built, so no function was added.
 
 Go part (PLATES-X46-LEVY-FREE-MIXED-EDGES-HYDROS-GO): nothing is listed as built, so no Go function was added to `go/`.
+
+## Annular Rust continuation (2026-12-22)
+
+PLATES-CIRCULAR-ANNULAR-LOADS-RS now implements the annular items above by direct
+integration, without reading a text source. Import from `ricemath_plates_shells::annular_edges`:
+
+```rust
+pub enum AnnularEdge { SimplySupported, Clamped, Guided, Free }
+pub fn annular_uniform_edges<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, q: T, r: T) -> Result<[T; 5], Error>
+pub fn annular_ring<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, p: T, c: T, r: T) -> Result<[T; 5], Error>
+```
+
+`edges` is `[inner, outer]`. `a > b > 0`; `r` and the ring radius `c` are in `[b,a]`.
+`q` is pressure, and `p` is total ring force, not force per circumference length.
+Results are `[w, slope, mr, mt, qr]` with the existing crate sign and unit conventions.
+At the ring, `qr` is the outer-side limit, including at the outer boundary; other fields are continuous.
+Guided means slope and shear zero; free means radial moment and shear zero.
+The four pairs in which neither edge restrains deflection are rejected: they have no
+transverse reaction and retain an arbitrary rigid translation, including under zero load.
+The other twelve pairs are implemented for both loads. Endpoint ring forces are included.
+No previous API or reference file was changed; free-inner legacy cases retain their original arithmetic.
+The generator solves separate inner/outer expansions and checks radial quadrature and equilibrium.
+
+Left out: the circular point load away from the centre, for both simply supported and clamped
+edges. It needs a nonaxisymmetric Green function or Fourier solution, with separate singular-point
+and angular-derivative validation. That independent implementation and oracle exceed this session's
+writing and verification scope after finishing both whole annular functions. No circular off-centre
+API is advertised. A continuation should implement both edges and validate central-load limits,
+reciprocity, angular symmetry, edge conditions, singularity handling and load equilibrium.
+The Levy and circular patch items from X46 remain as previously recorded. Other language bindings
+are left for their assigned tasks; this section supplies the Rust signatures for those tasks.
