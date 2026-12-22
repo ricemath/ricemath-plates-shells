@@ -134,11 +134,95 @@ static XLOPER12 *invoke_patch(PatchFunction function, int32_t length, PARAM_npat
 }
 static XLOPER12 *invoke_npatch(PatchFunction function, PARAM_npatch) { return invoke_patch(function, 4, PASS_npatch); }
 static XLOPER12 *invoke_npoint(PatchFunction function, PARAM_npatch) { return invoke_patch(function, 2, PASS_npatch); }
+/* Expanded edge pairs use worksheet ranges, like the dimension and position pairs. */
+static int read_edges(XLOPER12 *argument, int32_t edges[2], uint32_t maximum) {
+    double values[2] = {0};
+    if (!read_slice(argument, values, 2)) { return 0; }
+    for (size_t i = 0; i < 2; ++i) {
+        uint32_t edge = 0;
+        if (!checked_count(values[i], &edge) || edge > maximum) { return 0; }
+        edges[i] = (int32_t)edge;
+    }
+    return 1;
+}
+#define PARAM_aedge double e, double h, double nu, XLOPER12 *edges, double a, double b, double q, double r
+#define PASS_aedge e, h, nu, edges, a, b, q, r
+#define PARAM_aring double e, double h, double nu, XLOPER12 *edges, double a, double b, double p, double c, double r
+#define PASS_aring e, h, nu, edges, a, b, p, c, r
+#define PARAM_ledge double e, double h, double nu, XLOPER12 *edges, XLOPER12 *size, double q, XLOPER12 *at, double terms
+#define PASS_ledge e, h, nu, edges, size, q, at, terms
+#define PARAM_hledge double e, double h, double nu, XLOPER12 *edges, XLOPER12 *size, XLOPER12 *q, XLOPER12 *at, double terms
+#define PASS_hledge e, h, nu, edges, size, q, at, terms
+#define PARAM_pledge double e, double h, double nu, XLOPER12 *edges, XLOPER12 *size, double p, XLOPER12 *load, XLOPER12 *at, double terms
+#define PASS_pledge e, h, nu, edges, size, p, load, at, terms
+typedef int32_t (*aedgeFunction)(const RmPlatesshellsPlate *, const int32_t *, double, double, double, double, RmPlatesshellsResult5 *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_aedge(aedgeFunction function, PARAM_aedge) {
+    int32_t pair[2] = {0};
+    if (!read_edges(edges, pair, 3)) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResult5 value = {0};
+    int32_t status = function(&plate, pair, a, b, q, r, &value, NULL);
+    return result(status, &value);
+}
+typedef int32_t (*aringFunction)(const RmPlatesshellsPlate *, const int32_t *, double, double, double, double, double, RmPlatesshellsResult5 *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_aring(aringFunction function, PARAM_aring) {
+    int32_t pair[2] = {0};
+    if (!read_edges(edges, pair, 3)) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResult5 value = {0};
+    int32_t status = function(&plate, pair, a, b, p, c, r, &value, NULL);
+    return result(status, &value);
+}
+typedef int32_t (*ledgeFunction)(const RmPlatesshellsPlate *, const int32_t *, const double *, double, const double *, uint32_t, RmPlatesshellsResultMoments *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_ledge(ledgeFunction function, PARAM_ledge) {
+    int32_t pair[2] = {0};
+    if (!read_edges(edges, pair, 2)) { return error_result(xlerrNum); }
+    double sizes[2] = {0}; double points[2] = {0}; uint32_t count = 0;
+    if (!read_slice(size, sizes, 2) || !read_slice(at, points, 2)) { return error_result(xlerrValue); }
+    if (!checked_count(terms, &count)) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResultMoments value = {0};
+    int32_t status = function(&plate, pair, sizes, q, points, count, &value, NULL);
+    return moments(status, &value);
+}
+typedef int32_t (*hledgeFunction)(const RmPlatesshellsPlate *, const int32_t *, const double *, const double *, const double *, uint32_t, RmPlatesshellsResultMoments *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_hledge(hledgeFunction function, PARAM_hledge) {
+    int32_t pair[2] = {0};
+    if (!read_edges(edges, pair, 2)) { return error_result(xlerrNum); }
+    double sizes[2] = {0}; double points[2] = {0}; uint32_t count = 0;
+    if (!read_slice(size, sizes, 2) || !read_slice(at, points, 2)) { return error_result(xlerrValue); }
+    if (!checked_count(terms, &count)) { return error_result(xlerrNum); }
+    double extra[2] = {0};
+    if (!read_slice(q, extra, 2)) { return error_result(xlerrValue); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResultMoments value = {0};
+    int32_t status = function(&plate, pair, sizes, extra, points, count, &value, NULL);
+    return moments(status, &value);
+}
+typedef int32_t (*pledgeFunction)(const RmPlatesshellsPlate *, const int32_t *, const double *, double, const double *, const double *, uint32_t, RmPlatesshellsResultMoments *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
+    int32_t pair[2] = {0};
+    if (!read_edges(edges, pair, 2)) { return error_result(xlerrNum); }
+    double sizes[2] = {0}; double points[2] = {0}; uint32_t count = 0;
+    if (!read_slice(size, sizes, 2) || !read_slice(at, points, 2)) { return error_result(xlerrValue); }
+    if (!checked_count(terms, &count)) { return error_result(xlerrNum); }
+    double extra[2] = {0};
+    if (!read_slice(load, extra, 2)) { return error_result(xlerrValue); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResultMoments value = {0};
+    int32_t status = function(&plate, pair, sizes, p, extra, points, count, &value, NULL);
+    return moments(status, &value);
+}
 #define UDF(c, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##c(PARAM_##shape); \
     XLOPER12 *WINAPI xll_##c(PARAM_##shape) { return invoke_##shape(rm_platesshells_##c, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#define N_aedge 8
+#define N_aring 9
+#define N_ledge 8
+#define N_hledge 8
+#define N_pledge 9
+#define NAMES_ANNULAR_UNIFORM_EDGES "e,h,nu,edges,a,b,q,r"
+#define NAMES_ANNULAR_RING "e,h,nu,edges,a,b,p,c,r"
+#define NAMES_LEVY_EDGES_UNIFORM "e,h,nu,edges,size,q,at,terms"
+#define NAMES_LEVY_EDGES_HYDROSTATIC NAMES_LEVY_EDGES_UNIFORM
+#define NAMES_LEVY_EDGES_POINT "e,h,nu,edges,size,p,load,at,terms"
 #define N_round 7
 #define N_ring 8
 #define N_tri 3
@@ -188,18 +272,17 @@ static const char *argument_name(const char *list, size_t position, char *token)
 }
 static int register_row(size_t index, const XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
-    XLOPER12 values[18] = {0}; XLOPER12 *args[18] = {0}; XCHAR strings[18][256] = {0};
+    XLOPER12 values[19] = {0}; XLOPER12 *args[19] = {0}; XCHAR strings[19][256] = {0};
     const int ring = rows[index].count == 8;
     const char *load = index < 2 ? "Pressure (force/area)" : "Total force (force)";
     const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", ring ? "Inner radius (length)" : load, ring ? load : "Point radius (length)", "Point radius (length)"};
     char token[96] = {0};
     const char *fields[] = {"", rows[index].procedure, rows[index].type, rows[index].name, rows[index].arguments, "", "ricemath platesshells", "", "", rows[index].help};
-    for (size_t i = 0; i < 18; ++i) {
+    for (size_t i = 0; i < (size_t)(10 + rows[index].count); ++i) {
         if (i == 0) { values[i] = *module; }
         else if (i == 5) { values[i] = (XLOPER12){.xltype = xltypeNum, .val.num = 1}; }
         else {
-            const char *source = i < 10 ? fields[i] : descriptions[i - 10];
-            if (i >= 10 && index >= 4) { source = argument_name(rows[index].arguments, i - 10, token); }
+            const char *source = i < 10 ? fields[i] : (index < 4 ? descriptions[i - 10] : argument_name(rows[index].arguments, i - 10, token));
             if (!text(&values[i], strings[i], source)) { return 0; }
         }
         args[i] = &values[i];
