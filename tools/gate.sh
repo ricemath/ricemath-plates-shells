@@ -393,6 +393,21 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/capi
+
+step "Java: release 22, all compiler warnings are errors"
+for java_tool in javac java javadoc; do
+  require_tool "$java_tool"
+done
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/platesshells/*.java java/src/test/java/com/ricemath/platesshells/*.java
+step "Java: C export coverage, fixture replay, callbacks and four threads"
+java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/target/release/libricemath_plates_shells_capi.so" -cp target/java/classes com.ricemath.platesshells.BindingTest
+step "Java: loader paths and runnable user page"
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.LoaderTest "$PWD/target/release/libricemath_plates_shells_capi.so"
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.PageTest "$PWD/target/release/libricemath_plates_shells_capi.so"
+step "Java: javadoc with no warnings"
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/api java/src/main/java/com/ricemath/platesshells/*.java
+
 step "C library: header names equal the exported symbols"
 grep -oE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt

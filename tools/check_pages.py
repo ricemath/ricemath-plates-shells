@@ -17,7 +17,7 @@ _L = [
 ]
 _UC = [
     ("Perl", None),
-    ("Java", "java"),
+    ("Java", None),
     ("Ada", "ada"),
     ("Kotlin", "kotlin"),
     ("Fortran", "fortran"),
@@ -30,7 +30,9 @@ _UC = [
 ]
 _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [
-    f"[{n}]({U}docs/perl.md)" if k is None else f"[{n} (under construction)]({UC}{k})"
+    (f"[{n}]({U}java/README.md)" if n == "Java" else f"[{n}]({U}docs/perl.md)")
+    if k is None
+    else f"[{n} (under construction)]({UC}{k})"
     for n, k in _UC
 ]
 _items += [f"[COBOL]({U}cobol/README.md)"]
@@ -76,6 +78,7 @@ PARTS = [
 PAGE_GLOBS = [
     "README.md",
     "python/README.md",
+    "java/README.md",
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
