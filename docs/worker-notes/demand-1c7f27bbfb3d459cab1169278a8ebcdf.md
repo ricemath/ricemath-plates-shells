@@ -14,3 +14,4 @@ SIMD scalar/AVX2 batch tests and ARM64 NEON QEMU tests passed in the full gate. 
 The no_std test run is passing its numerical and cross-binding checks. The unchanged full gate is still running; no issue in the Ada correction has appeared.
 Gate passed Rust/no_std/SIMD/doc/microcontroller stages but stopped at staticcheck because its default cache is on the read-only filesystem. Rerun the identical gate with XDG_CACHE_HOME under target/ to satisfy sandbox writes, without changing checks.
 Gate rerun with writable XDG cache passed its initial validation/lint stages again. Build artifacts are reused; waiting for the Go cache step and then Ada.
+Rerun has passed the main tests and SIMD/ARM64 tests again using cached artifacts; no source regressions. Keeping the gate unchanged and waiting for completion.
