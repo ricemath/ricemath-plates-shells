@@ -801,7 +801,7 @@ Error: invalid input e: must be finite and greater than 0
 
 The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.
 
-Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ## Release notes
 

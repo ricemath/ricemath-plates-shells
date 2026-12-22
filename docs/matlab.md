@@ -1154,7 +1154,7 @@ The examples on this page are checked with Octave. MATLAB execution has not been
 
 The batch functions are in the Rust library only.
 
-Not in this language: `spherepressurebatch`, `cylinderpressurebatch`, `batchkernel`
+Not in this language: `spherepressurebatch`, `cylinderpressurebatch`, `batchkernel`, `levyedgesuniform`, `levyedgeshydrostatic`, `levyedgespoint`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

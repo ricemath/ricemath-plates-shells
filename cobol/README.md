@@ -337,7 +337,7 @@ Each function also has a `_f32` version with `COMP-1` values. The title of each 
 
 `rm_platesshells_series_sum_st` and `rm_platesshells_series_sum_aitken` take a C callback that gets an integer by value and gives a `double` back. A COBOL program, even as a `PROCEDURE-POINTER` set with `SET ... TO ENTRY`, receives its arguments by reference and gives back no `double`, so it cannot be this callback. Use these two from C.
 
-Not in this language: `batch_kernel`, `cylinder_pressure_batch`, `sphere_pressure_batch`
+Not in this language: `batch_kernel`, `cylinder_pressure_batch`, `sphere_pressure_batch`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ## Release notes
 

@@ -874,7 +874,7 @@ The result columns of each function are also in the JSDoc of `excel/src/function
 - The gate checks `functions.json`, the TypeScript code, the style rules, the manifest and the tests `excel/tests/*.test.ts` under Node over the wasm module. No Excel is needed.
 - A lint exception is one line above the code, with a reason after ` -- `, for example `// eslint-disable-next-line rule-name -- the reason`. Any other form fails the gate.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
