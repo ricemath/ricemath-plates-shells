@@ -552,13 +552,6 @@ fails, neither edge restrains deflection, or the numerical solution is not finit
 **Method:** Integrates the radial plate equation with the ring's shear jump and solves
 four edge conditions. Simply supported or clamped edges restrain deflection.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Expanded plate loads
 
 ### `annular_uniform_edges`
@@ -640,3 +633,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** See the checked C, Java, Python and MATLAB examples.
 
 **Method:** Calls the Rust expansion formulas; series return the specified partial sum.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

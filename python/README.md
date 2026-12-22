@@ -915,13 +915,6 @@ The batch functions are in the Rust library only.
 
 Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Expanded plate loads
 
 ### `annular_uniform_edges`
@@ -963,3 +956,10 @@ Call `levy_edges_point(plate, edges, size, p, load_at, at, terms)`. Add `_f32` f
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
 
 Example: `levy_edges_point(p, [1,2], [2,3], 1, [1,.3], [1,0], 21).w` prints `0.0529118730` with `:.10f`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

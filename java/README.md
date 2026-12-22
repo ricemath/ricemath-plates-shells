@@ -427,13 +427,6 @@ Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch
 
 Version 0.1.2 provides Java 22 FFM methods for the C API, both number precisions, error details and series callbacks.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Expanded plate cases
 
 ### `annularUniformEdges`
@@ -494,3 +487,10 @@ Output:
 0.2025362161
 0.0529118730
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

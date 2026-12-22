@@ -15,7 +15,7 @@ end
 %!endfunction
 
 %!function replay_expansion(annular, f32)
-%! root = repo_root();
+%! root = fileparts(fileparts(fileparts(which('test_plate_cases'))));
 %! file = 'levy_edges';
 %! if annular
 %!   file = 'annular_edges';
