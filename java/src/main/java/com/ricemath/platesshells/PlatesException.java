@@ -34,7 +34,9 @@ public final class PlatesException extends RuntimeException {
      */
     public record Detail(int code, int set, long expected, long found, long index,
         double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
+    /** Decoded native error kind. */
     private final Kind kind;
+    /** Copied native detail; safe to serialize. */
     private final Detail detail;
     PlatesException(int code, MemorySegment data) {
         this(Kind.fromCode(code), new Detail(data.get(JAVA_INT, 0), data.get(JAVA_INT, 4),

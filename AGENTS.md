@@ -136,3 +136,10 @@
    (GNATcheck, Exempt_On, "rule", "reason")` around the smallest item, with a one-line reason. Never switch
    a rule off in `ada/*.gpr` or `ada/gnatcheck.rules`. A unit with float arithmetic uses
    `SPARK_Mode => Off` with a one-line reason.
+
+## Java binding rows
+
+A Java binding row edits `java/`, its steps in `tools/gate.sh`, and the named user pages.
+Use Java 22 FFM only, no JNI and no package dependency. Compile with `--release 22`,
+`-Xlint:all -Werror`, run plain Java main tests with native access enabled, and check
+Javadoc with `-Xdoclint:all`. Keep native call memory in a confined Arena per call.
