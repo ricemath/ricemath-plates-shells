@@ -14,7 +14,9 @@ HEADER = ROOT / "capi" / "include" / "ricemath_platesshells.h"
 OUT = ROOT / "matlab" / "generated"
 PKG = OUT / "+ricemath" / "+platesshells"
 COPYRIGHT = next(
-    ln for ln in (ROOT / "LICENSE-MIT").read_text().splitlines() if ln.startswith("Copyright")
+    ln
+    for ln in (ROOT / "LICENSE-MIT").read_text().splitlines()
+    if ln.startswith("Copyright")
 )
 VEC_LEN = {"loads": 2, "size": 2, "at": 2, "patch": 4, "load": 2}
 LEN = "length (consistent units)"
@@ -67,8 +69,16 @@ def parse() -> list[Func]:
     for doc, cname, params in PROTO.findall(text):
         name = cname[len("rm_platesshells_") :]
         if "RmPlatesshellsTermFn term" in params:
-            funcs.append((name, doc, ["F", "T", "s"],
-                          ["term", "max_terms", "rel_tol"], ["sum", "terms"], ""))
+            funcs.append(
+                (
+                    name,
+                    doc,
+                    ["F", "T", "s"],
+                    ["term", "max_terms", "rel_tol"],
+                    ["sum", "terms"],
+                    "",
+                )
+            )
             continue
         if name.endswith("_f32") or not re.search(r"\bout\b", params):
             continue
@@ -132,7 +142,9 @@ def adapter(fn: Func, suffix: str) -> str:
     args = ", ".join([*call, "&r", "d"])
     lines.append(f"    const int32_t code = rm_platesshells_{name}{sfx}({args});")
     lines.append("    if (code == 0) {")
-    lines += [f"        out[{k}] = (double)r.{field};" for k, field in enumerate(fields)]
+    lines += [
+        f"        out[{k}] = (double)r.{field};" for k, field in enumerate(fields)
+    ]
     lines += ["    }", "    return code;", "}", ""]
     return "\n".join(lines)
 
@@ -186,8 +198,11 @@ def wrapper(fn: Func) -> str:
     """Return the text of one MATLAB wrapper file."""
     name, doc, _kinds, names, fields, _r = fn
     if not _r:
-        doc = ("Sum term(k) from k = 0 with "
-               + ("the small-term stop (ST)" if name.endswith("_st") else "Aitken delta-squared (A2)"))
+        doc = "Sum term(k) from k = 0 with " + (
+            "the small-term stop (ST)"
+            if name.endswith("_st")
+            else "Aitken delta-squared (A2)"
+        )
     argl = ", ".join(names)
     lines = [
         f"function result = {name}({argl})",
@@ -198,7 +213,9 @@ def wrapper(fn: Func) -> str:
         "% single input calls the single precision export and gives single):",
     ]
     if not _r:
-        lines[-2:] = ["% Inputs (numeric scalars are converted to double; no array expansion):"]
+        lines[-2:] = [
+            "% Inputs (numeric scalars are converted to double; no array expansion):"
+        ]
     lines += [f"%   {n}: {UNITS.get(n, 'real number')}" for n in names]
     lines += [
         "%",

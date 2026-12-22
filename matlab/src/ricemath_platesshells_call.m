@@ -19,9 +19,19 @@ function varargout = ricemath_platesshells_call(name, varargin)
 %
 % Copyright (c) 2026 Kevin J. Rice
     err = [];
+    callback_error = [];
+    term = [];
+    if any(strcmp(name, {'series_sum_st', 'series_sum_aitken'})) && ...
+            numel(varargin) == 3 && isa(varargin{1}, 'function_handle')
+        term = varargin{1};
+        varargin{1} = @evaluate_term;
+    end
     try
         varargout{1} = ricemath_platesshells_mex(name, varargin{:});
     catch caught
+        if ~isempty(callback_error)
+            rethrow(callback_error);
+        end
         prefix = 'ricemath:platesshells:';
         if ~strncmp(caught.identifier, prefix, numel(prefix))
             rethrow(caught);
@@ -34,6 +44,16 @@ function varargout = ricemath_platesshells_call(name, varargin)
     end
     if nargout > 1
         varargout{2} = err;
+    end
+
+    function value = evaluate_term(k)
+    % Preserve the original exception because Octave traps replace its details.
+        try
+            value = feval(term, k);
+        catch caught_term
+            callback_error = caught_term;
+            rethrow(caught_term);
+        end
     end
 end
 
