@@ -14,3 +14,4 @@ Raw restore initially hit the same output shim; used /usr/bin/git read-only blob
 All twelve review criteria verified with read-only diff --quiet against incoming base (exit 0); diff whitespace check passes. Full gate reached cargo test after documentation and lint checks.
 Gate verification active: cargo test; checking remaining project steps.
 Gate verification active: SIMD: ARM64 NEON clippy and batch tests under QEMU; checking remaining project steps.
+Focused tests pass with std and no_std (8 Levy, 6 annular), and all three Levy doctests pass. Full gate passed main Rust suite, SIMD variants and ARM64 QEMU checks; continuing remaining gate steps.
