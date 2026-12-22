@@ -95,10 +95,10 @@ def solve_line(kinds, t, nu, ue):
     return y
 
 
-def equilibrium(y, t, load):
+def equilibrium(y, t, load, knots):
     """Integral of the ODE over the strip: [Y''' - 2 Y'] + integral of Y equals the load."""
     lo, hi = y(-t), y(t)
-    got = (hi[3] - 2 * hi[1]) - (lo[3] - 2 * lo[1]) + mpmath.quad(lambda u: y(u)[0], [-t, t])
+    got = (hi[3] - 2 * hi[1]) - (lo[3] - 2 * lo[1]) + mpmath.quad(lambda u: y(u)[0], [-t] + knots + [t])
     return abs(got - load) / (abs(load) + 1)
 
 
@@ -136,6 +136,7 @@ def main():
                                 yfn = solve_line((lo, hi), t, nu, lam * eta)
                                 wfac, mfac = pm / (d * lam**3), pm / lam
                                 load = mpf(1)
+                                knots = [lam * eta]
                             else:
                                 rlo = mpf(args[5])
                                 rhi = rlo if func == "uniform" else mpf(args[6])
@@ -143,8 +144,9 @@ def main():
                                 mfac = 4 / (m * pi) / lam**2
                                 wfac = mfac / (d * lam**2)
                                 load = (rlo + rhi) * t
+                                knots = []
                             if m <= 5:
-                                worst = max(worst, equilibrium(yfn, t, load))
+                                worst = max(worst, equilibrium(yfn, t, load, knots))
                                 if worst > mpf(10) ** -30:
                                     sys.exit("equilibrium check failed: %s %s %s m=%d" % (func, lo, hi, m))
                             for p, (x, y) in enumerate(pts):
