@@ -241,7 +241,8 @@ Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least o
 
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 The result spills across one row. Invalid numeric inputs give `#NUM!`;
-wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+wrong size, position or load range sizes give `#VALUE!`.
+An invalid edge pair gives `#NUM!`; it must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(12,1,0.3,{1,3},1,0.2,1,0.5)` gives first cell
@@ -256,7 +257,8 @@ Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least o
 
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 The result spills across one row. Invalid numeric inputs give `#NUM!`;
-wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+wrong size, position or load range sizes give `#VALUE!`.
+An invalid edge pair gives `#NUM!`; it must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.ANNULAR_RING(12,1,0.3,{1,3},1,0.2,1,0.6,0.5)` gives first cell
@@ -271,7 +273,8 @@ The x edges are simply supported. Edges are lower then upper: 0 supported, 1 cla
 
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 The result spills across one row. Invalid numeric inputs give `#NUM!`;
-wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+wrong size, position or load range sizes give `#VALUE!`.
+An invalid edge pair gives `#NUM!`; it must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_UNIFORM(12,1,0.3,{1,2},{2,3},1,{1,0},21)` gives first cell
@@ -286,7 +289,8 @@ The x edges are simply supported. Edges are lower then upper: 0 supported, 1 cla
 
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 The result spills across one row. Invalid numeric inputs give `#NUM!`;
-wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+wrong size, position or load range sizes give `#VALUE!`.
+An invalid edge pair gives `#NUM!`; it must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(12,1,0.3,{1,2},{2,3},{1,2},{1,0},21)` gives first cell
@@ -301,7 +305,8 @@ The x edges are simply supported. Edges are lower then upper: 0 supported, 1 cla
 
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 The result spills across one row. Invalid numeric inputs give `#NUM!`;
-wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+wrong size, position or load range sizes give `#VALUE!`.
+An invalid edge pair gives `#NUM!`; it must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_POINT(12,1,0.3,{1,2},{2,3},1,{1,0.3},{1,0},21)` gives first cell
