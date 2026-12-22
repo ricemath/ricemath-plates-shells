@@ -12,6 +12,11 @@ use File::Spec;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @functions = (
+    [ annular_uniform_edges => 'rm_platesshells_annular_uniform_edges', [qw(plate edges a b q r)], 5 ],
+    [ annular_ring => 'rm_platesshells_annular_ring', [qw(plate edges a b p c r)], 5 ],
+    [ levy_edges_uniform => 'rm_platesshells_levy_edges_uniform', [qw(plate edges size q at terms)], 'Moments' ],
+    [ levy_edges_hydrostatic => 'rm_platesshells_levy_edges_hydrostatic', [qw(plate edges size pressures at terms)], 'Moments' ],
+    [ levy_edges_point => 'rm_platesshells_levy_edges_point', [qw(plate edges size p load at terms)], 'Moments' ],
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
     [ annular_uniform    => 'rm_platesshells_annular_uniform',    [qw(plate edge a b q r)],   5 ],
     [ annular_inner_load => 'rm_platesshells_annular_inner_load', [qw(plate edge a b p r)],   5 ],
