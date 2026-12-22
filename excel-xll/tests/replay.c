@@ -268,7 +268,7 @@ int replay_plate_cases(HMODULE module) {
             const XLOPER12 *got = call_udf(shape, address, v);
             if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL || index < 0 || index >= got->val.array.columns) { ++bad; continue; }
             double value = got->val.array.lparray[index].val.num;
-            if (!isfinite(value) || fabs(value-expected) > bound) { ++bad; }
+            if (!(value >= -DBL_MAX && value <= DBL_MAX) || !(fabs(value-expected) <= bound)) { ++bad; }
             ++rows;
         }
         if (ferror(file)) { ++bad; } (void)fclose(file);

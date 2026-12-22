@@ -257,9 +257,9 @@ static const struct { const char *procedure; const char *type; const char *name;
 #undef UDF
 };
 static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
-    size_t n = 0;
-    while (n < 255 && source[n] != '\0') { buffer[n + 1] = (unsigned char)source[n]; ++n; }
-    if (n == 255 && source[n] != '\0') { return 0; }
+    size_t n = strlen(source);
+    if (n > 255) { return 0; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer; return 1;
 }
 static const char *argument_name(const char *list, size_t position, char *token) {
