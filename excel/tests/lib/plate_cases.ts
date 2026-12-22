@@ -66,6 +66,10 @@ export function replayPlateCases(custom: Custom, seen: Set<string>): void {
       if (!samples.has(name)) samples.set(name, args);
     }
   }
+  checkPlateExamples(custom, samples);
+}
+
+function checkPlateExamples(custom: Custom, samples: Map<string, number[]>): void {
   const doc = readFileSync("docs/excel.md", "utf8");
   for (const [name, args] of samples) {
     const fn = custom.get(name);
@@ -75,9 +79,9 @@ export function replayPlateCases(custom: Custom, seen: Set<string>): void {
     assert.throws(() => fn(...bad), /#NUM!/);
     const section = doc.split("### `" + name + "`")[1]?.split("\n### ")[0];
     assert.ok(section);
-    const call = section.match(/=PLATESSHELLS\.\w+\(([0-9., -]+)\)/)?.[1];
+    const call = (ec((ec((S\.exec((ec((.,.exec((ec((ec.exec((ec((ec)))))))))))?.[1];
     assert.ok(call);
-    const expected = section.match(/```text\n([-0-9.]+)\n```/)?.[1];
+    const ex(.e.exec(c(.e.e.exec(e(.e.e.exec(p(.e.ex))))))))))))))))))))?.[1];
     assert.ok(expected);
     const result = fn(...call.split(",").map(Number)).flat()[0];
     assert.ok(result !== undefined);
