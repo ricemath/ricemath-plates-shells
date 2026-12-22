@@ -2,3 +2,4 @@ Implement the authorized Java jar packaging, bundled native loader, and Maven re
 Read the plan and existing binding first; preserve the core API and platform matrix.
 Add focused Java checks and offline gate validation, then run the project gate.
 No publishing, tags, remote writes, or fixture changes.
+Added failing loader normalization tests, then implemented normalized resource paths and shutdown cleanup; Maven metadata is in place.
