@@ -231,6 +231,60 @@ static int plate_edge(const char *text, int levy) {
     if (strcmp(text, "guided") == 0) { return 2; }
     return levy ? 2 : 3;
 }
+static void plate_numbers(const char *text, double a[8]) {
+    const char *p = text;
+    for (size_t i = 0; i < 8; ++i) {
+        char *end = NULL; a[i] = strtod(p, &end);
+        if (*end != ',') { break; }
+        p = end + 1;
+    }
+}
+static int plate_columns(char *line, char *f[10]) {
+    size_t n = 0;
+    for (char *p = line; n < 10;) {
+        f[n++] = p; p = strchr(p, '\t');
+        if (p == NULL) { break; }
+        *p++ = '\0';
+    }
+    return n == 10;
+}
+typedef struct { double input[13]; char name[64]; int index; double expected; double bound; } PlateCase;
+static int parse_plate_case(char *const f[10], int annular, PlateCase *c) {
+    double a[8] = {0}; plate_numbers(f[3], a);
+    double *v = c->input; v[0] = a[0]; v[1] = a[1]; v[2] = a[2];
+    if (annular) {
+        char *comma = strchr(f[1], ',');
+        if (comma == NULL) { return 0; }
+        *comma++ = '\0';
+        v[3] = plate_edge(f[1], 0); v[4] = plate_edge(comma, 0);
+        v[5] = a[3]; v[6] = a[4]; v[7] = a[5]; v[8] = a[7];
+        if (strcmp(f[0], "annular_ring") == 0) { v[8] = a[6]; v[9] = a[7]; }
+        (void)snprintf(c->name, sizeof(c->name), "%s", f[0]); c->index = (int)strtol(f[4], NULL, 10);
+        c->expected = strtod(f[6], NULL); c->bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
+        return 1;
+    }
+    v[3] = plate_edge(f[1], 1); v[4] = plate_edge(f[2], 1); v[5] = a[3]; v[6] = a[4]; v[7] = a[5];
+    int at = 8;
+    if (strcmp(f[0], "hydrostatic") == 0) { v[8] = a[6]; at = 9; }
+    if (strcmp(f[0], "point") == 0) { v[8] = a[6]; v[9] = a[7]; at = 10; }
+    v[at] = strtod(f[4], NULL); v[at+1] = strtod(f[5], NULL); v[at+2] = strtod(f[6], NULL);
+    (void)snprintf(c->name, sizeof(c->name), "levy_edges_%s", f[0]); c->index = (int)strtol(f[7], NULL, 10);
+    c->expected = strtod(f[8], NULL); c->bound = 1e-10*strtod(f[9], NULL);
+    return 1;
+}
+static int check_plate_row(HMODULE module, char *line, int annular) {
+    char *f[10] = {0}; PlateCase c = {0};
+    if (!plate_columns(line, f) || !parse_plate_case(f, annular, &c)) { return 0; }
+    int shape = find_shape(c.name); char symbol[96] = {0};
+    (void)snprintf(symbol, sizeof(symbol), "xll_%s", c.name);
+    FARPROC address = GetProcAddress(module, symbol);
+    if (shape < 0 || address == NULL) { return 0; }
+    const XLOPER12 *got = call_udf(shape, address, c.input);
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL
+        || c.index < 0 || c.index >= got->val.array.columns) { return 0; }
+    double value = got->val.array.lparray[c.index].val.num;
+    return value >= -DBL_MAX && value <= DBL_MAX && fabs(value-c.expected) <= c.bound;
+}
 /* Given independent reference tables, all new worksheet loads satisfy the Rust bounds. */
 int replay_plate_cases(HMODULE module) {
     const char *const tables[] = {"tests/data/annular_edges.tsv", "tests/data/levy_edges.tsv"};
@@ -241,35 +295,7 @@ int replay_plate_cases(HMODULE module) {
         char line[4096] = {0};
         while (fgets(line, sizeof(line), file) != NULL) {
             if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
-            char *f[10] = {0}; size_t n = 0;
-            for (char *p = line; n < 10;) { f[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
-            if (n != 10U) { ++bad; continue; }
-            double a[8] = {0}; char *p = f[3];
-            for (size_t i = 0; i < 8; ++i) { char *end = NULL; a[i] = strtod(p, &end); if (*end != ',') { break; } p = end+1; }
-            double v[13] = {a[0], a[1], a[2]}; char name[64] = {0}; int index = 0; double expected = 0; double bound = 0;
-            if (table == 0) {
-                char *comma = strchr(f[1], ','); if (comma == NULL) { ++bad; continue; } *comma++ = '\0';
-                v[3] = plate_edge(f[1], 0); v[4] = plate_edge(comma, 0);
-                v[5] = a[3]; v[6] = a[4]; v[7] = a[5]; v[8] = a[7];
-                if (strcmp(f[0], "annular_ring") == 0) { v[8] = a[6]; v[9] = a[7]; }
-                (void)snprintf(name, sizeof(name), "%s", f[0]); index = (int)strtol(f[4], NULL, 10);
-                expected = strtod(f[6], NULL); bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
-            } else {
-                v[3] = plate_edge(f[1], 1); v[4] = plate_edge(f[2], 1); v[5] = a[3]; v[6] = a[4]; v[7] = a[5];
-                int at = 8; if (strcmp(f[0], "hydrostatic") == 0) { v[8] = a[6]; at = 9; }
-                if (strcmp(f[0], "point") == 0) { v[8] = a[6]; v[9] = a[7]; at = 10; }
-                v[at] = strtod(f[4], NULL); v[at+1] = strtod(f[5], NULL); v[at+2] = strtod(f[6], NULL);
-                (void)snprintf(name, sizeof(name), "levy_edges_%s", f[0]); index = (int)strtol(f[7], NULL, 10);
-                expected = strtod(f[8], NULL); bound = 1e-10*strtod(f[9], NULL);
-            }
-            int shape = find_shape(name); char symbol[96] = {0}; (void)snprintf(symbol, sizeof(symbol), "xll_%s", name);
-            FARPROC address = GetProcAddress(module, symbol);
-            if (shape < 0 || address == NULL) { ++bad; continue; }
-            const XLOPER12 *got = call_udf(shape, address, v);
-            if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL || index < 0 || index >= got->val.array.columns) { ++bad; continue; }
-            double value = got->val.array.lparray[index].val.num;
-            if (!(value >= -DBL_MAX && value <= DBL_MAX) || !(fabs(value-expected) <= bound)) { ++bad; }
-            ++rows;
+            bad += !check_plate_row(module, line, table == 0); ++rows;
         }
         if (ferror(file)) { ++bad; } (void)fclose(file);
     }
