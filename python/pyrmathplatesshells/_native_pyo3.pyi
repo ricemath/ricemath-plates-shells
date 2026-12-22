@@ -81,3 +81,45 @@ def navier_patch(plate: Plate, size: _V2, q: _F, patch: _V4, at: _V2, terms: int
 def navier_patch_f32(plate: Plate, size: _V2, q: _F, patch: _V4, at: _V2, terms: int) -> _Rect: ...
 def navier_point(plate: Plate, size: _V2, p: _F, load: _V2, at: _V2, terms: int) -> _Rect: ...
 def navier_point_f32(plate: Plate, size: _V2, p: _F, load: _V2, at: _V2, terms: int) -> _Rect: ...
+def annular_uniform_edges(
+    plate: Plate, edges: tuple[int, int] | list[int], a: _F, b: _F, q: _F, r: _F
+) -> Result5: ...
+def annular_uniform_edges_f32(
+    plate: Plate, edges: tuple[int, int] | list[int], a: _F, b: _F, q: _F, r: _F
+) -> Result5: ...
+def annular_ring(
+    plate: Plate, edges: tuple[int, int] | list[int], a: _F, b: _F, p: _F, c: _F, r: _F
+) -> Result5: ...
+def annular_ring_f32(
+    plate: Plate, edges: tuple[int, int] | list[int], a: _F, b: _F, p: _F, c: _F, r: _F
+) -> Result5: ...
+def levy_edges_uniform(
+    plate: Plate, edges: tuple[int, int] | list[int], size: _V2, q: _F, at: _V2, terms: int
+) -> RectangularResult: ...
+def levy_edges_uniform_f32(
+    plate: Plate, edges: tuple[int, int] | list[int], size: _V2, q: _F, at: _V2, terms: int
+) -> RectangularResult: ...
+def levy_edges_hydrostatic(
+    plate: Plate, edges: tuple[int, int] | list[int], size: _V2, q: _V2, at: _V2, terms: int
+) -> RectangularResult: ...
+def levy_edges_hydrostatic_f32(
+    plate: Plate, edges: tuple[int, int] | list[int], size: _V2, q: _V2, at: _V2, terms: int
+) -> RectangularResult: ...
+def levy_edges_point(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: _V2,
+    p: _F,
+    load_at: _V2,
+    at: _V2,
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_point_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: _V2,
+    p: _F,
+    load_at: _V2,
+    at: _V2,
+    terms: int,
+) -> RectangularResult: ...

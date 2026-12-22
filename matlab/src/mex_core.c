@@ -46,6 +46,9 @@ static const RmEntry *find_entry(const char *name)
 
 static size_t expected_count(char kind)
 {
+    if (kind == 'B') {
+        return 2;
+    }
     if (kind == 'P') {
         return 3;
     }
@@ -70,6 +73,13 @@ static void check_arg(const mxArray *a, char kind)
     }
     if (kind == 'E' && !is_integer_in(elem(a, 0), -2147483648.0, 2147483647.0)) {
         fail("invalid_input", "edge must be an integer");
+    }
+    if (kind == 'B') {
+        for (size_t j = 0; j < 2; j++) {
+            if (!is_integer_in(elem(a, j), -2147483648.0, 2147483647.0)) {
+                fail("invalid_input", "edges must contain two integers");
+            }
+        }
     }
     if (kind == 'T' && !is_integer_in(elem(a, 0), 0.0, 4294967295.0)) {
         fail("invalid_input", "terms must be a non-negative integer");
@@ -140,6 +150,9 @@ static void fill_fixed(const RmEntry *e, const mxArray *const *args, RmArgs *a)
             for (size_t j = 0; j < 3; j++) {
                 a->plate[j] = elem(args[k], j);
             }
+        } else if (kind == 'B') {
+            a->edges[0] = (int32_t)elem(args[k], 0);
+            a->edges[1] = (int32_t)elem(args[k], 1);
         } else if (kind == 'E') {
             a->edge = (int32_t)elem(args[k], 0);
         } else if (kind == 'T') {
