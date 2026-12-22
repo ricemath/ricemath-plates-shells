@@ -5,3 +5,4 @@ No publishing, tags, remote writes, or fixture changes.
 Added failing loader normalization tests, then implemented normalized resource paths and shutdown cleanup; Maven metadata is in place.
 Added the five-runner native/package/replay workflow, tag-only Central publishing, metadata validation, and offline jar replay in the gate. Next: focused loader and workflow tests.
 127 Node workflow/metadata checks passed. The unsupported-architecture probe initially reached FFM before the loader; changed it to call the loader directly. Focused loader tests now rerun before the full gate.
+Focused loader checks passed, including cleanup and unavailable-platform diagnostics. All 127 Node checks passed; workflow YAML parses. Full gate is running through core and binding checks.
