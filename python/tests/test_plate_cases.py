@@ -2,6 +2,7 @@
 """Given expanded plate loads, replay the independent reference tables and reject invalid input."""
 
 import ast
+import math
 import re
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def reference_rows(*, annular: bool, f32: bool) -> None:
             bound = 1e-10 * float(f[9])
         result = getattr(p, function)(*args)
         got = getattr(result, list(result.__dataclass_fields__)[index])
-        if abs(got - expected) > bound:
+        if not math.isfinite(got) or abs(got - expected) > bound:
             pytest.fail(f"{line}: {got}")
 
 
