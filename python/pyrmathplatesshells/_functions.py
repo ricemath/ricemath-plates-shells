@@ -25,7 +25,7 @@ for _key, _name in _names.items():
     TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
 
 
-VECTORS = {"edges": 2, "load_at": 2,"loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
+VECTORS = {"edges": 2, "load_at": 2, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
 
 
 def vector(value: object, name: str, count: int) -> tuple:
