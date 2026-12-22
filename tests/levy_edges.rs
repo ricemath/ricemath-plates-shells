@@ -3,8 +3,9 @@
 //! functions, and input checks.
 
 use ricemath_plates_shells::{
-    Error, LevyEdge, Plate, levy_clamped, levy_edges_hydrostatic, levy_edges_point,
-    levy_edges_uniform, levy_simply_supported,
+    Error, Plate, levy_clamped,
+    levy_edges::{LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform},
+    levy_simply_supported,
 };
 
 const DATA: &str = include_str!("data/levy_edges.tsv");

@@ -73,5 +73,34 @@ and angular-derivative validation. That independent implementation and oracle ex
 writing and verification scope after finishing both whole annular functions. No circular off-centre
 API is advertised. A continuation should implement both edges and validate central-load limits,
 reciprocity, angular symmetry, edge conditions, singularity handling and load equilibrium.
-The Levy and circular patch items from X46 remain as previously recorded. Other language bindings
+The circular patch item from X46 remains as previously recorded. Other language bindings
 are left for their assigned tasks; this section supplies the Rust signatures for those tasks.
+
+
+## Levy Rust continuation (2026-12-22)
+
+PLATES-LEVY-EDGES-LOADS-RS implements the three Levy items above by separation
+of the plate equation, without a text source. Import from the public module
+`ricemath_plates_shells::levy_edges`:
+
+```rust
+pub enum LevyEdge { SimplySupported, Clamped, Free }
+pub fn levy_edges_uniform<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+pub fn levy_edges_hydrostatic<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+pub fn levy_edges_point<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], p: T, load_at: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+```
+
+The edges at `x = 0, a` are simply supported; `edges` selects the conditions at
+`y = -b/2, b/2` independently. All nine pairs are implemented for each load.
+`size = [a,b]` and point coordinates have length units; `q` has force/area units,
+`p` force units. Results are `[w, mx, my, mxy]`: length and moment per length.
+For centre results, pass `at = [a/2, 0]`; no separate centre function is needed.
+The hydrostatic pressures are `[q_lo, q_hi]` at the two selected edges.
+`terms` specifies the partial sum, with odd modes for distributed loads and all
+modes for a point load. Point-load moments are singular at the load point.
+The module documents the derivation and loss of accuracy for `b/a` below about 0.1.
+Independent mpmath boundary solves and load equilibrium checks supply the fixtures.
+
+No requested Levy load or edge pair is left out. Line loads, circular non-central
+loads and other language bindings remain separate work. The functions are module
+members, consistent with the annular expansion; binding pages remain unchanged.

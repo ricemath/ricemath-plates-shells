@@ -227,6 +227,9 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 ### `levy_edges_uniform`
 
+Import these three functions and `LevyEdge` from `ricemath_plates_shells::levy_edges`.
+For the centre, pass `at = [a/2, 0.0]`.
+
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
 
 **Inputs:**

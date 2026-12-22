@@ -1283,7 +1283,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 The batch functions are in the Rust library only.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
