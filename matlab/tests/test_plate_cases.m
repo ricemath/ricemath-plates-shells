@@ -25,6 +25,7 @@ end
 %! end
 %! lines = strsplit(fileread(fullfile(root, 'tests', 'data', [file '.tsv'])), '\n');
 %! count = 0;
+%! previous = '';
 %! for k = 1:numel(lines)
 %!   line = lines{k};
 %!   if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8)
@@ -63,8 +64,15 @@ end
 %!     oracle = str2double(f{9});
 %!     bound = 1e-10 * str2double(f{10});
 %!   end
-%!   result = ricemath_platesshells_call(name, args{:});
-%!   values = struct2cell(result);
+%!   key = strjoin(f([1:4, 5:7]), '|');
+%!   if annular
+%!     key = strjoin(f(1:4), '|');
+%!   end
+%!   if ! strcmp(key, previous)
+%!     result = ricemath_platesshells_call(name, args{:});
+%!     values = struct2cell(result);
+%!     previous = key;
+%!   end
 %!   assert(abs(double(values{index}) - oracle) <= bound, line);
 %!   count = count + 1;
 %! end
