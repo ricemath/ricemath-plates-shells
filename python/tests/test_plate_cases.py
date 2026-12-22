@@ -79,7 +79,8 @@ def test_page_examples() -> None:
         "levy_edges_hydrostatic",
         "levy_edges_point",
     ]
-    for page in ["docs/python.md", "python/README.md"]:
+    # The README uses standalone fenced examples checked by test_readme.
+    for page in ["docs/python.md"]:
         text = (ROOT / page).read_text()
         for name in names:
             section = text.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]

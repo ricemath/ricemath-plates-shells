@@ -60,11 +60,6 @@ RESULTS = {
     for key, fields in FIELDS.items()
 }
 CALLS = (
-    ("annular_uniform_edges", "plate edges a b q r", "out5"),
-    ("annular_ring", "plate edges a b p c r", "out5"),
-    ("levy_edges_uniform", "plate edges size q at terms", "outm"),
-    ("levy_edges_hydrostatic", "plate edges size q at terms", "outm"),
-    ("levy_edges_point", "plate edges size p load_at at terms", "outm"),
     ("circular_uniform", "plate edge a q r", "out5"),
     ("annular_uniform", "plate edge a b q r", "out5"),
     ("annular_inner_load", "plate edge a b p r", "out5"),
@@ -84,6 +79,11 @@ CALLS = (
     ("navier_uniform", "plate size q at terms", "outm"),
     ("navier_patch", "plate size q patch at terms", "outm"),
     ("navier_point", "plate size p load at terms", "outm"),
+    ("annular_uniform_edges", "plate edges a b q r", "out5"),
+    ("annular_ring", "plate edges a b p c r", "out5"),
+    ("levy_edges_uniform", "plate edges size q at terms", "outm"),
+    ("levy_edges_hydrostatic", "plate edges size q at terms", "outm"),
+    ("levy_edges_point", "plate edges size p load_at at terms", "outm"),
 )
 PROTOTYPES = {}
 for _name, _params, _out in CALLS:

@@ -829,6 +829,195 @@ A tuple with the wrong number of values raises `ValueError`. A value that cannot
 
 - **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+Use `AnnularEdge` for inner/outer choices and `LevyEdge` for lower/upper choices.
+
+### `annular_uniform_edges`
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Call:** `def annular_uniform_edges(plate: Plate, edges: tuple[int, int] | list[int], a: float, b: float, q: float, r: float) -> Result5`. Use `annular_uniform_edges_f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edges` | tuple[int, int] or list[int] | 1 | edges | two integer edge codes above |
+| `a` | float | consistent length | a | finite; geometry limits above |
+| `b` | float | consistent length | b | finite; geometry limits above |
+| `q` | float | force/area | q | finite; geometry limits above |
+| `r` | float | consistent length | r | finite; geometry limits above |
+
+**Result:** `Result5(w, slope, mr, mt, shear)`. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length.
+
+**Errors:** Invalid material, geometry, edge codes or nonfinite inputs/results raise `InvalidInputError`. Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+plate = plates.Plate(12, 1, 0.3)
+result = plates.annular_uniform_edges(plate, (1, 3), 1, 0.2, 1, 0.5)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.0132129412
+```
+
+**Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
+
+### `annular_ring`
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Call:** `def annular_ring(plate: Plate, edges: tuple[int, int] | list[int], a: float, b: float, p: float, c: float, r: float) -> Result5`. Use `annular_ring_f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edges` | tuple[int, int] or list[int] | 1 | edges | two integer edge codes above |
+| `a` | float | consistent length | a | finite; geometry limits above |
+| `b` | float | consistent length | b | finite; geometry limits above |
+| `p` | float | force | p | finite; geometry limits above |
+| `c` | float | consistent length | c | finite; geometry limits above |
+| `r` | float | consistent length | r | finite; geometry limits above |
+
+**Result:** `Result5(w, slope, mr, mt, shear)`. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length.
+
+**Errors:** Invalid material, geometry, edge codes or nonfinite inputs/results raise `InvalidInputError`. Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+plate = plates.Plate(12, 1, 0.3)
+result = plates.annular_ring(plate, (1, 3), 1, 0.2, 1, 0.6, 0.5)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.0037226879
+```
+
+**Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
+
+### `levy_edges_uniform`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Call:** `def levy_edges_uniform(plate: Plate, edges: tuple[int, int] | list[int], size: tuple[float, float] | list[float], q: float, at: tuple[float, float] | list[float], terms: int) -> RectangularResult`. Use `levy_edges_uniform_f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edges` | tuple[int, int] or list[int] | 1 | edges | two integer edge codes above |
+| `size` | tuple[float, float] or list[float] | consistent length | size | finite; geometry limits above |
+| `q` | float | force/area | q | finite; geometry limits above |
+| `at` | tuple[float, float] or list[float] | consistent length | at | finite; geometry limits above |
+| `terms` | int | 1 | terms | 1..4294967295 |
+
+**Result:** `RectangularResult(w, mx, my, mxy)`. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length.
+
+**Errors:** Invalid material, geometry, edge codes or nonfinite inputs/results raise `InvalidInputError`. Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+plate = plates.Plate(12, 1, 0.3)
+result = plates.levy_edges_uniform(plate, (1, 2), (2, 3), 1, (1, 0), 21)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.1271466928
+```
+
+**Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
+
+### `levy_edges_hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Call:** `def levy_edges_hydrostatic(plate: Plate, edges: tuple[int, int] | list[int], size: tuple[float, float] | list[float], q: tuple[float, float] | list[float], at: tuple[float, float] | list[float], terms: int) -> RectangularResult`. Use `levy_edges_hydrostatic_f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edges` | tuple[int, int] or list[int] | 1 | edges | two integer edge codes above |
+| `size` | tuple[float, float] or list[float] | consistent length | size | finite; geometry limits above |
+| `q` | tuple[float, float] or list[float] | force/area | q | finite; geometry limits above |
+| `at` | tuple[float, float] or list[float] | consistent length | at | finite; geometry limits above |
+| `terms` | int | 1 | terms | 1..4294967295 |
+
+**Result:** `RectangularResult(w, mx, my, mxy)`. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length.
+
+**Errors:** Invalid material, geometry, edge codes or nonfinite inputs/results raise `InvalidInputError`. Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+plate = plates.Plate(12, 1, 0.3)
+result = plates.levy_edges_hydrostatic(plate, (1, 2), (2, 3), (1, 2), (1, 0), 21)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.2025362161
+```
+
+**Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
+
+### `levy_edges_point`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Call:** `def levy_edges_point(plate: Plate, edges: tuple[int, int] | list[int], size: tuple[float, float] | list[float], p: float, load_at: tuple[float, float] | list[float], at: tuple[float, float] | list[float], terms: int) -> RectangularResult`. Use `levy_edges_point_f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edges` | tuple[int, int] or list[int] | 1 | edges | two integer edge codes above |
+| `size` | tuple[float, float] or list[float] | consistent length | size | finite; geometry limits above |
+| `p` | float | force | p | finite; geometry limits above |
+| `load_at` | tuple[float, float] or list[float] | consistent length | load at | finite; geometry limits above |
+| `at` | tuple[float, float] or list[float] | consistent length | at | finite; geometry limits above |
+| `terms` | int | 1 | terms | 1..4294967295 |
+
+**Result:** `RectangularResult(w, mx, my, mxy)`. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length.
+
+**Errors:** Invalid material, geometry, edge codes or nonfinite inputs/results raise `InvalidInputError`. Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+plate = plates.Plate(12, 1, 0.3)
+result = plates.levy_edges_point(plate, (1, 2), (2, 3), 1, (1, 0.3), (1, 0), 21)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.0529118730
+```
+
+**Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
+
 ## Errors
 
 A function raises an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails.
@@ -914,48 +1103,6 @@ Found a fault or have a question? Open an issue on the [issues page](https://git
 The batch functions are in the Rust library only.
 
 Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
-
-## Expanded plate loads
-
-### `annular_uniform_edges`
-
-Call `annular_uniform_edges(plate, edges, a, b, q, r)`. Add `_f32` for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
-
-Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
-
-Example: `annular_uniform_edges(p, [1,3], 1, .2, 1, .5).w` prints `0.0132129412` with `:.10f`.
-
-### `annular_ring`
-
-Call `annular_ring(plate, edges, a, b, p, c, r)`. Add `_f32` for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
-
-Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
-
-Example: `annular_ring(p, [1,3], 1, .2, 1, .6, .5).w` prints `0.0037226879` with `:.10f`.
-
-### `levy_edges_uniform`
-
-Call `levy_edges_uniform(plate, edges, size, q, at, terms)`. Add `_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
-
-Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
-
-Example: `levy_edges_uniform(p, [1,2], [2,3], 1, [1,0], 21).w` prints `0.1271466928` with `:.10f`.
-
-### `levy_edges_hydrostatic`
-
-Call `levy_edges_hydrostatic(plate, edges, size, q, at, terms)`. Add `_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
-
-Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
-
-Example: `levy_edges_hydrostatic(p, [1,2], [2,3], [1,2], [1,0], 21).w` prints `0.2025362161` with `:.10f`.
-
-### `levy_edges_point`
-
-Call `levy_edges_point(plate, edges, size, p, load_at, at, terms)`. Add `_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
-
-Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
-
-Example: `levy_edges_point(p, [1,2], [2,3], 1, [1,.3], [1,0], 21).w` prints `0.0529118730` with `:.10f`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

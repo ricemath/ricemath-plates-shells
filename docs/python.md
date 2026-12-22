@@ -174,6 +174,17 @@ error: code=513 kind=1 name=invalid_input position=1 field=radius reason=must be
 
 ## Expanded plate loads
 
+Expanded API names (both Python backends): `AnnularEdge`, `LevyEdge`.
+
+| Double | Float |
+|---|---|
+| `annular_uniform_edges` | `annular_uniform_edges_f32` |
+| `annular_ring` | `annular_ring_f32` |
+| `levy_edges_uniform` | `levy_edges_uniform_f32` |
+| `levy_edges_hydrostatic` | `levy_edges_hydrostatic_f32` |
+| `levy_edges_point` | `levy_edges_point_f32` |
+
+
 ### `annular_uniform_edges`
 
 Call `annular_uniform_edges(plate, edges, a, b, q, r)`. Add `_f32` for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
