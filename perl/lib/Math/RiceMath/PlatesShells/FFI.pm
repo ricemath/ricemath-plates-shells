@@ -68,7 +68,6 @@ sub series_binding {
         croak 'Wrong argument count' if @_ != 3;
         my ( $max_terms, $rel_tol, $term ) = @_;
         croak 'term must be a code reference' if ref $term ne 'CODE';
-        local @DB::args = ();
         my ( $failure, $failed );
 
         # Keep this closure alive until the native call returns. A nonfinite term stops C.
