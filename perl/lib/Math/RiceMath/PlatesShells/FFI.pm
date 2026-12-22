@@ -56,7 +56,7 @@ sub binding {
 
 sub series_sum {
     my ( $name, @args ) = @_;
-    state $ffi = library();
+    my $ffi      = library();
     my $function = $ffi->function(
         'rm_platesshells_' . $name,
         [   '(uint32,opaque)->double', 'opaque', 'uint32', 'double',
