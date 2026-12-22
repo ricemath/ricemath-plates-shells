@@ -55,8 +55,8 @@ final class NativeLibrary {
                                 Files.deleteIfExists(extracted);
                                 Files.deleteIfExists(folder);
                             } catch (IOException error) {
-                                extracted.toFile().deleteOnExit();
                                 folder.toFile().deleteOnExit();
+                                extracted.toFile().deleteOnExit();
                             }
                         }, "platesshells-native-cleanup"));
                         return lookup;
