@@ -251,7 +251,8 @@ static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
 #define NAMES_ANNULAR "e,h,nu,edge,a,b,q,r"
 #define NAMES_ANNULAR_INNER_LOAD "e,h,nu,edge,a,b,p,r"
 #define NAMES_CIRCULAR_LOAD "e,h,nu,edge,a,p,r"
-static const struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; int count; } rows[] = {
+typedef struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; int count; } RegistrationRow;
+static const RegistrationRow rows[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "PLATESSHELLS." #id, NAMES_##id, help, N_##shape},
 #include "udf_list.h"
 #undef UDF
@@ -272,26 +273,27 @@ static const char *argument_name(const char *list, size_t position, char *token)
 }
 static int register_row(size_t index, const XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
+    const RegistrationRow row = rows[index];
     XLOPER12 values[19] = {0}; XLOPER12 *args[19] = {0}; XCHAR strings[19][256] = {0};
-    const int ring = rows[index].count == 8;
+    const int ring = row.count == 8;
     const char *load = index < 2 ? "Pressure (force/area)" : "Total force (force)";
     const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", ring ? "Inner radius (length)" : load, ring ? load : "Point radius (length)", "Point radius (length)"};
     char token[96] = {0};
-    const char *fields[] = {"", rows[index].procedure, rows[index].type, rows[index].name, rows[index].arguments, "", "ricemath platesshells", "", "", rows[index].help};
-    for (size_t i = 0; i < 10U + (size_t)rows[index].count; ++i) {
+    const char *fields[] = {"", row.procedure, row.type, row.name, row.arguments, "", "ricemath platesshells", "", "", row.help};
+    for (size_t i = 0; i < 10U + (size_t)row.count; ++i) {
         if (i == 0) { values[i] = *module; }
         else if (i == 5) { values[i] = (XLOPER12){.xltype = xltypeNum, .val.num = 1}; }
         else {
             const char *source = NULL;
             if (i < 10) { source = fields[i]; }
             else if (index < 4) { source = descriptions[i - 10]; }
-            else { source = argument_name(rows[index].arguments, i - 10, token); }
+            else { source = argument_name(row.arguments, i - 10, token); }
             if (!text(&values[i], strings[i], source)) { return 0; }
         }
         args[i] = &values[i];
     }
     XLOPER12 answer = {0};
-    return call_excel(xlfRegister, &answer, 10 + rows[index].count, args) == xlretSuccess && answer.xltype == xltypeNum;
+    return call_excel(xlfRegister, &answer, 10 + row.count, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {

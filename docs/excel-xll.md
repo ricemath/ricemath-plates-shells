@@ -245,7 +245,8 @@ wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(12,1,0.3,{1,3},1,0.2,1,0.5)` gives first cell
-`annular_uniform_edges w=0.0132129412` when formatted to ten digits after the decimal point.
+`0.0132129412` when formatted to ten digits after the decimal point.
+The checked deflection is `annular_uniform_edges w=0.0132129412`.
 
 ### `annular_ring`
 
@@ -259,7 +260,8 @@ wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.ANNULAR_RING(12,1,0.3,{1,3},1,0.2,1,0.6,0.5)` gives first cell
-`annular_ring w=0.0037226879` when formatted to ten digits after the decimal point.
+`0.0037226879` when formatted to ten digits after the decimal point.
+The checked deflection is `annular_ring w=0.0037226879`.
 
 ### `levy_edges_uniform`
 
@@ -273,7 +275,8 @@ wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_UNIFORM(12,1,0.3,{1,2},{2,3},1,{1,0},21)` gives first cell
-`levy_edges_uniform w=0.1271466928` when formatted to ten digits after the decimal point.
+`0.1271466928` when formatted to ten digits after the decimal point.
+The checked deflection is `levy_edges_uniform w=0.1271466928`.
 
 ### `levy_edges_hydrostatic`
 
@@ -287,7 +290,8 @@ wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(12,1,0.3,{1,2},{2,3},{1,2},{1,0},21)` gives first cell
-`levy_edges_hydrostatic w=0.2025362161` when formatted to ten digits after the decimal point.
+`0.2025362161` when formatted to ten digits after the decimal point.
+The checked deflection is `levy_edges_hydrostatic w=0.2025362161`.
 
 ### `levy_edges_point`
 
@@ -301,4 +305,5 @@ wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
 Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
 
 Example: `=PLATESSHELLS.LEVY_EDGES_POINT(12,1,0.3,{1,2},{2,3},1,{1,0.3},{1,0},21)` gives first cell
-`levy_edges_point w=0.0529118730` when formatted to ten digits after the decimal point.
+`0.0529118730` when formatted to ten digits after the decimal point.
+The checked deflection is `levy_edges_point w=0.0529118730`.
