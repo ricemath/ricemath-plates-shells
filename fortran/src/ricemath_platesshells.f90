@@ -60,7 +60,152 @@ module ricemath_platesshells
   public :: rm_platesshells_error_kind, rm_platesshells_error_kind_name, rm_platesshells_version
   public :: rm_platesshells_text
 
+  public :: rm_platesshells_annular_uniform_edges
+  public :: rm_platesshells_annular_uniform_edges_f32
+  public :: rm_platesshells_annular_ring
+  public :: rm_platesshells_annular_ring_f32
+  public :: rm_platesshells_levy_edges_uniform
+  public :: rm_platesshells_levy_edges_uniform_f32
+  public :: rm_platesshells_levy_edges_hydrostatic
+  public :: rm_platesshells_levy_edges_hydrostatic_f32
+  public :: rm_platesshells_levy_edges_point
+  public :: rm_platesshells_levy_edges_point_f32
+
   interface
+    function rm_platesshells_annular_uniform_edges(plate, edges, a, b, q, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_uniform_edges') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: q
+      real(c_double), value :: r
+      type(rm_platesshells_result5), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_annular_uniform_edges_f32(plate, edges, a, b, q, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_uniform_edges_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: q
+      real(c_float), value :: r
+      type(rm_platesshells_result5_f32), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_annular_ring(plate, edges, a, b, p, c, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_ring') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), value :: p
+      real(c_double), value :: c
+      real(c_double), value :: r
+      type(rm_platesshells_result5), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_annular_ring_f32(plate, edges, a, b, p, c, r, out, detail) &
+        bind(c, name='rm_platesshells_annular_ring_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), value :: p
+      real(c_float), value :: c
+      real(c_float), value :: r
+      type(rm_platesshells_result5_f32), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_uniform(plate, edges, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_uniform') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_double), intent(in) :: dims(2)
+      real(c_double), value :: q
+      real(c_double), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_uniform_f32(plate, edges, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_uniform_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_float), intent(in) :: dims(2)
+      real(c_float), value :: q
+      real(c_float), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments_f32), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_hydrostatic(plate, edges, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_hydrostatic') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_double), intent(in) :: dims(2)
+      real(c_double), intent(in) :: q(2)
+      real(c_double), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_hydrostatic_f32(plate, edges, dims, q, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_hydrostatic_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_float), intent(in) :: dims(2)
+      real(c_float), intent(in) :: q(2)
+      real(c_float), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments_f32), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_point(plate, edges, dims, p, load_at, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_point') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_double), intent(in) :: dims(2)
+      real(c_double), value :: p
+      real(c_double), intent(in) :: load_at(2)
+      real(c_double), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_levy_edges_point_f32(plate, edges, dims, p, load_at, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_levy_edges_point_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), intent(in) :: edges(2)
+      real(c_float), intent(in) :: dims(2)
+      real(c_float), value :: p
+      real(c_float), intent(in) :: load_at(2)
+      real(c_float), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_moments_f32), intent(inout) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
     function rm_platesshells_circular_uniform(plate, edge, a, q, r, out, detail) &
         bind(c, name='rm_platesshells_circular_uniform') result(code)
       import
