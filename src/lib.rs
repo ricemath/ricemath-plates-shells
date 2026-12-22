@@ -70,7 +70,6 @@ pub use error::Error;
 pub use float::Float;
 pub use plate::{Edge, Plate};
 
-pub use annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
 pub use annular::{annular_inner_load, annular_uniform};
 pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
 pub use circular::circular_uniform;

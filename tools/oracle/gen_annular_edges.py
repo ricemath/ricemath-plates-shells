@@ -79,7 +79,7 @@ def solution(inner, outer, b, c, nu):
     coeffs = mp.lu_solve(matrix, rhs)
 
     def displacement(x, right=False):
-        offset = 4 if interior and (x > c or right) else 0
+        offset = 4 if interior and right else 0
         return mp.fsum(coeffs[offset+i] * v for i, v in enumerate(basis(x))) + part(x)
 
     def values(x):

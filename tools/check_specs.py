@@ -18,12 +18,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEYS = ["name", "module", "status", "row", "items", "signatures", "summary", "fixture", "formula",
         "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
-ITEM = re.compile(r"^pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
+ITEM = re.compile(r"^pub (?:const fn|fn|const|struct|enum) (\w+)", re.MULTILINE)
 
 
 def fixture_keys(name: str) -> set[tuple[str, str]] | None:
     """Return the (function, method) pairs of a fixture file, or None when it is missing."""
     path = ROOT / "tests" / "fixtures" / name
+    if not path.is_file():
+        path = ROOT / "tests" / "data" / name
     if not path.is_file():
         return None
     rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()
@@ -52,7 +54,7 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = (where, mod)
-        if all(f"pub {w} {f}" not in text for w in ("fn", "const", "const fn", "struct")):
+        if all(f"pub {w} {f}" not in text for w in ("fn", "const", "const fn", "struct", "enum")):
             errors.append(f"{where}: signatures do not name {f}")
     parts = top["fixture"].split()
     keys = fixture_keys(parts[0]) if parts else None

@@ -45,7 +45,8 @@ pub enum AnnularEdge {
 ///
 /// # Examples
 /// ```
-/// use ricemath_plates_shells::{Plate, AnnularEdge, annular_uniform_edges};
+/// use ricemath_plates_shells::Plate;
+/// use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_uniform_edges};
 /// let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 /// let result = annular_uniform_edges(&plate,
 ///     [AnnularEdge::Clamped, AnnularEdge::Free], 0.5, 0.1, 1000.0, 0.3)?;
@@ -87,7 +88,8 @@ pub fn annular_uniform_edges<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_plates_shells::{Plate, AnnularEdge, annular_ring};
+/// use ricemath_plates_shells::Plate;
+/// use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring};
 /// let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
 /// let result = annular_ring(&plate,
 ///     [AnnularEdge::Free, AnnularEdge::Clamped], 0.5, 0.1, 100.0, 0.3, 0.2)?;

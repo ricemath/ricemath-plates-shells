@@ -3,9 +3,8 @@
 mod common;
 
 use common::Case;
-use ricemath_plates_shells::{
-    AnnularEdge, Edge, Error, Float, Plate, annular_uniform_edges, annular_ring,
-};
+use ricemath_plates_shells::{Edge, Error, Float, Plate};
+use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_uniform_edges, annular_ring};
 
 fn legacy<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let outer = if c.edge() == Edge::Clamped {

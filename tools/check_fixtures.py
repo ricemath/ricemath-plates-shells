@@ -38,9 +38,29 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
     return errors
 
 
+def check_expansion_data() -> list[str]:
+    """Check generated expansion references and their generator without importing it."""
+    errors = []
+    source = ROOT / "tools/oracle/gen_annular_edges.py"
+    for name in ("annular_edges.tsv", "annular_edges_f32.tsv"):
+        path = ROOT / "tests/data" / name
+        if not path.is_file():
+            errors.append(f"{path.relative_to(ROOT)}: missing expansion reference")
+            continue
+        text = path.read_text(encoding="utf-8")
+        headers = dict(line[2:].split(": ", 1) for line in text.splitlines()
+                       if line.startswith(("# source-sha256:", "# body-sha256:")))
+        body = "\n".join(line for line in text.splitlines() if not line.startswith("#")) + "\n"
+        for key, data in (("source-sha256", source.read_bytes()),
+                          ("body-sha256", body.encode())):
+            if headers.get(key) != hashlib.sha256(data).hexdigest():
+                errors.append(f"{path.relative_to(ROOT)}: {key} differs; run generator")
+    return errors
+
+
 def main() -> None:
     """Check the MANIFEST; print the faults and exit 1, or print a summary."""
-    errors: list[str] = []
+    errors: list[str] = check_expansion_data()
     listed = set()
     for line in (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or not line.strip():
