@@ -1482,15 +1482,15 @@ mod bindings {
     }
 
     #[test]
-    #[should_panic(expected = "child failed: reason-from-stderr")]
     fn failed_child_message_starts_with_its_stderr() {
-        assert!(
-            super::python3_starts(),
-            "child failed: reason-from-stderr (SKIP: python3 cannot start)"
-        );
+        if !super::python3_starts() {
+            return;
+        }
         let mut command = Command::new("python3");
         command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
-        run(command);
+        let failure = std::panic::catch_unwind(|| run(command)).expect_err("child must fail");
+        let message = failure.downcast_ref::<String>().expect("panic message");
+        assert!(message.starts_with("child failed: reason-from-stderr"));
     }
 
     fn build(args: &[&str]) {
