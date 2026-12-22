@@ -26,7 +26,7 @@ def block(document: str, marker: str) -> str:
 
 def test_example_output_matches_documents() -> None:
     """Given the example, when run, then output equals the python and C blocks."""
-    environment = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         capture_output=True,

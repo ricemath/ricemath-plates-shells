@@ -21,7 +21,7 @@ needs_native = pytest.mark.skipif(not NATIVE, reason="RICEMATH_PLATES_SHELLS_PYO
 
 def run_python(path: Path, code: str) -> dict:
     """Run code in a fresh interpreter with path first on sys.path and give its JSON output."""
-    env = {**os.environ, "PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = os.environ | {"PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
         [sys.executable, "-"],
         input=code,
