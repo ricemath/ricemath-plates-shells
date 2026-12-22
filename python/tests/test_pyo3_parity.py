@@ -18,7 +18,7 @@ import array, inspect, json, math
 import pyrmathplatesshells as p
 from pyrmathplatesshells import _functions, _native_pyo3 as n
 plate = p.Plate(200e9, 0.01, 0.3)
-values = {"edges": (1,0), "load_at": (1.0, 0.1), "edge": p.Edge.Clamped, 
+values = {"edges": (1,0), "load_at": (1.0, 0.1), "edge": p.Edge.Clamped,
           "a": 1.0, "b": 0.4, "q": 1e4, "p": 1e3, "r": 0.5, "c": 0.3,
           "radius": 2.0, "loads": (10.0, 5.0), "x": 0.1, "g": 1e3, "s": 2.0, "phi": 0.5,
           "alpha": 0.5, "r0": 3.0, "size": (2.0, 1.0), "at": (1.0, 0.5), "terms": 9,

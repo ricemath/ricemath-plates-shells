@@ -3,15 +3,14 @@
 
 from pathlib import Path
 
-import pytest
-
 import pyrmathplatesshells as p
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 EDGE = {"ss": 0, "clamped": 1, "guided": 2, "free": 3}
 
 
-def reference_rows(annular: bool, f32: bool) -> None:
+def reference_rows(*, annular: bool, f32: bool) -> None:
     """Replay annular tables for both types or the Levy binary64 table."""
     name = "annular_edges" + ("_f32" if f32 else "") if annular else "levy_edges"
     rows = (ROOT / "tests" / "data" / (name + ".tsv")).read_text().splitlines()
@@ -46,9 +45,9 @@ def reference_rows(annular: bool, f32: bool) -> None:
 
 
 @pytest.mark.parametrize(("annular", "f32"), [(True, False), (True, True), (False, False)])
-def test_reference_tables(annular: bool, f32: bool) -> None:
+def test_reference_tables(*, annular: bool, f32: bool) -> None:
     """Given each independent row, the bound of the Rust reference test holds."""
-    reference_rows(annular, f32)
+    reference_rows(annular=annular, f32=f32)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
