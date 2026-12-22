@@ -2,6 +2,10 @@
 //! the last argument may point to an error detail.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
+use ricemath_plates_shells::levy_edges::{
+    LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
+};
 use ricemath_plates_shells::{
     Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
     circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
@@ -223,6 +227,43 @@ impl<T: Float> Take for *const [T; 4] {
         Ok(unsafe { self.read() })
     }
 }
+// The edge pointer addresses two consecutive int32_t values.
+impl Take for *const i32 {
+    type Core = [i32; 2];
+    fn take(self) -> Result<Self::Core, Error> {
+        // SAFETY: exports check null; callers provide two readable edge codes.
+        Ok(unsafe { [self.read(), self.add(1).read()] })
+    }
+}
+fn annular_edge(code: i32) -> Result<AnnularEdge, Error> {
+    match code {
+        0 => Ok(AnnularEdge::SimplySupported),
+        1 => Ok(AnnularEdge::Clamped),
+        2 => Ok(AnnularEdge::Guided),
+        3 => Ok(AnnularEdge::Free),
+        _ => Err(Error::InvalidInput {
+            name: "edges",
+            reason: "must be 0, 1, 2 or 3",
+        }),
+    }
+}
+fn levy_edge(code: i32) -> Result<LevyEdge, Error> {
+    match code {
+        0 => Ok(LevyEdge::SimplySupported),
+        1 => Ok(LevyEdge::Clamped),
+        2 => Ok(LevyEdge::Free),
+        _ => Err(Error::InvalidInput {
+            name: "edges",
+            reason: "must be 0, 1 or 2",
+        }),
+    }
+}
+fn annular_pair([lo, hi]: [i32; 2]) -> Result<[AnnularEdge; 2], Error> {
+    Ok([annular_edge(lo)?, annular_edge(hi)?])
+}
+fn levy_pair([lo, hi]: [i32; 2]) -> Result<[LevyEdge; 2], Error> {
+    Ok([levy_edge(lo)?, levy_edge(hi)?])
+}
 /// Writes the detail (all zero on success) and returns the code.
 ///
 /// # Safety
@@ -245,6 +286,7 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPlatesshellsErrorDeta
 /// with `void *ctx`. An enum without data is an `int32_t` code.
 #[rustfmt::skip]
 macro_rules! abi {
+    (edges, $t:ty) => { *const i32 };
     (plate, $t:ty) => { *const RmPlatesshellsPlate<$t> };
     (edge, $t:ty) => { i32 };
     (scalar, $t:ty) => { $t };
@@ -259,6 +301,7 @@ macro_rules! abi {
 }
 #[rustfmt::skip]
 macro_rules! null {
+    (edges, $v:expr) => { $v.is_null() };
     (plate, $v:expr) => { $v.is_null() };
     (loads, $v:expr) => { $v.is_null() };
     (pair, $v:expr) => { $v.is_null() };
@@ -271,6 +314,7 @@ macro_rules! null {
 }
 #[rustfmt::skip]
 macro_rules! names {
+    (edges, $p:ident) => { &["edges"] };
     (plate, $p:ident) => { &["e", "h", "nu"] };
     (edge, $p:ident) => { &["edge"] };
     (scalar, $p:ident) => { &[stringify!($p)] };
@@ -386,6 +430,26 @@ export!("Simply supported rectangular plate under pressure on a patch [xi, eta, 
 export!("Simply supported rectangular plate under a point force at load.",
     rm_platesshells_navier_point, rm_platesshells_navier_point_f32,
     (plate: plate, size: pair, p: scalar, load: pair, at: pair, terms: count; out: outm), |plate, size, p, load, at, terms| navier_point(&plate, size, p, load, at, terms));
+export!("annular_uniform_edges: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
+    rm_platesshells_annular_uniform_edges, rm_platesshells_annular_uniform_edges_f32,
+    (plate: plate, edges: edges, a: scalar, b: scalar, q: scalar, r: scalar; out: out5),
+    |plate, edges, a, b, q, r| annular_uniform_edges(&plate, annular_pair(edges)?, a, b, q, r));
+export!("annular_ring: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
+    rm_platesshells_annular_ring, rm_platesshells_annular_ring_f32,
+    (plate: plate, edges: edges, a: scalar, b: scalar, p: scalar, c: scalar, r: scalar; out: out5),
+    |plate, edges, a, b, p, c, r| annular_ring(&plate, annular_pair(edges)?, a, b, p, c, r));
+export!("levy_edges_uniform: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+    rm_platesshells_levy_edges_uniform, rm_platesshells_levy_edges_uniform_f32,
+    (plate: plate, edges: edges, size: pair, q: scalar, at: pair, terms: count; out: outm),
+    |plate, edges, size, q, at, terms| levy_edges_uniform(&plate, levy_pair(edges)?, size, q, at, terms));
+export!("levy_edges_hydrostatic: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+    rm_platesshells_levy_edges_hydrostatic, rm_platesshells_levy_edges_hydrostatic_f32,
+    (plate: plate, edges: edges, size: pair, q: pair, at: pair, terms: count; out: outm),
+    |plate, edges, size, q, at, terms| levy_edges_hydrostatic(&plate, levy_pair(edges)?, size, q, at, terms));
+export!("levy_edges_point: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+    rm_platesshells_levy_edges_point, rm_platesshells_levy_edges_point_f32,
+    (plate: plate, edges: edges, size: pair, p: scalar, load_at: pair, at: pair, terms: count; out: outm),
+    |plate, edges, size, p, load_at, at, terms| levy_edges_point(&plate, levy_pair(edges)?, size, p, load_at, at, terms));
 /// The kind of a code: `code & 255`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
