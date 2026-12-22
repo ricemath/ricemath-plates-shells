@@ -10,3 +10,4 @@ Scope verification explicitly compared all twelve review paths with source head 
 Full gate passed Rust tests, doctests, docs and no_std, then staticcheck failed writing its default cache outside the sandbox. Restarting the unchanged gate with XDG_CACHE_HOME directed to a writable temporary directory.
 The cache-adjusted gate is still running and its Rust suites remain green. Final diff is limited to this note, the oracle annotation/cleanup changes, and its regenerated source hash; numeric rows are unchanged.
 With the writable cache, Go lint/race tests, Ada, Java, C and WebAssembly checks pass. The full gate is now running Python and the remaining bindings; no further implementation changes are needed.
+Python tests (91 passed), wheel tests (8 passed), and MATLAB/Octave replay (11,130 lines, zero differences) pass. The gate has reached Perl checks; continuing verification with no code changes.
