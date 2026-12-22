@@ -20,3 +20,4 @@ Gate with writable cache active: SIMD: AVX2, forced scalar, and no_std fallback;
 Final targeted checks remain green: whitespace, 12 specs/30 items, generated reference hashes and user-page coverage. Cache-adjusted gate is progressing through cross-platform checks.
 Gate with writable cache active: Go: tests with the race detector, benchmarks once; verifying remaining steps.
 Gate with writable cache active: Ada: build, warnings are errors; verifying remaining steps.
+Gate with writable cache active: pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build; verifying remaining steps.
