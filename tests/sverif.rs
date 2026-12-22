@@ -1486,9 +1486,12 @@ mod bindings {
         if !super::python3_starts() {
             return;
         }
-        let mut command = Command::new("python3");
-        command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
-        let failure = std::panic::catch_unwind(|| run(command)).expect_err("child must fail");
+        let failure = std::panic::catch_unwind(|| {
+            let mut command = Command::new("python3");
+            command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
+            run(command)
+        })
+        .expect_err("child must fail");
         let message = failure.downcast_ref::<String>().expect("panic message");
         assert!(message.starts_with("child failed: reason-from-stderr"));
     }
