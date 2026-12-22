@@ -64,7 +64,7 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     open my $example, '-|', $EXECUTABLE_NAME,
         '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $code
         or croak "Cannot run $name example: $OS_ERROR";
-    my @lines   = <$example>;
+    my @lines      = <$example>;
     my $example_ok = close $example;
     ok( $example_ok, "$name example succeeds" );
     is( join( q{}, @lines ), $output, "$name documented output" );
