@@ -22,9 +22,9 @@ function varargout = ricemath_platesshells_call(name, varargin)
     callback_error = [];
     term = [];
     if any(strcmp(name, {'series_sum_st', 'series_sum_aitken'})) && ...
-            numel(varargin) == 3 && isa(varargin{1}, 'function_handle')
-        term = varargin{1};
-        varargin{1} = @evaluate_term;
+            numel(varargin) == 3 && isa(varargin{3}, 'function_handle')
+        term = varargin{3};
+        varargin{3} = @evaluate_term;
     end
     try
         varargout{1} = ricemath_platesshells_mex(name, varargin{:});

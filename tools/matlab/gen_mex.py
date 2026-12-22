@@ -73,8 +73,8 @@ def parse() -> list[Func]:
                 (
                     name,
                     doc,
-                    ["F", "T", "s"],
-                    ["term", "max_terms", "rel_tol"],
+                    ["T", "s", "F"],
+                    ["max_terms", "rel_tol", "term"],
                     ["sum", "terms"],
                     "",
                 )

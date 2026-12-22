@@ -378,7 +378,7 @@ Available in Rust, Go, C, Python, and [MATLAB and Octave](https://github.com/ric
 **Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
 `max_terms` is an integer up to 2^32-1, at least 1.
 `rel_tol` is a finite positive dimensionless relative tolerance.
-In MATLAB and Octave, call `series_sum_st(term, max_terms, rel_tol)` with a function handle.
+In MATLAB and Octave, call `series_sum_st(max_terms, rel_tol, term)` with a function handle.
 
 **Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
 `sum` and `terms` in a struct, both double scalars, through the double precision C export.
@@ -395,7 +395,7 @@ not hold within `max_terms`. A callback error is raised after the native call re
 **Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
 `max_terms` is an integer up to 2^32-1, at least 3.
 `rel_tol` is a finite positive dimensionless relative tolerance.
-In MATLAB and Octave, call `series_sum_aitken(term, max_terms, rel_tol)` with a function handle.
+In MATLAB and Octave, call `series_sum_aitken(max_terms, rel_tol, term)` with a function handle.
 
 **Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
 `sum` and `terms` in a struct, both double scalars, through the double precision C export.

@@ -10,11 +10,11 @@ end
 %!endfunction
 
 %!function r = call_sum(name, term, max_terms, rel_tol)
-%!  r = ricemath_platesshells_call(name, term, max_terms, rel_tol);
+%!  r = ricemath_platesshells_call(name, max_terms, rel_tol, term);
 %!endfunction
 
 %!function check_error(name, term, max_terms, rel_tol, field)
-%!  [r, err] = ricemath_platesshells_call(name, term, max_terms, rel_tol);
+%!  [r, err] = ricemath_platesshells_call(name, max_terms, rel_tol, term);
 %!  assert(isempty(r));
 %!  assert(err.kind_name, 'invalid_input');
 %!  assert(err.field, field);
@@ -32,16 +32,16 @@ end
 %!endfunction
 
 %!function value = nested_term(k)
-%!  inner = ricemath.platesshells.series_sum_aitken(@(j) 0.5 ^ j, 100, 1e-12);
+%!  inner = ricemath.platesshells.series_sum_aitken(100, 1e-12, @(j) 0.5 ^ j);
 %!  assert(inner.sum, 2, 1e-11);
 %!  value = (inner.sum / 4) ^ k;
 %!endfunction
 
 %!test
 %! % Given both wrappers, when summing a geometric series, then closed forms and counts agree.
-%! r = ricemath.platesshells.series_sum_st(@(k) 0.5 ^ k, 500, 1e-12);
+%! r = ricemath.platesshells.series_sum_st(500, 1e-12, @(k) 0.5 ^ k);
 %! assert(abs(r.sum - 2) <= 1e-11 && r.terms < 60);
-%! r = ricemath.platesshells.series_sum_aitken(@(k) 0.5 ^ k, 100, 1e-12);
+%! r = ricemath.platesshells.series_sum_aitken(100, 1e-12, @(k) 0.5 ^ k);
 %! assert(abs(r.sum - 2) <= 1e-11 && r.terms == 4);
 %! listed = ricemath_platesshells_call('functions');
 %! for name = methods()
@@ -92,7 +92,7 @@ end
 %!       if outputs == 1
 %!         r = call_sum(name{1}, @broken_term, 100, 1e-6);
 %!       else
-%!         [r, err] = ricemath_platesshells_call(name{1}, @broken_term, 100, 1e-6);
+%!         [r, err] = ricemath_platesshells_call(name{1}, 100, 1e-6, @broken_term);
 %!       end
 %!       error('test:missing_error', 'expected callback error');
 %!     catch caught

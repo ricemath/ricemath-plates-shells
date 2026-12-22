@@ -284,23 +284,23 @@ static int series_scalar(const mxArray *a)
 
 static void run_series(const RmEntry *e, const mxArray *const *args, mxArray **result)
 {
-    if (!mxIsClass(args[0], "function_handle")) {
+    if (!mxIsClass(args[2], "function_handle")) {
         series_arg_error("term", "must be a function handle", 0);
     }
-    if (!series_scalar(args[2])) {
+    if (!series_scalar(args[1])) {
         series_arg_error("rel_tol", "must be a real numeric scalar", 3);
     }
-    if (!series_scalar(args[1]) ||
-        !is_integer_in(mxGetScalar(args[1]), 0.0, 4294967295.0)) {
+    if (!series_scalar(args[0]) ||
+        !is_integer_in(mxGetScalar(args[0]), 0.0, 4294967295.0)) {
         series_arg_error("max_terms", "must be an integer from 0 to 2^32-1", 2);
     }
-    RmTermContext ctx = {args[0], NULL, 0};
+    RmTermContext ctx = {args[2], NULL, 0};
     RmArgs a;
     (void)memset(&a, 0, sizeof a);
     a.term = series_term;
     a.ctx = &ctx;
-    a.terms = (uint32_t)mxGetScalar(args[1]);
-    a.sc[0] = mxGetScalar(args[2]);
+    a.terms = (uint32_t)mxGetScalar(args[0]);
+    a.sc[0] = mxGetScalar(args[1]);
     double out[2] = {0};
     RmPlatesshellsErrorDetail detail;
     (void)memset(&detail, 0, sizeof detail);
@@ -352,7 +352,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             fail("invalid_input", "unknown function name");
         } else if ((size_t)(nrhs - 1) != strlen(e->kinds)) {
             fail("invalid_input", "wrong number of arguments");
-        } else if (e->kinds[0] == 'F') {
+        } else if (e->f32 == NULL) {
             run_series(e, &prhs[1], &plhs[0]);
         } else {
             run_entry(e, &prhs[1], &plhs[0]);

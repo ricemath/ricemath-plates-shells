@@ -931,7 +931,7 @@ w = 2.897837e-06 m
 
 **In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
 
-**Call:** `result = ricemath.platesshells.series_sum_st(term, max_terms, rel_tol)`.
+**Call:** `result = ricemath.platesshells.series_sum_st(max_terms, rel_tol, term)`.
 
 **Inputs:** These helpers take scalar controls and a function handle. They do not expand arrays.
 
@@ -956,7 +956,7 @@ helpers again; each call keeps its own callback context.
 **Example:**
 
 ```matlab
-r = ricemath.platesshells.series_sum_st(@(k) 0.5 ^ k, 100, 1e-12);
+r = ricemath.platesshells.series_sum_st(100, 1e-12, @(k) 0.5 ^ k);
 fprintf('sum = %.9g\n', r.sum);
 ```
 
@@ -970,7 +970,7 @@ sum = 2
 
 **In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
 
-**Call:** `result = ricemath.platesshells.series_sum_aitken(term, max_terms, rel_tol)`.
+**Call:** `result = ricemath.platesshells.series_sum_aitken(max_terms, rel_tol, term)`.
 
 **Inputs:** These helpers take scalar controls and a function handle. They do not expand arrays.
 
@@ -995,7 +995,7 @@ helpers again; each call keeps its own callback context.
 **Example:**
 
 ```matlab
-r = ricemath.platesshells.series_sum_aitken(@(k) 0.5 ^ k, 100, 1e-12);
+r = ricemath.platesshells.series_sum_aitken(100, 1e-12, @(k) 0.5 ^ k);
 fprintf('sum = %.9g\n', r.sum);
 ```
 

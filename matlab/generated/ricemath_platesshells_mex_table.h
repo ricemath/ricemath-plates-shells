@@ -622,8 +622,8 @@ static const RmEntry rm_table[] = {
     {"navier_uniform", "P2s2T", 4, "w mx my mxy", rm_call_navier_uniform_f64, rm_call_navier_uniform_f32},
     {"navier_patch", "P2s42T", 4, "w mx my mxy", rm_call_navier_patch_f64, rm_call_navier_patch_f32},
     {"navier_point", "P2s22T", 4, "w mx my mxy", rm_call_navier_point_f64, rm_call_navier_point_f32},
-    {"series_sum_st", "FTs", 2, "sum terms", rm_call_series_sum_st_f64, NULL},
-    {"series_sum_aitken", "FTs", 2, "sum terms", rm_call_series_sum_aitken_f64, NULL},
+    {"series_sum_st", "TsF", 2, "sum terms", rm_call_series_sum_st_f64, NULL},
+    {"series_sum_aitken", "TsF", 2, "sum terms", rm_call_series_sum_aitken_f64, NULL},
 };
 
 #endif
