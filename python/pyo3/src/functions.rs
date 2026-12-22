@@ -51,6 +51,12 @@ fn result<'py, T: Scalar + IntoPyObject<'py>, const N: usize>(
 
 /// Reads one Python argument of a kind; an argument with no kind is a scalar.
 macro_rules! read {
+    ([annular], $t:ty, $v:ident) => {
+        vector::<i32, 2>($v, "edges")?
+    };
+    ([levy], $t:ty, $v:ident) => {
+        vector::<i32, 2>($v, "edges")?
+    };
     ([plate], $t:ty, $v:ident) => {
         [
             $v.getattr("e")?.extract::<$t>()?,
@@ -77,6 +83,43 @@ macro_rules! read {
 
 /// Turns one read argument into its core argument, in argument order as the C library does.
 macro_rules! core_of {
+    ([annular], $v:ident) => {
+        $v.map(|code| match code {
+            0 => Ok(ricemath_plates_shells::annular_edges::AnnularEdge::SimplySupported),
+            1 => Ok(ricemath_plates_shells::annular_edges::AnnularEdge::Clamped),
+            2 => Ok(ricemath_plates_shells::annular_edges::AnnularEdge::Guided),
+            3 => Ok(ricemath_plates_shells::annular_edges::AnnularEdge::Free),
+            _ => Err(Error::InvalidInput {
+                name: "edges",
+                reason: "must be 0, 1, 2 or 3",
+            }),
+        })
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .map_err(|_| Error::InvalidInput {
+            name: "edges",
+            reason: "expected two edges",
+        })?
+    };
+    ([levy], $v:ident) => {
+        $v.map(|code| match code {
+            0 => Ok(ricemath_plates_shells::levy_edges::LevyEdge::SimplySupported),
+            1 => Ok(ricemath_plates_shells::levy_edges::LevyEdge::Clamped),
+            2 => Ok(ricemath_plates_shells::levy_edges::LevyEdge::Free),
+            _ => Err(Error::InvalidInput {
+                name: "edges",
+                reason: "must be 0, 1 or 2",
+            }),
+        })
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .map_err(|_| Error::InvalidInput {
+            name: "edges",
+            reason: "expected two edges",
+        })?
+    };
     ([plate], $v:ident) => {
         &{
             let [e, h, nu] = $v;
@@ -114,6 +157,15 @@ macro_rules! names {
     };
 }
 
+macro_rules! compute {
+    (annular_uniform_edges, $($arg:expr),*) => { ricemath_plates_shells::annular_edges::annular_uniform_edges($($arg),*) };
+    (annular_ring, $($arg:expr),*) => { ricemath_plates_shells::annular_edges::annular_ring($($arg),*) };
+    (levy_edges_uniform, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_uniform($($arg),*) };
+    (levy_edges_hydrostatic, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_hydrostatic($($arg),*) };
+    (levy_edges_point, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_point($($arg),*) };
+    ($name:ident, $($arg:expr),*) => { ricemath_plates_shells::$name($($arg),*) };
+}
+
 /// Defines the form `$name` (float `$t`) that calls the core function `$core`.
 macro_rules! export {
     ($name:ident, $core:ident, $t:ty, $out:literal, ($($p:ident $(: $k:ident)?),*)) => {
@@ -125,7 +177,7 @@ macro_rules! export {
             $(let $p = read!([$($k)?], $t, $p);)*
             let computed = py.detach(move || -> Result<_, Error> {
                 $(let $p = core_of!([$($k)?], $p);)*
-                ricemath_plates_shells::$core($($p),*)
+                compute!($core, $($p),*)
             });
             match computed {
                 Ok(values) => result::<$t, _>(py, $out, values),
@@ -156,6 +208,11 @@ macro_rules! functions {
 
 // Grouped by core module: circular, annular, circular_load, cylinder_edge, dome, levy, ...
 functions! {
+    annular_uniform_edges, annular_uniform_edges_f32, "out5", (plate: plate, edges: annular, a, b, q, r);
+    annular_ring, annular_ring_f32, "out5", (plate: plate, edges: annular, a, b, p, c, r);
+    levy_edges_uniform, levy_edges_uniform_f32, "outm", (plate: plate, edges: levy, size: pair, q, at: pair, terms: count);
+    levy_edges_hydrostatic, levy_edges_hydrostatic_f32, "outm", (plate: plate, edges: levy, size: pair, q: pair, at: pair, terms: count);
+    levy_edges_point, levy_edges_point_f32, "outm", (plate: plate, edges: levy, size: pair, p, load_at: pair, at: pair, terms: count);
     circular_uniform, circular_uniform_f32, "out5", (plate: plate, edge: edge, a, q, r);
     annular_uniform, annular_uniform_f32, "out5", (plate: plate, edge: edge, a, b, q, r);
     annular_inner_load, annular_inner_load_f32, "out5", (plate: plate, edge: edge, a, b, p, r);

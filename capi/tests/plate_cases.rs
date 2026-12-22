@@ -218,7 +218,7 @@ rejection!(
     out,
     five(),
     |out| rm_platesshells_annular_uniform_edges(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
         -1.0,
         0.2,
@@ -234,7 +234,7 @@ rejection!(
     out,
     five(),
     |out| rm_platesshells_annular_ring(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
         1.0,
         0.2,
@@ -251,11 +251,11 @@ rejection!(
     out,
     four(),
     |out| rm_platesshells_levy_edges_uniform(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
-        &raw const [2.0, 3.0],
+        core::ptr::from_ref(&[2.0, 3.0]),
         1.0,
-        &raw const [1.0, 0.0],
+        core::ptr::from_ref(&[1.0, 0.0]),
         0,
         out,
         core::ptr::null_mut()
@@ -267,11 +267,11 @@ rejection!(
     out,
     four(),
     |out| rm_platesshells_levy_edges_hydrostatic(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
-        &raw const [2.0, 3.0],
-        &raw const [1.0, f64::NAN],
-        &raw const [1.0, 0.0],
+        core::ptr::from_ref(&[2.0, 3.0]),
+        core::ptr::from_ref(&[1.0, f64::NAN]),
+        core::ptr::from_ref(&[1.0, 0.0]),
         1,
         out,
         core::ptr::null_mut()
@@ -283,12 +283,12 @@ rejection!(
     out,
     four(),
     |out| rm_platesshells_levy_edges_point(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
-        &raw const [2.0, 3.0],
+        core::ptr::from_ref(&[2.0, 3.0]),
         1.0,
-        &raw const [3.0, 0.0],
-        &raw const [1.0, 0.0],
+        core::ptr::from_ref(&[3.0, 0.0]),
+        core::ptr::from_ref(&[1.0, 0.0]),
         1,
         out,
         core::ptr::null_mut()
@@ -300,7 +300,7 @@ rejection!(
     out,
     five(),
     |out| rm_platesshells_annular_uniform_edges(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [0, 4].as_ptr(),
         1.0,
         0.2,
@@ -316,11 +316,11 @@ rejection!(
     out,
     four(),
     |out| rm_platesshells_levy_edges_uniform(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [-1, 0].as_ptr(),
-        &raw const [2.0, 3.0],
+        core::ptr::from_ref(&[2.0, 3.0]),
         1.0,
-        &raw const [1.0, 0.0],
+        core::ptr::from_ref(&[1.0, 0.0]),
         1,
         out,
         core::ptr::null_mut()
@@ -332,7 +332,7 @@ rejection!(
     out,
     five(),
     |out| rm_platesshells_annular_ring(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         core::ptr::null(),
         1.0,
         0.2,
@@ -349,12 +349,12 @@ rejection!(
     out,
     four(),
     |out| rm_platesshells_levy_edges_point(
-        &raw const plate(),
+        core::ptr::from_ref(&plate()),
         [1, 0].as_ptr(),
         core::ptr::null(),
         1.0,
-        &raw const [1.0, 0.0],
-        &raw const [1.0, 0.0],
+        core::ptr::from_ref(&[1.0, 0.0]),
+        core::ptr::from_ref(&[1.0, 0.0]),
         1,
         out,
         core::ptr::null_mut()
