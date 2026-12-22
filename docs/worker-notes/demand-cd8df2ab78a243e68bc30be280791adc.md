@@ -13,3 +13,4 @@ The gate rerun uses a writable temporary cache. It is rechecking the full pipeli
 The cache-adjusted full gate is still running. The Python binding test remains green in the workspace run; no further implementation gap has appeared.
 Writable cache resolved the gate's staticcheck failure. Staticcheck and golangci-lint now report zero issues; the gate has advanced through Go tests.
 The gate passed Go and progressed into Ada checks. The retained C workflow test changes only the checksum command text removed by the template. No workflow edits were needed in this run.
+The gate completed Ada and is building the Python extension and wheels. The workflow assertion test passed separately; full binding and package validation continue.
