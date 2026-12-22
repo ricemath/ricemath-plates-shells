@@ -79,9 +79,9 @@ function checkPlateExamples(custom: Custom, samples: Map<string, number[]>): voi
     assert.throws(() => fn(...bad), /#NUM!/);
     const section = doc.split("### `" + name + "`")[1]?.split("\n### ")[0];
     assert.ok(section);
-    const call = (ec((ec((S\.exec((ec((.,.exec((ec((ec.exec((ec((ec)))))))))))?.[1];
+    const call = /=PLATESSHELLS\.\w+\(([0-9., -]+)\)/.exec(section)?.[1];
     assert.ok(call);
-    const ex(.e.exec(c(.e.e.exec(e(.e.e.exec(p(.e.ex))))))))))))))))))))?.[1];
+    const expected = /```text\n([-0-9.]+)\n```/.exec(section)?.[1];
     assert.ok(expected);
     const result = fn(...call.split(",").map(Number)).flat()[0];
     assert.ok(result !== undefined);
