@@ -9,3 +9,4 @@ The gate is still running its workspace Rust checks. No new failures have appear
 Workspace binding replays passed for Python, C, Go, and WebAssembly, including the amended Python test. The full gate continues; no additional source changes are needed so far.
 The gate continues through its default and no_std test runs. The expensive existing Navier convergence check and binding replays have passed. No failure requires a change.
 The first gate run passed Rust tests, docs, and the microcontroller build, then stopped because staticcheck tried to write its cache in a read-only home path. I will rerun with XDG_CACHE_HOME in /tmp; this changes only the tool environment.
+The gate rerun uses a writable temporary cache. It is rechecking the full pipeline without changes to gate configuration or source scope.
