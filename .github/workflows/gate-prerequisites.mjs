@@ -499,3 +499,69 @@ test("Given a new gate tool, when prerequisites are checked, then missing setup 
     gate.replace("for tool in ", "for tool in new-gate-tool ")),
   /setup must provide new-gate-tool/);
 });
+
+function checkMavenWorkflow(workflow) {
+  assert.match(workflow, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  assert.doesNotMatch(workflow, /uses:\s*ricemath\//);
+  for (const action of workflow.split('\n').filter(line => /\buses:/.test(line))) {
+    assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
+    assert.doesNotMatch(action, /\.github\/workflows\//);
+  }
+  const publish = workflow.split(/^  publish:\n/m)[1];
+  assert.ok(publish, 'publish job is required');
+  assert.match(publish, /^    needs: replay$/m);
+  assert.match(publish, /^    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
+  assert.match(publish, /^    environment: maven-central$/m);
+  assert.match(publish, /repo\.maven\.apache\.org\/maven2\/com\/ricemath/);
+  assert.match(publish, /if error\.code != 404:[\s\S]*raise/);
+  assert.match(publish, /ERROR: maven-central publishing secret for \$name is not set/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'[\s\S]*-Pcentral deploy/);
+  assert.doesNotMatch(workflow.split(/^  publish:\n/m)[0], /-Pcentral|\bdeploy\b|secrets\./);
+  assert.match(workflow, /unset RICEMATH_PLATES_SHELLS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH/);
+  assert.match(workflow, /-Djava\.library\.path= -cp "\$jar\$\{separator\}target\/java\/test-classes" com\.ricemath\.platesshells\.BindingTest/);
+  const cWorkflow = readFileSync(join(root, '.github/workflows/c-release.yml'), 'utf8');
+  const platforms = text => Array.from(text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g), match => `${match[1]} ${match[2]}`);
+  const expected = platforms(cWorkflow);
+  const actual = platforms(workflow);
+  assert.deepEqual(actual.slice(0, expected.length), expected, 'native runners must equal C runners');
+  assert.deepEqual(actual.slice(expected.length), expected, 'jar replay must run on every C runner');
+}
+
+const mavenWorkflow = readFileSync(join(root, '.github/workflows/maven.yml'), 'utf8');
+test('Given maven.yml, when checked, then only v tags publish with pinned actions and five native replay runners', () => {
+  checkMavenWorkflow(mavenWorkflow);
+});
+for (const [name, change] of [
+  ['manual publishing', text => text.replace("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", "github.event_name == 'workflow_dispatch'")],
+  ['unpinned action', text => text.replace(/checkout@[a-f0-9]{40}/, 'checkout@main')],
+  ['foreign workflow', text => text.replace('actions/checkout@', 'other/project/.github/workflows/build.yml@')],
+  ['wrong runner', text => text.replace('os: macos-15-intel', 'os: ubuntu-24.04')],
+]) {
+  test(`Maven workflow rejects ${name}`, () => assert.throws(() => checkMavenWorkflow(change(mavenWorkflow))));
+}
+
+test('Given pom.xml, when metadata is checked, then required fields and the Cargo version pass', () => {
+  const result = spawnSync('python3', ['-I', 'java/check_pom.py'], { cwd: root, encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /Maven metadata: com\.ricemath:ricemath-plates-shells:.*: pass/);
+});
+for (const [name, change] of [
+  ['version mismatch', text => text.replace('<version>0.1.2</version>', '<version>0.0.0</version>')],
+  ['missing description', text => text.replace(/<description>.*<\/description>/, '')],
+  ['missing license', text => text.replace(/<license><name>MIT License.*?<\/license>/, '')],
+  ['dependency', text => text.replace('</project>', '<dependencies><dependency/></dependencies></project>')],
+  ['malformed XML', text => text.replace('</project>', '')],
+]) {
+  test(`Maven metadata rejects ${name}`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'plates-pom-'));
+    try {
+      const pom = join(dir, 'pom.xml');
+      writeFileSync(pom, change(readFileSync(join(root, 'java/pom.xml'), 'utf8')));
+      const result = spawnSync('python3', ['-I', 'java/check_pom.py', pom], { cwd: root, encoding: 'utf8', timeout: 5000 });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /ERROR:/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
