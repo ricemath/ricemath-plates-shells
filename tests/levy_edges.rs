@@ -45,7 +45,11 @@ fn replay_rows_f64() {
         let v = got[index];
         // At x = a the exact sine is 0 and the float sine of pi is about 1e-16: the floor is
         // the input rounding of x, not an error of the series (the oracle uses the exact pi).
-        let floor = if x == a[3] { 1e-15 } else { 1e-300 };
+        let floor = if x.to_bits() == a[3].to_bits() {
+            1e-15
+        } else {
+            1e-300
+        };
         assert!((v - o).abs() <= 1e-10 * scale + floor, "{line}: got {v}");
         rows += 1;
     }
@@ -124,12 +128,19 @@ fn name(e: Result<[f64; 4], Error>) -> &'static str {
     }
 }
 
-#[test]
-fn invalid_inputs_name_the_argument() {
+fn invalid_fixture() -> (Plate<f64>, [LevyEdge; 2], [f64; 2], [f64; 2]) {
     let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
-    let ed = [LevyEdge::Free, LevyEdge::Clamped];
-    let ok = [2.0, 3.0];
-    let at = [1.0, 0.5];
+    (
+        plate,
+        [LevyEdge::Free, LevyEdge::Clamped],
+        [2.0, 3.0],
+        [1.0, 0.5],
+    )
+}
+
+#[test]
+fn invalid_uniform_inputs_name_the_argument() {
+    let (plate, ed, ok, at) = invalid_fixture();
     assert_eq!(
         name(levy_edges_uniform(&plate, ed, [0.0, 3.0], 1.0, at, 5)),
         "size"
@@ -150,6 +161,11 @@ fn invalid_inputs_name_the_argument() {
         name(levy_edges_uniform(&plate, ed, ok, 1.0, at, 0)),
         "terms"
     );
+}
+
+#[test]
+fn invalid_hydrostatic_inputs_name_the_argument() {
+    let (plate, ed, ok, at) = invalid_fixture();
     assert_eq!(
         name(levy_edges_hydrostatic(
             &plate,
@@ -187,6 +203,11 @@ fn invalid_inputs_name_the_argument() {
         name(levy_edges_hydrostatic(&plate, ed, ok, [0.0, 1.0], at, 0)),
         "terms"
     );
+}
+
+#[test]
+fn invalid_point_inputs_name_the_argument() {
+    let (plate, ed, ok, at) = invalid_fixture();
     assert_eq!(
         name(levy_edges_point(
             &plate,
