@@ -222,3 +222,83 @@ navier: 0.000843870482783 326.454045116 202.048855282 -4.42565009287e-31
 dome: -5325.99748366 -3449.82813524
 invalid thickness: #NUM!
 ```
+
+## Expanded plate loads
+
+| Function | Inputs | Result fields |
+|---|---|---|
+| `PLATESSHELLS.ANNULAR_UNIFORM_EDGES` | `E,h,nu,edges,a,b,q,r` | w, slope, mr, mt, shear |
+| `PLATESSHELLS.ANNULAR_RING` | `E,h,nu,edges,a,b,p,c,r` | w, slope, mr, mt, shear |
+| `PLATESSHELLS.LEVY_EDGES_UNIFORM` | `E,h,nu,edges,size,q,at,terms` | w, mx, my, mxy |
+| `PLATESSHELLS.LEVY_EDGES_HYDROSTATIC` | `E,h,nu,edges,size,q,at,terms` | w, mx, my, mxy |
+| `PLATESSHELLS.LEVY_EDGES_POINT` | `E,h,nu,edges,size,p,load_at,at,terms` | w, mx, my, mxy |
+
+### `annular_uniform_edges`
+
+Call `=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(E,h,nu,edges,a,b,q,r)`.
+
+Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+The result spills across one row. Invalid numeric inputs give `#NUM!`;
+wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
+
+Example: `=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(12,1,0.3,{1,3},1,0.2,1,0.5)` gives first cell
+`annular_uniform_edges w=0.0132129412` when formatted to ten digits after the decimal point.
+
+### `annular_ring`
+
+Call `=PLATESSHELLS.ANNULAR_RING(E,h,nu,edges,a,b,p,c,r)`.
+
+Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+The result spills across one row. Invalid numeric inputs give `#NUM!`;
+wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
+
+Example: `=PLATESSHELLS.ANNULAR_RING(12,1,0.3,{1,3},1,0.2,1,0.6,0.5)` gives first cell
+`annular_ring w=0.0037226879` when formatted to ten digits after the decimal point.
+
+### `levy_edges_uniform`
+
+Call `=PLATESSHELLS.LEVY_EDGES_UNIFORM(E,h,nu,edges,size,q,at,terms)`.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+The result spills across one row. Invalid numeric inputs give `#NUM!`;
+wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
+
+Example: `=PLATESSHELLS.LEVY_EDGES_UNIFORM(12,1,0.3,{1,2},{2,3},1,{1,0},21)` gives first cell
+`levy_edges_uniform w=0.1271466928` when formatted to ten digits after the decimal point.
+
+### `levy_edges_hydrostatic`
+
+Call `=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(E,h,nu,edges,size,q,at,terms)`.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+The result spills across one row. Invalid numeric inputs give `#NUM!`;
+wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
+
+Example: `=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(12,1,0.3,{1,2},{2,3},{1,2},{1,0},21)` gives first cell
+`levy_edges_hydrostatic w=0.2025362161` when formatted to ten digits after the decimal point.
+
+### `levy_edges_point`
+
+Call `=PLATESSHELLS.LEVY_EDGES_POINT(E,h,nu,edges,size,p,load_at,at,terms)`.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+The result spills across one row. Invalid numeric inputs give `#NUM!`;
+wrong range sizes give `#VALUE!`. Edge pairs must contain two valid integers.
+Worksheet numbers use double precision; `_f32` exports have no separate worksheet name.
+
+Example: `=PLATESSHELLS.LEVY_EDGES_POINT(12,1,0.3,{1,2},{2,3},1,{1,0.3},{1,0},21)` gives first cell
+`levy_edges_point w=0.0529118730` when formatted to ten digits after the decimal point.

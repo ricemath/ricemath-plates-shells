@@ -119,5 +119,6 @@ independent-reference/error tests and checked worksheet examples.
 Perl now exposes all five in both precisions, with reference replay and input-error tests.
 R exposes all five using its numeric double values, with independent reference replay.
 Fortran exposes all five in both precisions, with reference/error replay and checked page examples.
-COBOL, XLL, Go and Ada
+The Excel XLL exposes all five worksheet calls with double precision and independent reference replay.
+COBOL, Go and Ada
 still need all five functions, reference/error tests and user-page examples.
