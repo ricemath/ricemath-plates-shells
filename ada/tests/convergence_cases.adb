@@ -10,7 +10,7 @@ package body Convergence_Cases is
 
    Pi_Over_4 : constant Real := Real (Ada.Numerics.Pi / 4.0);
    Basel_Sum : constant Real := Real (Ada.Numerics.Pi * Ada.Numerics.Pi / 6.0);
-   Big       : Real := Real'Last;
+   Big       : Real := Real'Last with Volatile;
 
    function Geometric (K : Interfaces.Unsigned_32) return Real
    is (0.5**Natural (K));
