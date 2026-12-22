@@ -120,7 +120,8 @@ package body Convergence_Cases is
          A : constant Nan.Sum_Result := Nan.Series_Sum_St (10, 1.0E-6);
          B : constant Inf.Sum_Result := Inf.Series_Sum_Aitken (10, 1.0E-6);
          C : constant Gro.Sum_Result := Gro.Series_Sum_St (500, 1.0E-3);
-         D : constant Har.Sum_Result := Har.Series_Sum_Aitken (1000, Rel);
+         D : constant Har.Sum_Result := Har.Series_Sum_Aitken
+             ((if Real'Digits < 10 then 3 else 1000), Rel);
       begin
          Assert (A.Failed and then Name_Is (A.Failure, "term"),
                  "non-finite term");
