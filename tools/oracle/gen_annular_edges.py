@@ -152,7 +152,7 @@ def case_args(
 
 def case_rows(inner: str, outer: str, kind: str, args: list[float], *, check: bool) -> list[str]:
     """Solve one load case and format its four sampling radii."""
-    e, h, nu, _a, b, load, c, r = map(MPFloat, args)
+    e, h, nu, _a, b, load, c, r = map(mp.mpf, args)
     d = e * h**3 / (12 * (1 - nu**2))
     ring = None if kind == "uniform" else c
     fun, vals = solution(inner, outer, b, ring, nu)
