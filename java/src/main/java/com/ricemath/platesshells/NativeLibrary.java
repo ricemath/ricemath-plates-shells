@@ -13,6 +13,8 @@ import java.util.List;
 
 final class NativeLibrary {
     private NativeLibrary() {}
+    // Native library loading is the required FFM boundary.
+    @SuppressWarnings("restricted")
     static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_plates_shells_capi");
         List<Throwable> failures = new ArrayList<>();

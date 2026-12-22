@@ -87,6 +87,8 @@ public final class PlatesShells {
      */
     public record ResultMomentsF32(float w, float mx, float my, float mxy) {}
 
+    // FFM requires this restricted operation at the checked C ABI boundary.
+    @SuppressWarnings("restricted")
     private static MethodHandle function(String name, MemoryLayout result, MemoryLayout... args) {
         return LINKER.downcallHandle(LIBRARY.find("rm_platesshells_" + name)
             .orElseThrow(() -> new UnsatisfiedLinkError(name)), FunctionDescriptor.of(result, args));
@@ -797,6 +799,8 @@ public final class PlatesShells {
      * @return native kind name
      */
     public static String errorKindName(int code) { return text((MemorySegment) invoke(ERROR_NAME, code)); }
+    // FFM requires this restricted operation at the checked C ABI boundary.
+    @SuppressWarnings("restricted")
     private static String text(MemorySegment address) { return address.reinterpret(1024).getString(0); }
 
     /** A term of a series, with a zero-based unsigned 32-bit index. */
@@ -823,6 +827,8 @@ public final class PlatesShells {
             catch (Throwable error) { failure = error; return Double.NaN; }
         }
     }
+    // FFM requires this restricted operation at the checked C ABI boundary.
+    @SuppressWarnings("restricted")
     private static SeriesResult series(MethodHandle handle, Term term, int maxTerms, double relTol) {
         Callback callback = new Callback(term);
         try (Arena arena = Arena.ofConfined()) {
