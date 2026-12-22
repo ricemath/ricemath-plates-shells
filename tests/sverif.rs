@@ -1484,9 +1484,10 @@ mod bindings {
     #[test]
     #[should_panic(expected = "child failed: reason-from-stderr")]
     fn failed_child_message_starts_with_its_stderr() {
-        if !super::python3_starts() {
-            panic!("child failed: reason-from-stderr (SKIP: python3 cannot start)");
-        }
+        assert!(
+            super::python3_starts(),
+            "child failed: reason-from-stderr (SKIP: python3 cannot start)"
+        );
         let mut command = Command::new("python3");
         command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
         run(command);
