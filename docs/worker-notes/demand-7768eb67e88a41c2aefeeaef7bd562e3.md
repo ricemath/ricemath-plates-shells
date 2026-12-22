@@ -9,3 +9,4 @@ Gate passed page/spec/fixture checks and clippy, then identified missing See als
 Rustdoc section check now passes; LevyEdge is included in its spec. Gate rerun and independent 100-digit oracle regeneration are active.
 Regeneration completed successfully with equilibrium checks; installed generated Levy data and reran replay. Gate has passed Rust lint and documentation checks and is checking bindings.
 Replay exposed vanishing tolerance scales at exact symmetry zeros. Generator now uses a dimensional load-scale floor and emits source/body hashes; regenerating, with no numerical method change.
+Detected git-show output truncation in restored pages; corrected restoration via raw git cat-file blobs and verified each full file against its Git object hash. Page check passes on complete pages.

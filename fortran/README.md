@@ -1,10 +1,10 @@
 # Fortran plates and shells
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/bl <<cut 1675 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
 
 ## In plain words
 
-This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the mat <<cut 94 chars by kit>>
+This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library gives you the bending, the slopes, the moments and the forces.
 
 The Fortran package is a module named `ricemath_platesshells`. It calls the C library of this project through `iso_c_binding`. It never stops your program for a bad input: each function returns a status number, and 0 means all is well.
 
@@ -36,7 +36,7 @@ fpm run --link-flag "-L$lib -Wl,-rpath,$lib"
 
 ## How to use it
 
-Put `use ricemath_platesshells` in your program, with `use, intrinsic :: iso_c_binding` for the number kinds. Use `real(c_double)` for the normal functions. Each function of the C library has the same name in Fortran, with the prefix `rm_pl <<cut 64 chars by kit>>
+Put `use ricemath_platesshells` in your program, with `use, intrinsic :: iso_c_binding` for the number kinds. Use `real(c_double)` for the normal functions. Each function of the C library has the same name in Fortran, with the prefix `rm_platesshells_`. The names that end in `_f32` take `real(c_float)`.
 
 Every function returns a status of kind `c_int32_t`. The last argument, `detail`, is optional. If you leave it out, you only get the status.
 
@@ -203,5 +203,218 @@ Fortran call: `status = rm_platesshells_navier_uniform(plate, size, q, at, terms
 Fortran call: `status = rm_platesshells_navier_patch(plate, size, q, patch, at, terms, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_navier_patch_f32` with `real(c_float)` values.
 
 **Inputs:**
-- `plate`: the plate, made with `rm_p
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 16667 bytes)
+- `plate`: the plate, made with `rm_platesshells_plate(e, h, nu)`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `q`: the pressure on the patch, in force on each area. It must be finite.
+- `patch`: four numbers `[x, y, u, v]`: the centre of the loaded rectangle and its two full side lengths. The sides must be more than 0. The whole patch must be inside the plate.
+- `at`: the point `[x, y]` where you want the result. The origin is at one corner. The point must be inside the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order.
+
+### `navier_point`
+
+**In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
+
+Fortran call: `status = rm_platesshells_navier_point(plate, size, p, load, at, terms, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_navier_point_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `plate`: the plate, made with `rm_platesshells_plate(e, h, nu)`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `p`: the force, in a force unit. It must be finite. It is a force and not a pressure.
+- `load`: the point `[x, y]` where the force acts. It must be inside the plate.
+- `at`: the point `[x, y]` where you want the result. It must be inside the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more. Use many terms near the load.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**It fails when:** `size` is not finite and positive. It also fails when `p` is not finite, `load` or `at` is outside the plate, or `terms` is 0. The checks run in this order.
+
+### `levy_simply_supported`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
+
+Fortran call: `status = rm_platesshells_levy_simply_supported(plate, size, q, at, terms, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_levy_simply_supported_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `plate`: the plate, made with `rm_platesshells_plate(e, h, nu)`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `q`: the pressure, in force on each area. It must be finite.
+- `at`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
+
+### `levy_clamped`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
+
+Fortran call: `status = rm_platesshells_levy_clamped(plate, size, q, at, terms, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_levy_clamped_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `plate`: the plate, made with `rm_platesshells_plate(e, h, nu)`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0. The fixed edges are the two edges of length `a`, at `y = -b/2` and `y = b/2`.
+- `q`: the pressure, in force on each area. It must be finite.
+- `at`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
+
+### `sphere_pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
+
+Fortran call: `status = rm_platesshells_sphere_pressure(p, radius, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_sphere_pressure_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `p`: the inner pressure, in force on each area. It must be finite.
+- `radius`: the radius of the ball, in a length unit. It must be finite and more than 0.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length. For a ball they are equal.
+
+**It fails when:** `p` is not finite. It also fails when `radius` is not finite or not more than 0.
+
+### `cylinder_pressure`
+
+**In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
+
+Fortran call: `status = rm_platesshells_cylinder_pressure(p, radius, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_cylinder_pressure_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `p`: the inner pressure, in force on each area. It must be finite.
+- `radius`: the radius of the cylinder, in a length unit. It must be finite and more than 0. Do not give the diameter.
+
+**Result:** two numbers: `[axial force, hoop force]`, in force on each length. The hoop force is twice the axial force.
+
+**It fails when:** `p` is not finite. It also fails when `radius` is not finite or not more than 0.
+
+### `cone_pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
+
+Fortran call: `status = rm_platesshells_cone_pressure(p, alpha, r0, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_cone_pressure_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `p`: the inner pressure, in force on each area. It must be finite.
+- `alpha`: the half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708).
+- `r0`: the radius of the ring where you want the result, in a length unit. It must be finite and more than 0. Do not give the slant length.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length.
+
+**It fails when:** `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order.
+
+### `ellipsoid_pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
+
+Fortran call: `status = rm_platesshells_ellipsoid_pressure(p, a, b, phi, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_ellipsoid_pressure_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `p`: the inner pressure, in force on each area. It must be finite.
+- `a`: the radius at the equator, in a length unit. It must be finite and more than 0.
+- `b`: the half height from the equator to a pole, in the same length unit. It must be finite and more than 0.
+- `phi`: the angle between the wall normal and the axis, in radians. It must be from 0 to about 3.14159.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length.
+
+**It fails when:** `p` is not finite. It also fails when `a` or `b` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+### `torus_pressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
+
+Fortran call: `status = rm_platesshells_torus_pressure(p, a, r0, phi, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_torus_pressure_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `p`: the inner pressure, in force on each area. It must be finite.
+- `a`: the radius of the tube, in a length unit. It must be finite and more than 0.
+- `r0`: the distance from the axis of the ring to the centre of the tube, in the same length unit. It must be finite and more than `a`.
+- `phi`: the angle round the tube, in radians. It must be finite.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length.
+
+**It fails when:** `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order.
+
+### `spherical_dome_weight`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
+
+Fortran call: `status = rm_platesshells_spherical_dome_weight(g, radius, phi, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_spherical_dome_weight_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `g`: the weight of the dome skin on each area, in a force unit on each area. It must be finite. A weight that pulls down is positive.
+- `radius`: the radius of the sphere, in a length unit. It must be finite and more than 0.
+- `phi`: the angle from the top of the dome, in radians. It must be from 0 up to, but not including, 3.14159.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+
+**It fails when:** `g` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+### `spherical_dome_snow`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
+
+Fortran call: `status = rm_platesshells_spherical_dome_snow(s, radius, phi, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_spherical_dome_snow_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `s`: the load on each area of the ground, in a force unit on each area. It must be finite.
+- `radius`: the radius of the sphere, in a length unit. It must be finite and more than 0.
+- `phi`: the angle from the top of the dome, in radians. It must be from 0 to 1.5708 (a quarter turn).
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+
+**It fails when:** `s` is not finite. It also fails when `radius` is not finite or not more than 0, or `phi` is not finite or is outside its range. The checks run in this order.
+
+### `conical_roof_weight`
+
+**In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
+
+Fortran call: `status = rm_platesshells_conical_roof_weight(g, alpha, s, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_conical_roof_weight_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `g`: the weight of the roof skin on each area, in a force unit on each area. It must be finite.
+- `alpha`: the half angle at the tip of the cone, in radians. It must be from 0 up to, but not including, a quarter turn (about 1.5708). It is not the angle to the ground.
+- `s`: the distance from the tip along the roof surface, in a length unit. It must be finite and not negative.
+
+**Result:** two numbers: `[meridian force, hoop force]`, in force on each length. A negative number is a push.
+
+**It fails when:** `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order.
+
+### `cylinder_edge`
+
+**In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
+
+Fortran call: `status = rm_platesshells_cylinder_edge(plate, radius, loads, x, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_cylinder_edge_f32` with `real(c_float)` values.
+
+**Inputs:**
+- `plate`: the wall material and thickness, from `Plate::new`. Its thickness must be the thickness of the shell.
+- `radius`: the radius of the pipe, in a length unit. It must be finite and more than 0.
+- `loads`: two numbers `[m0, q0]`: the bending moment and the shear force on the end, for each length of the circle. Both must be finite.
+- `x`: the distance from the loaded end along the pipe, in the same length unit. It must be finite and not negative.
+
+**Result:** four numbers: `[deflection, slope, bending moment, shear force]` at the distance `x`. The bending dies out as `x` grows.
+
+**It fails when:** `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative.
+
+## Tests
+
+The folder `fortran/test` holds two test programs. One calls each function through the module and compares the result with the result of the C library for the same input. The other checks that a bad input gives a status and does not stop the program. Run them with `fpm test` and the same `--link-flag` as above.
+
+Source: https://github.com/ricemath/ricemath-plates-shells/tree/main/fortran
+
+## Release notes
+
+- 0.1.1: the first Fortran module. It has every plate and shell function of the C library, in double and single precision.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
