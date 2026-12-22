@@ -1,0 +1,32 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: levy_edges
+module: levy_edges
+status: implemented
+row: PLATES-LEVY-EDGES-LOADS-RS
+items: [levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point]
+signatures: |
+  pub fn levy_edges_uniform<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+  pub fn levy_edges_hydrostatic<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+  pub fn levy_edges_point<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], p: T, load_at: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+summary: "a rectangular plate, edges x = 0, a simply supported, edges y = -b/2 and y = +b/2 each simply supported, clamped or free: Levy series for a uniform load, a load linear in y and a point load (partial sums)"
+fixture: levy_edges.tsv levy_edges_uniform
+formula: "w = sum over m of (c / (D lam^4)) Y(lam y) sin(lam x), lam = m pi / a; Y'''' - 2 Y'' + Y = rho; edge conditions: simply supported Y = Y'' = 0, clamped Y = Y' = 0, free Y'' - nu Y = 0 and Y''' - (2 - nu) Y' = 0; point load: [Y'''] = 1 at the load line, P_m = 2 P sin(lam xi) / a (derivation in the module doc)"
+range_note: "a, b > 0; q, p finite; x in [0, a], y in [-b/2, b/2]; point load xi in [0, a], eta in (-b/2, b/2); terms >= 1; digits are lost for b / a below about 0.1"
+citations:
+  - source: "Levy method for a rectangle with two opposite edges simply supported (derived from the plate equation; no text read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 100 digits: each term solved directly in the cosh/sinh basis with mpmath.lu_solve (tools/oracle/gen_levy_edges.py); the generator also checks the equilibrium of load and edge forces for each term; bound 1e-10 of scale"
+    test: tests/levy_edges.rs
+  - route: X
+    what: "none; the uniform simply supported and clamped cases equal levy_simply_supported and levy_clamped"
+    test: tests/levy_edges.rs
+  - route: P
+    what: "the input errors of each argument; hydrostatic with equal levels is uniform; mirror symmetry in y; sign of the point load"
+    test: tests/levy_edges.rs
+types: [f32, f64]

@@ -25,7 +25,14 @@ def fixture_keys(name: str) -> set[tuple[str, str]] | None:
     """Return the (function, method) pairs of a fixture file, or None when it is missing."""
     path = ROOT / "tests" / "fixtures" / name
     if not path.is_file():
-        return None
+        # a data file of a later row (tests/data/): the first column is the function name
+        # without the prefix `<file stem>_`, the second and third columns are not a method
+        path = ROOT / "tests" / "data" / name
+        if not path.is_file():
+            return None
+        lines = [x.split("\t") for x in path.read_text(encoding="utf-8").splitlines()
+                 if not x.startswith("#")]
+        return {(f"{pathlib.Path(name).stem}_{r[0]}", "-") for r in lines}
     rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()
             if not line.startswith("#")]
     return {(r[0], r[1]) for r in rows[1:]}
