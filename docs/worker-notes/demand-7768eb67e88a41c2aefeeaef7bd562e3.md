@@ -19,3 +19,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable roo
 Gate with writable cache active: SIMD: AVX2, forced scalar, and no_std fallback; verifying remaining steps.
 Final targeted checks remain green: whitespace, 12 specs/30 items, generated reference hashes and user-page coverage. Cache-adjusted gate is progressing through cross-platform checks.
 Gate with writable cache active: Go: tests with the race detector, benchmarks once; verifying remaining steps.
+Gate with writable cache active: Ada: build, warnings are errors; verifying remaining steps.
