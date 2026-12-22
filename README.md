@@ -56,6 +56,7 @@ The crate has no fixed units. Give every value in one consistent unit system, fo
 
 Other languages (the page of each language has the details):
 
+- Perl: `series_sum_st` and `series_sum_aitken` sum callback terms in double precision; see [series helpers](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series_sum_st).
 - Perl: `cpanm Math::RiceMath::PlatesShells` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md).
 - Python: `pip install pyrmathplatesshells` (PyPI, version 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/plates-shells` (npm, version 0.1.1, Node 22 or later).

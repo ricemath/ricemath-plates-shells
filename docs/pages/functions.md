@@ -367,6 +367,10 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+## Series convergence helpers
+
+Perl provides [`series_sum_st`](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series_sum_st) and [`series_sum_aitken`](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series_sum_aitken). Both take `max_terms, rel_tol, term` and return a hash with `sum` and `terms`. They use the double precision C callback interface. Rust and Go also provide these helpers.
+
 ## Many inputs in one call
 
 These functions are in the Rust library only. The pages of the other languages do not have them.

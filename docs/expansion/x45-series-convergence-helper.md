@@ -77,7 +77,10 @@ exports one of these functions.
 
 Not built in this row. The owner split this work into two rows: an Ada row scoped to `ada/` and a
 Perl row scoped to `perl/`, each with its own gate step. The functions `series_sum_st` and
-`series_sum_aitken` (listed as built above in Rust, Go and C) have no Ada port and no Perl binding yet.
+`series_sum_aitken` (listed as built above in Rust, Go and C) have no Ada port yet.
+Perl is now built: `perl/lib/Math/RiceMath/PlatesShells.pm` exports both functions through
+FFI::Platypus closures over the double precision C ABI. `perl/t/04-series-sum.t` tests
+reference values, errors and callback exceptions; `docs/perl.md` documents the calls.
 This row's scope covers only this file, AGENTS.md and `tools/gate.sh`, so no code was written under
 `ada/` or `perl/`.
 

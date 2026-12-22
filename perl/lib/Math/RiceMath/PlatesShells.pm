@@ -485,6 +485,41 @@ Use more terms near the load. Returns the rectangular result.
 C<float> form of L</navier_point>. Example: C<navier_point_f32( $plate, [ 2, 3 ], 5000, [ 1,
 1.5 ], [ 0.8, 1.2 ], 25 )>.
 
+=head2 series_sum_st
+
+    my $result = series_sum_st(500, 1e-12, sub { return 0.5 ** $_[0]; });
+    # sum=2 terms=40
+
+Arguments: C<max_terms>, C<rel_tol>, C<term>. Uses double precision only.
+C<max_terms> is an integer from 1 to 4294967295. C<rel_tol> is finite and
+positive. C<term> is a code reference receiving an index from zero and returning
+a finite dimensionless term. The result is C<{ sum =E<gt> estimate, terms =E<gt> count }>.
+The sum is dimensionless. Scale it for physical units.
+Throws C<Math::RiceMath::PlatesShells::Error::InvalidInput> for invalid inputs,
+nonfinite terms or sums, or failure to stop. The C<field> accessor names the
+invalid argument or sum. A callback exception is rethrown after C returns.
+
+ST stops when C<abs(term) E<lt>= rel_tol * abs(sum)>. Check convergence separately;
+this is not a divergence test.
+
+=head2 series_sum_aitken
+
+    my $result = series_sum_aitken(500, 1e-12, sub { return 0.5 ** $_[0]; });
+    # sum=2 terms=4
+
+Arguments: C<max_terms>, C<rel_tol>, C<term>. Uses double precision only.
+C<max_terms> is an integer from 3 to 4294967295. C<rel_tol> is finite and
+positive. C<term> is a code reference receiving an index from zero and returning
+a finite dimensionless term. The result is C<{ sum =E<gt> estimate, terms =E<gt> count }>.
+The sum is dimensionless. Scale it for physical units.
+Throws C<Math::RiceMath::PlatesShells::Error::InvalidInput> for invalid inputs,
+nonfinite terms or sums, or failure to stop. The C<field> accessor names the
+invalid argument or sum. A callback exception is rethrown after C returns.
+
+Aitken delta-squared stops when successive extrapolated sums agree within
+C<rel_tol * abs(estimate)>. A nonfinite extrapolated sum also fails, naming
+C<extrapolated sum>.
+
 =head1 ERRORS
 
 Catch a failed call with C<eval>. Save C<$@> at once. Use C<< $error->isa >> to check the class. The

@@ -1,5 +1,8 @@
 Revision history for Math-RiceMath-PlatesShells
 
+Unreleased
+    - Add series_sum_st and series_sum_aitken with safe term callbacks.
+
 v0.1.2
     - The version follows the Rust crate 0.1.2. No change to the functions.
 

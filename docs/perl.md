@@ -4,7 +4,7 @@
 
 This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
 
-This module is the Perl version of the library. It calls the C library of this repository. It has one function for each calculation, in a double precision form and in a single precision form that ends with `_f32`. Use one consistent system of units, for example newtons and metres. Angles are in radians.
+This module is the Perl version of the library. It calls the C library of this repository. The mechanics functions have double precision and single precision forms; the latter end with `_f32`. The two series convergence helpers use double precision. Use one consistent system of units, for example newtons and metres. Angles are in radians.
 
 ## Install
 
@@ -125,6 +125,8 @@ All arguments are positional. `plate` is a hash reference `{ e => E, h => h, nu 
 | [`navier_uniform`](#navier_uniform), `navier_uniform_f32` | `plate, size, q, at, terms` | `w, mx, my, mxy` |
 | [`navier_patch`](#navier_patch), `navier_patch_f32` | `plate, size, q, patch, at, terms` | `w, mx, my, mxy` |
 | [`navier_point`](#navier_point), `navier_point_f32` | `plate, size, p, load, at, terms` | `w, mx, my, mxy` |
+| [`series_sum_st`](#series_sum_st) | `max_terms, rel_tol, term` | `sum, terms` |
+| [`series_sum_aitken`](#series_sum_aitken) | `max_terms, rel_tol, term` | `sum, terms` |
 
 ### `circular_uniform`
 
@@ -809,6 +811,58 @@ print join( q{ }, map { $_ . '=' . sprintf '%.10g', $result->{$_} } qw(w slope m
 w=7.841907449e-07 slope=-2.6080074e-06 mx=12.64002667 qx=-296.0698541
 ```
 
+### `series_sum_st`
+
+- **In plain words:** Adds terms until the last term is small compared with the running sum.
+- **Call:** `series_sum_st( max_terms, rel_tol, term )`. This function uses double precision.
+- **Inputs:** `max_terms` is an integer from 1 to 4294967295. `rel_tol` is a finite number greater than zero, with no unit. `term` is a code reference called as `term(k)`, with integer indices starting at zero. Each term must be finite and dimensionless; scale the result for physical units.
+- **Result:** a hash reference with `sum` (the dimensionless sum estimate) and `terms` (the number of terms used).
+- **Errors:** throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid limits or tolerance, a nonfinite term or running sum, or failure to stop within `max_terms`. The error's `field` names `rel_tol`, `max_terms`, `term` or `sum`. A callback exception is caught and rethrown after the native call returns.
+- **Method:** ST. Stops when `abs(term(k)) <= rel_tol * abs(sum)`. This is not a divergence test; check convergence separately.
+
+- **Example:**
+
+```perl example
+use 5.020;
+use strict;
+use warnings;
+
+use Math::RiceMath::PlatesShells qw(series_sum_st);
+
+my $result = series_sum_st( 500, 1e-12, sub { return 0.5 ** $_[0]; } );
+printf "sum=%.10g terms=%u\n", $result->{sum}, $result->{terms};
+```
+
+```text
+sum=2 terms=40
+```
+
+### `series_sum_aitken`
+
+- **In plain words:** Estimates the sum from three partial sums and stops when successive estimates agree.
+- **Call:** `series_sum_aitken( max_terms, rel_tol, term )`. This function uses double precision.
+- **Inputs:** `max_terms` is an integer from 3 to 4294967295. `rel_tol` is a finite number greater than zero, with no unit. `term` is a code reference called as `term(k)`, with integer indices starting at zero. Each term must be finite and dimensionless; scale the result for physical units.
+- **Result:** a hash reference with `sum` (the dimensionless sum estimate) and `terms` (the number of terms used).
+- **Errors:** throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid limits or tolerance, a nonfinite term or running sum, or failure to stop within `max_terms`. The error's `field` names `rel_tol`, `max_terms`, `term` or `sum`. A callback exception is caught and rethrown after the native call returns.
+- **Method:** Aitken delta-squared. Stops when two successive extrapolated sums differ by at most `rel_tol * abs(estimate)`. A nonfinite extrapolated sum also fails, with field `extrapolated sum`.
+
+- **Example:**
+
+```perl example
+use 5.020;
+use strict;
+use warnings;
+
+use Math::RiceMath::PlatesShells qw(series_sum_aitken);
+
+my $result = series_sum_aitken( 500, 1e-12, sub { return 0.5 ** $_[0]; } );
+printf "sum=%.10g terms=%u\n", $result->{sum}, $result->{terms};
+```
+
+```text
+sum=2 terms=4
+```
+
 ## Errors
 
 A call that fails throws an object of the class `Math::RiceMath::PlatesShells::Error` or one of its subclasses: `InvalidInput`, `NullPointer`, `Panic` and `UnknownError`. `LibraryNotFound` is thrown when the C library cannot load. Catch the call with `eval`, save `$@` at once, and use `->isa` to select the subclass. The text of the object is a short message.
@@ -835,6 +889,7 @@ The tests compare every result with reference values that come from a high-preci
 
 Newest first. This list shows only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
+- **Unreleased:** Add `series_sum_st` and `series_sum_aitken` with callback exception handling.
 - **0.1.1 (2026-12-08):** The Perl module is in the repository. Build it from a checkout, as the Install section shows. It is not on CPAN.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Perl module wraps its 19 functions through the C library.
 
