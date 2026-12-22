@@ -546,7 +546,7 @@ test('Given pom.xml, when metadata is checked, then required fields and the Carg
   assert.match(result.stdout, /Maven metadata: com\.ricemath:ricemath-plates-shells:.*: pass/);
 });
 for (const [name, change] of [
-  ['version mismatch', text => text.replace('<version>0.1.2</version>', '<version>0.0.0</version>')],
+  ['version mismatch', text => text.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>')],
   ['missing description', text => text.replace(/<description>.*<\/description>/, '')],
   ['missing license', text => text.replace(/<license><name>MIT License.*?<\/license>/, '')],
   ['dependency', text => text.replace('</project>', '<dependencies><dependency/></dependencies></project>')],

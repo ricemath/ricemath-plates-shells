@@ -31,12 +31,6 @@ and Windows x86_64. Windows aarch64 is not bundled.
 The native file is extracted to a private temporary directory, unloaded and removed at process exit.
 An unavailable platform error names the platform and `ricemath.plates-shells.lib` override.
 
-The Maven workflow builds this same five-platform set as `c-release.yml`, replays the
-combined jar on every runner, and publishes only for `v*` tags from `maven-central`.
-A manual run builds and tests only. That environment requires
-`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`
-and `MAVEN_GPG_PASSPHRASE`; an existing Central version is skipped.
-
 From a source checkout, build the native library and compile the Java package:
 
 ```sh

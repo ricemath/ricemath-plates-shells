@@ -400,6 +400,7 @@ for java_tool in javac java javadoc jar; do
 done
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/platesshells/*.java java/src/test/java/com/ricemath/platesshells/*.java
+bash -n java/ci-jdk.sh
 step "Java: Maven metadata and version (offline XML check)"
 python3 -I java/check_pom.py
 step "Java: bundled jar replay without a native property or library path"
