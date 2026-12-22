@@ -1,6 +1,6 @@
 # Release notes
 
-- Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave WebAssembly/JavaScript and Excel.
+- Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
 
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
