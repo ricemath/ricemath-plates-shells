@@ -8,3 +8,4 @@ Focused annular tests pass (6); Levy replay fails because oracle coordinates exc
 Gate passed page/spec/fixture checks and clippy, then identified missing See also sections in three Levy functions; added the required cross-links while oracle regeneration runs.
 Rustdoc section check now passes; LevyEdge is included in its spec. Gate rerun and independent 100-digit oracle regeneration are active.
 Regeneration completed successfully with equilibrium checks; installed generated Levy data and reran replay. Gate has passed Rust lint and documentation checks and is checking bindings.
+Replay exposed vanishing tolerance scales at exact symmetry zeros. Generator now uses a dimensional load-scale floor and emits source/body hashes; regenerating, with no numerical method change.
