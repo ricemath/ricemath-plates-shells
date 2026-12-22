@@ -118,5 +118,6 @@ The Excel add-in exposes the same five double-precision calls, with generated me
 independent-reference/error tests and checked worksheet examples.
 Perl now exposes all five in both precisions, with reference replay and input-error tests.
 R exposes all five using its numeric double values, with independent reference replay.
-Fortran, COBOL, XLL, Go and Ada
+Fortran exposes all five in both precisions, with reference/error replay and checked page examples.
+COBOL, XLL, Go and Ada
 still need all five functions, reference/error tests and user-page examples.

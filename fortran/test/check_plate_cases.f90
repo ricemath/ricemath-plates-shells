@@ -21,11 +21,11 @@ program check_plate_cases
   do j = 1, 3
     select case (j)
     case (1)
-      open(newunit=unit, file='tests/data/annular_edges.tsv', status='old', action='read')
+      open(newunit=unit, file='../tests/data/annular_edges.tsv', status='old', action='read')
     case (2)
-      open(newunit=unit, file='tests/data/annular_edges_f32.tsv', status='old', action='read')
+      open(newunit=unit, file='../tests/data/annular_edges_f32.tsv', status='old', action='read')
     case (3)
-      open(newunit=unit, file='tests/data/levy_edges.tsv', status='old', action='read')
+      open(newunit=unit, file='../tests/data/levy_edges.tsv', status='old', action='read')
     end select
     rows = 0
     do
@@ -101,8 +101,83 @@ program check_plate_cases
     close(unit)
     if (rows < 100) error stop 'missing reference rows'
   end do
-  print '(A)', 'plate case reference bounds passed'
+  ! Given each load and type, invalid inputs return an input error.
+  plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)
+  plate32 = rm_platesshells_plate_f32(12.0_c_float, 1.0_c_float, 0.3_c_float)
+  edges = [1_c_int32_t, 3_c_int32_t]
+  st = rm_platesshells_annular_uniform_edges(plate, &
+    edges, -1.0_c_double, 0.2_c_double, 1.0_c_double, 0.5_c_double, r5, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_annular_uniform_edges_f32(plate32, &
+    edges, -1.0_c_float, 0.2_c_float, 1.0_c_float, 0.5_c_float, r532, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  edges = [1_c_int32_t, 3_c_int32_t]
+  st = rm_platesshells_annular_ring(plate, &
+    edges, 1.0_c_double, 0.2_c_double, 1.0_c_double, 2.0_c_double, 0.5_c_double, r5, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_annular_ring_f32(plate32, &
+    edges, 1.0_c_float, 0.2_c_float, 1.0_c_float, 2.0_c_float, 0.5_c_float, r532, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  edges = [1_c_int32_t, 2_c_int32_t]
+  st = rm_platesshells_levy_edges_uniform(plate, &
+    edges, [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], 0_c_int32_t, rm, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_levy_edges_uniform_f32(plate32, &
+    edges, [2.0_c_float,3.0_c_float], 1.0_c_float, [1.0_c_float,0.0_c_float], 0_c_int32_t, rm32, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  edges = [1_c_int32_t, 2_c_int32_t]
+  st = rm_platesshells_levy_edges_hydrostatic(plate, &
+    edges, [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double,0.0_c_double], 0_c_int32_t, rm, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_levy_edges_hydrostatic_f32(plate32, &
+    edges, [2.0_c_float,3.0_c_float], [1.0_c_float,2.0_c_float], [1.0_c_float,0.0_c_float], 0_c_int32_t, rm32, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  edges = [1_c_int32_t, 2_c_int32_t]
+  st = rm_platesshells_levy_edges_point(plate, &
+    edges, [2.0_c_double,3.0_c_double], 1.0_c_double, [3.0_c_double,0.0_c_double], [1.0_c_double,0.0_c_double], 1_c_int32_t, rm, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_levy_edges_point_f32(plate32, &
+    edges, [2.0_c_float,3.0_c_float], 1.0_c_float, [3.0_c_float,0.0_c_float], [1.0_c_float,0.0_c_float], 1_c_int32_t, rm32, detail)
+  if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
+  st = rm_platesshells_annular_uniform_edges(plate, &
+    [1_c_int32_t,3_c_int32_t], 1.0_c_double, 0.2_c_double, 1.0_c_double, 0.5_c_double, r5, detail)
+  if (st /= 0) error stop 'page example failed'
+  call page_example('annular_uniform_edges', r5%w)
+  st = rm_platesshells_annular_ring(plate, &
+    [1_c_int32_t,3_c_int32_t], 1.0_c_double, 0.2_c_double, 1.0_c_double, 0.6_c_double, 0.5_c_double, r5, detail)
+  if (st /= 0) error stop 'page example failed'
+  call page_example('annular_ring', r5%w)
+  st = rm_platesshells_levy_edges_uniform(plate, &
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  if (st /= 0) error stop 'page example failed'
+  call page_example('levy_edges_uniform', rm%w)
+  st = rm_platesshells_levy_edges_hydrostatic(plate, &
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  if (st /= 0) error stop 'page example failed'
+  call page_example('levy_edges_hydrostatic', rm%w)
+  st = rm_platesshells_levy_edges_point(plate, &
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  if (st /= 0) error stop 'page example failed'
+  call page_example('levy_edges_point', rm%w)
+  print '(A)', 'plate case reference bounds and page examples passed'
 contains
+  subroutine page_example(name, value)
+    character(len=*), intent(in) :: name
+    real(c_double), intent(in) :: value
+    character(len=256) :: expected_line, page_line
+    integer :: page_unit, status
+    logical :: found
+    write(expected_line, '(A,F0.10)') name // ' w=', value
+    found = .false.
+    open(newunit=page_unit, file='README.md', status='old', action='read')
+    do
+      read(page_unit, '(A)', iostat=status) page_line
+      if (status /= 0) exit
+      if (trim(page_line) == trim(expected_line)) found = .true.
+    end do
+    close(page_unit)
+    if (.not. found) error stop 'page output differs'
+  end subroutine
   function edge(text, levy) result(value)
     character(len=*), intent(in) :: text
     logical, intent(in) :: levy

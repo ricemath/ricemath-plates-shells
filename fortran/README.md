@@ -75,6 +75,136 @@ hoop force:       1000.0
 the radius is not valid
 ```
 
+## Expanded plate loads
+
+Declare `r5` as `type(rm_platesshells_result5)` and `rm` as
+`type(rm_platesshells_result_moments)` for these examples.
+
+### `annular_uniform_edges`
+
+Call `status = rm_platesshells_annular_uniform_edges(plate, edges, a, b, q, r, out)`.
+Use `rm_platesshells_annular_uniform_edges_f32` with `real(c_float)` inputs for single precision.
+The optional final argument is `detail`. Edges use `integer(c_int32_t)` pairs.
+
+Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+Annular results use `rm_platesshells_result5`; Levy results use
+`rm_platesshells_result_moments`. Their `_f32` forms use the matching result type.
+On failure the output is unchanged and the returned status describes the error.
+
+Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)`:
+
+```fortran
+status = rm_platesshells_annular_uniform_edges(plate, &
+  [1_c_int32_t,3_c_int32_t], 1.0_c_double, 0.2_c_double, 1.0_c_double, 0.5_c_double, r5, detail)
+print '(A,F0.10)', 'annular_uniform_edges w=', r5%w
+```
+
+```text
+annular_uniform_edges w=.0132129412
+```
+
+### `annular_ring`
+
+Call `status = rm_platesshells_annular_ring(plate, edges, a, b, p, c, r, out)`.
+Use `rm_platesshells_annular_ring_f32` with `real(c_float)` inputs for single precision.
+The optional final argument is `detail`. Edges use `integer(c_int32_t)` pairs.
+
+Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+Annular results use `rm_platesshells_result5`; Levy results use
+`rm_platesshells_result_moments`. Their `_f32` forms use the matching result type.
+On failure the output is unchanged and the returned status describes the error.
+
+Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)`:
+
+```fortran
+status = rm_platesshells_annular_ring(plate, &
+  [1_c_int32_t,3_c_int32_t], 1.0_c_double, 0.2_c_double, 1.0_c_double, 0.6_c_double, 0.5_c_double, r5, detail)
+print '(A,F0.10)', 'annular_ring w=', r5%w
+```
+
+```text
+annular_ring w=.0037226879
+```
+
+### `levy_edges_uniform`
+
+Call `status = rm_platesshells_levy_edges_uniform(plate, edges, dims, q, at, terms, out)`.
+Use `rm_platesshells_levy_edges_uniform_f32` with `real(c_float)` inputs for single precision.
+The optional final argument is `detail`. Edges use `integer(c_int32_t)` pairs.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+Annular results use `rm_platesshells_result5`; Levy results use
+`rm_platesshells_result_moments`. Their `_f32` forms use the matching result type.
+On failure the output is unchanged and the returned status describes the error.
+
+Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)`:
+
+```fortran
+status = rm_platesshells_levy_edges_uniform(plate, &
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+print '(A,F0.10)', 'levy_edges_uniform w=', rm%w
+```
+
+```text
+levy_edges_uniform w=.1271466928
+```
+
+### `levy_edges_hydrostatic`
+
+Call `status = rm_platesshells_levy_edges_hydrostatic(plate, edges, dims, q, at, terms, out)`.
+Use `rm_platesshells_levy_edges_hydrostatic_f32` with `real(c_float)` inputs for single precision.
+The optional final argument is `detail`. Edges use `integer(c_int32_t)` pairs.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+Annular results use `rm_platesshells_result5`; Levy results use
+`rm_platesshells_result_moments`. Their `_f32` forms use the matching result type.
+On failure the output is unchanged and the returned status describes the error.
+
+Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)`:
+
+```fortran
+status = rm_platesshells_levy_edges_hydrostatic(plate, &
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+print '(A,F0.10)', 'levy_edges_hydrostatic w=', rm%w
+```
+
+```text
+levy_edges_hydrostatic w=.2025362161
+```
+
+### `levy_edges_point`
+
+Call `status = rm_platesshells_levy_edges_point(plate, edges, dims, p, load_at, at, terms, out)`.
+Use `rm_platesshells_levy_edges_point_f32` with `real(c_float)` inputs for single precision.
+The optional final argument is `detail`. Edges use `integer(c_int32_t)` pairs.
+
+The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+Annular results use `rm_platesshells_result5`; Levy results use
+`rm_platesshells_result_moments`. Their `_f32` forms use the matching result type.
+On failure the output is unchanged and the returned status describes the error.
+
+Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c_double)`:
+
+```fortran
+status = rm_platesshells_levy_edges_point(plate, &
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+print '(A,F0.10)', 'levy_edges_point w=', rm%w
+```
+
+```text
+levy_edges_point w=.0529118730
+```
+
 ## Errors
 
 A function that fails returns a status that is not 0. It leaves your result variable as it was, and your program goes on.
