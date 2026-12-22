@@ -307,9 +307,15 @@ static void run_series(const RmEntry *e, const mxArray *const *args, mxArray **r
     const int32_t code = e->f64(&a, out, &detail);
     /* Never raise a MATLAB error while the C library is on the stack. */
     if (ctx.exception != NULL) {
-        mexCallMATLAB(0, NULL, 1, &ctx.exception, "rethrow");
+        const mxArray *id = mxGetField(ctx.exception, 0, "identifier");
+        const mxArray *message = mxGetField(ctx.exception, 0, "message");
+        char *error_id = id != NULL ? mxArrayToString(id) : NULL;
+        char *error_text = message != NULL ? mxArrayToString(message) : NULL;
         mxDestroyArray(ctx.exception);
-        fail("unknown_error", "callback exception could not be rethrown");
+        if (error_id != NULL && error_text != NULL) {
+            mexErrMsgIdAndTxt(error_id, "%s", error_text);
+        }
+        fail("unknown_error", "callback exception could not be raised");
     }
     if (code != 0) {
         raise_c_error(code, &detail);
