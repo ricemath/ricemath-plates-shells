@@ -15,21 +15,23 @@ import hashlib
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mpf
 
-mp.dps = 100
 EDGES = ["ss", "clamped", "free"]
 E, H, NU, A = 12.0, 1.0, 0.3, 2.0
 TERMS = (1, 5, 21)
 POINTS = ((0.5, 0.0), (0.15, -0.3), (0.85, 0.5))  # x, y as fractions of a and b
 LOADS = ((0.35, 0.2), (0.75, -0.1))  # xi, eta as fractions of a and b
 
-Profile = Callable[[mpf], list[mpf]]
+# mpmath creates scalar classes at runtime and provides no static types.
+MPFloat: TypeAlias = Any
+Profile = Callable[[MPFloat], list[MPFloat]]
 
 
-def basis(v: mpf) -> list[list[mpf]]:
+def basis(v: MPFloat) -> list[list[MPFloat]]:
     """Return the four basis functions with their derivatives 0 to 3 at v."""
     c, s = mpmath.cosh(v), mpmath.sinh(v)
     return [
@@ -40,7 +42,7 @@ def basis(v: mpf) -> list[list[mpf]]:
     ]  # [function][derivative 0..3]
 
 
-def cond(kind: str, i: int, d: list[mpf], nu: mpf) -> mpf:
+def cond(kind: str, i: int, d: list[MPFloat], nu: MPFloat) -> MPFloat:
     """Return edge condition i of an edge of the given kind for derivatives d."""
     if kind == "ss":
         return d[0] if i == 0 else d[2]
@@ -49,11 +51,11 @@ def cond(kind: str, i: int, d: list[mpf], nu: mpf) -> mpf:
     return d[2] - nu * d[0] if i == 0 else d[3] - (2 - nu) * d[1]
 
 
-def solve_single(kinds: tuple[str, str], t: mpf, nu: mpf, rlo: mpf, rhi: mpf) -> Profile:
+def solve_single(kinds: tuple[str, str], t: MPFloat, nu: MPFloat, rlo: MPFloat, rhi: MPFloat) -> Profile:
     """Return u -> [Y, Y', Y'', Y'''] on -t..t for a load linear in u."""
     slope = (rhi - rlo) / (2 * t)
 
-    def part(u: mpf) -> list[mpf]:
+    def part(u: MPFloat) -> list[MPFloat]:
         return [rlo + slope * (u + t), slope, mpf(0), mpf(0)]
 
     mat = mpmath.zeros(4, 4)
@@ -66,14 +68,14 @@ def solve_single(kinds: tuple[str, str], t: mpf, nu: mpf, rlo: mpf, rhi: mpf) ->
             rhs[2 * e + i] = -cond(kind, i, part(u), nu)
     c = mpmath.lu_solve(mat, rhs)
 
-    def y(u: mpf) -> list[mpf]:
+    def y(u: MPFloat) -> list[MPFloat]:
         bs = basis(u)
         return [part(u)[o] + sum(c[k] * bs[k][o] for k in range(4)) for o in range(4)]
 
     return y
 
 
-def solve_line(kinds: tuple[str, str], t: mpf, nu: mpf, ue: mpf) -> Profile:
+def solve_line(kinds: tuple[str, str], t: MPFloat, nu: MPFloat, ue: MPFloat) -> Profile:
     """Return Y for a unit line load at ue (jump of Y''' is +1): two regions, centred bases."""
     lo_mid, hi_mid = (-t + ue) / 2, (ue + t) / 2
     mat = mpmath.zeros(8, 8)
@@ -93,7 +95,7 @@ def solve_line(kinds: tuple[str, str], t: mpf, nu: mpf, ue: mpf) -> Profile:
     rhs[7] = 1
     c = mpmath.lu_solve(mat, rhs)
 
-    def y(u: mpf) -> list[mpf]:
+    def y(u: MPFloat) -> list[MPFloat]:
         if u <= ue:
             bs, off = basis(u - lo_mid), 0
         else:
@@ -103,7 +105,7 @@ def solve_line(kinds: tuple[str, str], t: mpf, nu: mpf, ue: mpf) -> Profile:
     return y
 
 
-def equilibrium(y: Profile, t: mpf, load: mpf, knots: list[mpf]) -> mpf:
+def equilibrium(y: Profile, t: MPFloat, load: MPFloat, knots: list[MPFloat]) -> MPFloat:
     """Integral of the ODE over the strip: [Y''' - 2 Y'] + integral of Y equals the load."""
     lo, hi = y(-t), y(t)
     edge = (hi[3] - 2 * hi[1]) - (lo[3] - 2 * lo[1])
@@ -121,8 +123,8 @@ def case_args(func: str, b_f: float, lf: tuple[float, float]) -> list[float]:
 
 
 def term_profile(
-    func: str, edges: tuple[str, str], args: list[float], m: int, d: mpf
-) -> tuple[Profile, mpf, mpf, mpf, list[mpf]]:
+    func: str, edges: tuple[str, str], args: list[float], m: int, d: MPFloat
+) -> tuple[Profile, MPFloat, MPFloat, MPFloat, list[MPFloat]]:
     """Return the profile, the w and moment factors, the load and the knots of term m."""
     nu, a, b = mpf(NU), mpf(A), mpf(args[4])
     lam = mpmath.pi * m / a
@@ -140,8 +142,8 @@ def term_profile(
 
 
 def run_case(
-    func: str, edges: tuple[str, str], args: list[float], worst: mpf
-) -> tuple[list[tuple[str, ...]], mpf]:
+    func: str, edges: tuple[str, str], args: list[float], worst: MPFloat
+) -> tuple[list[tuple[str, ...]], MPFloat]:
     """Sum the series of one case and return its rows and the largest equilibrium difference."""
     nu, a, b = mpf(NU), mpf(A), mpf(args[4])
     d = mpf(E) * mpf(H) ** 3 / (12 * (1 - nu * nu))
@@ -171,12 +173,12 @@ def run_case(
                 acc[p][i] += term[i]
                 acca[p][i] += abs(term[i])
         if m in TERMS:
-            snap[m] = ([list(r) for r in acc], [list(r) for r in acca])
+            snap[m] = ([r.copy() for r in acc], [r.copy() for r in acca])
     # A dimensional load scale remains nonzero at symmetry axes and supported edges,
     # where the exact component and every evaluated series term can both vanish.
     force = abs(mpf(args[5])) if func == "point" else max(abs(mpf(v)) for v in args[5:]) * a**2
     scales = [force * a**2 / d, force, force, force]
-    argtext = ",".join(repr(float(v)) for v in args)
+    argtext = ",".join(repr(v) for v in args)
     rows = []
     for k in TERMS:
         for p, (x, y) in enumerate(pts):
@@ -238,4 +240,5 @@ def main() -> None:
     w(body)
 
 
-main()
+with mpmath.workdps(100):
+    main()
