@@ -1166,7 +1166,7 @@ Not in this language: `spherepressurebatch`, `cylinderpressurebatch`, `batchkern
 
 ### `annular_uniform_edges`
 
-**In plain words:** Tells you how an annular plate bends with independently selected edges.
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
 
 **Call:** `result = ricemath.platesshells.annular_uniform_edges(plate, edges, a, b, q, r)`. Single inputs select float precision; other inputs select double.
 
@@ -1198,7 +1198,7 @@ fprintf('%.10f\n', r.w);
 
 ### `annular_ring`
 
-**In plain words:** Tells you how an annular plate bends with independently selected edges.
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
 
 **Call:** `result = ricemath.platesshells.annular_ring(plate, edges, a, b, p, c, r)`. Single inputs select float precision; other inputs select double.
 
@@ -1230,7 +1230,7 @@ fprintf('%.10f\n', r.w);
 
 ### `levy_edges_uniform`
 
-**In plain words:** Tells you how a rectangular plate bends with independently selected lower and upper edges.
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
 
 **Call:** `result = ricemath.platesshells.levy_edges_uniform(plate, edges, size, q, at, terms)`. Single inputs select float precision; other inputs select double.
 
@@ -1262,7 +1262,7 @@ fprintf('%.10f\n', r.w);
 
 ### `levy_edges_hydrostatic`
 
-**In plain words:** Tells you how a rectangular plate bends with independently selected lower and upper edges.
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
 
 **Call:** `result = ricemath.platesshells.levy_edges_hydrostatic(plate, edges, size, q, at, terms)`. Single inputs select float precision; other inputs select double.
 
@@ -1294,7 +1294,7 @@ fprintf('%.10f\n', r.w);
 
 ### `levy_edges_point`
 
-**In plain words:** Tells you how a rectangular plate bends with independently selected lower and upper edges.
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
 
 **Call:** `result = ricemath.platesshells.levy_edges_point(plate, edges, size, p, load_at, at, terms)`. Single inputs select float precision; other inputs select double.
 

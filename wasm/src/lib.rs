@@ -206,7 +206,7 @@ pub extern "C" fn rm_platesshells_wasm_error_ptr() -> u32 {
 /// Number of supported functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_wasm_function_count() -> u32 {
-    19
+    24
 }
 /// Address of a static zero terminated name; zero for unknown numbers.
 #[unsafe(no_mangle)]
