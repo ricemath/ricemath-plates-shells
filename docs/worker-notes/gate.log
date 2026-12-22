@@ -747,3 +747,59 @@ check_specs: 11 specs (11 implemented), 26 items, all consistent
 == cargo clippy -D warnings
     Checking ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145544-4d918c6a1b1944fc864e140f14cc7d7d/demand-e4c3860e507d450ba10e04216c52c6ff-20261222-142212/work)
     Checking ricemath-plates-shells-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-145544-4d918c6a1b1944fc864e140f14cc7d7d/demand-e4c3860e507d450ba10e04216c52c6ff-20261222-142212/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.75s
+
+== lint standard v1
+TAP version 13
+# Subtest: Given conditional expect, when counted, then each lint enters baseline
+ok 1 - Given conditional expect, when counted, then each lint enters baseline
+  ---
+  duration_ms: 214.476016
+  type: 'test'
+  ...
+# Subtest: Given conditional expect without reason, when checked, then it fails
+ok 2 - Given conditional expect without reason, when checked, then it fails
+  ---
+  duration_ms: 199.652312
+  type: 'test'
+  ...
+# Subtest: Given Python noqa comments, when checked, then spacing cannot bypass ban
+ok 3 - Given Python noqa comments, when checked, then spacing cannot bypass ban
+  ---
+  duration_ms: 173.023557
+  type: 'test'
+  ...
+# Subtest: Given noqa text in a string, when checked, then no comment is reported
+ok 4 - Given noqa text in a string, when checked, then no comment is reported
+  ---
+  duration_ms: 190.140138
+  type: 'test'
+  ...
+# Subtest: Given failed Ruff process, when checked, then empty output cannot pass
+ok 5 - Given failed Ruff process, when checked, then empty output cannot pass
+  ---
+  duration_ms: 196.309259
+  type: 'test'
+  ...
+# Subtest: Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+ok 6 - Given Python sources, when Ruff runs, then arguments are fixed and scan exclusions match
+  ---
+  duration_ms: 171.238837
+  type: 'test'
+  ...
+# Subtest: Given unavailable Ruff, when checked, then no process starts
+ok 7 - Given unavailable Ruff, when checked, then no process starts
+  ---
+  duration_ms: 207.638215
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1517.565305
+check_lints: tools/lint/ruff-baseline.toml: pairs differ from ruff: extra [], missing [('tools/oracle/gen_levy_edges.py', 'ANN001'), ('tools/oracle/gen_levy_edges.py', 'ANN201'), ('tools/oracle/gen_levy_edges.py', 'ANN202'), ('tools/oracle/gen_levy_edges.py', 'C901'), ('tools/oracle/gen_levy_edges.py', 'D103'), ('tools/oracle/gen_levy_edges.py', 'DTZ011'), ('tools/oracle/gen_levy_edges.py', 'E501'), ('tools/oracle/gen_levy_edges.py', 'EXE001'), ('tools/oracle/gen_levy_edges.py', 'I001'), ('tools/oracle/gen_levy_edges.py', 'ICN001'), ('tools/oracle/gen_levy_edges.py', 'PERF401'), ('tools/oracle/gen_levy_edges.py', 'PLR0912'), ('tools/oracle/gen_levy_edges.py', 'PLR0915'), ('tools/oracle/gen_levy_edges.py', 'RUF005'), ('tools/oracle/gen_levy_edges.py', 'UP031')]
