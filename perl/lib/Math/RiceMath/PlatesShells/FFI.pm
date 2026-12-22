@@ -55,8 +55,8 @@ sub binding {
 }
 
 sub series_binding {
-    my ($name)   = @_;
-    my $ffi      = library();
+    my ($name) = @_;
+    state $ffi = library();
     my $function = $ffi->function(
         'rm_platesshells_' . $name,
         [   '(uint32,opaque)->double', 'opaque', 'uint32', 'double',

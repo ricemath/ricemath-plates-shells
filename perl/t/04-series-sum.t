@@ -24,7 +24,7 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     my $call = Math::RiceMath::PlatesShells->can($name);
     ok( $call, "$name is available" );
     next if !$call;
-    ok( scalar grep { $_ eq $name } @Math::RiceMath::PlatesShells::EXPORT_OK,
+    ok( scalar( grep { $_ eq $name } @Math::RiceMath::PlatesShells::EXPORT_OK ),
         "$name is exportable" );
     my $result = $call->( 500, 1e-12, geometric(0.5) );
     is( [ sort keys %{$result} ], [qw(sum terms)], "$name result keys" );
