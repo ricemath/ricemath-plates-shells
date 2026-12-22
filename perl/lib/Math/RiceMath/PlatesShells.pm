@@ -54,6 +54,17 @@ for my $row (@functions) {
     }
 }
 
+sub series_sum_st {
+    require Math::RiceMath::PlatesShells::FFI;
+    return Math::RiceMath::PlatesShells::FFI::series_binding('series_sum_st')->(@_);
+}
+
+sub series_sum_aitken {
+    require Math::RiceMath::PlatesShells::FFI;
+    return Math::RiceMath::PlatesShells::FFI::series_binding('series_sum_aitken')->(@_);
+}
+push @EXPORT_OK, qw(series_sum_st series_sum_aitken);
+
 my $releases = 'https://github.com/ricemath/ricemath-plates-shells/releases';
 
 sub library_filenames {
