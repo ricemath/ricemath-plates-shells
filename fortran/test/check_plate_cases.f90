@@ -134,10 +134,12 @@ program check_plate_cases
   if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
   edges = [1_c_int32_t, 2_c_int32_t]
   st = rm_platesshells_levy_edges_point(plate, &
-    edges, [2.0_c_double,3.0_c_double], 1.0_c_double, [3.0_c_double,0.0_c_double], [1.0_c_double,0.0_c_double], 1_c_int32_t, rm, detail)
+    edges, [2.0_c_double,3.0_c_double], 1.0_c_double, [3.0_c_double,0.0_c_double], [1.0_c_double,0.0_c_double], &
+    1_c_int32_t, rm, detail)
   if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
   st = rm_platesshells_levy_edges_point_f32(plate32, &
-    edges, [2.0_c_float,3.0_c_float], 1.0_c_float, [3.0_c_float,0.0_c_float], [1.0_c_float,0.0_c_float], 1_c_int32_t, rm32, detail)
+    edges, [2.0_c_float,3.0_c_float], 1.0_c_float, [3.0_c_float,0.0_c_float], [1.0_c_float,0.0_c_float], &
+    1_c_int32_t, rm32, detail)
   if (rm_platesshells_error_kind(st) /= RM_PLATESSHELLS_INVALID_INPUT) error stop 'invalid input accepted'
   st = rm_platesshells_annular_uniform_edges(plate, &
     [1_c_int32_t,3_c_int32_t], 1.0_c_double, 0.2_c_double, 1.0_c_double, 0.5_c_double, r5, detail)
@@ -148,15 +150,18 @@ program check_plate_cases
   if (st /= 0) error stop 'page example failed'
   call page_example('annular_ring', r5%w)
   st = rm_platesshells_levy_edges_uniform(plate, &
-    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], &
+    21_c_int32_t, rm, detail)
   if (st /= 0) error stop 'page example failed'
   call page_example('levy_edges_uniform', rm%w)
   st = rm_platesshells_levy_edges_hydrostatic(plate, &
-    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double, &
+    0.0_c_double], 21_c_int32_t, rm, detail)
   if (st /= 0) error stop 'page example failed'
   call page_example('levy_edges_hydrostatic', rm%w)
   st = rm_platesshells_levy_edges_point(plate, &
-    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+    [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], &
+    [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
   if (st /= 0) error stop 'page example failed'
   call page_example('levy_edges_point', rm%w)
   print '(A)', 'plate case reference bounds and page examples passed'

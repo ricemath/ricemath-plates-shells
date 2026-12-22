@@ -147,7 +147,8 @@ Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c
 
 ```fortran
 status = rm_platesshells_levy_edges_uniform(plate, &
-  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.0_c_double], &
+    21_c_int32_t, rm, detail)
 print '(A,F0.10)', 'levy_edges_uniform w=', rm%w
 ```
 
@@ -172,7 +173,8 @@ Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c
 
 ```fortran
 status = rm_platesshells_levy_edges_hydrostatic(plate, &
-  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], [1.0_c_double,2.0_c_double], [1.0_c_double, &
+    0.0_c_double], 21_c_int32_t, rm, detail)
 print '(A,F0.10)', 'levy_edges_hydrostatic w=', rm%w
 ```
 
@@ -197,7 +199,8 @@ Example, using `plate = rm_platesshells_plate(12.0_c_double, 1.0_c_double, 0.3_c
 
 ```fortran
 status = rm_platesshells_levy_edges_point(plate, &
-  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
+  [1_c_int32_t,2_c_int32_t], [2.0_c_double,3.0_c_double], 1.0_c_double, [1.0_c_double,0.3_c_double], &
+    [1.0_c_double,0.0_c_double], 21_c_int32_t, rm, detail)
 print '(A,F0.10)', 'levy_edges_point w=', rm%w
 ```
 
