@@ -68,6 +68,7 @@ sub series_binding {
         croak 'Wrong argument count' if @_ != 3;
         my ( $max_terms, $rel_tol, $term ) = @_;
         croak 'term must be a code reference' if ref $term ne 'CODE';
+        local @DB::args = ();
         my ( $failure, $failed );
 
         # Keep this closure alive until the native call returns. A nonfinite term stops C.
@@ -93,7 +94,7 @@ sub series_binding {
             = $function->call( $callback, undef, $max_terms, $rel_tol, \$sum, \$terms, $detail );
         $callback = undef;
         ## no critic (ErrorHandling::RequireCarping) -- Preserve the original callback exception and its location.
-        die $failure if $failed;
+        die $failure                                                       if $failed;
         croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         return { sum => $sum, terms => $terms };
     };

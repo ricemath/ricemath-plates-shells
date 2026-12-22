@@ -54,4 +54,20 @@ for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
     like( $api // q{}, qr/`\Q$name\E`/xms, "API documents $name" );
 }
 
+# Given each series example, when its documented source runs, then its printed output matches.
+for my $name (qw(series_sum_st series_sum_aitken)) {
+    my ($section) = $doc =~ /^\#\#\# [ ] `\Q$name\E`\n(.*?)(?=^\#\# |^\#\#\# |\z)/xms;
+    my ( $code, $output )
+        = ( $section // q{} ) =~ /```perl[ ]example\n(.*?)^```.*?```text\n(.*?)^```/xms;
+    ok( defined $code && defined $output, "$name example has source and output" );
+    next if !defined $code || !defined $output;
+    open my $example, '-|', $EXECUTABLE_NAME,
+        '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $code
+        or croak "Cannot run $name example: $OS_ERROR";
+    my @lines   = <$example>;
+    my $example_ok = close $example;
+    ok( $example_ok, "$name example succeeds" );
+    is( join( q{}, @lines ), $output, "$name documented output" );
+}
+
 done_testing();
