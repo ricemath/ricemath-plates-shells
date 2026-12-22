@@ -383,3 +383,103 @@ export function navier_point(
 ): number[][] {
   return row(call(() => engine().f64.navierPoint(e, h, nu, a, b, p, xi, eta, x, y, terms)));
 }
+
+/**
+ * annular uniform edges.
+ * @customfunction ANNULAR_UNIFORM_EDGES
+ * @param e Young's modulus (force/area), finite and positive.
+ * @param h Thickness (length), finite and positive.
+ * @param nu Poisson ratio, finite in (-1, 0.5].
+ * @param inner Inner edge: 0 supported, 1 clamped, 2 guided, 3 free.
+ * @param outer Outer edge: 0 supported, 1 clamped, 2 guided, 3 free.
+ * @param a Coordinate or side (length), finite within the plate geometry.
+ * @param b Coordinate or side (length), finite within the plate geometry.
+ * @param q Uniform pressure (force/area), finite.
+ * @param r Coordinate or side (length), finite within the plate geometry.
+ * @returns One row: w (length), slope (dimensionless), mr, mt (moment/length), shear (force/length).
+ */
+export function annular_uniform_edges(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, q: number, r: number): number[][] {
+  return row(call(() => engine().f64.annularUniformEdges(e, h, nu, inner, outer, a, b, q, r)));
+}
+
+/**
+ * annular ring.
+ * @customfunction ANNULAR_RING
+ * @param e Young's modulus (force/area), finite and positive.
+ * @param h Thickness (length), finite and positive.
+ * @param nu Poisson ratio, finite in (-1, 0.5].
+ * @param inner Inner edge: 0 supported, 1 clamped, 2 guided, 3 free.
+ * @param outer Outer edge: 0 supported, 1 clamped, 2 guided, 3 free.
+ * @param a Coordinate or side (length), finite within the plate geometry.
+ * @param b Coordinate or side (length), finite within the plate geometry.
+ * @param p Total applied force (force), finite.
+ * @param c Coordinate or side (length), finite within the plate geometry.
+ * @param r Coordinate or side (length), finite within the plate geometry.
+ * @returns One row: w (length), slope (dimensionless), mr, mt (moment/length), shear (force/length).
+ */
+export function annular_ring(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, p: number, c: number, r: number): number[][] {
+  return row(call(() => engine().f64.annularRing(e, h, nu, inner, outer, a, b, p, c, r)));
+}
+
+/**
+ * levy edges uniform.
+ * @customfunction LEVY_EDGES_UNIFORM
+ * @param e Young's modulus (force/area), finite and positive.
+ * @param h Thickness (length), finite and positive.
+ * @param nu Poisson ratio, finite in (-1, 0.5].
+ * @param lower Lower edge: 0 supported, 1 clamped, 2 free.
+ * @param upper Upper edge: 0 supported, 1 clamped, 2 free.
+ * @param a Coordinate or side (length), finite within the plate geometry.
+ * @param b Coordinate or side (length), finite within the plate geometry.
+ * @param q Uniform pressure (force/area), finite.
+ * @param x Coordinate or side (length), finite within the plate geometry.
+ * @param y Coordinate or side (length), finite within the plate geometry.
+ * @param terms Positive series limit, integer at most 4294967295.
+ * @returns One row: w (length), mx, my, mxy (moment/length).
+ */
+export function levy_edges_uniform(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, q: number, x: number, y: number, terms: number): number[][] {
+  return row(call(() => engine().f64.levyEdgesUniform(e, h, nu, lower, upper, a, b, q, x, y, terms)));
+}
+
+/**
+ * levy edges hydrostatic.
+ * @customfunction LEVY_EDGES_HYDROSTATIC
+ * @param e Young's modulus (force/area), finite and positive.
+ * @param h Thickness (length), finite and positive.
+ * @param nu Poisson ratio, finite in (-1, 0.5].
+ * @param lower Lower edge: 0 supported, 1 clamped, 2 free.
+ * @param upper Upper edge: 0 supported, 1 clamped, 2 free.
+ * @param a Coordinate or side (length), finite within the plate geometry.
+ * @param b Coordinate or side (length), finite within the plate geometry.
+ * @param qLo Lower-edge pressure (force/area), finite.
+ * @param qHi Upper-edge pressure (force/area), finite.
+ * @param x Coordinate or side (length), finite within the plate geometry.
+ * @param y Coordinate or side (length), finite within the plate geometry.
+ * @param terms Positive series limit, integer at most 4294967295.
+ * @returns One row: w (length), mx, my, mxy (moment/length).
+ */
+export function levy_edges_hydrostatic(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, qLo: number, qHi: number, x: number, y: number, terms: number): number[][] {
+  return row(call(() => engine().f64.levyEdgesHydrostatic(e, h, nu, lower, upper, a, b, qLo, qHi, x, y, terms)));
+}
+
+/**
+ * levy edges point.
+ * @customfunction LEVY_EDGES_POINT
+ * @param e Young's modulus (force/area), finite and positive.
+ * @param h Thickness (length), finite and positive.
+ * @param nu Poisson ratio, finite in (-1, 0.5].
+ * @param lower Lower edge: 0 supported, 1 clamped, 2 free.
+ * @param upper Upper edge: 0 supported, 1 clamped, 2 free.
+ * @param a Coordinate or side (length), finite within the plate geometry.
+ * @param b Coordinate or side (length), finite within the plate geometry.
+ * @param p Total applied force (force), finite.
+ * @param xi Coordinate or side (length), finite within the plate geometry.
+ * @param eta Coordinate or side (length), finite within the plate geometry.
+ * @param x Coordinate or side (length), finite within the plate geometry.
+ * @param y Coordinate or side (length), finite within the plate geometry.
+ * @param terms Positive series limit, integer at most 4294967295.
+ * @returns One row: w (length), mx, my, mxy (moment/length).
+ */
+export function levy_edges_point(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, p: number, xi: number, eta: number, x: number, y: number, terms: number): number[][] {
+  return row(call(() => engine().f64.levyEdgesPoint(e, h, nu, lower, upper, a, b, p, xi, eta, x, y, terms)));
+}

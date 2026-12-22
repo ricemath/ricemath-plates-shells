@@ -836,6 +836,196 @@ The row of the result (12 significant digits):
 
 **Method:** It adds the terms of a double sine series with the load of one force.
 
+### `annular_uniform_edges` (`PLATESSHELLS.ANNULAR_UNIFORM_EDGES`)
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Call:** `=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(e, h, nu, inner, outer, a, b, q, r)`.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Use one consistent unit system.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | consistent units | e | finite; limits above |
+| `h` | number | consistent units | h | finite; limits above |
+| `nu` | number | consistent units | nu | finite; limits above |
+| `inner` | number | consistent units | inner | edge code above |
+| `outer` | number | consistent units | outer | edge code above |
+| `a` | number | consistent units | a | finite; limits above |
+| `b` | number | consistent units | b | finite; limits above |
+| `q` | number | consistent units | q | finite; limits above |
+| `r` | number | consistent units | r | finite; limits above |
+
+**Result:** A spilling row: w, slope, mr, mt, shear. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, edge codes or term counts produce `#NUM!` with the input name.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.ANNULAR_UNIFORM_EDGES(12, 1, 0.3, 1, 3, 1, 0.2, 1, 0.5)
+```
+
+```text
+0.0132129412
+```
+
+**Method:** Calls the Rust expansion formula through WebAssembly.
+
+### `annular_ring` (`PLATESSHELLS.ANNULAR_RING`)
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Call:** `=PLATESSHELLS.ANNULAR_RING(e, h, nu, inner, outer, a, b, p, c, r)`.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Use one consistent unit system.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | consistent units | e | finite; limits above |
+| `h` | number | consistent units | h | finite; limits above |
+| `nu` | number | consistent units | nu | finite; limits above |
+| `inner` | number | consistent units | inner | edge code above |
+| `outer` | number | consistent units | outer | edge code above |
+| `a` | number | consistent units | a | finite; limits above |
+| `b` | number | consistent units | b | finite; limits above |
+| `p` | number | consistent units | p | finite; limits above |
+| `c` | number | consistent units | c | finite; limits above |
+| `r` | number | consistent units | r | finite; limits above |
+
+**Result:** A spilling row: w, slope, mr, mt, shear. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, edge codes or term counts produce `#NUM!` with the input name.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.ANNULAR_RING(12, 1, 0.3, 1, 3, 1, 0.2, 1, 0.6, 0.5)
+```
+
+```text
+0.0037226879
+```
+
+**Method:** Calls the Rust expansion formula through WebAssembly.
+
+### `levy_edges_uniform` (`PLATESSHELLS.LEVY_EDGES_UNIFORM`)
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Call:** `=PLATESSHELLS.LEVY_EDGES_UNIFORM(e, h, nu, lower, upper, a, b, q, x, y, terms)`.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Use one consistent unit system.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | consistent units | e | finite; limits above |
+| `h` | number | consistent units | h | finite; limits above |
+| `nu` | number | consistent units | nu | finite; limits above |
+| `lower` | number | consistent units | lower | edge code above |
+| `upper` | number | consistent units | upper | edge code above |
+| `a` | number | consistent units | a | finite; limits above |
+| `b` | number | consistent units | b | finite; limits above |
+| `q` | number | consistent units | q | finite; limits above |
+| `x` | number | consistent units | x | finite; limits above |
+| `y` | number | consistent units | y | finite; limits above |
+| `terms` | number | consistent units | terms | positive integer |
+
+**Result:** A spilling row: w, mx, my, mxy. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, edge codes or term counts produce `#NUM!` with the input name.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.LEVY_EDGES_UNIFORM(12, 1, 0.3, 1, 2, 2, 3, 1, 1, 0, 21)
+```
+
+```text
+0.1271466928
+```
+
+**Method:** Calls the Rust expansion formula through WebAssembly.
+
+### `levy_edges_hydrostatic` (`PLATESSHELLS.LEVY_EDGES_HYDROSTATIC`)
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Call:** `=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(e, h, nu, lower, upper, a, b, qLo, qHi, x, y, terms)`.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Use one consistent unit system.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | consistent units | e | finite; limits above |
+| `h` | number | consistent units | h | finite; limits above |
+| `nu` | number | consistent units | nu | finite; limits above |
+| `lower` | number | consistent units | lower | edge code above |
+| `upper` | number | consistent units | upper | edge code above |
+| `a` | number | consistent units | a | finite; limits above |
+| `b` | number | consistent units | b | finite; limits above |
+| `qLo` | number | consistent units | qLo | finite; limits above |
+| `qHi` | number | consistent units | qHi | finite; limits above |
+| `x` | number | consistent units | x | finite; limits above |
+| `y` | number | consistent units | y | finite; limits above |
+| `terms` | number | consistent units | terms | positive integer |
+
+**Result:** A spilling row: w, mx, my, mxy. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, edge codes or term counts produce `#NUM!` with the input name.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.LEVY_EDGES_HYDROSTATIC(12, 1, 0.3, 1, 2, 2, 3, 1, 2, 1, 0, 21)
+```
+
+```text
+0.2025362161
+```
+
+**Method:** Calls the Rust expansion formula through WebAssembly.
+
+### `levy_edges_point` (`PLATESSHELLS.LEVY_EDGES_POINT`)
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Call:** `=PLATESSHELLS.LEVY_EDGES_POINT(e, h, nu, lower, upper, a, b, p, xi, eta, x, y, terms)`.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Use one consistent unit system.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | consistent units | e | finite; limits above |
+| `h` | number | consistent units | h | finite; limits above |
+| `nu` | number | consistent units | nu | finite; limits above |
+| `lower` | number | consistent units | lower | edge code above |
+| `upper` | number | consistent units | upper | edge code above |
+| `a` | number | consistent units | a | finite; limits above |
+| `b` | number | consistent units | b | finite; limits above |
+| `p` | number | consistent units | p | finite; limits above |
+| `xi` | number | consistent units | xi | finite; limits above |
+| `eta` | number | consistent units | eta | finite; limits above |
+| `x` | number | consistent units | x | finite; limits above |
+| `y` | number | consistent units | y | finite; limits above |
+| `terms` | number | consistent units | terms | positive integer |
+
+**Result:** A spilling row: w, mx, my, mxy. Deflection has length units, slope is dimensionless, moments are moment per length, shear is force per length. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, edge codes or term counts produce `#NUM!` with the input name.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.LEVY_EDGES_POINT(12, 1, 0.3, 1, 2, 2, 3, 1, 1, 0.3, 1, 0, 21)
+```
+
+```text
+0.0529118730
+```
+
+**Method:** Calls the Rust expansion formula through WebAssembly.
+
 ## Errors
 
 A refused input is an Excel error, and the hover message tells why.

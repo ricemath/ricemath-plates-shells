@@ -17,12 +17,12 @@ function scratch(): string {
   return mkdtempSync(join(tmpdir(), "addin-test-"));
 }
 
-void test("functions.json matches the JSDoc and holds 19 functions", () => {
+void test("functions.json matches the JSDoc and holds 24 functions", () => {
   assert.equal(run("functions-json", "--check").status, 0);
   const json = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: unknown[] };
-  assert.equal(json.functions.length, 19);
+  assert.equal(json.functions.length, 24);
 });
 
 void test("one changed @param makes --check fail and name the function", () => {

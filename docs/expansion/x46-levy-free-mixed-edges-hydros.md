@@ -114,5 +114,7 @@ C, Java and Python replay the independent annular and Levy reference files in pl
 C and Java page examples are compiled and their printed outputs checked.
 The off-centre circular functions remain absent because no Rust API exists.
 WebAssembly/JavaScript also exposes all five in both precisions, with reference and page replay.
-Perl, R, Fortran, COBOL, XLL, Go, Ada and the Excel add-in
+The Excel add-in exposes the same five double-precision calls, with generated metadata,
+independent-reference/error tests and checked worksheet examples.
+Perl, R, Fortran, COBOL, XLL, Go and Ada
 still need all five functions, reference/error tests and user-page examples.

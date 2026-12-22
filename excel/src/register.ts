@@ -36,6 +36,12 @@ const functions: Readonly<Record<string, (...args: never[]) => number[][]>> = {
   NAVIER_UNIFORM: f.navier_uniform,
   NAVIER_PATCH: f.navier_patch,
   NAVIER_POINT: f.navier_point,
+  ANNULAR_UNIFORM_EDGES: f.annular_uniform_edges,
+  ANNULAR_RING: f.annular_ring,
+  LEVY_EDGES_UNIFORM: f.levy_edges_uniform,
+  LEVY_EDGES_HYDROSTATIC: f.levy_edges_hydrostatic,
+  LEVY_EDGES_POINT: f.levy_edges_point,
+
 };
 
 function excelCode(code: ExcelErrorCode): string {
