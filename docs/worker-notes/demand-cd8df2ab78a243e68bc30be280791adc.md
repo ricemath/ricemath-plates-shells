@@ -4,3 +4,4 @@ I will inspect the local pinned workflow copies and run focused checks, then too
 I will retain the existing plan, branch, fixtures, and publish job.
 The retained diff matches the revised authorization: PROVENANCE.md equals the merged source head; the Python test updates old workflow assertions; sverif adds Python startup skips. I will validate the existing implementation before making further edits.
 Focused workflow and child-error tests passed. Found one remaining direct Python binding test without the required startup guard; added the existing helper check within the authorized sverif change. Pinned source copies and the original publish job match byte for byte.
+The Python binding replay passed normally in 2.08 s and passed with PATH hiding Python in 0.00 s, printing the required SKIP reason. Static checks passed for pinned actions, local workflows, runner/CPU restrictions, release jobs, and library replay paths. The full gate has reached cargo tests.
