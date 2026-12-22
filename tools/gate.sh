@@ -395,9 +395,9 @@ cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/capi
 
 step "Java: release 22, all compiler warnings are errors"
-require_tool javac
-require_tool java
-require_tool javadoc
+for java_tool in javac java javadoc; do
+  require_tool "$java_tool"
+done
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/platesshells/*.java java/src/test/java/com/ricemath/platesshells/*.java
 step "Java: C export coverage, fixture replay, callbacks and four threads"
