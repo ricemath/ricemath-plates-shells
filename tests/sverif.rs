@@ -1183,6 +1183,9 @@ for line in open(sys.argv[1]):
 
 #[test]
 fn fresh_points_python_binding_bits_equal_rust() {
+    if !python3_starts() {
+        return;
+    }
     let (dir, root) = (binding_dir("python"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.py"), PYTHON_RUNNER).unwrap();
