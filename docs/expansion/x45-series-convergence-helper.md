@@ -81,8 +81,8 @@ Perl row scoped to `perl/`, each with its own gate step. The functions `series_s
 Perl is now built: `perl/lib/Math/RiceMath/PlatesShells.pm` exports both functions through
 FFI::Platypus closures over the double precision C ABI. `perl/t/04-series-sum.t` tests
 reference values, errors and callback exceptions; `docs/perl.md` documents the calls.
-This row's scope covers only this file, AGENTS.md and `tools/gate.sh`, so no code was written under
-`ada/` or `perl/`.
+The earlier expansion row changed only this document and gate prerequisites. The Perl
+implementation was added by PLATES-SERIES-SUM-PERL.
 
 ## MATLAB/Octave and Excel (PLATES-X45-SERIES-CONVERGENCE-HELPER-MLXL)
 
