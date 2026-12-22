@@ -22,7 +22,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 100 digits: each term solved directly in the cosh/sinh basis with mpmath.lu_solve (tools/oracle/gen_levy_edges.py); the generator also checks the equilibrium of load and edge forces for each term; bound 1e-10 of scale"
+    what: "mpmath at 100 digits: each term solved directly in the cosh/sinh basis with mpmath.lu_solve (tools/oracle/gen_levy_edges.py); the generator also checks the equilibrium of load and edge forces for each term; bound 1e-10 of max(sum of absolute terms, dimensional load scale), including exact symmetry zeros"
     test: tests/levy_edges.rs
   - route: X
     what: "none; the uniform simply supported and clamped cases equal levy_simply_supported and levy_clamped"

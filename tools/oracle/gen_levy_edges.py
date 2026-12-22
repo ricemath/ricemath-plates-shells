@@ -11,8 +11,10 @@ Usage: python3 tools/oracle/gen_levy_edges.py > tests/data/levy_edges.tsv
 """
 
 import datetime as dt
+import hashlib
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 import mpmath
 from mpmath import mp, mpf
@@ -170,6 +172,10 @@ def run_case(
                 acca[p][i] += abs(term[i])
         if m in TERMS:
             snap[m] = ([list(r) for r in acc], [list(r) for r in acca])
+    # A dimensional load scale remains nonzero at symmetry axes and supported edges,
+    # where the exact component and every evaluated series term can both vanish.
+    force = abs(mpf(args[5])) if func == "point" else max(abs(mpf(v)) for v in args[5:]) * a**2
+    scales = [force * a**2 / d, force, force, force]
     argtext = ",".join(repr(float(v)) for v in args)
     rows = []
     for k in TERMS:
@@ -185,7 +191,7 @@ def run_case(
                     str(k),
                     str(i),
                     repr(float(snap[k][0][p][i])),
-                    repr(float(snap[k][1][p][i])),
+                    repr(float(max(snap[k][1][p][i], scales[i]))),
                 )
                 for i in range(4)
             )
@@ -204,10 +210,11 @@ def main() -> None:
                         args = case_args(func, b_f, lf)
                         case_rows, worst = run_case(func, (lo, hi), args, worst)
                         rows.extend(case_rows)
+    body = "".join("\t".join(r) + "\n" for r in rows)
     w = sys.stdout.write
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     w(
-        f"# generator: tools/oracle/gen_levy_edges.py 1.0; mpmath {mpmath.__version__}; "
+        f"# generator: tools/oracle/gen_levy_edges.py 1.1; mpmath {mpmath.__version__}; "
         f"date {today}; precision 100 digits\n"
     )
     w(
@@ -220,14 +227,15 @@ def main() -> None:
     )
     w(
         "# o: the partial sum (odd m <= terms; all m <= terms for point) as the nearest "
-        "float64; scale: sum of the absolute values of the terms\n"
+        "float64; scale: max(sum of absolute terms, dimensional load scale)\n"
     )
     w(
         "# check: |y - o| <= 1e-10 * scale (f64). largest equilibrium difference "
         f"(terms m <= 5): {mpmath.nstr(worst, 3)}\n"
     )
-    for r in rows:
-        w("\t".join(r) + "\n")
+    w(f"# source-sha256: {hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}\n")
+    w(f"# body-sha256: {hashlib.sha256(body.encode()).hexdigest()}\n")
+    w(body)
 
 
 main()
