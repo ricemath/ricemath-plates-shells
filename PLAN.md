@@ -135,7 +135,8 @@ report row and the release row.
 
 ## Later (not 0.1)
 
-A convergence rule for the series; Levy series with free and mixed edges, hydrostatic and line loads;
+A convergence rule for the series; Levy series with a line load (free and mixed edges, hydrostatic and
+point loads are built: `src/levy_edges.rs`);
 rectangular plates with clamped edges on all sides (superposition series); circular plates under
 non-central and ring loads; plates on an elastic foundation;
 orthotropic plates; vibration and buckling of plates (buckling: `ricemath-stability`, STRUCT-4); large

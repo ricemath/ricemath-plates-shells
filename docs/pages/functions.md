@@ -225,6 +225,57 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
 
+### `levy_edges_uniform`
+
+Import these three functions and `LevyEdge` from `ricemath_plates_shells::levy_edges`.
+For the centre, pass `at = [a/2, 0.0]`.
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Inputs:**
+- `plate`: the plate from `Plate::new`.
+- `edges`: the types of the two edges `[at y = -b/2, at y = b/2]`: `LevyEdge::SimplySupported`, `LevyEdge::Clamped` or `LevyEdge::Free`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `q`: the pressure, in force on each area. It must be finite.
+- `at`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**Example:** `levy_edges_uniform(&plate, [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], 41)`.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Digits are lost when `b / a` is below about 0.1.
+
+**Method:** It adds the terms of a single sine series. For each term it solves the shape across the plate from the plate equation and the two edge conditions. The derivation is in the module doc.
+
+### `levy_edges_hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Inputs:** as `levy_edges_uniform`, with `q` as two numbers `[pressure at y = -b/2, pressure at y = b/2]`. Both must be finite. `[q, q]` is the even pressure.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**Example:** `levy_edges_hydrostatic(&plate, [LevyEdge::Clamped, LevyEdge::Free], [2.0, 3.0], [0.0, 1.0], [1.0, 0.5], 41)`.
+
+**It fails when:** `size` is not finite and positive, a value of `q` is not finite, `x` or `y` is outside its range, or `terms` is 0, in this order.
+
+**Method:** As `levy_edges_uniform`; the load that is linear across the plate is its own particular solution for each term.
+
+### `levy_edges_point`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Inputs:** as `levy_edges_uniform`, with `p` (the force, finite) in place of `q`, and `load_at = [xi, eta]` after it: `xi` runs from 0 to `a`, `eta` is inside `(-b/2, b/2)`, measured from the middle.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. The moments are infinite at the load point and converge slowly near it.
+
+**Example:** `levy_edges_point(&plate, [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], [1.0, 0.5], 41)`.
+
+**It fails when:** `size` is not finite and positive, `p` is not finite, the load point is outside the plate or on the edges `y = +-b/2`, the result point is outside its range, or `terms` is 0, in this order.
+
+**Method:** It adds all `terms` terms of a single sine series. Each term is solved on the two sides of the load line, with a jump of the shear force across it equal to the load.
+
 ## Shells under inner pressure
 
 ### `sphere_pressure`

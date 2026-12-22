@@ -41,8 +41,12 @@ def check_entry(rel: str, path: pathlib.Path, digest: str, rows: str) -> list[st
 def check_expansion_data() -> list[str]:
     """Check generated expansion references and their generator without importing it."""
     errors = []
-    source = ROOT / "tools/oracle/gen_annular_edges.py"
-    for name in ("annular_edges.tsv", "annular_edges_f32.tsv"):
+    for name, generator in (
+        ("annular_edges.tsv", "gen_annular_edges.py"),
+        ("annular_edges_f32.tsv", "gen_annular_edges.py"),
+        ("levy_edges.tsv", "gen_levy_edges.py"),
+    ):
+        source = ROOT / "tools/oracle" / generator
         path = ROOT / "tests/data" / name
         if not path.is_file():
             errors.append(f"{path.relative_to(ROOT)}: missing expansion reference")
