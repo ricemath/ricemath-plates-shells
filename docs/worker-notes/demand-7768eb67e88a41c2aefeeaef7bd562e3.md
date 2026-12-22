@@ -23,3 +23,4 @@ Gate with writable cache active: Ada: build, warnings are errors; verifying rema
 Gate with writable cache active: pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build; verifying remaining steps.
 Gate with writable cache active: Python: package tests under pytest (ctypes over the C library, and the pyo3 module); verifying remaining steps.
 Gate with writable cache active: Perl: tests under prove; verifying remaining steps.
+Gate with writable cache active: XLL: clang-tidy and cppcheck; verifying remaining steps.
