@@ -57,6 +57,7 @@ pub mod circular;
 pub mod convergence;
 
 pub mod annular;
+pub mod annular_edges;
 pub mod batch;
 pub mod circular_load;
 pub mod cylinder_edge;
@@ -69,6 +70,7 @@ pub use error::Error;
 pub use float::Float;
 pub use plate::{Edge, Plate};
 
+pub use annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
 pub use annular::{annular_inner_load, annular_uniform};
 pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
 pub use circular::circular_uniform;
