@@ -421,7 +421,7 @@ Takes an encoded C error `int` and returns its native name as a `String`. No uni
 
 All functions in the C header are callable. There are no unsupported C exports. The batch functions are available in Rust only.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ## Release notes
 

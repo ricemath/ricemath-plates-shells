@@ -913,7 +913,7 @@ Found a fault or have a question? Open an issue on the [issues page](https://git
 
 The batch functions are in the Rust library only.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

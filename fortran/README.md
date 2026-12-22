@@ -89,7 +89,7 @@ A function that fails returns a status that is not 0. It leaves your result vari
 
 Each function gives the units of its inputs below. Use one set of units everywhere, for example metres and pascals, and the result is in the same set.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `levy_edges_uniform`, `levy_edges_hydrostatic`, `levy_edges_point`
 
 ### `circular_uniform`
 

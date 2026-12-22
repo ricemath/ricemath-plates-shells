@@ -415,6 +415,44 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+## Series convergence helpers
+
+Available in Rust, Go, C, Python, and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+
+### `series_sum_st`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+**Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
+`max_terms` is an integer up to 2^32-1, at least 1.
+`rel_tol` is a finite positive dimensionless relative tolerance.
+In MATLAB and Octave, call `series_sum_st(max_terms, rel_tol, term)` with a function handle.
+
+**Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
+`sum` and `terms` in a struct, both double scalars, through the double precision C export.
+
+**It fails when:** an input is invalid, a term or sum is not finite, or the stop rule does
+not hold within `max_terms`. A callback error is raised after the native call returns.
+
+**Method:** ST adds terms in order and stops when the last term magnitude is at most `rel_tol` times the sum magnitude.
+
+### `series_sum_aitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+**Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
+`max_terms` is an integer up to 2^32-1, at least 3.
+`rel_tol` is a finite positive dimensionless relative tolerance.
+In MATLAB and Octave, call `series_sum_aitken(max_terms, rel_tol, term)` with a function handle.
+
+**Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
+`sum` and `terms` in a struct, both double scalars, through the double precision C export.
+
+**It fails when:** an input is invalid, a term or sum is not finite, or the stop rule does
+not hold within `max_terms`. A callback error is raised after the native call returns.
+
+**Method:** A2 uses Aitken delta-squared on the last three partial sums and stops when two successive estimates agree to `rel_tol`. A zero denominator uses the partial sum.
+
 ## Many inputs in one call
 
 These functions are in the Rust library only. The pages of the other languages do not have them.

@@ -6,6 +6,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 Rust library only: `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` (with `LevyEdge`) give the Levy series of a rectangular plate with free, clamped or simply supported edges `y = +-b/2` under a uniform, a linear or a point load.
 
+MATLAB and Octave: added `series_sum_st` and `series_sum_aitken` with function handles, deferred callback errors, and nested calls.
+
 The optional `simd` feature uses AVX2 for sphere and cylinder pressure batches on supported x86-64 processors with `std`. On ARM64 it uses NEON, with or without `std`. Other builds use scalar kernels. Results keep the scalar bits.
 
 Rust library only: the batch functions `sphere_pressure_batch` and `cylinder_pressure_batch` take slices and give one result for each lane, with the same bits as the scalar function. The other languages do not have them.
