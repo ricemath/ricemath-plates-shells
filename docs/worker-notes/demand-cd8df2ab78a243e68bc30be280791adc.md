@@ -14,3 +14,4 @@ The cache-adjusted full gate is still running. The Python binding test remains g
 Writable cache resolved the gate's staticcheck failure. Staticcheck and golangci-lint now report zero issues; the gate has advanced through Go tests.
 The gate passed Go and progressed into Ada checks. The retained C workflow test changes only the checksum command text removed by the template. No workflow edits were needed in this run.
 The gate completed Ada and is building the Python extension and wheels. The workflow assertion test passed separately; full binding and package validation continue.
+The gate reached wheel construction after the package replay checks; Octave replayed 11,130 lines with zero differences. Full installed-wheel validation is in progress.
