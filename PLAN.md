@@ -137,7 +137,7 @@ report row and the release row.
 
 A convergence rule for the series; Levy series with free and mixed edges, hydrostatic and line loads;
 rectangular plates with clamped edges on all sides (superposition series); circular plates under
-non-central loads; plates on an elastic foundation;
+non-central and ring loads; plates on an elastic foundation;
 orthotropic plates; vibration and buckling of plates (buckling: `ricemath-stability`, STRUCT-4); large
 deflections; shell bending other than the long cylinder (spherical shell edge loads, short cylinders,
 junctions); units; the Python package; calculator pages; C ABI and WebAssembly; the platform matrix.
