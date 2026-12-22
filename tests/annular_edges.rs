@@ -184,3 +184,31 @@ fn given_invalid_arguments_when_called_then_named_errors_in_argument_order() {
         "result",
     );
 }
+
+#[test]
+fn given_ring_response_when_force_and_geometry_scale_then_reciprocity_and_units_hold() {
+    let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
+    for inner in [
+        AnnularEdge::SimplySupported,
+        AnnularEdge::Clamped,
+        AnnularEdge::Guided,
+        AnnularEdge::Free,
+    ] {
+        for outer in [AnnularEdge::SimplySupported, AnnularEdge::Clamped] {
+            let edges = [inner, outer];
+            let original = annular_ring(&plate, edges, 1.0, 0.2, 3.0, 0.4, 0.7).unwrap();
+            let reciprocal = annular_ring(&plate, edges, 1.0, 0.2, 3.0, 0.7, 0.4).unwrap();
+            assert!((original[0] - reciprocal[0]).abs() < 1e-12);
+            let scaled = annular_ring(&plate, edges, 10.0, 2.0, -6.0, 4.0, 7.0).unwrap();
+            for ((value, reference), factor) in scaled
+                .iter()
+                .zip(original)
+                .zip([-200.0, -20.0, -2.0, -2.0, -0.2])
+            {
+                assert!((value - factor * reference).abs() < 1e-11);
+            }
+            let zero = annular_ring(&plate, edges, 1.0, 0.2, 0.0, 0.4, 0.7).unwrap();
+            assert!(zero.iter().all(|v| v.abs() <= f64::MIN_POSITIVE));
+        }
+    }
+}

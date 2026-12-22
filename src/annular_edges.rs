@@ -18,7 +18,12 @@
 //! Thin-ring columns subtract their constant/linear logarithmic Taylor terms and
 //! scale by powers of the log radius span; the remainders use convergent series.
 //! The pressure particular subtracts its homogeneous initial data at the inner
-//! edge, leaving a Taylor series starting at fourth order in log(x/B).
+//! edge, leaving a Taylor series starting at fourth order in `t=log(x/B)`:
+//! `B^4 (exp(4t)+4 exp(2t)-5-4t-8t exp(2t))/64`. The homogeneous
+//! columns use `1`, `t`, `exp(2t)-1-2t`, and `exp(2t)(t-1)+t+1`.
+//! The last two remainders begin at orders two and three, respectively.
+//! At `|t|<=1/2`, 32 terms for those remainders and 48 for pressure leave
+//! exponential-series tails below binary64 rounding precision.
 //! Work uses binary64 for both public float types; outputs are rounded to `T`.
 //! Existing free-inner uniform and inner-edge load cases use their original APIs.
 
