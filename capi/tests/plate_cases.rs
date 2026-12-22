@@ -165,3 +165,174 @@ fn levy_references_f64() {
         assert!((got - oracle).abs() <= 1e-10 * scale, "{line}: {got}");
     }
 }
+
+#[test]
+fn given_invalid_inputs_when_called_then_output_is_preserved() {
+    let plate = RmPlatesshellsPlate {
+        e: 12.0,
+        h: 1.0,
+        nu: 0.3,
+    };
+    let mut five = RmPlatesshellsResult5 {
+        w: 99.0,
+        slope: 99.0,
+        mr: 99.0,
+        mt: 99.0,
+        shear: 99.0,
+    };
+    let before5 = five;
+    let mut four = RmPlatesshellsResultMoments {
+        w: 99.0,
+        mx: 99.0,
+        my: 99.0,
+        mxy: 99.0,
+    };
+    let before4 = four;
+    let edges = [1, 0];
+    let mut detail = RmPlatesshellsErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+    macro_rules! reject {
+        ($call:expr, $code:expr) => {{
+            // SAFETY: every non-null pointer refers to a live array or struct.
+            let code = unsafe { $call };
+            assert_eq!(code, $code);
+            assert_eq!(detail.code, code);
+        }};
+    }
+    reject!(
+        rm_platesshells_annular_uniform_edges(
+            &plate,
+            edges.as_ptr(),
+            -1.0,
+            0.2,
+            1.0,
+            0.5,
+            &mut five,
+            &mut detail
+        ),
+        1 + 3 * 256
+    );
+    reject!(
+        rm_platesshells_annular_ring(
+            &plate,
+            edges.as_ptr(),
+            1.0,
+            0.2,
+            1.0,
+            2.0,
+            0.5,
+            &mut five,
+            &mut detail
+        ),
+        1 + 6 * 256
+    );
+    reject!(
+        rm_platesshells_levy_edges_uniform(
+            &plate,
+            edges.as_ptr(),
+            &[2.0, 3.0],
+            1.0,
+            &[1.0, 0.0],
+            0,
+            &mut four,
+            &mut detail
+        ),
+        1 + 6 * 256
+    );
+    reject!(
+        rm_platesshells_levy_edges_hydrostatic(
+            &plate,
+            edges.as_ptr(),
+            &[2.0, 3.0],
+            &[1.0, f64::NAN],
+            &[1.0, 0.0],
+            1,
+            &mut four,
+            &mut detail
+        ),
+        1 + 4 * 256
+    );
+    reject!(
+        rm_platesshells_levy_edges_point(
+            &plate,
+            edges.as_ptr(),
+            &[2.0, 3.0],
+            1.0,
+            &[3.0, 0.0],
+            &[1.0, 0.0],
+            1,
+            &mut four,
+            &mut detail
+        ),
+        1 + 5 * 256
+    );
+    for bad in [[-1, 0], [0, 4], [4, 0]] {
+        reject!(
+            rm_platesshells_annular_uniform_edges(
+                &plate,
+                bad.as_ptr(),
+                1.0,
+                0.2,
+                1.0,
+                0.5,
+                &mut five,
+                &mut detail
+            ),
+            1 + 2 * 256
+        );
+    }
+    for bad in [[-1, 0], [0, 3], [3, 0]] {
+        reject!(
+            rm_platesshells_levy_edges_uniform(
+                &plate,
+                bad.as_ptr(),
+                &[2.0, 3.0],
+                1.0,
+                &[1.0, 0.0],
+                1,
+                &mut four,
+                &mut detail
+            ),
+            1 + 2 * 256
+        );
+    }
+    reject!(
+        rm_platesshells_annular_ring(
+            &plate,
+            core::ptr::null(),
+            1.0,
+            0.2,
+            1.0,
+            0.5,
+            0.5,
+            &mut five,
+            &mut detail
+        ),
+        2 + 2 * 256
+    );
+    reject!(
+        rm_platesshells_levy_edges_point(
+            &plate,
+            edges.as_ptr(),
+            core::ptr::null(),
+            1.0,
+            &[1.0, 0.0],
+            &[1.0, 0.0],
+            1,
+            &mut four,
+            &mut detail
+        ),
+        2 + 3 * 256
+    );
+    assert_eq!(five, before5);
+    assert_eq!(four, before4);
+}

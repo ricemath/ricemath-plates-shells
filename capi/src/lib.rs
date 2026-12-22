@@ -232,7 +232,7 @@ impl Take for *const i32 {
     type Core = [i32; 2];
     fn take(self) -> Result<Self::Core, Error> {
         // SAFETY: exports check null; callers provide two readable edge codes.
-        Ok(unsafe { [self.read(), self.add(1).read()] })
+        Ok(unsafe { self.cast::<[i32; 2]>().read() })
     }
 }
 fn annular_edge(code: i32) -> Result<AnnularEdge, Error> {
