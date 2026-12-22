@@ -55,12 +55,13 @@ sub binding {
 }
 
 sub series_binding {
-    my ($name) = @_;
-    my $ffi = library();
+    my ($name)   = @_;
+    my $ffi      = library();
     my $function = $ffi->function(
         'rm_platesshells_' . $name,
-        [ '(uint32,opaque)->double', 'opaque', 'uint32', 'double',
-            'double*', 'uint32*', "record(${prefix}::Detail)*" ],
+        [   '(uint32,opaque)->double', 'opaque', 'uint32', 'double',
+            'double*', 'uint32*', "record(${prefix}::Detail)*"
+        ],
         'sint32'
     );
     return sub {
@@ -68,25 +69,30 @@ sub series_binding {
         my ( $max_terms, $rel_tol, $term ) = @_;
         croak 'term must be a code reference' if ref $term ne 'CODE';
         my ( $failure, $failed );
+
         # Keep this closure alive until the native call returns. A nonfinite term stops C.
-        my $callback = $ffi->closure( sub {
-            my ($index) = @_;
-            my $value;
-            {
-                local $EVAL_ERROR;
-                my $ok = eval { $value = 0 + $term->($index); 1 };
-                if (!$ok) {
-                    $failure = $EVAL_ERROR;
-                    $failed = 1;
-                    return HUGE_VAL;
+        my $callback = $ffi->closure(
+            sub {
+                my ($index) = @_;
+                my $value;
+                {
+                    local $EVAL_ERROR = q{};
+                    my $ok = eval { $value = 0 + $term->($index); 1 };
+                    if ( !$ok ) {
+                        $failure = $EVAL_ERROR;
+                        $failed  = 1;
+                        return HUGE_VAL;
+                    }
                 }
+                return $value;
             }
-            return $value;
-        } );
+        );
         my ( $sum, $terms ) = ( 0, 0 );
         my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new;
-        my $status = $function->call( $callback, undef, $max_terms, $rel_tol,
-            \$sum, \$terms, $detail );
+        my $status
+            = $function->call( $callback, undef, $max_terms, $rel_tol, \$sum, \$terms, $detail );
+        $callback = undef;
+        ## no critic (ErrorHandling::RequireCarping) -- Preserve the original callback exception and its location.
         die $failure if $failed;
         croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         return { sum => $sum, terms => $terms };

@@ -2,6 +2,7 @@
 use 5.020;
 use strict;
 use warnings;
+use Carp  qw(croak);
 use POSIX qw(HUGE_VAL);
 require Test2::V0;
 Test2::V0->import();
@@ -36,39 +37,67 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     }
 
     # Given bad limits, when a helper runs, then kind and field match Rust.
-    for my $case ( [ 100, 0, 'rel_tol' ], [ 100, -1e-6, 'rel_tol' ],
-        [ 100, HUGE_VAL, 'rel_tol' ], [ 0, 1e-6, 'max_terms' ] ) {
+    for my $case (
+        [ 100,  0,       'rel_tol' ],
+        [ 100, -1e-6,    'rel_tol' ],
+        [ 100, HUGE_VAL, 'rel_tol' ],
+        [ 0,   1e-6,     'max_terms' ]
+        )
+    {
         my ( $limit, $tolerance, $field ) = @{$case};
         my $calls = 0;
-        my $error = dies( sub { $call->( $limit, $tolerance, sub { $calls++; return 1; } ) } );
+        my $error = dies(
+            sub {
+                $call->( $limit, $tolerance, sub { $calls++; return 1; } );
+            }
+        );
         isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
         is( [ $error->kind, $error->kind_name, $error->field ],
-            [ 1, 'invalid_input', $field ], "$name invalid $field" );
+            [ 1,            'invalid_input',   $field ],
+            "$name invalid $field"
+        );
         is( $calls, 0, "$name validates before calling term" );
     }
-    my $nonfinite = dies( sub { $call->( 10, 1e-6, sub { return HUGE_VAL; } ) } );
+    my $nonfinite = dies(
+        sub {
+            $call->( 10, 1e-6, sub { return HUGE_VAL; } );
+        }
+    );
     is( [ $nonfinite->kind, $nonfinite->field ], [ 1, 'term' ], "$name nonfinite term" );
 
     # Given a dying callback, when C returns, then the original object is rethrown once.
     my $failure = bless {}, 'SeriesFailure';
     my @indices;
-    my $error = dies( sub {
-        $call->( 100, 1e-12, sub { my ($k) = @_; push @indices, $k;
-            die $failure if $k == 2; return 1;
-        } );
-    } );
-    is( $error, $failure, "$name preserves exception object" );
+    my $error = dies(
+        sub {
+            $call->(
+                100, 1e-12,
+                sub {
+                    my ($k) = @_;
+                    push @indices, $k;
+                    croak $failure if $k == 2;
+                    return 1;
+                }
+            );
+        }
+    );
+    is( $error,    $failure,    "$name preserves exception object" );
     is( \@indices, [ 0, 1, 2 ], "$name stops on callback exception" );
-    my $text = dies( sub { $call->( 10, 1e-6, sub { die "term failed\n"; } ) } );
-    is( $text, "term failed\n", "$name preserves exception text" );
-    is( $call->( 100, 1e-12, geometric(0.5) ), $result, "$name works after exception" );
+    my $text = dies(
+        sub {
+            $call->( 10, 1e-6, sub { die "term failed\n"; } );
+        }
+    );
+    is( $text,                                 "term failed\n", "$name preserves exception text" );
+    is( $call->( 100, 1e-12, geometric(0.5) ), $result,         "$name works after exception" );
 }
 
 my $st = Math::RiceMath::PlatesShells->can('series_sum_st');
 if ($st) {
+
     # Given Basel and Leibniz terms, when ST runs, then the Rust tail bounds hold.
     my $basel = $st->( 2_000_000, 1e-6, sub { my $j = $_[0] + 1; return 1 / ( $j * $j ); } );
-    my $pi = 4 * atan2( 1, 1 );
+    my $pi    = 4 * atan2( 1, 1 );
     ok( abs( $basel->{sum} - $pi * $pi / 6 ) < 1 / $basel->{terms}, 'ST Basel tail bound' );
     my $alternating = $st->( 10_000, 1e-3, \&leibniz );
     ok( abs( $alternating->{sum} - $pi / 4 ) <= 1 / ( 2 * $alternating->{terms} + 1 ),
@@ -79,13 +108,18 @@ if ($st) {
 }
 my $aitken = Math::RiceMath::PlatesShells->can('series_sum_aitken');
 if ($aitken) {
+
     # Given alternating terms, when Aitken runs, then the Rust pi/4 bound holds.
     my $result = $aitken->( 10_000, 1e-9, \&leibniz );
     ok( abs( $result->{sum} - atan2( 1, 1 ) ) <= 1e-7, 'Aitken Leibniz reference' );
-    ok( $result->{terms} < 10_000, 'Aitken stops before the limit' );
+    ok( $result->{terms} < 10_000,                     'Aitken stops before the limit' );
     my $error = dies( sub { $aitken->( 2, 1e-6, geometric(0.5) ) } );
     is( [ $error->kind, $error->field ], [ 1, 'max_terms' ], 'Aitken needs three terms' );
-    $error = dies( sub { $aitken->( 1000, 1e-12, sub { return 1 / ( $_[0] + 1 ); } ) } );
+    $error = dies(
+        sub {
+            $aitken->( 1000, 1e-12, sub { return 1 / ( $_[0] + 1 ); } );
+        }
+    );
     is( [ $error->kind, $error->field ], [ 1, 'max_terms' ], 'Aitken exhausted limit' );
 }
 done_testing();
