@@ -11,3 +11,5 @@ Full gate passed core tests and ARM64 SIMD checks. Corrected reverse-order delet
 The full gate stopped at staticcheck because its default cache is outside the writable checkout. Rerunning with XDG/Go lint caches under target; no gate requirement is weakened. Maven offline packaging also needs a writable local cache.
 Maven offline validation parsed the project but cannot package because Maven plugins are not cached; no downloads attempted. Added process-exit cleanup and missing-platform loader checks to all five CI replay runners.
 The cache-local gate rerun is progressing; Maven packaging is deferred to CI because the offline Maven source plugin is absent. All Maven metadata and workflow regression checks remain green.
+Gate rerun passed staticcheck with writable caches and is checking the remaining bindings. No source, fixture, or dependency changes were needed for the environment failure.
+Java gate passed: bundled-jar replay reported JAVA GREEN (53 C exports, f64/f32 fixtures, expanded plate cases, callbacks and threads). Loader normalization, extraction cleanup, and missing-platform tests passed.
