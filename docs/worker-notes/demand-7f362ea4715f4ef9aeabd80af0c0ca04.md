@@ -1,0 +1,4 @@
+Implement the authorized Java jar packaging, bundled native loader, and Maven release workflow.
+Read the plan and existing binding first; preserve the core API and platform matrix.
+Add focused Java checks and offline gate validation, then run the project gate.
+No publishing, tags, remote writes, or fixture changes.
