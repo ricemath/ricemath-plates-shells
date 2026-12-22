@@ -9,6 +9,8 @@ typedef struct RmArgs {
     double vec[3][4];
     int32_t edge;
     uint32_t terms;
+    RmPlatesshellsTermFn term;
+    void *ctx;
 } RmArgs;
 
 typedef int32_t (*RmAdapter)(const RmArgs *a, double *out, RmPlatesshellsErrorDetail *d);
@@ -580,6 +582,26 @@ static int32_t rm_call_navier_point_f32(const RmArgs *a, double *out,
     return code;
 }
 
+static int32_t rm_call_series_sum_st_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    uint32_t terms = 0;
+    const int32_t code = rm_platesshells_series_sum_st(a->term, a->ctx, a->terms,
+                                                        a->sc[0], out, &terms, d);
+    out[1] = (double)terms;
+    return code;
+}
+
+static int32_t rm_call_series_sum_aitken_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    uint32_t terms = 0;
+    const int32_t code = rm_platesshells_series_sum_aitken(a->term, a->ctx, a->terms,
+                                                        a->sc[0], out, &terms, d);
+    out[1] = (double)terms;
+    return code;
+}
+
 static const RmEntry rm_table[] = {
     {"circular_uniform", "PEsss", 5, "w slope mr mt shear", rm_call_circular_uniform_f64, rm_call_circular_uniform_f32},
     {"annular_uniform", "PEssss", 5, "w slope mr mt shear", rm_call_annular_uniform_f64, rm_call_annular_uniform_f32},
@@ -600,6 +622,8 @@ static const RmEntry rm_table[] = {
     {"navier_uniform", "P2s2T", 4, "w mx my mxy", rm_call_navier_uniform_f64, rm_call_navier_uniform_f32},
     {"navier_patch", "P2s42T", 4, "w mx my mxy", rm_call_navier_patch_f64, rm_call_navier_patch_f32},
     {"navier_point", "P2s22T", 4, "w mx my mxy", rm_call_navier_point_f64, rm_call_navier_point_f32},
+    {"series_sum_st", "FTs", 2, "sum terms", rm_call_series_sum_st_f64, NULL},
+    {"series_sum_aitken", "FTs", 2, "sum terms", rm_call_series_sum_aitken_f64, NULL},
 };
 
 #endif

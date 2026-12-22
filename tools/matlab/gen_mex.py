@@ -22,6 +22,9 @@ UNITS = {
     "plate": "[E, h, nu]: Young modulus, thickness, Poisson ratio (1x3 real)",
     "edge": "edge code (integer scalar)",
     "terms": "number of series terms (integer scalar)",
+    "term": "function handle: term(k), with k counted from zero; one real finite scalar",
+    "max_terms": "integer scalar, 1..2^32-1 for ST, 3..2^32-1 for Aitken",
+    "rel_tol": "finite positive relative tolerance (dimensionless scalar)",
     "a": LEN,
     "b": LEN,
     "c": LEN,
@@ -63,6 +66,10 @@ def parse() -> list[Func]:
     funcs = []
     for doc, cname, params in PROTO.findall(text):
         name = cname[len("rm_platesshells_") :]
+        if "RmPlatesshellsTermFn term" in params:
+            funcs.append((name, doc, ["F", "T", "s"],
+                          ["term", "max_terms", "rel_tol"], ["sum", "terms"], ""))
+            continue
         if name.endswith("_f32") or not re.search(r"\bout\b", params):
             continue
         kinds, names, result = [], [], ""
@@ -89,6 +96,17 @@ def adapter(fn: Func, suffix: str) -> str:
         "                                        RmPlatesshellsErrorDetail *d)",
         "{",
     ]
+    if not result:
+        lines += [
+            "    uint32_t terms = 0;",
+            f"    const int32_t code = rm_platesshells_{name}(a->term, a->ctx, a->terms,",
+            "                                                        a->sc[0], out, &terms, d);",
+            "    out[1] = (double)terms;",
+            "    return code;",
+            "}",
+            "",
+        ]
+        return "\n".join(lines)
     call, si, vi = [], 0, 0
     for kind in kinds:
         if kind == "P":
@@ -133,6 +151,8 @@ def table(funcs: list[Func]) -> str:
         "    double vec[3][4];",
         "    int32_t edge;",
         "    uint32_t terms;",
+        "    RmPlatesshellsTermFn term;",
+        "    void *ctx;",
         "} RmArgs;",
         "",
         "typedef int32_t (*RmAdapter)(const RmArgs *a, double *out, RmPlatesshellsErrorDetail *d);",
@@ -149,12 +169,14 @@ def table(funcs: list[Func]) -> str:
     ]
     for fn in funcs:
         out.append(adapter(fn, "f64"))
-        out.append(adapter(fn, "f32"))
+        if fn[5]:
+            out.append(adapter(fn, "f32"))
     out.append("static const RmEntry rm_table[] = {")
-    for name, _doc, kinds, _names, fields, _r in funcs:
+    for name, _doc, kinds, _names, fields, result in funcs:
+        single = f"rm_call_{name}_f32" if result else "NULL"
         out.append(
             f'    {{"{name}", "{"".join(kinds)}", {len(fields)}, "{" ".join(fields)}", '
-            f"rm_call_{name}_f64, rm_call_{name}_f32}},"
+            f"rm_call_{name}_f64, {single}}},"
         )
     out += ["};", "", "#endif", ""]
     return "\n".join(out)
@@ -163,6 +185,9 @@ def table(funcs: list[Func]) -> str:
 def wrapper(fn: Func) -> str:
     """Return the text of one MATLAB wrapper file."""
     name, doc, _kinds, names, fields, _r = fn
+    if not _r:
+        doc = ("Sum term(k) from k = 0 with "
+               + ("the small-term stop (ST)" if name.endswith("_st") else "Aitken delta-squared (A2)"))
     argl = ", ".join(names)
     lines = [
         f"function result = {name}({argl})",
@@ -172,6 +197,8 @@ def wrapper(fn: Func) -> str:
         "% Inputs (real arrays; scalar inputs broadcast, the shape of an array input is kept;",
         "% single input calls the single precision export and gives single):",
     ]
+    if not _r:
+        lines[-2:] = ["% Inputs (numeric scalars are converted to double; no array expansion):"]
     lines += [f"%   {n}: {UNITS.get(n, 'real number')}" for n in names]
     lines += [
         "%",
@@ -187,6 +214,15 @@ def wrapper(fn: Func) -> str:
         "end",
         "",
     ]
+    if not _r:
+        pos = lines.index("% Outputs:") + 2
+        lines[pos:pos] = [
+            "%   sum: dimensionless double; terms: number used (double integer).",
+            "%   Only the double precision C export is available.",
+            "%   A callback exception is rethrown after the C call returns.",
+            "%   Invalid input, a non-finite sum, or no stop rule gives invalid_input.",
+            "%   ST is not a divergence test; check convergence separately.",
+        ]
     return "\n".join(lines)
 
 
