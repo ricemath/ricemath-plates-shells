@@ -24,3 +24,4 @@ Gate with writable cache active: pyo3 package python/pyo3 (outside the workspace
 Gate with writable cache active: Python: package tests under pytest (ctypes over the C library, and the pyo3 module); verifying remaining steps.
 Gate with writable cache active: Perl: tests under prove; verifying remaining steps.
 Gate with writable cache active: XLL: clang-tidy and cppcheck; verifying remaining steps.
+COMPLETE: cache-adjusted tools/gate.sh exited 0 with GATE GREEN; 8 Levy tests, 6 annular tests and 3 Levy doctests pass, including no_std replay. All twelve reviewed pages match incoming base; release fixtures and legacy Levy source unchanged. Both conflict markers resolved preserving changelog entries and fixture formats.
