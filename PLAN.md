@@ -55,8 +55,9 @@ Adjustments to the plan row STRUCT-5 (2026-12-01). The owner can change each one
    one). A convergence helper is later.
 3. Levy series: uniform load only, the two other edges both simply supported or both clamped. Free edges,
    mixed edges, hydrostatic loads and the Levy form of a point load are later.
-4. Circular plates: central (axisymmetric) loads only. The annular plate has a free inner edge; other inner
-   edge conditions (clamped, guided) and a load on a ring of any radius are later.
+4. Circular plates: central (axisymmetric) loads only. Annular uniform pressure and ring force
+   with independently supported, clamped, guided or free edges are implemented in `annular_edges`;
+   at least one edge must restrain deflection. Non-central circular loads remain later.
 5. Shells: membrane theory for pressure, weight and snow, and the edge bending of a long cylinder (the
    classic decaying solution). General shell bending, buckling of plates and shells (that is STRUCT-4,
    `ricemath-stability`), vibration of plates, orthotropic plates and large deflections are later or
@@ -134,9 +135,10 @@ report row and the release row.
 
 ## Later (not 0.1)
 
-A convergence rule for the series; Levy series with free and mixed edges, hydrostatic and line loads;
+A convergence rule for the series; Levy series with a line load (free and mixed edges, hydrostatic and
+point loads are built: `src/levy_edges.rs`);
 rectangular plates with clamped edges on all sides (superposition series); circular plates under
-non-central and ring loads, annular plates with other inner edges; plates on an elastic foundation;
+non-central and ring loads; plates on an elastic foundation;
 orthotropic plates; vibration and buckling of plates (buckling: `ricemath-stability`, STRUCT-4); large
 deflections; shell bending other than the long cylinder (spherical shell edge loads, short cylinders,
 junctions); units; the Python package; calculator pages; C ABI and WebAssembly; the platform matrix.

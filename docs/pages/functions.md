@@ -225,6 +225,57 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
 
+### `levy_edges_uniform`
+
+Import these three functions and `LevyEdge` from `ricemath_plates_shells::levy_edges`.
+For the centre, pass `at = [a/2, 0.0]`.
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Inputs:**
+- `plate`: the plate from `Plate::new`.
+- `edges`: the types of the two edges `[at y = -b/2, at y = b/2]`: `LevyEdge::SimplySupported`, `LevyEdge::Clamped` or `LevyEdge::Free`.
+- `size`: the two side lengths `[a, b]`, in a length unit. Each must be finite and more than 0.
+- `q`: the pressure, in force on each area. It must be finite.
+- `at`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**Example:** `levy_edges_uniform(&plate, [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], 41)`.
+
+**It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order. Digits are lost when `b / a` is below about 0.1.
+
+**Method:** It adds the terms of a single sine series. For each term it solves the shape across the plate from the plate equation and the two edge conditions. The derivation is in the module doc.
+
+### `levy_edges_hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Inputs:** as `levy_edges_uniform`, with `q` as two numbers `[pressure at y = -b/2, pressure at y = b/2]`. Both must be finite. `[q, q]` is the even pressure.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**Example:** `levy_edges_hydrostatic(&plate, [LevyEdge::Clamped, LevyEdge::Free], [2.0, 3.0], [0.0, 1.0], [1.0, 0.5], 41)`.
+
+**It fails when:** `size` is not finite and positive, a value of `q` is not finite, `x` or `y` is outside its range, or `terms` is 0, in this order.
+
+**Method:** As `levy_edges_uniform`; the load that is linear across the plate is its own particular solution for each term.
+
+### `levy_edges_point`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Inputs:** as `levy_edges_uniform`, with `p` (the force, finite) in place of `q`, and `load_at = [xi, eta]` after it: `xi` runs from 0 to `a`, `eta` is inside `(-b/2, b/2)`, measured from the middle.
+
+**Result:** four numbers: `[deflection, moment in x, moment in y, twisting moment]` at the point. The moments are infinite at the load point and converge slowly near it.
+
+**Example:** `levy_edges_point(&plate, [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], [1.0, 0.5], 41)`.
+
+**It fails when:** `size` is not finite and positive, `p` is not finite, the load point is outside the plate or on the edges `y = +-b/2`, the result point is outside its range, or `terms` is 0, in this order.
+
+**Method:** It adds all `terms` terms of a single sine series. Each term is solved on the two sides of the load line, with a jump of the shear force across it equal to the load.
+
 ## Shells under inner pressure
 
 ### `sphere_pressure`
@@ -367,6 +418,44 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+## Series convergence helpers
+
+Available in Rust, Go, C, Python, and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+
+### `series_sum_st`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+**Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
+`max_terms` is an integer up to 2^32-1, at least 1.
+`rel_tol` is a finite positive dimensionless relative tolerance.
+In MATLAB and Octave, call `series_sum_st(max_terms, rel_tol, term)` with a function handle.
+
+**Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
+`sum` and `terms` in a struct, both double scalars, through the double precision C export.
+
+**It fails when:** an input is invalid, a term or sum is not finite, or the stop rule does
+not hold within `max_terms`. A callback error is raised after the native call returns.
+
+**Method:** ST adds terms in order and stops when the last term magnitude is at most `rel_tol` times the sum magnitude.
+
+### `series_sum_aitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+**Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
+`max_terms` is an integer up to 2^32-1, at least 3.
+`rel_tol` is a finite positive dimensionless relative tolerance.
+In MATLAB and Octave, call `series_sum_aitken(max_terms, rel_tol, term)` with a function handle.
+
+**Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
+`sum` and `terms` in a struct, both double scalars, through the double precision C export.
+
+**It fails when:** an input is invalid, a term or sum is not finite, or the stop rule does
+not hold within `max_terms`. A callback error is raised after the native call returns.
+
+**Method:** A2 uses Aitken delta-squared on the last three partial sums and stops when two successive estimates agree to `rel_tol`. A zero denominator uses the partial sum.
+
 ## Many inputs in one call
 
 These functions are in the Rust library only. The pages of the other languages do not have them.
@@ -412,6 +501,56 @@ These functions are in the Rust library only. The pages of the other languages d
 **It fails when:** it does not fail.
 
 **Method:** It returns a fixed name.
+
+
+## Annular edge options (Rust module)
+
+These functions are in `ricemath_plates_shells::annular_edges`. Other language bindings will
+add them separately. Use `AnnularEdge` to select each edge independently.
+
+### `annular_uniform_edges`
+
+```rust
+let values = annular_uniform_edges(&plate, [AnnularEdge::Clamped, AnnularEdge::Free],
+    0.5, 0.1, 1000.0, 0.3)?;
+```
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Inputs:** A plate; `[inner, outer]` edges; outer radius `a` and inner radius `b` (length),
+pressure `q` (force/area), and radius `r` (length). Choose simply supported, clamped, guided
+or free edges. Guided edges keep zero slope and carry no transverse force.
+
+**Result:** `[w, slope, mr, mt, qr]`: deflection (length), slope (radians), radial and hoop
+moments per length, and radial shear force per length.
+
+**It fails when:** Values are not finite, `a > b > 0` or `b <= r <= a` fails, both edges
+are guided or free, or the numerical system or result is outside the finite range.
+
+**Method:** Integrates the radial plate equation and solves four edge conditions.
+
+### `annular_ring`
+
+```rust
+let values = annular_ring(&plate, [AnnularEdge::Free, AnnularEdge::Clamped],
+    0.5, 0.1, 100.0, 0.3, 0.2)?;
+```
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Inputs:** A plate; `[inner, outer]` edges; outer radius `a`, inner radius `b`, total
+ring force `p`, ring radius `c`, and evaluation radius `r`. Radii are lengths, `p` is force.
+The ring may lie on either edge. Support options are the same as above.
+
+**Result:** `[w, slope, mr, mt, qr]` in length, radians, moment/length, moment/length,
+force/length. At `r=c` shear is the outer-side limit. At `c=a`, interior shear differs
+from the returned value by `p/(2 pi a)`. Other fields are continuous across the ring.
+
+**It fails when:** Values are not finite, `a > b > 0`, `b <= c <= a`, or `b <= r <= a`
+fails, neither edge restrains deflection, or the numerical solution is not finite.
+
+**Method:** Integrates the radial plate equation with the ring's shear jump and solves
+four edge conditions. Simply supported or clamped edges restrain deflection.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
