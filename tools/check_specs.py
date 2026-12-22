@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KEYS = ["name", "module", "status", "row", "items", "signatures", "summary", "fixture", "formula",
         "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
-ITEM = re.compile(r"^pub (?:const fn|fn|const|struct|enum) (\w+)", re.MULTILINE)
+ITEM = re.compile(r"^pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
 
 
 def fixture_keys(name: str) -> set[tuple[str, str]] | None:
@@ -49,6 +49,7 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
     if not path.is_file() or f"mod {mod};" not in lib:
         return [*errors, f"{where}: src/{mod}.rs missing or not a module of src/lib.rs"]
     present = set(ITEM.findall(path.read_text(encoding="utf-8")))
+    present.update(re.findall(r"^pub enum (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
     listed = [f.strip() for f in top["items"].strip("[]").split(",") if f.strip()]
     for f in listed:
         if f in owner:

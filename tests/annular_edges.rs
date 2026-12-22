@@ -142,7 +142,7 @@ fn given_invalid_arguments_when_called_then_named_errors_in_argument_order() {
     let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let edges = [AnnularEdge::Clamped, AnnularEdge::Free];
     let check = |result, field| {
-        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field))
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field));
     };
     for a in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         check(annular_uniform_edges(&plate, edges, a, 0.2, 1.0, 0.5), "a");

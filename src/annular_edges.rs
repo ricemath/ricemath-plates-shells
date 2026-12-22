@@ -15,6 +15,8 @@
 //! translation remains; those four pairs are rejected even for a zero load.
 //!
 //! Radii are normalized before solving the four equations with partial pivoting.
+//! Thin-ring columns subtract their constant/linear logarithmic Taylor terms and
+//! scale by powers of the log radius span; the remainders use convergent series.
 //! Work uses binary64 for both public float types; outputs are rounded to `T`.
 //! Existing free-inner uniform and inner-edge load cases use their original APIs.
 
@@ -164,13 +166,55 @@ fn validate<T: Float>(edges: [AnnularEdge; 2], a: T, b: T) -> Result<(), Error> 
 }
 
 // Each column is [w, w', w'', (L w)']; derivatives are with respect to x.
-fn basis(x: f64) -> [[f64; 4]; 4] {
-    let log = Float::ln(x);
+// Removing the constant/linear Taylor terms avoids almost parallel columns in thin rings.
+fn remainders(t: f64) -> [f64; 3] {
+    if t.abs() > 0.5 {
+        let exponential = Float::exp(2.0 * t);
+        return [
+            Float::exp_m1(2.0 * t) - 2.0 * t,
+            exponential * (t - 1.0) + t + 1.0,
+            exponential * (2.0 * t - 1.0) + 1.0,
+        ];
+    }
+    let mut power = 2.0 * t * t;
+    let mut second = power;
+    let mut third = 0.0;
+    let mut derivative = 0.0;
+    for n in 3..=32 {
+        power *= 2.0 * t / f64::from(n);
+        second += power;
+        third += power * (f64::from(n) / 2.0 - 1.0);
+    }
+    let mut term = 2.0 * t * t;
+    for n in 2..=32 {
+        derivative += term * f64::from(n - 1);
+        term *= 2.0 * t / f64::from(n + 1);
+    }
+    [second, third, derivative]
+}
+
+fn basis(x: f64, b: f64) -> [[f64; 4]; 4] {
+    let log = x.ln_ratio(b);
+    let span = -Float::ln(b);
+    let [second, third, derivative] = remainders(log);
+    let exponential = Float::exp(2.0 * log);
+    let scale2 = span * span;
+    let scale3 = scale2 * span;
     [
         [1.0, 0.0, 0.0, 0.0],
-        [x * x, 2.0 * x, 2.0, 0.0],
-        [log, 1.0 / x, -1.0 / (x * x), 0.0],
-        [x * x * log, x * (2.0 * log + 1.0), 2.0 * log + 3.0, 4.0 / x],
+        [log / span, 1.0 / (x * span), -1.0 / (x * x * span), 0.0],
+        [
+            second / scale2,
+            2.0 * Float::exp_m1(2.0 * log) / (x * scale2),
+            (2.0 * exponential + 2.0) / (x * x * scale2),
+            0.0,
+        ],
+        [
+            third / scale3,
+            derivative / (x * scale3),
+            (4.0 * log * exponential - derivative) / (x * x * scale3),
+            4.0 / (b * b * x * scale3),
+        ],
     ]
 }
 
@@ -185,10 +229,12 @@ fn particular(x: f64, ring: Option<f64>) -> [f64; 4] {
         Some(c) if x < c => [0.0; 4],
         Some(c) => {
             let log = x.ln_ratio(c);
+            let [_, third, derivative] = remainders(log);
+            let factor = c * c / 4.0;
             [
-                ((x * x + c * c) * log - (x - c) * (x + c)) / 4.0,
-                (2.0 * x * log - x + c * c / x) / 4.0,
-                (2.0 * log + 1.0 - c * c / (x * x)) / 4.0,
+                factor * third,
+                factor * derivative / x,
+                factor * (4.0 * log * Float::exp(2.0 * log) - derivative) / (x * x),
                 1.0 / x,
             ]
         }
@@ -222,7 +268,7 @@ fn evaluate<T: Float>(
         .zip(matrix.chunks_exact_mut(2))
         .zip([true, false])
     {
-        let columns = basis(x).map(|v| conditions(edge, x, nu, v));
+        let columns = basis(x, b / a).map(|v| conditions(edge, x, nu, v));
         let mut rhs = conditions(edge, x, nu, particular(x, ring));
         // A ring on the inner boundary supplies its own prescribed shear.
         if inner && ring == Some(x) && matches!(edge, AnnularEdge::Free | AnnularEdge::Guided) {
@@ -246,7 +292,7 @@ fn evaluate<T: Float>(
     }
     let coefficients = solve(matrix)?;
     let mut out = particular(r / a, ring);
-    for (coefficient, column) in coefficients.into_iter().zip(basis(r / a)) {
+    for (coefficient, column) in coefficients.into_iter().zip(basis(r / a, b / a)) {
         for (v, term) in out.iter_mut().zip(column) {
             *v += coefficient * term;
         }

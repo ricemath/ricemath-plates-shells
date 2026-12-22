@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import pathlib
 import platform
 
@@ -94,15 +95,15 @@ def solution(inner, outer, b, c, nu):
 def check_integrals(displacement, values, b, c, nu):
     """Numerically integrate each radial field equation, separately on each side."""
     knots = [b, c, mp.mpf(1)] if c is not None and b < c < 1 else [b, mp.mpf(1)]
-    for lo, hi in zip(knots, knots[1:]):
+    for lo, hi in itertools.pairwise(knots):
         right = c is not None and lo == c
-        fun = lambda x: displacement(x, right)
+        fun = lambda x, right=right: displacement(x, right)
         start, end = state(fun, lo, nu), state(fun, hi, nu)
-        lap = lambda x: mp.diff(fun, x, 2) + mp.diff(fun, x) / x
-        flux = lambda x: state(fun, x, nu)[4]
+        lap = lambda x, fun=fun: mp.diff(fun, x, 2) + mp.diff(fun, x) / x
+        flux = lambda x, fun=fun: state(fun, x, nu)[4]
         checks = [
-            end[0] - start[0] - mp.quad(lambda x: mp.diff(fun, x), [lo, hi]),
-            hi * end[1] - lo * start[1] - mp.quad(lambda x: x * lap(x), [lo, hi]),
+            end[0] - start[0] - mp.quad(lambda x, fun=fun: mp.diff(fun, x), [lo, hi]),
+            hi * end[1] - lo * start[1] - mp.quad(lambda x, lap=lap: x * lap(x), [lo, hi]),
             lap(hi) - lap(lo) - mp.quad(flux, [lo, hi]),
             hi * end[4] - lo * start[4] - (mp.quad(lambda x: x, [lo, hi]) if c is None else 0),
         ]
@@ -126,7 +127,7 @@ def generate(dtype, date):
                     for kind in ("uniform", "ring", "inner", "outer"):
                         args = [float(dtype(v)) for v in (12, 1, poisson, 1, hole, -2 if poisson == 0 else 3,
                                 (hole + 1) / 2 if kind == "ring" else hole if kind == "inner" else 1, (hole + 1) / 2)]
-                        e, h, nu, a, b, load, c, r = map(mp.mpf, args)
+                        e, h, nu, _a, b, load, c, r = map(mp.mpf, args)
                         d = e * h**3 / (12 * (1 - nu**2))
                         ring = None if kind == "uniform" else c
                         fun, vals = solution(inner, outer, b, ring, nu)
