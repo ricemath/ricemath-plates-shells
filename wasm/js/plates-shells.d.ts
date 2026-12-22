@@ -15,6 +15,12 @@ export type Result = RoundResult | CylinderResult | MembraneResult | MomentsResu
 /** Positional arguments use one consistent unit system; angles are radians. */
 export interface Functions {
   call(name: string, args: readonly number[]): Result;
+  annularUniformEdges(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, q: number, r: number): RoundResult;
+  annularRing(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, p: number, c: number, r: number): RoundResult;
+  levyEdgesUniform(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, q: number, x: number, y: number, terms: number): MomentsResult;
+  levyEdgesHydrostatic(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, qLo: number, qHi: number, x: number, y: number, terms: number): MomentsResult;
+  levyEdgesPoint(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, p: number, xi: number, eta: number, x: number, y: number, terms: number): MomentsResult;
+
   circularUniform(e: number, h: number, nu: number, edge: number, a: number, q: number, r: number): RoundResult;
   annularUniform(e: number, h: number, nu: number, edge: number, a: number, b: number, q: number, r: number): RoundResult;
   annularInnerLoad(e: number, h: number, nu: number, edge: number, a: number, b: number, p: number, r: number): RoundResult;
