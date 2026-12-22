@@ -18,3 +18,4 @@ Focused tests pass with std and no_std (8 Levy, 6 annular), and all three Levy d
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Rerunning with XDG_CACHE_HOME in /tmp; Rust checks, docs and microcontroller build already passed.
 Gate with writable cache active: SIMD: AVX2, forced scalar, and no_std fallback; verifying remaining steps.
 Final targeted checks remain green: whitespace, 12 specs/30 items, generated reference hashes and user-page coverage. Cache-adjusted gate is progressing through cross-platform checks.
+Gate with writable cache active: Go: tests with the race detector, benchmarks once; verifying remaining steps.
