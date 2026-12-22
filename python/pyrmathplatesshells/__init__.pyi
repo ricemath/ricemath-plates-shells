@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
-from typing import TypeAlias
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NullPointerError as NullPointerError
@@ -154,9 +153,6 @@ def navier_point_f32(
     at: tuple[_F, _F],
     terms: int,
 ) -> RectangularResult: ...
-
-_V2: TypeAlias = tuple[float, float] | list[float]
-
 def annular_uniform_edges(
     plate: Plate,
     edges: tuple[int, int] | list[int],
