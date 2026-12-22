@@ -62,7 +62,7 @@ Other languages (the page of each language has the details):
 - Go: not released yet, so `go get` does not work yet. Build it from a checkout; [docs/go.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/go.md) shows how.
 - Ada: not released yet. Build it from a checkout; [docs/ada.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md) shows how, and how to use it with Alire.
 - C and Perl: in this repository, in no package registry. Build them from a checkout; see [docs/c-api.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) and [docs/perl.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md).
-- MATLAB and Octave: in this repository, not published. Build the functions from a checkout; see [docs/matlab.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+- MATLAB and Octave: in this repository, not published. Includes `series_sum_st` and `series_sum_aitken` for function handles. Build the functions from a checkout; see [docs/matlab.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)
 - [Excel add-in](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/excel.md)
 

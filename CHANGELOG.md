@@ -6,6 +6,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 - Add Rust annular uniform and ring loads with independent supported, clamped, guided and free edges.
 
+MATLAB and Octave: added `series_sum_st` and `series_sum_aitken` with function handles, deferred callback errors, and nested calls.
+
 The optional `simd` feature uses AVX2 for sphere and cylinder pressure batches on supported x86-64 processors with `std`. On ARM64 it uses NEON, with or without `std`. Other builds use scalar kernels. Results keep the scalar bits.
 
 Rust library only: the batch functions `sphere_pressure_batch` and `cylinder_pressure_batch` take slices and give one result for each lane, with the same bits as the scalar function. The other languages do not have them.

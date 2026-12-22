@@ -22,7 +22,7 @@ fn deferred_wasm_list_matches_the_doc() {
     assert_eq!(listed, DEFERRED_WASM.to_vec());
 }
 
-/// The functions whose MATLAB/Octave and Office.js bindings are deferred (owner answer, rule R5(f)).
+/// The functions whose Office.js bindings remain deferred (owner answer, rule R5(f)).
 const DEFERRED_OTHER: [&str; 2] = ["series_sum_st", "series_sum_aitken"];
 
 fn listed_names(prefix: &str) -> Vec<String> {
@@ -38,12 +38,9 @@ fn listed_names(prefix: &str) -> Vec<String> {
 }
 
 #[test]
-fn deferred_matlab_and_office_lists_match_the_doc() {
+fn built_matlab_and_deferred_office_lists_match_the_doc() {
     let expected: Vec<String> = DEFERRED_OTHER.iter().map(|s| (*s).to_owned()).collect();
-    assert_eq!(
-        listed_names("Deferred to MATLAB/Octave (not bound): "),
-        expected
-    );
+    assert_eq!(listed_names("Bound in MATLAB/Octave: "), expected);
     assert_eq!(
         listed_names("Deferred to Office.js (not bound): "),
         expected
