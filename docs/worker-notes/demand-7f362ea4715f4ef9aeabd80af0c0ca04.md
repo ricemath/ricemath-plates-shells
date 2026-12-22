@@ -8,3 +8,4 @@ Added the five-runner native/package/replay workflow, tag-only Central publishin
 Focused loader checks passed, including cleanup and unavailable-platform diagnostics. All 127 Node checks passed; workflow YAML parses. Full gate is running through core and binding checks.
 Review confirmed YAML structure and native runner parity. Made metadata regression checks version-independent and added shell syntax validation for the runner JDK helper; the full gate continues.
 Full gate passed core tests and ARM64 SIMD checks. Corrected reverse-order delete-on-exit fallback registration during review; the Java gate step will compile and check the final loader.
+The full gate stopped at staticcheck because its default cache is outside the writable checkout. Rerunning with XDG/Go lint caches under target; no gate requirement is weakened. Maven offline packaging also needs a writable local cache.
