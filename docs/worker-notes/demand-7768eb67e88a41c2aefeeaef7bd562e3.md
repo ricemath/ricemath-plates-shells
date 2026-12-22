@@ -16,3 +16,4 @@ Gate verification active: cargo test; checking remaining project steps.
 Gate verification active: SIMD: ARM64 NEON clippy and batch tests under QEMU; checking remaining project steps.
 Focused tests pass with std and no_std (8 Levy, 6 annular), and all three Levy doctests pass. Full gate passed main Rust suite, SIMD variants and ARM64 QEMU checks; continuing remaining gate steps.
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Rerunning with XDG_CACHE_HOME in /tmp; Rust checks, docs and microcontroller build already passed.
+Gate with writable cache active: SIMD: AVX2, forced scalar, and no_std fallback; verifying remaining steps.
