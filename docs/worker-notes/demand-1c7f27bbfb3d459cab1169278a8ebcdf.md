@@ -17,3 +17,4 @@ Gate rerun with writable XDG cache passed its initial validation/lint stages aga
 Rerun has passed the main tests and SIMD/ARM64 tests again using cached artifacts; no source regressions. Keeping the gate unchanged and waiting for completion.
 Writable cache resolved the environmental gate failure: staticcheck/golangci-lint report 0 issues; Go race tests and benchmarks passed. The rerun is now past the prior failure and running cross builds.
 Go cross builds and isolated module tests passed. Full gate has reached Ada and passed build, formatting and proof stages (gnatcheck unavailable, reported SKIPPED by the gate); AUnit is running.
+Full gate Ada AUnit passed all 13 tests with zero failures/errors; Java, C smoke checks and wasm replay also passed. Remaining gate work is other-language binding packaging/tests.
