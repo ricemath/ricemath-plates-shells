@@ -43,7 +43,10 @@ fn replay_rows_f64() {
         }
         .unwrap();
         let v = got[index];
-        assert!((v - o).abs() <= 1e-10 * scale + 1e-300, "{line}: got {v}");
+        // At x = a the exact sine is 0 and the float sine of pi is about 1e-16: the floor is
+        // the input rounding of x, not an error of the series (the oracle uses the exact pi).
+        let floor = if x == a[3] { 1e-15 } else { 1e-300 };
+        assert!((v - o).abs() <= 1e-10 * scale + floor, "{line}: got {v}");
         rows += 1;
     }
     assert!(rows > 1000, "rows {rows}");
