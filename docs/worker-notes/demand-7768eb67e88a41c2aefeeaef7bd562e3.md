@@ -4,3 +4,5 @@ Fix generator annotation and cleanup findings while preserving numerical referen
 Verify scope, run focused Levy tests, and finish with the configured project gate.
 The retained language pages already match the source head and check_pages passes; conflict markers are absent. Replaced unsupported mpmath annotations using the existing annular oracle alias pattern, moved precision to a context, and removed redundant copies/conversions.
 All eight focused Rust tests pass in 0.53 s; pyright, vulture, refurb and Ruff lint pass. Formatting identified a long annotation, now corrected; regeneration is running before fixture and full-gate checks.
+Generator checks are clean after formatting: pyright reports zero errors and warnings; vulture, refurb and Ruff pass. The full gate has started; all 116 prerequisite regression checks passed. Waiting for the independent generator before checking its unchanged numerical body.
+Regeneration finished: all 2,592 numerical rows match the previous table byte for byte. Installed only generator-produced metadata updates. The first gate stopped on the expected stale source hash before installation; restarting with the matching table.

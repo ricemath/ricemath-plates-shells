@@ -3,7 +3,7 @@
 # args: uniform e,h,nu,a,b,q; hydrostatic e,h,nu,a,b,q_lo,q_hi; point e,h,nu,a,b,p,xi,eta. index 0 to 3: w, mx, my, mxy
 # o: the partial sum (odd m <= terms; all m <= terms for point) as the nearest float64; scale: max(sum of absolute terms, dimensional load scale)
 # check: |y - o| <= 1e-10 * scale (f64). largest equilibrium difference (terms m <= 5): 2.86e-101
-# source-sha256: f6ca11c8db8e12f94c8a5c57fe34a16637cec00459e241d805ae35f4bd9aff0f
+# source-sha256: c189290708c3622134613d565814807f2d0825f95aaadd6619a625d3f4a54660
 # body-sha256: ab90497902463b7dccbcaa99176b2753b3836e5deae6ab07acf3df0907ae6cc2
 uniform	ss	ss	12.0,1.0,0.3,2.0,3.0,3.0	1.0	0.0	1	0	0.3395608057007039	43.68
 uniform	ss	ss	12.0,1.0,0.3,2.0,3.0,3.0	1.0	0.0	1	1	1.021656543464316	12.0
