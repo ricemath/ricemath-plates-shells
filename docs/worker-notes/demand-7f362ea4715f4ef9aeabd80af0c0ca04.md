@@ -10,3 +10,4 @@ Review confirmed YAML structure and native runner parity. Made metadata regressi
 Full gate passed core tests and ARM64 SIMD checks. Corrected reverse-order delete-on-exit fallback registration during review; the Java gate step will compile and check the final loader.
 The full gate stopped at staticcheck because its default cache is outside the writable checkout. Rerunning with XDG/Go lint caches under target; no gate requirement is weakened. Maven offline packaging also needs a writable local cache.
 Maven offline validation parsed the project but cannot package because Maven plugins are not cached; no downloads attempted. Added process-exit cleanup and missing-platform loader checks to all five CI replay runners.
+The cache-local gate rerun is progressing; Maven packaging is deferred to CI because the offline Maven source plugin is absent. All Maven metadata and workflow regression checks remain green.
