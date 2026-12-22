@@ -11,3 +11,5 @@ Regeneration completed successfully with equilibrium checks; installed generated
 Replay exposed vanishing tolerance scales at exact symmetry zeros. Generator now uses a dimensional load-scale floor and emits source/body hashes; regenerating, with no numerical method change.
 Detected git-show output truncation in restored pages; corrected restoration via raw git cat-file blobs and verified each full file against its Git object hash. Page check passes on complete pages.
 Raw restore initially hit the same output shim; used /usr/bin/git read-only blob reads and verified all twelve object hashes successfully. Regenerated Levy references installed; focused replay and integrity checks rerun.
+All twelve review criteria verified with read-only diff --quiet against incoming base (exit 0); diff whitespace check passes. Full gate reached cargo test after documentation and lint checks.
+Gate verification active: cargo test; checking remaining project steps.
