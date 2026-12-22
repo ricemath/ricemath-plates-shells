@@ -23,7 +23,8 @@ sub invoke {
 }
 
 # Given independent rows, when Perl calls each load, then Rust's reference bound holds.
-for my $table (qw(annular_edges annular_edges_f32 levy_edges)) {
+sub replay_table {
+    my ($table) = @_;
     my $path = File::Spec->catfile( $root, 'tests', 'data', "$table.tsv" );
     open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
     my ( $count, $bad ) = ( 0, 0 );
@@ -78,32 +79,43 @@ my @invalid = (
     [ levy_edges_hydrostatic => [ $plate, [ 1, 2 ], [ 2, 3 ], [ 1, 2 ], [ 1, 0 ], 0 ] ],
     [ levy_edges_point       => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 3, 0 ], [ 1, 0 ], 1 ] ],
 );
-for my $suffix ( q{}, '_f32' ) {
-    for my $row (@invalid) {
-        my $error = dies( sub { invoke( $row->[0] . $suffix, @{ $row->[1] } ); } );
-        isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
+
+sub invalid_inputs {
+    for my $suffix ( q{}, '_f32' ) {
+        for my $row (@invalid) {
+            my $error = dies( sub { invoke( $row->[0] . $suffix, @{ $row->[1] } ); } );
+            isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
+        }
     }
+
 }
 
 # Given the page examples, when the five calls run, then their printed deflections match.
-my @examples = (
-    [ annular_uniform_edges  => [ $plate, [ 1, 3 ], 1, .2, 1, .5 ] ],
-    [ annular_ring           => [ $plate, [ 1, 3 ], 1, .2, 1, .6, .5 ] ],
-    [ levy_edges_uniform     => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, 0 ], 21 ] ],
-    [ levy_edges_hydrostatic => [ $plate, [ 1, 2 ], [ 2, 3 ], [ 1, 2 ], [ 1, 0 ], 21 ] ],
-    [ levy_edges_point       => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, .3 ], [ 1, 0 ], 21 ] ],
-);
-my $page = File::Spec->catfile( $root, 'docs', 'perl.md' );
-open my $doc, '<', $page or croak "Cannot open $page: $OS_ERROR";
-my @text = <$doc>;
-close $doc or croak "Cannot close $page: $OS_ERROR";
-my $text = join q{}, @text;
-for my $row (@examples) {
-    my $name = $row->[0];
-    my ($expected) = $text =~ /Example:[ ]`\Q$name\E\([^\n]*?prints[ ]`([^`]+)`/xms;
-    ok( defined $expected, "$name has a page example" );
-    my $got = invoke( $name, @{ $row->[1] } );
-    is( sprintf( '%.10f', $got->{w} ), $expected, "$name page output" );
+sub page_examples {
+    my @examples = (
+        [ annular_uniform_edges  => [ $plate, [ 1, 3 ], 1, .2, 1, .5 ] ],
+        [ annular_ring           => [ $plate, [ 1, 3 ], 1, .2, 1, .6, .5 ] ],
+        [ levy_edges_uniform     => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, 0 ], 21 ] ],
+        [ levy_edges_hydrostatic => [ $plate, [ 1, 2 ], [ 2, 3 ], [ 1, 2 ], [ 1, 0 ], 21 ] ],
+        [ levy_edges_point       => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, .3 ], [ 1, 0 ], 21 ] ],
+    );
+    my $page = File::Spec->catfile( $root, 'docs', 'perl.md' );
+    open my $doc, '<', $page or croak "Cannot open $page: $OS_ERROR";
+    my @text = <$doc>;
+    close $doc or croak "Cannot close $page: $OS_ERROR";
+    my $text = join q{}, @text;
+    for my $row (@examples) {
+        my $name = $row->[0];
+        my ($expected) = $text =~ /Example:[ ]`\Q$name\E\([^\n]*?prints[ ]`([^`]+)`/xms;
+        ok( defined $expected, "$name has a page example" );
+        my $got = invoke( $name, @{ $row->[1] } );
+        is( sprintf( '%.10f', $got->{w} ), $expected, "$name page output" );
+    }
+
 }
+
+replay_table($_) for qw(annular_edges annular_edges_f32 levy_edges);
+invalid_inputs();
+page_examples();
 
 done_testing();
