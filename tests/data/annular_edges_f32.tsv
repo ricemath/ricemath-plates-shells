@@ -1,7 +1,7 @@
 # generator: tools/oracle/gen_annular_edges.py version 1; date 2026-12-22; precision 60
 # Python 3.14.4; mpmath 1.3.0; numpy 2.3.5
 # bound: abs(y-o) <= 8192 * eps(type) * scale; binary64 work; includes thin-ring cancellation
-# source-sha256: 10ecd0b26dea5108d7369828d3937b40950253909b7250524c647f366662a896
+# source-sha256: f77c22ccdaf25274a3ef0f9c01d756144e13ea9bc1f3d8b09ba6b3a45316ab43
 # body-sha256: a0066459c3f78026aa954dc0fcbd09cc8d5ccc3e7952e41e104cef92638901b1
 function	method	case	args	index	error	o	scale	k	x
 annular_uniform_edges	ss,ss	uniform	12.0,1.0,0.0,1.0,0.009999999776482582,-2.0,1.0,0.009999999776482582	0	-	5.934729841099874e-66	2.0	8192	-
