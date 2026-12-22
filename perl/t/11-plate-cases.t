@@ -20,6 +20,7 @@ sub invoke {
     my $call = Math::RiceMath::PlatesShells->can($name);
     croak "Missing function $name" if !defined $call;
     return $call->(@args);
+    return;
 }
 
 # Given independent rows, when Perl calls each load, then Rust's reference bound holds.
@@ -68,6 +69,7 @@ sub replay_table {
     }
     ok( $count > 100, "$table contains reference rows" );
     is( $bad, 0, "$table satisfies every reference bound" );
+    return;
 }
 
 # Given each load and precision, when an input is invalid, then Perl raises InvalidInput.
@@ -88,6 +90,7 @@ sub invalid_inputs {
         }
     }
 
+    return;
 }
 
 # Given the page examples, when the five calls run, then their printed deflections match.
@@ -112,6 +115,7 @@ sub page_examples {
         is( sprintf( '%.10f', $got->{w} ), $expected, "$name page output" );
     }
 
+    return;
 }
 
 replay_table($_) for qw(annular_edges annular_edges_f32 levy_edges);
