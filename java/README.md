@@ -433,3 +433,64 @@ Version 0.1.2 provides Java 22 FFM methods for the C API, both number precisions
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Expanded plate cases
+
+### `annularUniformEdges`
+
+Call `annularUniformEdges(plate, edges, a, b, q, r)`. Both `Plate`/double and `PlateF32`/float overloads are available. The annular edge pair is [inner, outer]: SIMPLY_SUPPORTED, CLAMPED, GUIDED, FREE. At least one edge must restrain deflection. Radii obey a > b > 0 and b <= r <= a; c is the ring radius in [b,a]. Pressure q has force/area units; p is total ring force. At the ring, shear is the outer-side limit.
+
+Returns `Result5` (or its `F32` record) in the consistent units described above. Invalid inputs throw `PlatesException`; arrays must have exactly two elements and non-null edge entries. Example: `annularUniformEdges(p, ae, 1, .2, 1, .5).w()` gives `0.0132129412`.
+
+### `annularRing`
+
+Call `annularRing(plate, edges, a, b, p, c, r)`. Both `Plate`/double and `PlateF32`/float overloads are available. The annular edge pair is [inner, outer]: SIMPLY_SUPPORTED, CLAMPED, GUIDED, FREE. At least one edge must restrain deflection. Radii obey a > b > 0 and b <= r <= a; c is the ring radius in [b,a]. Pressure q has force/area units; p is total ring force. At the ring, shear is the outer-side limit.
+
+Returns `Result5` (or its `F32` record) in the consistent units described above. Invalid inputs throw `PlatesException`; arrays must have exactly two elements and non-null edge entries. Example: `annularRing(p, ae, 1, .2, 1, .6, .5).w()` gives `0.0037226879`.
+
+### `levyEdgesUniform`
+
+Call `levyEdgesUniform(plate, edges, size, q, at, terms)`. Both `Plate`/double and `PlateF32`/float overloads are available. The Levy edge pair is [lower, upper] at y = -b/2 and b/2: SIMPLY_SUPPORTED, CLAMPED, FREE. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Returns `ResultMoments` (or its `F32` record) in the consistent units described above. Invalid inputs throw `PlatesException`; arrays must have exactly two elements and non-null edge entries. Example: `levyEdgesUniform(p, le, size, 1, at, 21).w()` gives `0.1271466928`.
+
+### `levyEdgesHydrostatic`
+
+Call `levyEdgesHydrostatic(plate, edges, size, q, at, terms)`. Both `Plate`/double and `PlateF32`/float overloads are available. The Levy edge pair is [lower, upper] at y = -b/2 and b/2: SIMPLY_SUPPORTED, CLAMPED, FREE. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Returns `ResultMoments` (or its `F32` record) in the consistent units described above. Invalid inputs throw `PlatesException`; arrays must have exactly two elements and non-null edge entries. Example: `levyEdgesHydrostatic(p, le, size, new double[]{1,2}, at, 21).w()` gives `0.2025362161`.
+
+### `levyEdgesPoint`
+
+Call `levyEdgesPoint(plate, edges, size, p, loadAt, at, terms)`. Both `Plate`/double and `PlateF32`/float overloads are available. The Levy edge pair is [lower, upper] at y = -b/2 and b/2: SIMPLY_SUPPORTED, CLAMPED, FREE. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Returns `ResultMoments` (or its `F32` record) in the consistent units described above. Invalid inputs throw `PlatesException`; arrays must have exactly two elements and non-null edge entries. Example: `levyEdgesPoint(p, le, size, 1, new double[]{1,.3}, at, 21).w()` gives `0.0529118730`.
+
+Checked complete example:
+
+```java
+import static com.ricemath.platesshells.PlatesShells.*;
+public class Example {
+    public static void main(String[] args) {
+        var p = new Plate(12,1,.3);
+        var ae = new AnnularEdge[]{AnnularEdge.CLAMPED,AnnularEdge.FREE};
+        var le = new LevyEdge[]{LevyEdge.CLAMPED,LevyEdge.FREE};
+        double[] size = {2,3}, at = {1,0};
+        System.out.printf(java.util.Locale.ROOT, "%.10f%n", annularUniformEdges(p, ae, 1, .2, 1, .5).w());
+        System.out.printf(java.util.Locale.ROOT, "%.10f%n", annularRing(p, ae, 1, .2, 1, .6, .5).w());
+        System.out.printf(java.util.Locale.ROOT, "%.10f%n", levyEdgesUniform(p, le, size, 1, at, 21).w());
+        System.out.printf(java.util.Locale.ROOT, "%.10f%n", levyEdgesHydrostatic(p, le, size, new double[]{1,2}, at, 21).w());
+        System.out.printf(java.util.Locale.ROOT, "%.10f%n", levyEdgesPoint(p, le, size, 1, new double[]{1,.3}, at, 21).w());
+    }
+}
+```
+
+Output:
+
+```text
+0.0132129412
+0.0037226879
+0.1271466928
+0.2025362161
+0.0529118730
+```
