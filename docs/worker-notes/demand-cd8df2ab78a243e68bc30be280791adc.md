@@ -16,3 +16,4 @@ The gate passed Go and progressed into Ada checks. The retained C workflow test 
 The gate completed Ada and is building the Python extension and wheels. The workflow assertion test passed separately; full binding and package validation continue.
 The gate reached wheel construction after the package replay checks; Octave replayed 11,130 lines with zero differences. Full installed-wheel validation is in progress.
 Installed-wheel checks and R tests passed. The gate reached Excel and the final native binding checks. No further source changes are required.
+Excel checks passed and the Windows XLL cross build and lint checks are running. The working source remains limited to the authorized Python startup guard.
