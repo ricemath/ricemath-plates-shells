@@ -20,7 +20,7 @@ public final class LoaderTest {
         command.add("-Djava.io.tmpdir=" + temporary.toAbsolutePath());
         if (arch != null) command.add("-Dos.arch=" + arch);
         if (property != null) command.add("-Dricemath.plates-shells.lib=" + property);
-        command.addAll(List.of("-cp", classpath, LoaderTest.class.getName(), "probe"));
+        command.addAll(List.of("-cp", classpath, LoaderTest.class.getName(), arch == null ? "probe" : "missing-probe"));
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_PLATES_SHELLS_LIB");
         for (String key : List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")) builder.environment().remove(key);
@@ -40,6 +40,10 @@ public final class LoaderTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("missing-probe")) {
+            NativeLibrary.load();
+            throw new AssertionError("unbundled platform unexpectedly loaded");
+        }
         if (args[0].equals("probe")) {
             if (PlatesShells.spherePressure(2.0, 3.0).nHoop() != 3) throw new AssertionError("native result");
             System.out.println("LOADED"); return;
