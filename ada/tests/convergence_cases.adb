@@ -1,4 +1,5 @@
 with Ada.Numerics;
+with Ada.Unchecked_Conversion;
 with AUnit.Assertions; use AUnit.Assertions;
 with Interfaces; use type Interfaces.Unsigned_32;
 with Ricemath_Plates_Shells; use Ricemath_Plates_Shells;
@@ -8,9 +9,12 @@ with Ricemath_Plates_Shells.Generic_Float;
 package body Convergence_Cases is
    package Math is new Ricemath_Plates_Shells.Generic_Float (Real);
 
+   function Cast is new Ada.Unchecked_Conversion
+     (Interfaces.Unsigned_64, Long_Float);
+   Nan_Value : constant Real := Real (Cast (16#7ff8_0000_0000_0000#));
+   Inf_Value : constant Real := Real (Cast (16#7ff0_0000_0000_0000#));
    Pi_Over_4 : constant Real := Real (Ada.Numerics.Pi / 4.0);
    Basel_Sum : constant Real := Real (Ada.Numerics.Pi * Ada.Numerics.Pi / 6.0);
-   Big       : Real := Real'Last with Volatile;
 
    function Geometric (K : Interfaces.Unsigned_32) return Real
    is (0.5**Natural (K));
@@ -24,9 +28,9 @@ package body Convergence_Cases is
    function Growing (K : Interfaces.Unsigned_32) return Real
    is ((if K mod 2 = 0 then 1.0 else -1.0) * 2.0**Natural (K mod 100));
    function Nan_At_3 (K : Interfaces.Unsigned_32) return Real
-   is (if K = 3 then Big * 2.0 - Big * 2.0 else 1.0);
+   is (if K = 3 then Nan_Value else 1.0);
    function Infinite (K : Interfaces.Unsigned_32) return Real
-   is (Big * 2.0 + Real (K));
+   is (Inf_Value + 0.0 * Real (K));
    function Raises (K : Interfaces.Unsigned_32) return Real is
    begin
       if K = 2 then
