@@ -5,7 +5,7 @@ function varargout = ricemath_platesshells_call(name, varargin)
 %
 % Inputs:
 %   name: function name (char) or the command 'version' or 'functions'.
-%   args: the real arguments of the function, in the order of the C header.
+%   args: arguments in the generated wrapper order, including function handles.
 %
 % Outputs:
 %   result: struct with the C field names, text for 'version', cell for 'functions';
