@@ -430,23 +430,23 @@ export!("Simply supported rectangular plate under pressure on a patch [xi, eta, 
 export!("Simply supported rectangular plate under a point force at load.",
     rm_platesshells_navier_point, rm_platesshells_navier_point_f32,
     (plate: plate, size: pair, p: scalar, load: pair, at: pair, terms: count; out: outm), |plate, size, p, load, at, terms| navier_point(&plate, size, p, load, at, terms));
-export!("annular_uniform_edges: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
+export!("`annular_uniform_edges`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
     rm_platesshells_annular_uniform_edges, rm_platesshells_annular_uniform_edges_f32,
     (plate: plate, edges: edges, a: scalar, b: scalar, q: scalar, r: scalar; out: out5),
     |plate, edges, a, b, q, r| annular_uniform_edges(&plate, annular_pair(edges)?, a, b, q, r));
-export!("annular_ring: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
+export!("`annular_ring`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free.",
     rm_platesshells_annular_ring, rm_platesshells_annular_ring_f32,
     (plate: plate, edges: edges, a: scalar, b: scalar, p: scalar, c: scalar, r: scalar; out: out5),
     |plate, edges, a, b, p, c, r| annular_ring(&plate, annular_pair(edges)?, a, b, p, c, r));
-export!("levy_edges_uniform: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+export!("`levy_edges_uniform`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
     rm_platesshells_levy_edges_uniform, rm_platesshells_levy_edges_uniform_f32,
     (plate: plate, edges: edges, size: pair, q: scalar, at: pair, terms: count; out: outm),
     |plate, edges, size, q, at, terms| levy_edges_uniform(&plate, levy_pair(edges)?, size, q, at, terms));
-export!("levy_edges_hydrostatic: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+export!("`levy_edges_hydrostatic`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
     rm_platesshells_levy_edges_hydrostatic, rm_platesshells_levy_edges_hydrostatic_f32,
     (plate: plate, edges: edges, size: pair, q: pair, at: pair, terms: count; out: outm),
     |plate, edges, size, q, at, terms| levy_edges_hydrostatic(&plate, levy_pair(edges)?, size, q, at, terms));
-export!("levy_edges_point: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
+export!("`levy_edges_point`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free.",
     rm_platesshells_levy_edges_point, rm_platesshells_levy_edges_point_f32,
     (plate: plate, edges: edges, size: pair, p: scalar, load_at: pair, at: pair, terms: count; out: outm),
     |plate, edges, size, p, load_at, at, terms| levy_edges_point(&plate, levy_pair(edges)?, size, p, load_at, at, terms));

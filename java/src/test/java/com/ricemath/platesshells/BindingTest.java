@@ -125,7 +125,7 @@ public final class BindingTest {
             require(page.contains("`" + method + "`"), "Missing user documentation: " + method);
             count++;
         }
-        require(count == 43, "header export count " + count);
+        require(count == 53, "header export count " + count);
         System.out.println("coverage: " + count + " C exports");
     }
     private static void callbacksAndErrors() {
@@ -191,7 +191,7 @@ public final class BindingTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(false); replay(true); callbacksAndErrors(); threads();
+        coverage(); PlateCasesTest.main(args); replay(false); replay(true); callbacksAndErrors(); threads();
         System.out.println("JAVA GREEN");
     }
 }
