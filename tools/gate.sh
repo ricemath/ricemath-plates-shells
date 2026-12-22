@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in javac java javadoc c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -395,6 +395,9 @@ cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/capi
 
 step "Java: release 22, all compiler warnings are errors"
+require_tool javac
+require_tool java
+require_tool javadoc
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/platesshells/*.java java/src/test/java/com/ricemath/platesshells/*.java
 step "Java: C export coverage, fixture replay, callbacks and four threads"
