@@ -1,4 +1,5 @@
 //! Given expanded plate cases, replay independent references through the C boundary.
+#![cfg(test)]
 use ricemath_plates_shells_capi::*;
 
 fn edge(s: &str, annular: bool) -> i32 {
@@ -46,25 +47,25 @@ macro_rules! annular_replay {
                 let code = unsafe {
                     if f[0] == "annular_ring" {
                         $ring(
-                            &p,
+                            &raw const p,
                             edges.as_ptr(),
                             a[3],
                             a[4],
                             a[5],
                             a[6],
                             a[7],
-                            &mut out,
+                            &raw mut out,
                             core::ptr::null_mut(),
                         )
                     } else {
                         $uniform(
-                            &p,
+                            &raw const p,
                             edges.as_ptr(),
                             a[3],
                             a[4],
                             a[5],
                             a[7],
-                            &mut out,
+                            &raw mut out,
                             core::ptr::null_mut(),
                         )
                     }
@@ -122,39 +123,45 @@ fn levy_references_f64() {
             mxy: 0.0,
         };
         // SAFETY: live fixed arrays and structs satisfy the C pointer contracts.
-        let code = unsafe {
+        let code = {
             match f[0] {
-                "uniform" => rm_platesshells_levy_edges_uniform(
-                    &p,
-                    edges.as_ptr(),
-                    &size,
-                    a[5],
-                    &at,
-                    terms,
-                    &mut out,
-                    core::ptr::null_mut(),
-                ),
-                "hydrostatic" => rm_platesshells_levy_edges_hydrostatic(
-                    &p,
-                    edges.as_ptr(),
-                    &size,
-                    &[a[5], a[6]],
-                    &at,
-                    terms,
-                    &mut out,
-                    core::ptr::null_mut(),
-                ),
-                _ => rm_platesshells_levy_edges_point(
-                    &p,
-                    edges.as_ptr(),
-                    &size,
-                    a[5],
-                    &[a[6], a[7]],
-                    &at,
-                    terms,
-                    &mut out,
-                    core::ptr::null_mut(),
-                ),
+                "uniform" => unsafe {
+                    rm_platesshells_levy_edges_uniform(
+                        &raw const p,
+                        edges.as_ptr(),
+                        &raw const size,
+                        a[5],
+                        &raw const at,
+                        terms,
+                        &raw mut out,
+                        core::ptr::null_mut(),
+                    )
+                },
+                "hydrostatic" => unsafe {
+                    rm_platesshells_levy_edges_hydrostatic(
+                        &raw const p,
+                        edges.as_ptr(),
+                        &raw const size,
+                        &[a[5], a[6]],
+                        &raw const at,
+                        terms,
+                        &raw mut out,
+                        core::ptr::null_mut(),
+                    )
+                },
+                _ => unsafe {
+                    rm_platesshells_levy_edges_point(
+                        &raw const p,
+                        edges.as_ptr(),
+                        &raw const size,
+                        a[5],
+                        &[a[6], a[7]],
+                        &raw const at,
+                        terms,
+                        &raw mut out,
+                        core::ptr::null_mut(),
+                    )
+                },
             }
         };
         assert_eq!(code, 0, "{line}");
@@ -210,82 +217,82 @@ fn given_invalid_inputs_when_called_then_output_is_preserved() {
     }
     reject!(
         rm_platesshells_annular_uniform_edges(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             -1.0,
             0.2,
             1.0,
             0.5,
-            &mut five,
-            &mut detail
+            &raw mut five,
+            &raw mut detail
         ),
         1 + 3 * 256
     );
     reject!(
         rm_platesshells_annular_ring(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             1.0,
             0.2,
             1.0,
             2.0,
             0.5,
-            &mut five,
-            &mut detail
+            &raw mut five,
+            &raw mut detail
         ),
         1 + 6 * 256
     );
     reject!(
         rm_platesshells_levy_edges_uniform(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             &[2.0, 3.0],
             1.0,
             &[1.0, 0.0],
             0,
-            &mut four,
-            &mut detail
+            &raw mut four,
+            &raw mut detail
         ),
         1 + 6 * 256
     );
     reject!(
         rm_platesshells_levy_edges_hydrostatic(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             &[2.0, 3.0],
             &[1.0, f64::NAN],
             &[1.0, 0.0],
             1,
-            &mut four,
-            &mut detail
+            &raw mut four,
+            &raw mut detail
         ),
         1 + 4 * 256
     );
     reject!(
         rm_platesshells_levy_edges_point(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             &[2.0, 3.0],
             1.0,
             &[3.0, 0.0],
             &[1.0, 0.0],
             1,
-            &mut four,
-            &mut detail
+            &raw mut four,
+            &raw mut detail
         ),
         1 + 5 * 256
     );
     for bad in [[-1, 0], [0, 4], [4, 0]] {
         reject!(
             rm_platesshells_annular_uniform_edges(
-                &plate,
+                &raw const plate,
                 bad.as_ptr(),
                 1.0,
                 0.2,
                 1.0,
                 0.5,
-                &mut five,
-                &mut detail
+                &raw mut five,
+                &raw mut detail
             ),
             1 + 2 * 256
         );
@@ -293,43 +300,43 @@ fn given_invalid_inputs_when_called_then_output_is_preserved() {
     for bad in [[-1, 0], [0, 3], [3, 0]] {
         reject!(
             rm_platesshells_levy_edges_uniform(
-                &plate,
+                &raw const plate,
                 bad.as_ptr(),
                 &[2.0, 3.0],
                 1.0,
                 &[1.0, 0.0],
                 1,
-                &mut four,
-                &mut detail
+                &raw mut four,
+                &raw mut detail
             ),
             1 + 2 * 256
         );
     }
     reject!(
         rm_platesshells_annular_ring(
-            &plate,
+            &raw const plate,
             core::ptr::null(),
             1.0,
             0.2,
             1.0,
             0.5,
             0.5,
-            &mut five,
-            &mut detail
+            &raw mut five,
+            &raw mut detail
         ),
         2 + 2 * 256
     );
     reject!(
         rm_platesshells_levy_edges_point(
-            &plate,
+            &raw const plate,
             edges.as_ptr(),
             core::ptr::null(),
             1.0,
             &[1.0, 0.0],
             &[1.0, 0.0],
             1,
-            &mut four,
-            &mut detail
+            &raw mut four,
+            &raw mut detail
         ),
         2 + 3 * 256
     );
