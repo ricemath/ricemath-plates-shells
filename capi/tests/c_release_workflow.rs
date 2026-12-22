@@ -51,7 +51,7 @@ fn valid(text: &str) -> bool {
             .eq([RELEASE_IF])
         && release.contains("    needs: build\n")
         && release.contains("    permissions:\n      contents: write\n")
-        && release.contains("sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt")
+        && release.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
         && release.contains("sha256sum -c SHA256SUMS.txt")
         && release.contains("gh release upload")
         && !build.contains("gh release")

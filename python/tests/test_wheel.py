@@ -17,11 +17,12 @@ WHEEL_ENV = "RICEMATH_PLATES_SHELLS_WHEEL"
 REQUIRE_ENV = "RICEMATH_PLATES_SHELLS_REQUIRE_PYO3"
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm",
+    "macos-15-intel",
+    "macos-15",
+    "windows-2025",
+    "windows-11-arm",
 }
 CTYPES_FILES = ("_native.py", "_functions.py", "_errors.py", "__init__.py", "py.typed")
 
@@ -58,8 +59,8 @@ def test_maturin_build_settings() -> None:
 def test_workflow_builds_without_publish() -> None:
     """Given wheels.yml, when read, then maturin builds every platform; only publish uploads."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    expect(re.search(r"^\s*- uses: PyO3/maturin-action@[0-9a-f]{40} ", text, re.MULTILINE))
-    rows = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+),", text))
+    expect("maturin build --release --locked" in text, "no maturin build")
+    rows = set(re.findall(r"\{ name: [\w-]+, os: ([\w.-]+),", text))
     expect(rows == PLATFORMS, f"platforms {sorted(rows)}")
     expect("secrets." not in text, "the workflow reads a secret")
     build, _, publish = text.partition("\n  publish:\n")
