@@ -75,9 +75,11 @@ exports one of these functions.
 
 ## Ada and Perl (PLATES-X45-SERIES-CONVERGENCE-HELPER-ADAPL)
 
-Not built in this row. The owner split this work into two rows: an Ada row scoped to `ada/` and a
-Perl row scoped to `perl/`, each with its own gate step. The functions `series_sum_st` and
-`series_sum_aitken` (listed as built above in Rust, Go and C) have no Ada port and no Perl binding yet.
+Split into two rows: an Ada row scoped to `ada/` and a Perl row scoped to `perl/`.
+Ada: built (PLATES-SERIES-SUM-ADA). `ada/src/ricemath_plates_shells-convergence.ads` and `.adb` hold the generic
+package `Ricemath_Plates_Shells.Convergence` with `Series_Sum_St` and `Series_Sum_Aitken` (the term is a generic
+formal function; `Float` and `Long_Float` through `Real`). Tests: `ada/tests/convergence_cases.adb`. Page: `docs/ada.md`.
+Perl: not built; the functions have no Perl binding yet.
 This row's scope covers only this file, AGENTS.md and `tools/gate.sh`, so no code was written under
 `ada/` or `perl/`.
 

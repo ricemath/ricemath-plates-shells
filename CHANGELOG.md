@@ -4,6 +4,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+Ada: the series helpers `Series_Sum_St` and `Series_Sum_Aitken` are new, in the generic package `Ricemath_Plates_Shells.Convergence`, with the same rules and errors as Rust.
+
 The optional `simd` feature uses AVX2 for sphere and cylinder pressure batches on supported x86-64 processors with `std`. On ARM64 it uses NEON, with or without `std`. Other builds use scalar kernels. Results keep the scalar bits.
 
 Rust library only: the batch functions `sphere_pressure_batch` and `cylinder_pressure_batch` take slices and give one result for each lane, with the same bits as the scalar function. The other languages do not have them.
