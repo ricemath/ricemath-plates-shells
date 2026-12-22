@@ -32,46 +32,51 @@ end
 %!     continue;
 %!   end
 %!   f = strsplit(line, '\t');
-%!   a = cellfun(@str2double, strsplit(f{4}, ','));
-%!   if annular
-%!     ed = strsplit(f{2}, ',');
-%!     edges = [edge_code(ed{1}, true), edge_code(ed{2}, true)];
-%!     args = {a(1:3), edges, a(4), a(5), a(6)};
-%!     if strcmp(f{1}, 'annular_ring')
-%!       args{end + 1} = a(7);
-%!     end
-%!     args{end + 1} = a(8);
-%!     name = f{1};
-%!     index = str2double(f{5}) + 1;
-%!     oracle = str2double(f{7});
-%!     precision = eps();
-%!     if f32
-%!       args = cellfun(@single, args, 'UniformOutput', false);
-%!       precision = double(eps(single(1)));
-%!     end
-%!     bound = str2double(f{9}) * precision * str2double(f{8});
-%!   else
-%!     edges = [edge_code(f{2}, false), edge_code(f{3}, false)];
-%!     args = {a(1:3), edges, a(4:5), a(6)};
-%!     if strcmp(f{1}, 'hydrostatic')
-%!       args{4} = a(6:7);
-%!     elseif strcmp(f{1}, 'point')
-%!       args{end + 1} = a(7:8);
-%!     end
-%!     args = [args, {[str2double(f{5}), str2double(f{6})], str2double(f{7})}];
-%!     name = ['levy_edges_' f{1}];
-%!     index = str2double(f{8}) + 1;
-%!     oracle = str2double(f{9});
-%!     bound = 1e-10 * str2double(f{10});
-%!   end
-%!   key = strjoin(f([1:4, 5:7]), '|');
+%!   key = strjoin(f(1:7), '|');
 %!   if annular
 %!     key = strjoin(f(1:4), '|');
 %!   end
 %!   if ! strcmp(key, previous)
+%!     a = sscanf(strrep(f{4}, ',', ' '), '%f')';
+%!     if annular
+%!       ed = strsplit(f{2}, ',');
+%!       edges = [edge_code(ed{1}, true), edge_code(ed{2}, true)];
+%!       args = {a(1:3), edges, a(4), a(5), a(6)};
+%!       if strcmp(f{1}, 'annular_ring')
+%!         args{end + 1} = a(7);
+%!       end
+%!       args{end + 1} = a(8);
+%!       name = f{1};
+%!       if f32
+%!         args = cellfun(@single, args, 'UniformOutput', false);
+%!       end
+%!     else
+%!       edges = [edge_code(f{2}, false), edge_code(f{3}, false)];
+%!       args = {a(1:3), edges, a(4:5), a(6)};
+%!       if strcmp(f{1}, 'hydrostatic')
+%!         args{4} = a(6:7);
+%!       elseif strcmp(f{1}, 'point')
+%!         args{end + 1} = a(7:8);
+%!       end
+%!       args = [args, {[str2double(f{5}), str2double(f{6})], str2double(f{7})}];
+%!       name = ['levy_edges_' f{1}];
+%!     end
 %!     result = ricemath_platesshells_call(name, args{:});
 %!     values = struct2cell(result);
 %!     previous = key;
+%!   end
+%!   if annular
+%!     index = str2double(f{5}) + 1;
+%!     oracle = str2double(f{7});
+%!     precision = eps();
+%!     if f32
+%!       precision = double(eps(single(1)));
+%!     end
+%!     bound = str2double(f{9}) * precision * str2double(f{8});
+%!   else
+%!     index = str2double(f{8}) + 1;
+%!     oracle = str2double(f{9});
+%!     bound = 1e-10 * str2double(f{10});
 %!   end
 %!   assert(abs(double(values{index}) - oracle) <= bound, line);
 %!   count = count + 1;
