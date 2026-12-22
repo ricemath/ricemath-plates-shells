@@ -63,6 +63,7 @@ pub mod circular_load;
 pub mod cylinder_edge;
 pub mod dome;
 pub mod levy;
+pub mod levy_edges;
 pub mod membrane;
 pub mod navier;
 

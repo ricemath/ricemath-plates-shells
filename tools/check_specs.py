@@ -30,7 +30,10 @@ def fixture_keys(name: str) -> set[tuple[str, str]] | None:
         return None
     rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()
             if not line.startswith("#")]
-    return {(r[0], r[1]) for r in rows[1:]}
+    if rows and rows[0][:2] == ["function", "method"]:
+        return {(r[0], r[1]) for r in rows[1:]}
+    # Headerless expansion data uses load names rather than full function names.
+    return {(f"{pathlib.Path(name).stem}_{r[0]}", "-") for r in rows}
 
 
 def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> list[str]:
