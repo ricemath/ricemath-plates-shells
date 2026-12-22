@@ -42,6 +42,11 @@ static const Spec SPECS[] = {
     {9, 4, LM},  /* 16 navier_uniform */
     {13, 4, LM}, /* 17 navier_patch */
     {11, 4, LM}, /* 18 navier_point */
+    {9, 5, L5},  /* 19 annular_uniform_edges */
+    {10, 5, L5}, /* 20 annular_ring */
+    {11, 4, LM}, /* 21 levy_edges_uniform */
+    {12, 4, LM}, /* 22 levy_edges_hydrostatic */
+    {13, 4, LM}, /* 23 levy_edges_point */
 };
 #define NSPECS ((int)(sizeof SPECS / sizeof SPECS[0]))
 
@@ -121,7 +126,38 @@ static int32_t call_rect(int id, const double *a, double *out, Detail *d, int *o
   return code;
 }
 
+static int32_t call_expanded(int id, const double *a, double *out, Detail *d, int *ok) {
+  Plate p = {a[0], a[1], a[2]};
+  int32_t edges[2] = {to_int(a[3], ok), to_int(a[4], ok)};
+  if (!*ok) return 0;
+  if (id <= 20) {
+    RmPlatesshellsResult5 r = {0};
+    int32_t code = id == 19
+        ? rm_platesshells_annular_uniform_edges(&p, edges, a[5], a[6], a[7], a[8], &r, d)
+        : rm_platesshells_annular_ring(&p, edges, a[5], a[6], a[7], a[8], a[9], &r, d);
+    if (code == 0) {
+      out[0] = r.w; out[1] = r.slope; out[2] = r.mr; out[3] = r.mt; out[4] = r.shear;
+    }
+    return code;
+  }
+  int last = id == 21 ? 10 : (id == 22 ? 11 : 12);
+  double terms = a[last];
+  if (!isfinite(terms) || terms != floor(terms) || terms < 0 || terms > 4294967295.0) {
+    *ok = 0;
+    return 0;
+  }
+  uint32_t t = (uint32_t)terms;
+  RmPlatesshellsResultMoments r = {0};
+  int32_t code;
+  if (id == 21) code = rm_platesshells_levy_edges_uniform(&p, edges, a + 5, a[7], a + 8, t, &r, d);
+  else if (id == 22) code = rm_platesshells_levy_edges_hydrostatic(&p, edges, a + 5, a + 7, a + 9, t, &r, d);
+  else code = rm_platesshells_levy_edges_point(&p, edges, a + 5, a[7], a + 8, a + 10, t, &r, d);
+  if (code == 0) put_moments(out, &r);
+  return code;
+}
+
 static int32_t dispatch(int id, const double *a, double *out, Detail *d, int *ok) {
+  if (id >= 19) return call_expanded(id, a, out, d, ok);
   if (id <= 4) return call_round(id, a, out, d, ok);
   if (id == 5) {
     Plate p = {a[0], a[1], a[2]};
