@@ -735,6 +735,72 @@ R : constant Pipe.Edge_Result :=
   Pipe.Cylinder_Edge (Steel, 1.0, 1_000.0, 500.0, 0.2);
 ```
 
+### `Series_Sum_St`
+
+**In plain words:** Adds the terms of a series one by one and stops when the last term is very small next to the sum so far. Use it for a series whose terms shrink fast.
+
+**Ada call:**
+
+```ada
+generic
+   type Real is digits <>;
+   with package Math is new Generic_Float (Real);
+   with function Term (K : Interfaces.Unsigned_32) return Real;
+package Ricemath_Plates_Shells.Convergence is
+   function Series_Sum_St
+     (Max_Terms : Interfaces.Unsigned_32; Rel_Tol : Real)
+      return Sum_Result;
+```
+
+**Inputs:**
+- `Max_Terms`: the most terms to add. It must be 1 or more.
+- `Rel_Tol`: the relative size of the last term at which to stop. It has no unit. It must be finite and more than 0.
+- `Term`: the generic function that gives the term with index `K`, counted from 0. The terms have no unit. Each term and the sum must be finite. An exception of `Term` goes to the caller unchanged.
+
+**Result:** Sum Result `Sum_Result`; read `Failed` first. If it is False, `Sum` has the sum and `Terms` has the number of terms used. If it is True, `Failure` has the error.
+
+**It fails when:** `rel_tol` is not finite or not more than 0. It also fails when `max_terms` is 0, when a term or the sum is not finite, or when the stop rule does not hold within `max_terms` terms (the name is then `max_terms`).
+
+**Method:** It stops after term `k` when `abs (term) <= rel_tol * abs (sum)`. This is not a test of convergence: a slow divergent series such as the harmonic series can stop it. Check convergence yourself.
+
+**Example:**
+
+```ada
+R : constant Geometric.Sum_Result := Geometric.Series_Sum_St (200, 1.0E-4);
+--  R.Failed is False, R.Sum is 1.9998779296875 and R.Terms is 14
+--  for the terms 0.5**K. Tested for Float and Long_Float.
+```
+
+### `Series_Sum_Aitken`
+
+**In plain words:** Adds the terms of a series and guesses the final sum from the last three partial sums. Use it for a series with alternating signs, or one that converges like a geometric series.
+
+**Ada call:**
+
+```ada
+function Series_Sum_Aitken
+  (Max_Terms : Interfaces.Unsigned_32; Rel_Tol : Real)
+   return Sum_Result;
+```
+
+**Inputs:**
+- `Max_Terms`: the most terms to add. It must be 3 or more.
+- `Rel_Tol`: the relative difference of two guesses at which to stop. It has no unit. It must be finite and more than 0.
+- `Term`: the generic function of the package, as for `Series_Sum_St`.
+
+**Result:** Sum Result `Sum_Result`; read `Failed` first. If it is False, `Sum` has the extrapolated sum and `Terms` has the number of terms used. If it is True, `Failure` has the error.
+
+**It fails when:** `rel_tol` is not finite or not more than 0. It also fails when `max_terms` is less than 3, when a term, the sum or the extrapolated sum is not finite, or when two guesses do not agree within `max_terms` terms.
+
+**Method:** The guess from the partial sums `p(n-2)`, `p(n-1)`, `p(n)` is `p(n) - (p(n) - p(n-1))**2 / (p(n) - 2 p(n-1) + p(n-2))`. It stops when two guesses agree to `rel_tol`. It is exact for a geometric sequence of partial sums.
+
+**Example:**
+
+```ada
+R : constant Geometric.Sum_Result := Geometric.Series_Sum_Aitken (200, 1.0E-4);
+--  R.Failed is False, R.Sum is 2.0 and R.Terms is 4 for the terms 0.5**K.
+```
+
 ## Example program
 
 The program below is `ada/examples/plates_example.adb`. It makes a steel plate, solves three problems and shows one error. Build it with `gprbuild -P ada/examples/plates_example.gpr` and run `plates_example_main`.
@@ -800,6 +866,8 @@ Error: invalid input e: must be finite and greater than 0
 ## Tests
 
 The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.
+
+The series helpers `Series_Sum_St` and `Series_Sum_Aitken` are in the generic package `Ricemath_Plates_Shells.Convergence`; the `Term` function is a generic formal.
 
 Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
 

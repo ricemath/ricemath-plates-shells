@@ -60,7 +60,7 @@ Other languages (the page of each language has the details):
 - Python: `pip install pyrmathplatesshells` (PyPI, version 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/plates-shells` (npm, version 0.1.1, Node 22 or later).
 - Go: not released yet, so `go get` does not work yet. Build it from a checkout; [docs/go.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/go.md) shows how.
-- Ada: not released yet. Build it from a checkout; [docs/ada.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md) shows how, and how to use it with Alire.
+- Ada: not released yet. Includes `Series_Sum_St` and `Series_Sum_Aitken` in the native generic package `Ricemath_Plates_Shells.Convergence`. Build it from a checkout; [docs/ada.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md) shows how, and how to use it with Alire.
 - C and Perl: in this repository, in no package registry. Build them from a checkout; see [docs/c-api.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) and [docs/perl.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md).
 - MATLAB and Octave: in this repository, not published. Includes `series_sum_st` and `series_sum_aitken` for function handles. Build the functions from a checkout; see [docs/matlab.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
 - [Excel XLL](docs/excel-xll.md)

@@ -8,6 +8,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+Ada: the series helpers `Series_Sum_St` and `Series_Sum_Aitken` are new, in the generic package `Ricemath_Plates_Shells.Convergence`, with the same rules and errors as Rust.
+
 Rust library only: `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` (with `LevyEdge`) give the Levy series of a rectangular plate with free, clamped or simply supported edges `y = +-b/2` under a uniform, a linear or a point load.
 - Add Rust annular uniform and ring loads with independent supported, clamped, guided and free edges.
 

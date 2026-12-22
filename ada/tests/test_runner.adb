@@ -4,6 +4,7 @@ with Test_Annular;
 with Test_Load;
 with Dome_Levy_Cases;
 with Membrane_Navier_Cases;
+with Convergence_Cases;
 with Ada.Exceptions;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -235,6 +236,14 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
    procedure Test_Membrane (F : in out Fixture) is pragma Unreferenced (F);
       package F64 is new Membrane_Navier_Cases (Long_Float); package F32 is new Membrane_Navier_Cases (Float);
    begin F64.Run ("tests/fixtures/cases.tsv"); F32.Run ("tests/fixtures/cases_f32.tsv"); end Test_Membrane;
+   procedure Test_Convergence (F : in out Fixture) is
+      pragma Unreferenced (F);
+      package F64 is new Convergence_Cases (Long_Float);
+      package F32 is new Convergence_Cases (Float);
+   begin
+      F64.Run;
+      F32.Run;
+   end Test_Convergence;
    procedure Test_Docs_Example (F : in out Fixture) is pragma Unreferenced (F);
    begin Test_Docs.Check_Example; end Test_Docs_Example;
    procedure Test_Docs_Names (F : in out Fixture) is pragma Unreferenced (F);
@@ -253,6 +262,7 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Circular load and cylinder edge", Test_Load_Plates'Access));
       S.Add_Test (Caller.Create ("Dome and Levy", Test_Domes'Access));
       S.Add_Test (Caller.Create ("Membrane and Navier", Test_Membrane'Access));
+      S.Add_Test (Caller.Create ("Series sums Float and Long_Float", Test_Convergence'Access));
       S.Add_Test (Caller.Create ("Docs example equals program", Test_Docs_Example'Access));
       S.Add_Test (Caller.Create ("Docs name every function", Test_Docs_Names'Access));
       return S;
