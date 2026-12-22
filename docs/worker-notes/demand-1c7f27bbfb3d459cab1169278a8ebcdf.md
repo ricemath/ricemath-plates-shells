@@ -11,3 +11,5 @@ Gate cargo test completed successfully, including 35 cross-binding/property test
 Full gate reached SIMD configuration tests; the repeated series and numerical tests are passing. No additional source changes are indicated.
 SIMD scalar/AVX2 batch tests and ARM64 NEON QEMU tests passed in the full gate. Awaiting the remaining no_std and language-port stages.
 - 2026-12-22T23:18:25Z launcher: no commit for 60 s; 459 s elapsed. Files changed so far: README.md, ada/tests/convergence_cases.adb, docs/ada.md, docs/pages/functions.md, docs/worker-notes/demand-1c7f27bbfb3d459cab1169278a8ebcdf.md.
+The no_std test run is passing its numerical and cross-binding checks. The unchanged full gate is still running; no issue in the Ada correction has appeared.
+Gate passed Rust/no_std/SIMD/doc/microcontroller stages but stopped at staticcheck because its default cache is on the read-only filesystem. Rerun the identical gate with XDG_CACHE_HOME under target/ to satisfy sandbox writes, without changing checks.
