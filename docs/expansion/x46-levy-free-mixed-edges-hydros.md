@@ -113,5 +113,6 @@ MATLAB/Octave wrappers are generated from the C header with integer edge pairs.
 C, Java and Python replay the independent annular and Levy reference files in place;
 C and Java page examples are compiled and their printed outputs checked.
 The off-centre circular functions remain absent because no Rust API exists.
-Perl, R, Fortran, COBOL, XLL, Go, Ada, WebAssembly/JavaScript and the Excel add-in
+WebAssembly/JavaScript also exposes all five in both precisions, with reference and page replay.
+Perl, R, Fortran, COBOL, XLL, Go, Ada and the Excel add-in
 still need all five functions, reference/error tests and user-page examples.

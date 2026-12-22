@@ -103,6 +103,13 @@ static size_t shape_arg(const RmEntry *e, const mxArray *const *args)
             return k;
         }
     }
+    if (have_first == 0) {
+        for (size_t k = 0; e->kinds[k] != '\0'; k++) {
+            if (e->kinds[k] == 'T') {
+                return k;
+            }
+        }
+    }
     return first;
 }
 
