@@ -12,3 +12,4 @@ The first gate run passed Rust tests, docs, and the microcontroller build, then 
 The gate rerun uses a writable temporary cache. It is rechecking the full pipeline without changes to gate configuration or source scope.
 The cache-adjusted full gate is still running. The Python binding test remains green in the workspace run; no further implementation gap has appeared.
 Writable cache resolved the gate's staticcheck failure. Staticcheck and golangci-lint now report zero issues; the gate has advanced through Go tests.
+The gate passed Go and progressed into Ada checks. The retained C workflow test changes only the checksum command text removed by the template. No workflow edits were needed in this run.
