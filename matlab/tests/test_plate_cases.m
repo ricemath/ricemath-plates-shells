@@ -15,7 +15,7 @@ end
 %!endfunction
 
 %!function replay_expansion(annular, f32)
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = repo_root();
 %! file = 'levy_edges';
 %! if annular
 %!   file = 'annular_edges';

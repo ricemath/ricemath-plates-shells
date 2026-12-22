@@ -8,6 +8,8 @@ from pathlib import Path
 import pyrmathplatesshells as p
 import pytest
 
+from .test_pyo3 import NATIVE, copy_native, run_python
+
 ROOT = Path(__file__).resolve().parents[2]
 EDGE = {"ss": 0, "clamped": 1, "guided": 2, "free": 3}
 
@@ -90,3 +92,27 @@ def test_page_examples() -> None:
             result = getattr(p, name)(p.Plate(12, 1, 0.3), *args)
             if f"{result.w:.10f}" != match[2]:
                 pytest.fail(f"{page}: {name} output differs")
+
+
+def test_native_reference_tables(tmp_path: Path) -> None:
+    """Given the pyo3 module, replay every expansion reference row through its own wrappers."""
+    if not NATIVE:
+        pytest.skip("RICEMATH_PLATES_SHELLS_PYO3 is not set")
+    native = copy_native(tmp_path)
+    script = f"""
+import json, runpy, types
+import pyrmathplatesshells as p
+from pyrmathplatesshells import _native_pyo3 as n
+reader = runpy.run_path({str(ROOT / "python/tests/test_plate_cases.py")!r},
+                        run_name='python.tests.test_plate_cases')
+api = types.SimpleNamespace(Plate=p.Plate)
+for name in p._functions.FUNCTIONS:
+    setattr(api, name, getattr(n, name))
+reader['reference_rows'].__globals__['p'] = api
+for annular, f32 in [(True,False),(True,True),(False,False)]:
+    reader['reference_rows'](annular=annular, f32=f32)
+print(json.dumps({{'passed': True}}))
+"""
+    result = run_python(native, script)
+    if not result["passed"]:
+        pytest.fail("native reference replay failed")
