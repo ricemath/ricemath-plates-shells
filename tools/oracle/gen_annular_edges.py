@@ -14,25 +14,27 @@ import pathlib
 import platform
 from collections.abc import Callable
 from functools import partial
+from typing import Any, TypeAlias
 
 import mpmath as mp
 import numpy as np
-from mpmath import mpf
-from mpmath.matrices.matrices import _matrix as Matrix
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 EDGES = ("ss", "clamped", "guided", "free")
-Scalar = Callable[[mpf], mpf]
-Displacement = Callable[..., mpf]
-State = Callable[[mpf], Matrix]
+# mpmath creates scalar and matrix classes at runtime and provides no static types.
+MPFloat: TypeAlias = Any
+Matrix: TypeAlias = Any
+Scalar = Callable[[MPFloat], MPFloat]
+Displacement = Callable[..., MPFloat]
+State = Callable[[MPFloat], Matrix]
 
 
-def basis(x: mpf) -> list[mpf]:
+def basis(x: MPFloat) -> list[MPFloat]:
     """Homogeneous displacement functions, independently differentiated by mpmath."""
-    return [mpf(1), x**2, mp.log(x), x**2 * mp.log(x)]
+    return [mp.mpf(1), x**2, mp.log(x), x**2 * mp.log(x)]
 
 
-def state(fun: Scalar, x: mpf, nu: mpf) -> Matrix:
+def state(fun: Scalar, x: MPFloat, nu: MPFloat) -> Matrix:
     """Return displacement, slope, moments and radial Laplacian derivative."""
     slope = mp.diff(fun, x)
     curve = mp.diff(fun, x, 2)
@@ -40,20 +42,20 @@ def state(fun: Scalar, x: mpf, nu: mpf) -> Matrix:
     return mp.matrix([fun(x), slope, -(curve + nu * slope / x), -(slope / x + nu * curve), flux])
 
 
-def bc(edge: str, values: Matrix) -> list[mpf]:
+def bc(edge: str, values: Matrix) -> list[MPFloat]:
     """Return the two edge constraints on a state."""
     indexes = {"ss": (0, 2), "clamped": (0, 1), "guided": (1, 4), "free": (2, 4)}
     return [values[i] for i in indexes[edge]]
 
 
-def solve_matrix(equations: Callable[[list[mpf], int], Matrix], count: int) -> Matrix:
+def solve_matrix(equations: Callable[[list[MPFloat], int], Matrix], count: int) -> Matrix:
     """Solve the reference system using mpmath matrix operations."""
-    zero = [mpf(0)] * count
+    zero = [mp.mpf(0)] * count
     rhs = -equations(zero, 1)
     columns = []
     for i in range(count):
         unit = zero.copy()
-        unit[i] = mpf(1)
+        unit[i] = mp.mpf(1)
         columns.append(equations(unit, 0))
     matrix = mp.matrix(count)
     for i in range(count):
@@ -63,23 +65,23 @@ def solve_matrix(equations: Callable[[list[mpf], int], Matrix], count: int) -> M
 
 
 def solution(
-    inner: str, outer: str, b: mpf, c: mpf | None, nu: mpf
+    inner: str, outer: str, b: MPFloat, c: MPFloat | None, nu: MPFloat
 ) -> tuple[Displacement, State]:
     """Solve four (pressure) or eight (interior ring) independent coefficients."""
     interior = c is not None and b < c < 1
     count = 8 if interior else 4
 
-    def part(x: mpf) -> mpf:
-        return x**4 / 64 if c is None else mpf(0)
+    def part(x: MPFloat) -> MPFloat:
+        return x**4 / 64 if c is None else mp.mpf(0)
 
-    def equations(coeffs: list[mpf], forced: int) -> Matrix:
-        def fun(x: mpf, offset: int = 0) -> mpf:
+    def equations(coeffs: list[MPFloat], forced: int) -> Matrix:
+        def fun(x: MPFloat, offset: int = 0) -> MPFloat:
             return mp.fsum(
                 v * z for v, z in zip(coeffs[offset : offset + 4], basis(x), strict=True)
             ) + forced * part(x)
 
         low = state(fun, b, nu)
-        high = state(lambda x: fun(x, count - 4), mpf(1), nu)
+        high = state(lambda x: fun(x, count - 4), mp.mpf(1), nu)
         result = bc(inner, low) + bc(outer, high)
         if c == b and inner in ("free", "guided"):
             result[1] -= forced / b
@@ -94,11 +96,11 @@ def solution(
 
     coeffs = solve_matrix(equations, count)
 
-    def displacement(x: mpf, *, right: bool = False) -> mpf:
+    def displacement(x: MPFloat, *, right: bool = False) -> MPFloat:
         offset = 4 if interior and right else 0
         return mp.fsum(coeffs[offset + i] * v for i, v in enumerate(basis(x))) + part(x)
 
-    def values(x: mpf) -> Matrix:
+    def values(x: MPFloat) -> Matrix:
         out = state(lambda t: displacement(t, right=c is not None and interior and x >= c), x, nu)
         if c == x == 1:
             out[4] += 1  # outer-side shear convention
@@ -108,19 +110,19 @@ def solution(
 
 
 def check_integrals(
-    displacement: Displacement, values: State, b: mpf, c: mpf | None, nu: mpf
+    displacement: Displacement, values: State, b: MPFloat, c: MPFloat | None, nu: MPFloat
 ) -> None:
     """Numerically integrate each radial field equation, separately on each side."""
-    knots = [b, c, mpf(1)] if c is not None and b < c < 1 else [b, mpf(1)]
+    knots = [b, c, mp.mpf(1)] if c is not None and b < c < 1 else [b, mp.mpf(1)]
     for lo, hi in itertools.pairwise(knots):
         right = c is not None and lo == c
         fun = partial(displacement, right=right)
         start, end = state(fun, lo, nu), state(fun, hi, nu)
 
-        def lap(x: mpf, fun: Scalar = fun) -> mpf:
+        def lap(x: MPFloat, fun: Scalar = fun) -> MPFloat:
             return mp.diff(fun, x, 2) + mp.diff(fun, x) / x
 
-        def flux(x: mpf, fun: Scalar = fun) -> mpf:
+        def flux(x: MPFloat, fun: Scalar = fun) -> MPFloat:
             return state(fun, x, nu)[4]
 
         checks = [
@@ -129,12 +131,12 @@ def check_integrals(
             lap(hi) - lap(lo) - mp.quad(flux, [lo, hi]),
             hi * end[4] - lo * start[4] - (mp.quad(lambda x: x, [lo, hi]) if c is None else 0),
         ]
-        assert max(abs(v) for v in checks) < mpf("1e-48")
-    low, high = values(b)[4], values(mpf(1))[4]
+        assert max(abs(v) for v in checks) < mp.mpf("1e-48")
+    low, high = values(b)[4], values(mp.mpf(1))[4]
     total = (1 - b * b) / 2 if c is None else 1
     if c == b:
         low -= 1 / b  # reaction only, remove the applied inner-edge force
-    assert abs(high - b * low - total) < mpf("1e-48")
+    assert abs(high - b * low - total) < mp.mpf("1e-48")
 
 
 def case_args(
@@ -150,7 +152,7 @@ def case_args(
 
 def case_rows(inner: str, outer: str, kind: str, args: list[float], *, check: bool) -> list[str]:
     """Solve one load case and format its four sampling radii."""
-    e, h, nu, _a, b, load, c, r = map(mpf, args)
+    e, h, nu, _a, b, load, c, r = map(MPFloat, args)
     d = e * h**3 / (12 * (1 - nu**2))
     ring = None if kind == "uniform" else c
     fun, vals = solution(inner, outer, b, ring, nu)
@@ -159,7 +161,7 @@ def case_rows(inner: str, outer: str, kind: str, args: list[float], *, check: bo
     factor = load / d if ring is None else load / (2 * mp.pi * d)
     scales = [abs(factor), abs(factor), abs(d * factor), abs(d * factor), abs(d * factor / b)]
     rows = []
-    for radius in (b, r, c, mpf(1)):
+    for radius in (b, r, c, mp.mpf(1)):
         current = args.copy()
         current[-1] = float(radius)
         out = vals(radius)
