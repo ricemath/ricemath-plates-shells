@@ -395,13 +395,20 @@ cargo build --offline --locked $J --release -p ricemath-plates-shells-capi
 mkdir -p target/capi
 
 step "Java: release 22, all compiler warnings are errors"
-for java_tool in javac java javadoc; do
+for java_tool in javac java javadoc jar; do
   require_tool "$java_tool"
 done
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/platesshells/*.java java/src/test/java/com/ricemath/platesshells/*.java
-step "Java: C export coverage, fixture replay, callbacks and four threads"
-java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/target/release/libricemath_plates_shells_capi.so" -cp target/java/classes com.ricemath.platesshells.BindingTest
+step "Java: Maven metadata and version (offline XML check)"
+python3 -I java/check_pom.py
+step "Java: bundled jar replay without a native property or library path"
+java_platform="linux-$(uname -m)"
+mkdir -p "target/java/bundle/native/$java_platform" target/java/bundle/META-INF
+cp target/release/libricemath_plates_shells_capi.so "target/java/bundle/native/$java_platform/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/bundle/META-INF/
+jar --create --file target/java/ricemath-plates-shells.jar -C target/java/classes com/ricemath/platesshells -C target/java/bundle .
+env -u RICEMATH_PLATES_SHELLS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp target/java/ricemath-plates-shells.jar com.ricemath.platesshells.BindingTest
 step "Java: loader paths and runnable user page"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.LoaderTest "$PWD/target/release/libricemath_plates_shells_capi.so"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.PageTest "$PWD/target/release/libricemath_plates_shells_capi.so"

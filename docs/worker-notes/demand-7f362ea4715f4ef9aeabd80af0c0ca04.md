@@ -3,3 +3,4 @@ Read the plan and existing binding first; preserve the core API and platform mat
 Add focused Java checks and offline gate validation, then run the project gate.
 No publishing, tags, remote writes, or fixture changes.
 Added failing loader normalization tests, then implemented normalized resource paths and shutdown cleanup; Maven metadata is in place.
+Added the five-runner native/package/replay workflow, tag-only Central publishing, metadata validation, and offline jar replay in the gate. Next: focused loader and workflow tests.
