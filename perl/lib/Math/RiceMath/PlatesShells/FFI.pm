@@ -24,11 +24,11 @@ sub binding {
     my $plate  = $prefix . ( $single ? '::Plate32' : '::Plate64' );
     my $result = $prefix . '::Result' . $shape . ( $single ? 'f32' : 'f64' );
     my @types  = map {
-              $_ eq 'plate'                         ? "record($plate)*"
-            : $_ eq 'edges' ? 'sint32[2]'
-            : $_ eq 'edge'                          ? 'sint32'
-            : $_ eq 'terms'                         ? 'uint32'
-            : $_ eq 'patch'                         ? "$real\[4\]"
+              $_ eq 'plate'                                   ? "record($plate)*"
+            : $_ eq 'edges'                                   ? 'sint32[2]'
+            : $_ eq 'edge'                                    ? 'sint32'
+            : $_ eq 'terms'                                   ? 'uint32'
+            : $_ eq 'patch'                                   ? "$real\[4\]"
             : $_ =~ /\A(?:loads|size|at|load|pressures)\z/xms ? "$real\[2\]"
             : $real
     } @{$names};

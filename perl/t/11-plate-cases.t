@@ -2,8 +2,8 @@
 use 5.020;
 use strict;
 use warnings;
-use Carp       qw(croak);
-use English    qw(-no_match_vars);
+use Carp    qw(croak);
+use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
 require Test2::V0;
@@ -27,11 +27,13 @@ for my $table (qw(annular_edges annular_edges_f32 levy_edges)) {
     my $path = File::Spec->catfile( $root, 'tests', 'data', "$table.tsv" );
     open my $handle, '<', $path or croak "Cannot open $path: $OS_ERROR";
     my ( $count, $bad ) = ( 0, 0 );
-    while ( my $line = <$handle> ) {
+    my @lines = <$handle>;
+    close $handle or croak "Cannot close $path: $OS_ERROR";
+    for my $line (@lines) {
         next if $line =~ /\A(?:[#]|function)/xms;
         chomp $line;
-        my @f = split /\t/xms, $line;
-        my @a = split /,/xms, $f[3];
+        my @f     = split /\t/xms, $line;
+        my @a     = split /,/xms,  $f[3];
         my $plate = { e => $a[0], h => $a[1], nu => $a[2] };
         my ( $name, @args, $index, $expected, $bound, @fields );
         if ( $table =~ /\Aannular/xms ) {
@@ -42,18 +44,18 @@ for my $table (qw(annular_edges annular_edges_f32 levy_edges)) {
             my $single = $table =~ /f32\z/xms;
             $name = $f[0] . ( $single ? '_f32' : q{} );
             ( $index, $expected ) = @f[ 4, 6 ];
-            $bound = $f[8] * ( $single ? 2**-23 : 2**-52 ) * $f[7];
+            $bound  = $f[8] * ( $single ? 2**-23 : 2**-52 ) * $f[7];
             @fields = qw(w slope mr mt shear);
         }
         else {
             my @edges = map { $_ eq 'free' ? 2 : $edge{$_} } @f[ 1, 2 ];
-            my $q = $f[0] eq 'hydrostatic' ? [ @a[ 5, 6 ] ] : $a[5];
+            my $q     = $f[0] eq 'hydrostatic' ? [ @a[ 5, 6 ] ] : $a[5];
             @args = ( $plate, \@edges, [ @a[ 3, 4 ] ], $q );
             push @args, [ @a[ 6, 7 ] ] if $f[0] eq 'point';
             push @args, [ @f[ 4, 5 ] ], $f[6];
             $name = 'levy_edges_' . $f[0];
             ( $index, $expected ) = @f[ 7, 8 ];
-            $bound = 1e-10 * $f[9];
+            $bound  = 1e-10 * $f[9];
             @fields = qw(w mx my mxy);
         }
         my $got = invoke( $name, @args )->{ $fields[$index] };
@@ -63,25 +65,45 @@ for my $table (qw(annular_edges annular_edges_f32 levy_edges)) {
         }
         $count++;
     }
-    close $handle or croak "Cannot close $path: $OS_ERROR";
     ok( $count > 100, "$table contains reference rows" );
     is( $bad, 0, "$table satisfies every reference bound" );
 }
 
 # Given each load and precision, when an input is invalid, then Perl raises InvalidInput.
-my $plate = { e => 12, h => 1, nu => 0.3 };
+my $plate   = { e => 12, h => 1, nu => 0.3 };
 my @invalid = (
-    [ annular_uniform_edges => [ $plate, [ 1, 3 ], -1, 0.2, 1, 0.5 ] ],
-    [ annular_ring => [ $plate, [ 1, 3 ], 1, 0.2, 1, 2, 0.5 ] ],
-    [ levy_edges_uniform => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, 0 ], 0 ] ],
+    [ annular_uniform_edges  => [ $plate, [ 1, 3 ], -1, 0.2, 1, 0.5 ] ],
+    [ annular_ring           => [ $plate, [ 1, 3 ], 1, 0.2, 1, 2, 0.5 ] ],
+    [ levy_edges_uniform     => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, 0 ], 0 ] ],
     [ levy_edges_hydrostatic => [ $plate, [ 1, 2 ], [ 2, 3 ], [ 1, 2 ], [ 1, 0 ], 0 ] ],
-    [ levy_edges_point => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 3, 0 ], [ 1, 0 ], 1 ] ],
+    [ levy_edges_point       => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 3, 0 ], [ 1, 0 ], 1 ] ],
 );
 for my $suffix ( q{}, '_f32' ) {
     for my $row (@invalid) {
         my $error = dies( sub { invoke( $row->[0] . $suffix, @{ $row->[1] } ); } );
         isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
     }
+}
+
+# Given the page examples, when the five calls run, then their printed deflections match.
+my @examples = (
+    [ annular_uniform_edges  => [ $plate, [ 1, 3 ], 1, .2, 1, .5 ] ],
+    [ annular_ring           => [ $plate, [ 1, 3 ], 1, .2, 1, .6, .5 ] ],
+    [ levy_edges_uniform     => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, 0 ], 21 ] ],
+    [ levy_edges_hydrostatic => [ $plate, [ 1, 2 ], [ 2, 3 ], [ 1, 2 ], [ 1, 0 ], 21 ] ],
+    [ levy_edges_point       => [ $plate, [ 1, 2 ], [ 2, 3 ], 1, [ 1, .3 ], [ 1, 0 ], 21 ] ],
+);
+my $page = File::Spec->catfile( $root, 'docs', 'perl.md' );
+open my $doc, '<', $page or croak "Cannot open $page: $OS_ERROR";
+my @text = <$doc>;
+close $doc or croak "Cannot close $page: $OS_ERROR";
+my $text = join q{}, @text;
+for my $row (@examples) {
+    my $name = $row->[0];
+    my ($expected) = $text =~ /Example:[ ]`\Q$name\E\([^\n]*?prints[ ]`([^`]+)`/xms;
+    ok( defined $expected, "$name has a page example" );
+    my $got = invoke( $name, @{ $row->[1] } );
+    is( sprintf( '%.10f', $got->{w} ), $expected, "$name page output" );
 }
 
 done_testing();
