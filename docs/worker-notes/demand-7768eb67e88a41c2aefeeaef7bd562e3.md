@@ -9,3 +9,4 @@ Regeneration finished: all 2,592 numerical rows match the previous table byte fo
 Scope verification explicitly compared all twelve review paths with source head 68dd49a: none differs. Both reported merge files contain no markers. Fixture/spec checks pass after regeneration; the restarted full gate is progressing.
 Full gate passed Rust tests, doctests, docs and no_std, then staticcheck failed writing its default cache outside the sandbox. Restarting the unchanged gate with XDG_CACHE_HOME directed to a writable temporary directory.
 The cache-adjusted gate is still running and its Rust suites remain green. Final diff is limited to this note, the oracle annotation/cleanup changes, and its regenerated source hash; numeric rows are unchanged.
+With the writable cache, Go lint/race tests, Ada, Java, C and WebAssembly checks pass. The full gate is now running Python and the remaining bindings; no further implementation changes are needed.
