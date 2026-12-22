@@ -21,8 +21,8 @@ mp.dps = 100
 EDGES = ["ss", "clamped", "free"]
 E, H, NU, A = 12.0, 1.0, 0.3, 2.0
 TERMS = (1, 5, 21)
-POINTS = ((1.0, 0.0), (0.3, -0.3), (1.7, 0.5))  # x, y as fractions of a and b
-LOADS = ((0.7, 0.2), (1.5, -0.1))  # xi, eta as fractions of a and b
+POINTS = ((0.5, 0.0), (0.15, -0.3), (0.85, 0.5))  # x, y as fractions of a and b
+LOADS = ((0.35, 0.2), (0.75, -0.1))  # xi, eta as fractions of a and b
 
 Profile = Callable[[mpf], list[mpf]]
 

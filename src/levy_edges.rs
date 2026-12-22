@@ -311,6 +311,10 @@ fn linear_load<T: Float>(
 /// assert!(w > 0.0);
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`levy_edges_hydrostatic`], [`levy_edges_point`], [`crate::levy_simply_supported`].
 pub fn levy_edges_uniform<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -352,6 +356,10 @@ pub fn levy_edges_uniform<T: Float>(
 /// assert!(w > 0.0);
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`levy_edges_uniform`], [`levy_edges_point`].
 pub fn levy_edges_hydrostatic<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -395,6 +403,10 @@ pub fn levy_edges_hydrostatic<T: Float>(
 /// assert!(w > 0.0);
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`levy_edges_uniform`], [`levy_edges_hydrostatic`], [`crate::navier_point`].
 pub fn levy_edges_point<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],

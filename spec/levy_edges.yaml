@@ -3,8 +3,9 @@ name: levy_edges
 module: levy_edges
 status: implemented
 row: PLATES-LEVY-EDGES-LOADS-RS
-items: [levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point]
+items: [LevyEdge, levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point]
 signatures: |
+  pub enum LevyEdge { SimplySupported, Clamped, Free }
   pub fn levy_edges_uniform<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
   pub fn levy_edges_hydrostatic<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], q: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
   pub fn levy_edges_point<T: Float>(plate: &Plate<T>, edges: [LevyEdge; 2], size: [T; 2], p: T, load_at: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>

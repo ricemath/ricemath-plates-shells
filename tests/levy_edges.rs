@@ -42,7 +42,7 @@ fn replay_rows_f64() {
             }
             _ => levy_edges_point(&plate, edges, size, a[5], [a[6], a[7]], [x, y], terms),
         }
-        .unwrap();
+        .unwrap_or_else(|error| panic!("{line}: {error}"));
         let v = got[index];
         // At x = a the exact sine is 0 and the float sine of pi is about 1e-16: the floor is
         // the input rounding of x, not an error of the series (the oracle uses the exact pi).
