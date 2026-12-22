@@ -17,6 +17,8 @@
 //! Radii are normalized before solving the four equations with partial pivoting.
 //! Thin-ring columns subtract their constant/linear logarithmic Taylor terms and
 //! scale by powers of the log radius span; the remainders use convergent series.
+//! The pressure particular subtracts its homogeneous initial data at the inner
+//! edge, leaving a Taylor series starting at fourth order in log(x/B).
 //! Work uses binary64 for both public float types; outputs are rounded to `T`.
 //! Existing free-inner uniform and inner-edge load cases use their original APIs.
 
@@ -218,14 +220,49 @@ fn basis(x: f64, b: f64) -> [[f64; 4]; 4] {
     ]
 }
 
-fn particular(x: f64, ring: Option<f64>) -> [f64; 4] {
+// This pressure particular and its first three radial derivatives vanish at b.
+fn pressure_particular(x: f64, b: f64) -> [f64; 4] {
+    let t = x.ln_ratio(b);
+    let b4 = b * b * b * b;
+    if t == 0.0 {
+        return [0.0; 4];
+    }
+    let (w, first, second) = if t.abs() <= 0.5 {
+        let mut power4 = 1.0;
+        let mut power2 = 1.0;
+        let (mut w, mut first, mut second) = (0.0, 0.0, 0.0);
+        for n in 1..=48 {
+            let nf = f64::from(n);
+            power4 *= 4.0 * t / nf;
+            power2 *= 2.0 * t / nf;
+            if n >= 4 {
+                let term = (power4 + 4.0 * (1.0 - nf) * power2) / 64.0;
+                w += term;
+                first += nf * term / t;
+                second += nf * (nf - 1.0) * term / t / t;
+            }
+        }
+        (w, first, second)
+    } else {
+        let exp2 = Float::exp(2.0 * t);
+        let exp4 = exp2 * exp2;
+        (
+            (exp4 + 4.0 * exp2 - 5.0 - 4.0 * t - 8.0 * t * exp2) / 64.0,
+            (4.0 * exp4 - 16.0 * t * exp2 - 4.0) / 64.0,
+            (16.0 * exp4 - 16.0 * exp2 * (1.0 + 2.0 * t)) / 64.0,
+        )
+    };
+    [
+        b4 * w,
+        b4 * first / x,
+        b4 * (second - first) / x / x,
+        b * b * Float::exp_m1(2.0 * t) / (2.0 * x),
+    ]
+}
+
+fn particular(x: f64, b: f64, ring: Option<f64>) -> [f64; 4] {
     match ring {
-        None => [
-            x * x * x * x / 64.0,
-            x * x * x / 16.0,
-            3.0 * x * x / 16.0,
-            x / 2.0,
-        ],
+        None => pressure_particular(x, b),
         Some(c) if x < c => [0.0; 4],
         Some(c) => {
             let log = x.ln_ratio(c);
@@ -269,7 +306,7 @@ fn evaluate<T: Float>(
         .zip([true, false])
     {
         let columns = basis(x, b / a).map(|v| conditions(edge, x, nu, v));
-        let mut rhs = conditions(edge, x, nu, particular(x, ring));
+        let mut rhs = conditions(edge, x, nu, particular(x, b / a, ring));
         // A ring on the inner boundary supplies its own prescribed shear.
         if inner && ring == Some(x) && matches!(edge, AnnularEdge::Free | AnnularEdge::Guided) {
             if let Some(flux) = rhs.last_mut() {
@@ -291,7 +328,7 @@ fn evaluate<T: Float>(
         }
     }
     let coefficients = solve(matrix)?;
-    let mut out = particular(r / a, ring);
+    let mut out = particular(r / a, b / a, ring);
     for (coefficient, column) in coefficients.into_iter().zip(basis(r / a, b / a)) {
         for (v, term) in out.iter_mut().zip(column) {
             *v += coefficient * term;
