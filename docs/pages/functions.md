@@ -499,6 +499,56 @@ These functions are in the Rust library only. The pages of the other languages d
 
 **Method:** It returns a fixed name.
 
+
+## Annular edge options (Rust module)
+
+These functions are in `ricemath_plates_shells::annular_edges`. Other language bindings will
+add them separately. Use `AnnularEdge` to select each edge independently.
+
+### `annular_uniform_edges`
+
+```rust
+let values = annular_uniform_edges(&plate, [AnnularEdge::Clamped, AnnularEdge::Free],
+    0.5, 0.1, 1000.0, 0.3)?;
+```
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Inputs:** A plate; `[inner, outer]` edges; outer radius `a` and inner radius `b` (length),
+pressure `q` (force/area), and radius `r` (length). Choose simply supported, clamped, guided
+or free edges. Guided edges keep zero slope and carry no transverse force.
+
+**Result:** `[w, slope, mr, mt, qr]`: deflection (length), slope (radians), radial and hoop
+moments per length, and radial shear force per length.
+
+**It fails when:** Values are not finite, `a > b > 0` or `b <= r <= a` fails, both edges
+are guided or free, or the numerical system or result is outside the finite range.
+
+**Method:** Integrates the radial plate equation and solves four edge conditions.
+
+### `annular_ring`
+
+```rust
+let values = annular_ring(&plate, [AnnularEdge::Free, AnnularEdge::Clamped],
+    0.5, 0.1, 100.0, 0.3, 0.2)?;
+```
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Inputs:** A plate; `[inner, outer]` edges; outer radius `a`, inner radius `b`, total
+ring force `p`, ring radius `c`, and evaluation radius `r`. Radii are lengths, `p` is force.
+The ring may lie on either edge. Support options are the same as above.
+
+**Result:** `[w, slope, mr, mt, qr]` in length, radians, moment/length, moment/length,
+force/length. At `r=c` shear is the outer-side limit. At `c=a`, interior shear differs
+from the returned value by `p/(2 pi a)`. Other fields are continuous across the ring.
+
+**It fails when:** Values are not finite, `a > b > 0`, `b <= c <= a`, or `b <= r <= a`
+fails, neither edge restrains deflection, or the numerical solution is not finite.
+
+**Method:** Integrates the radial plate equation with the ring's shear jump and solves
+four edge conditions. Simply supported or clamped edges restrain deflection.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

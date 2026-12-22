@@ -4,7 +4,11 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+<<<<<<< HEAD
 Rust library only: `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` (with `LevyEdge`) give the Levy series of a rectangular plate with free, clamped or simply supported edges `y = +-b/2` under a uniform, a linear or a point load.
+=======
+- Add Rust annular uniform and ring loads with independent supported, clamped, guided and free edges.
+>>>>>>> 68dd49a030c5f8a1e632f6cac0b0fe2f73e0fd93
 
 MATLAB and Octave: added `series_sum_st` and `series_sum_aitken` with function handles, deferred callback errors, and nested calls.
 

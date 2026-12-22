@@ -1,0 +1,28 @@
+name: annular_edges
+module: annular_edges
+status: implemented
+row: CIRCULAR-ANNULAR-LOADS-RS
+items: [AnnularEdge, annular_uniform_edges, annular_ring]
+signatures: |
+  pub enum AnnularEdge { SimplySupported, Clamped, Guided, Free }
+  pub fn annular_uniform_edges<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, q: T, r: T) -> Result<[T; 5], Error>
+  pub fn annular_ring<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, p: T, c: T, r: T) -> Result<[T; 5], Error>
+summary: "annular uniform pressure and total ring force with independent inner and outer edge conditions"
+fixture: annular_edges.tsv annular_uniform_edges ss,ss
+formula: "Direct radial biharmonic integration and four boundary equations; ring particular has continuous displacement, slope and moments and the required shear jump (module doc)."
+range_note: "a > b > 0; c and r in [b,a]; q and p finite; at least one edge supported or clamped; shear at a ring is the outer limit."
+citations:
+  - source: "Direct integration of the axisymmetric Kirchhoff plate equation with edge conditions"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, independent four/eight-coefficient expansions; quadrature of the radial equations and load/edge-force equilibrium; both float input types."
+    test: tests/annular_edges.rs
+  - route: X
+    what: "No independent plate package used; numpy only rounds float32 inputs."
+    test: tests/annular_edges.rs
+  - route: P
+    what: "All twelve supported edge pairs, equilibrium, ring continuity and jump, invalid inputs, and existing annular uniform fixtures at their original bounds."
+    test: tests/annular_edges.rs
+types: [f32, f64]

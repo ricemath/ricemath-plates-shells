@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values of the Navier series |
 | Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells | as published | book (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | Interoperability facts only; no documentation text used | no text read (`read: none`), locator missing | Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+| mpmath / numpy (expansion oracle environment) | 1.3.0 / 2.3.5 | BSD-3-Clause | values only; no source text read | independent annular boundary solves, numerical quadrature, and float32 input rounding |
 
 ## Citations
 
@@ -41,3 +42,8 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or
 of Numerical Recipes while writing this repository. Nothing was downloaded.
+
+Annular expansion: direct integration of the axisymmetric Kirchhoff equation and its edge
+conditions (`src/annular_edges.rs`); method citation `read: none`, `locator: missing`.
+No book, paper or outside program was used. The new oracle uses mpmath 1.3.0 and numpy 2.3.5
+for values only, with versions recorded in generated headers.
