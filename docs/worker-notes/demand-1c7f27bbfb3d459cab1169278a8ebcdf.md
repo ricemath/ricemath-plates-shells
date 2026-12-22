@@ -6,3 +6,4 @@ Reproduced ST no convergence failure: test reset Growing at K mod 100, causing a
 Focused build and AUnit runner passed: 13 tests, zero failed assertions or unexpected errors, including both float types. C header contains both required exports. Started the unchanged full tools/gate.sh; no Rust, C, fixture, generator, or gate changes.
 Full gate has passed prerequisites, page validation, fixture hashes, specs and formatting; Rust lint/build steps are now running. Reviewed the saved Ada changes and confirmed the failure assertion still requires max_terms.
 Full gate continues: Rust Clippy and the lint standards passed, including page and fixture integrity checks. No new failure so far; waiting for language builds and tests.
+Gate Rust tests are passing, including all 11 convergence tests and README checks. Waiting for the remaining gate stages; focused Ada tests already passed.
