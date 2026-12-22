@@ -60,7 +60,7 @@ def kind_of(pname: str) -> str:
 
 
 def parse() -> list[Func]:
-    """Return one tuple per double precision function with a result struct."""
+    """Return one tuple per double precision result or callback function."""
     text = HEADER.read_text()
     structs = {}
     for name, body in STRUCT.findall(text):
