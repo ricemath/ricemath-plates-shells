@@ -1,5 +1,7 @@
 # Release notes
 
+- Add expanded annular and Levy plate loads to C, Java and Python; generate MATLAB/Octave wrappers.
+
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
 ## Unreleased
