@@ -20,7 +20,6 @@ sub invoke {
     my $call = Math::RiceMath::PlatesShells->can($name);
     croak "Missing function $name" if !defined $call;
     return $call->(@args);
-    return;
 }
 
 # Given independent rows, when Perl calls each load, then Rust's reference bound holds.

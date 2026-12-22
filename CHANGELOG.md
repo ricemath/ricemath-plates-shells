@@ -4,7 +4,7 @@
 
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
-- Perl: add the five expanded plate-load functions and their float forms, with checked examples.
+- Perl and R: add the five expanded plate-load functions, with checked examples; Perl also supplies float forms.
 
 ## Unreleased
 

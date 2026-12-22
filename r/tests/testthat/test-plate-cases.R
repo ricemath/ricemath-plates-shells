@@ -52,3 +52,25 @@ test_that("Given each load, invalid inputs raise a structured native error", {
   expect_error(levy_edges_hydrostatic(p, c(1,2), c(2,3), c(1,2), c(1,0), 0), class = "ricemath_error")
   expect_error(levy_edges_point(p, c(1,2), c(2,3), 1, c(3,0), c(1,0), 1), class = "ricemath_error")
 })
+
+test_that("Given the R page calls, their printed outputs match the page", {
+  skip_if_not(dir.exists(expansion_data))
+  page <- paste(readLines(file.path(expansion_root, "r", "README.md")), collapse = "\n")
+  lines <- strsplit(page, "\n", fixed = TRUE)[[1]]
+  examples <- grep('^Example: `', lines, value = TRUE)
+  expect_length(examples, 5)
+  for (line in examples) {
+    call <- sub('^Example: `([^`]+)`.*$', '\\1', line)
+    output <- sub('.* prints `([^`]+)`.*$', '\\1', line)
+    got <- eval(parse(text = call))
+    expect_identical(sprintf("%.10f", got), output)
+  }
+})
+
+test_that("Given malformed pairs and whole-number inputs, calls reject them", {
+  p <- plate(12, 1, .3)
+  expect_error(annular_uniform_edges(p, 1, 1, .2, 1, .5), "numeric pair")
+  expect_error(annular_uniform_edges(p, c(1.5,3), 1, .2, 1, .5), class = "ricemath_error")
+  expect_error(levy_edges_uniform(p, c(1,2), c(2,3), 1, c(1,0), -1), class = "ricemath_error")
+  expect_error(levy_edges_uniform(p, c(1,2), c(2,3), 1, c(1,0), 2^32), class = "ricemath_error")
+})

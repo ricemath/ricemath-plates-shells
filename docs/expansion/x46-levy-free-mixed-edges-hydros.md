@@ -117,5 +117,6 @@ WebAssembly/JavaScript also exposes all five in both precisions, with reference 
 The Excel add-in exposes the same five double-precision calls, with generated metadata,
 independent-reference/error tests and checked worksheet examples.
 Perl now exposes all five in both precisions, with reference replay and input-error tests.
-R, Fortran, COBOL, XLL, Go and Ada
+R exposes all five using its numeric double values, with independent reference replay.
+Fortran, COBOL, XLL, Go and Ada
 still need all five functions, reference/error tests and user-page examples.

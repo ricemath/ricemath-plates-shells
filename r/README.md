@@ -400,6 +400,48 @@ Each function takes plain numbers and returns a named numeric vector. `plate(e, 
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+## Expanded plate loads
+
+### `annular_uniform_edges`
+
+Call `annular_uniform_edges(plate, edges, a, b, q, r)`. R numeric values use double precision. There is no `_f32` entry point. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `annular_uniform_edges(plate(12, 1, 0.3), c(1,3), 1, .2, 1, .5)[["w"]]` prints `0.0132129412` with `sprintf("%.10f", ...)`.
+
+### `annular_ring`
+
+Call `annular_ring(plate, edges, a, b, p, c, r)`. R numeric values use double precision. There is no `_f32` entry point. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `annular_ring(plate(12, 1, 0.3), c(1,3), 1, .2, 1, .6, .5)[["w"]]` prints `0.0037226879` with `sprintf("%.10f", ...)`.
+
+### `levy_edges_uniform`
+
+Call `levy_edges_uniform(plate, edges, size, q, at, terms)`. R numeric values use double precision. There is no `_f32` entry point. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_uniform(plate(12, 1, 0.3), c(1,2), c(2,3), 1, c(1,0), 21)[["w"]]` prints `0.1271466928` with `sprintf("%.10f", ...)`.
+
+### `levy_edges_hydrostatic`
+
+Call `levy_edges_hydrostatic(plate, edges, size, q, at, terms)`. R numeric values use double precision. There is no `_f32` entry point. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_hydrostatic(plate(12, 1, 0.3), c(1,2), c(2,3), c(1,2), c(1,0), 21)[["w"]]` prints `0.2025362161` with `sprintf("%.10f", ...)`.
+
+### `levy_edges_point`
+
+Call `levy_edges_point(plate, edges, size, p, load_at, at, terms)`. R numeric values use double precision. There is no `_f32` entry point. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_point(plate(12, 1, 0.3), c(1,2), c(2,3), 1, c(1,.3), c(1,0), 21)[["w"]]` prints `0.0529118730` with `sprintf("%.10f", ...)`.
+
 ## Errors
 
 A function stops with an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails. The error has the class `ricemath_error`. Your R session goes on. You can catch the error with `tryCatch`.
