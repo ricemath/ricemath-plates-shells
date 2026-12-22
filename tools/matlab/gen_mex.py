@@ -91,7 +91,9 @@ def parse() -> list[Func]:
             if pname == "out":
                 result = ptype.split()[0]
             elif pname != "detail":
-                kinds.append("2" if name == "levy_edges_hydrostatic" and pname == "q" else kind_of(pname))
+                kinds.append(
+                    "2" if name == "levy_edges_hydrostatic" and pname == "q" else kind_of(pname)
+                )
                 names.append(pname)
         funcs.append((name, doc, kinds, names, structs[result], result))
     return funcs

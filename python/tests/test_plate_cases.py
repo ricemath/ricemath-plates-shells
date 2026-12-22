@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given expanded plate loads, replay the independent reference tables and reject invalid input."""
 
+import ast
+import re
 from pathlib import Path
 
 import pyrmathplatesshells as p
@@ -64,3 +66,27 @@ def test_invalid_each_load(suffix: str) -> None:
     for name, args in cases:
         with pytest.raises(p.InvalidInputError):
             getattr(p, name + suffix)(*args)
+
+
+def test_page_examples() -> None:
+    """Given the five page examples, run each call and compare its printed deflection."""
+    names = [
+        "annular_uniform_edges",
+        "annular_ring",
+        "levy_edges_uniform",
+        "levy_edges_hydrostatic",
+        "levy_edges_point",
+    ]
+    for page in ["docs/python.md", "python/README.md"]:
+        text = (ROOT / page).read_text()
+        for name in names:
+            section = text.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]
+            match = re.search(r"Example: `(.*?)` prints `(.*?)`", section)
+            if match is None:
+                pytest.fail(f"missing example {name}")
+            # The page expression is limited to the five documented public calls.
+            args_text = match[1].split("(", 1)[1].rsplit(").w", 1)[0]
+            args = ast.literal_eval("(" + args_text.replace("p, ", "", 1) + ")")
+            result = getattr(p, name)(p.Plate(12, 1, 0.3), *args)
+            if f"{result.w:.10f}" != match[2]:
+                pytest.fail(f"{page}: {name} output differs")
