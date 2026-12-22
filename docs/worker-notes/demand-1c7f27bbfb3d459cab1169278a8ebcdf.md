@@ -20,3 +20,4 @@ Go cross builds and isolated module tests passed. Full gate has reached Ada and 
 Full gate Ada AUnit passed all 13 tests with zero failures/errors; Java, C smoke checks and wasm replay also passed. Remaining gate work is other-language binding packaging/tests.
 Python build/tests and MATLAB package checks have passed in the continuing gate. Ada result remains 13/13 successful; awaiting the final gate line.
 Wheel installation/replay and Perl package tests passed; the full gate is now at the R package stage. Continuing to wait for the required GATE GREEN result.
+R and Office.js tests passed; XLL cross build passed and XLL lint/tests are running. The task changes remain limited to convergence tests, user documentation and this required work record.
