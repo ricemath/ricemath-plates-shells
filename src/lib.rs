@@ -77,9 +77,7 @@ pub use circular_load::{circular_patch, circular_point};
 pub use cylinder_edge::cylinder_edge;
 pub use dome::{conical_roof_weight, spherical_dome_snow, spherical_dome_weight};
 pub use levy::{levy_clamped, levy_simply_supported};
-pub use levy_edges::{
-    LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
-};
+pub use levy_edges::{LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform};
 pub use membrane::{
     cone_pressure, cylinder_pressure, ellipsoid_pressure, sphere_pressure, torus_pressure,
 };

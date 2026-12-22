@@ -83,8 +83,15 @@ fn hydrostatic_equal_levels_is_uniform_and_edges_flip() {
     let h = levy_edges_hydrostatic(&plate, ed, [2.0, 3.0], [1.5, 1.5], [0.9, 0.2], 21).unwrap();
     assert_eq!(u, h);
     // mirror in y: swapping the edges and the load ends and the sign of y gives the same w
-    let m = levy_edges_hydrostatic(&plate, [ed[1], ed[0]], [2.0, 3.0], [2.0, 0.5], [0.9, -0.2], 21)
-        .unwrap();
+    let m = levy_edges_hydrostatic(
+        &plate,
+        [ed[1], ed[0]],
+        [2.0, 3.0],
+        [2.0, 0.5],
+        [0.9, -0.2],
+        21,
+    )
+    .unwrap();
     let r = levy_edges_hydrostatic(&plate, ed, [2.0, 3.0], [0.5, 2.0], [0.9, 0.2], 21).unwrap();
     assert!((m[0] - r[0]).abs() <= 1e-12 * r[0].abs());
 }
@@ -94,8 +101,16 @@ fn point_load_symmetry_and_sign() {
     let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let ed = [LevyEdge::Free, LevyEdge::SimplySupported];
     let p = levy_edges_point(&plate, ed, [2.0, 3.0], 1.0, [1.0, 0.3], [1.0, 0.1], 41).unwrap();
-    let mir = levy_edges_point(&plate, [ed[1], ed[0]], [2.0, 3.0], 1.0, [1.0, -0.3], [1.0, -0.1], 41)
-        .unwrap();
+    let mir = levy_edges_point(
+        &plate,
+        [ed[1], ed[0]],
+        [2.0, 3.0],
+        1.0,
+        [1.0, -0.3],
+        [1.0, -0.1],
+        41,
+    )
+    .unwrap();
     assert!(p[0] > 0.0);
     assert!((p[0] - mir[0]).abs() <= 1e-12 * p[0]);
     let neg = levy_edges_point(&plate, ed, [2.0, 3.0], -2.0, [1.0, 0.3], [1.0, 0.1], 41).unwrap();
@@ -115,21 +130,111 @@ fn invalid_inputs_name_the_argument() {
     let ed = [LevyEdge::Free, LevyEdge::Clamped];
     let ok = [2.0, 3.0];
     let at = [1.0, 0.5];
-    assert_eq!(name(levy_edges_uniform(&plate, ed, [0.0, 3.0], 1.0, at, 5)), "size");
-    assert_eq!(name(levy_edges_uniform(&plate, ed, ok, f64::NAN, at, 5)), "q");
-    assert_eq!(name(levy_edges_uniform(&plate, ed, ok, 1.0, [2.5, 0.0], 5)), "at");
-    assert_eq!(name(levy_edges_uniform(&plate, ed, ok, 1.0, [1.0, 2.0], 5)), "at");
-    assert_eq!(name(levy_edges_uniform(&plate, ed, ok, 1.0, at, 0)), "terms");
-    assert_eq!(name(levy_edges_hydrostatic(&plate, ed, [f64::INFINITY, 3.0], [0.0, 1.0], at, 5)), "size");
-    assert_eq!(name(levy_edges_hydrostatic(&plate, ed, ok, [0.0, f64::NAN], at, 5)), "q");
-    assert_eq!(name(levy_edges_hydrostatic(&plate, ed, ok, [0.0, 1.0], [-1.0, 0.0], 5)), "at");
-    assert_eq!(name(levy_edges_hydrostatic(&plate, ed, ok, [0.0, 1.0], at, 0)), "terms");
-    assert_eq!(name(levy_edges_point(&plate, ed, [2.0, -3.0], 1.0, [1.0, 0.0], at, 5)), "size");
-    assert_eq!(name(levy_edges_point(&plate, ed, ok, f64::NAN, [1.0, 0.0], at, 5)), "p");
-    assert_eq!(name(levy_edges_point(&plate, ed, ok, 1.0, [2.5, 0.0], at, 5)), "load_at");
-    assert_eq!(name(levy_edges_point(&plate, ed, ok, 1.0, [1.0, 1.5], at, 5)), "load_at");
-    assert_eq!(name(levy_edges_point(&plate, ed, ok, 1.0, [1.0, 0.0], [1.0, 9.0], 5)), "at");
-    assert_eq!(name(levy_edges_point(&plate, ed, ok, 1.0, [1.0, 0.0], at, 0)), "terms");
+    assert_eq!(
+        name(levy_edges_uniform(&plate, ed, [0.0, 3.0], 1.0, at, 5)),
+        "size"
+    );
+    assert_eq!(
+        name(levy_edges_uniform(&plate, ed, ok, f64::NAN, at, 5)),
+        "q"
+    );
+    assert_eq!(
+        name(levy_edges_uniform(&plate, ed, ok, 1.0, [2.5, 0.0], 5)),
+        "at"
+    );
+    assert_eq!(
+        name(levy_edges_uniform(&plate, ed, ok, 1.0, [1.0, 2.0], 5)),
+        "at"
+    );
+    assert_eq!(
+        name(levy_edges_uniform(&plate, ed, ok, 1.0, at, 0)),
+        "terms"
+    );
+    assert_eq!(
+        name(levy_edges_hydrostatic(
+            &plate,
+            ed,
+            [f64::INFINITY, 3.0],
+            [0.0, 1.0],
+            at,
+            5
+        )),
+        "size"
+    );
+    assert_eq!(
+        name(levy_edges_hydrostatic(
+            &plate,
+            ed,
+            ok,
+            [0.0, f64::NAN],
+            at,
+            5
+        )),
+        "q"
+    );
+    assert_eq!(
+        name(levy_edges_hydrostatic(
+            &plate,
+            ed,
+            ok,
+            [0.0, 1.0],
+            [-1.0, 0.0],
+            5
+        )),
+        "at"
+    );
+    assert_eq!(
+        name(levy_edges_hydrostatic(&plate, ed, ok, [0.0, 1.0], at, 0)),
+        "terms"
+    );
+    assert_eq!(
+        name(levy_edges_point(
+            &plate,
+            ed,
+            [2.0, -3.0],
+            1.0,
+            [1.0, 0.0],
+            at,
+            5
+        )),
+        "size"
+    );
+    assert_eq!(
+        name(levy_edges_point(
+            &plate,
+            ed,
+            ok,
+            f64::NAN,
+            [1.0, 0.0],
+            at,
+            5
+        )),
+        "p"
+    );
+    assert_eq!(
+        name(levy_edges_point(&plate, ed, ok, 1.0, [2.5, 0.0], at, 5)),
+        "load_at"
+    );
+    assert_eq!(
+        name(levy_edges_point(&plate, ed, ok, 1.0, [1.0, 1.5], at, 5)),
+        "load_at"
+    );
+    assert_eq!(
+        name(levy_edges_point(
+            &plate,
+            ed,
+            ok,
+            1.0,
+            [1.0, 0.0],
+            [1.0, 9.0],
+            5
+        )),
+        "at"
+    );
+    assert_eq!(
+        name(levy_edges_point(&plate, ed, ok, 1.0, [1.0, 0.0], at, 0)),
+        "terms"
+    );
 }
 
 #[test]

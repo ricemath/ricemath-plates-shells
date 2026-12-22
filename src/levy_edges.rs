@@ -200,8 +200,18 @@ fn y_line<T: Float>(nu: T, t: T, ue: T, u: T, edges: [LevyEdge; 2]) -> Option<[T
     for order in 0..4 {
         let row = 4 + order;
         for (k, (d1, d2)) in b1.iter().zip(b2.iter()).enumerate() {
-            put(&mut sys.0, row, k, -d1.get(order).copied().unwrap_or(T::ZERO));
-            put(&mut sys.0, row, 4 + k, d2.get(order).copied().unwrap_or(T::ZERO));
+            put(
+                &mut sys.0,
+                row,
+                k,
+                -d1.get(order).copied().unwrap_or(T::ZERO),
+            );
+            put(
+                &mut sys.0,
+                row,
+                4 + k,
+                d2.get(order).copied().unwrap_or(T::ZERO),
+            );
         }
         vput(&mut sys.1, row, if order == 3 { T::ONE } else { T::ZERO });
     }
