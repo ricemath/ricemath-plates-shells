@@ -398,7 +398,17 @@ export function navier_point(
  * @param r Coordinate or side (length), finite within the plate geometry.
  * @returns One row: w (length), slope (dimensionless), mr, mt (moment/length), shear (force/length).
  */
-export function annular_uniform_edges(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, q: number, r: number): number[][] {
+export function annular_uniform_edges(
+  e: number,
+  h: number,
+  nu: number,
+  inner: number,
+  outer: number,
+  a: number,
+  b: number,
+  q: number,
+  r: number,
+): number[][] {
   return row(call(() => engine().f64.annularUniformEdges(e, h, nu, inner, outer, a, b, q, r)));
 }
 
@@ -417,7 +427,18 @@ export function annular_uniform_edges(e: number, h: number, nu: number, inner: n
  * @param r Coordinate or side (length), finite within the plate geometry.
  * @returns One row: w (length), slope (dimensionless), mr, mt (moment/length), shear (force/length).
  */
-export function annular_ring(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, p: number, c: number, r: number): number[][] {
+export function annular_ring(
+  e: number,
+  h: number,
+  nu: number,
+  inner: number,
+  outer: number,
+  a: number,
+  b: number,
+  p: number,
+  c: number,
+  r: number,
+): number[][] {
   return row(call(() => engine().f64.annularRing(e, h, nu, inner, outer, a, b, p, c, r)));
 }
 
@@ -437,8 +458,22 @@ export function annular_ring(e: number, h: number, nu: number, inner: number, ou
  * @param terms Positive series limit, integer at most 4294967295.
  * @returns One row: w (length), mx, my, mxy (moment/length).
  */
-export function levy_edges_uniform(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, q: number, x: number, y: number, terms: number): number[][] {
-  return row(call(() => engine().f64.levyEdgesUniform(e, h, nu, lower, upper, a, b, q, x, y, terms)));
+export function levy_edges_uniform(
+  e: number,
+  h: number,
+  nu: number,
+  lower: number,
+  upper: number,
+  a: number,
+  b: number,
+  q: number,
+  x: number,
+  y: number,
+  terms: number,
+): number[][] {
+  return row(
+    call(() => engine().f64.levyEdgesUniform(e, h, nu, lower, upper, a, b, q, x, y, terms)),
+  );
 }
 
 /**
@@ -458,8 +493,25 @@ export function levy_edges_uniform(e: number, h: number, nu: number, lower: numb
  * @param terms Positive series limit, integer at most 4294967295.
  * @returns One row: w (length), mx, my, mxy (moment/length).
  */
-export function levy_edges_hydrostatic(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, qLo: number, qHi: number, x: number, y: number, terms: number): number[][] {
-  return row(call(() => engine().f64.levyEdgesHydrostatic(e, h, nu, lower, upper, a, b, qLo, qHi, x, y, terms)));
+export function levy_edges_hydrostatic(
+  e: number,
+  h: number,
+  nu: number,
+  lower: number,
+  upper: number,
+  a: number,
+  b: number,
+  qLo: number,
+  qHi: number,
+  x: number,
+  y: number,
+  terms: number,
+): number[][] {
+  return row(
+    call(() =>
+      engine().f64.levyEdgesHydrostatic(e, h, nu, lower, upper, a, b, qLo, qHi, x, y, terms),
+    ),
+  );
 }
 
 /**
@@ -480,6 +532,22 @@ export function levy_edges_hydrostatic(e: number, h: number, nu: number, lower: 
  * @param terms Positive series limit, integer at most 4294967295.
  * @returns One row: w (length), mx, my, mxy (moment/length).
  */
-export function levy_edges_point(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, p: number, xi: number, eta: number, x: number, y: number, terms: number): number[][] {
-  return row(call(() => engine().f64.levyEdgesPoint(e, h, nu, lower, upper, a, b, p, xi, eta, x, y, terms)));
+export function levy_edges_point(
+  e: number,
+  h: number,
+  nu: number,
+  lower: number,
+  upper: number,
+  a: number,
+  b: number,
+  p: number,
+  xi: number,
+  eta: number,
+  x: number,
+  y: number,
+  terms: number,
+): number[][] {
+  return row(
+    call(() => engine().f64.levyEdgesPoint(e, h, nu, lower, upper, a, b, p, xi, eta, x, y, terms)),
+  );
 }

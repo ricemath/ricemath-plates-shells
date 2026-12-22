@@ -41,7 +41,6 @@ const functions: Readonly<Record<string, (...args: never[]) => number[][]>> = {
   LEVY_EDGES_UNIFORM: f.levy_edges_uniform,
   LEVY_EDGES_HYDROSTATIC: f.levy_edges_hydrostatic,
   LEVY_EDGES_POINT: f.levy_edges_point,
-
 };
 
 function excelCode(code: ExcelErrorCode): string {
