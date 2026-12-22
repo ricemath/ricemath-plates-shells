@@ -61,7 +61,12 @@ pub enum AnnularEdge {
 /// # See also
 /// [`annular_ring`], [`crate::annular_uniform`].
 pub fn annular_uniform_edges<T: Float>(
-    plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, q: T, r: T,
+    plate: &Plate<T>,
+    edges: [AnnularEdge; 2],
+    a: T,
+    b: T,
+    q: T,
+    r: T,
 ) -> Result<[T; 5], Error> {
     validate(edges, a, b)?;
     check_finite("q", q)?;
@@ -104,7 +109,13 @@ pub fn annular_uniform_edges<T: Float>(
 /// # See also
 /// [`annular_uniform_edges`], [`crate::annular_inner_load`].
 pub fn annular_ring<T: Float>(
-    plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, p: T, c: T, r: T,
+    plate: &Plate<T>,
+    edges: [AnnularEdge; 2],
+    a: T,
+    b: T,
+    p: T,
+    c: T,
+    r: T,
 ) -> Result<[T; 5], Error> {
     validate(edges, a, b)?;
     check_finite("p", p)?;
@@ -117,7 +128,13 @@ pub fn annular_ring<T: Float>(
     }
     let aa = a.to_f64();
     let scale = p.to_f64() / (2.0 * <f64 as Float>::PI * plate.d.to_f64()) * aa * aa;
-    evaluate(plate, edges, [aa, b.to_f64(), r.to_f64()], Some(c.to_f64() / aa), scale)
+    evaluate(
+        plate,
+        edges,
+        [aa, b.to_f64(), r.to_f64()],
+        Some(c.to_f64() / aa),
+        scale,
+    )
 }
 
 fn legacy_edge(edges: [AnnularEdge; 2]) -> Option<Edge> {
@@ -129,8 +146,14 @@ fn legacy_edge(edges: [AnnularEdge; 2]) -> Option<Edge> {
 }
 
 fn validate<T: Float>(edges: [AnnularEdge; 2], a: T, b: T) -> Result<(), Error> {
-    if !edges.iter().any(|e| matches!(e, AnnularEdge::SimplySupported | AnnularEdge::Clamped)) {
-        return Err(invalid("edges", "at least one edge must restrain deflection"));
+    if !edges
+        .iter()
+        .any(|e| matches!(e, AnnularEdge::SimplySupported | AnnularEdge::Clamped))
+    {
+        return Err(invalid(
+            "edges",
+            "at least one edge must restrain deflection",
+        ));
     }
     check_positive("a", a)?;
     check_positive("b", b)?;
@@ -153,13 +176,21 @@ fn basis(x: f64) -> [[f64; 4]; 4] {
 
 fn particular(x: f64, ring: Option<f64>) -> [f64; 4] {
     match ring {
-        None => [x * x * x * x / 64.0, x * x * x / 16.0, 3.0 * x * x / 16.0, x / 2.0],
+        None => [
+            x * x * x * x / 64.0,
+            x * x * x / 16.0,
+            3.0 * x * x / 16.0,
+            x / 2.0,
+        ],
         Some(c) if x < c => [0.0; 4],
         Some(c) => {
             let log = x.ln_ratio(c);
-            [((x * x + c * c) * log - (x - c) * (x + c)) / 4.0,
-             (2.0 * x * log - x + c * c / x) / 4.0,
-             (2.0 * log + 1.0 - c * c / (x * x)) / 4.0, 1.0 / x]
+            [
+                ((x * x + c * c) * log - (x - c) * (x + c)) / 4.0,
+                (2.0 * x * log - x + c * c / x) / 4.0,
+                (2.0 * log + 1.0 - c * c / (x * x)) / 4.0,
+                1.0 / x,
+            ]
         }
     }
 }
@@ -176,25 +207,40 @@ fn conditions(edge: AnnularEdge, x: f64, nu: f64, v: [f64; 4]) -> [f64; 2] {
 }
 
 fn evaluate<T: Float>(
-    plate: &Plate<T>, edges: [AnnularEdge; 2], geometry: [f64; 3],
-    ring: Option<f64>, scale: f64,
+    plate: &Plate<T>,
+    edges: [AnnularEdge; 2],
+    geometry: [f64; 3],
+    ring: Option<f64>,
+    scale: f64,
 ) -> Result<[T; 5], Error> {
     let [a, b, r] = geometry;
     let nu = plate.nu.to_f64();
     let mut matrix = [[0.0; 5]; 4];
-    for (((edge, x), rows), inner) in edges.into_iter().zip([b / a, 1.0]).zip(matrix.chunks_exact_mut(2)).zip([true, false]) {
+    for (((edge, x), rows), inner) in edges
+        .into_iter()
+        .zip([b / a, 1.0])
+        .zip(matrix.chunks_exact_mut(2))
+        .zip([true, false])
+    {
         let columns = basis(x).map(|v| conditions(edge, x, nu, v));
         let mut rhs = conditions(edge, x, nu, particular(x, ring));
         // A ring on the inner boundary supplies its own prescribed shear.
         if inner && ring == Some(x) && matches!(edge, AnnularEdge::Free | AnnularEdge::Guided) {
-            if let Some(flux) = rhs.last_mut() { *flux -= 1.0 / x; }
+            if let Some(flux) = rhs.last_mut() {
+                *flux -= 1.0 / x;
+            }
         }
         for (i, row) in rows.iter_mut().enumerate() {
             for (cell, col) in row.iter_mut().zip(columns) {
-                *cell = *col.get(i).ok_or_else(|| invalid("result", "missing condition"))?;
+                *cell = *col
+                    .get(i)
+                    .ok_or_else(|| invalid("result", "missing condition"))?;
             }
             if let Some(last) = row.last_mut() {
-                *last = -rhs.get(i).copied().ok_or_else(|| invalid("result", "missing condition"))?;
+                *last = -rhs
+                    .get(i)
+                    .copied()
+                    .ok_or_else(|| invalid("result", "missing condition"))?;
             }
         }
     }
@@ -208,7 +254,8 @@ fn evaluate<T: Float>(
     let [w, slope, curvature, flux] = out;
     let moment_scale = plate.d.to_f64() * scale / a / a;
     finite_result([
-        T::from_f64(scale * w), T::from_f64(scale / a * slope),
+        T::from_f64(scale * w),
+        T::from_f64(scale / a * slope),
         T::from_f64(-moment_scale * (curvature + nu * slope / (r / a))),
         T::from_f64(-moment_scale * (slope / (r / a) + nu * curvature)),
         T::from_f64(-moment_scale / a * flux),
@@ -217,22 +264,36 @@ fn evaluate<T: Float>(
 
 fn solve(mut matrix: [[f64; 5]; 4]) -> Result<[f64; 4], Error> {
     for col in 0..4 {
-        let pivot = matrix.iter().enumerate().skip(col)
-            .max_by(|(_, a), (_, b)| a.get(col).copied().unwrap_or(0.0).abs()
-                .total_cmp(&b.get(col).copied().unwrap_or(0.0).abs()))
+        let pivot = matrix
+            .iter()
+            .enumerate()
+            .skip(col)
+            .max_by(|(_, a), (_, b)| {
+                a.get(col)
+                    .copied()
+                    .unwrap_or(0.0)
+                    .abs()
+                    .total_cmp(&b.get(col).copied().unwrap_or(0.0).abs())
+            })
             .map_or(col, |(i, _)| i);
         matrix.swap(col, pivot);
-        let row = matrix.get_mut(col).ok_or_else(|| invalid("result", "missing pivot"))?;
+        let row = matrix
+            .get_mut(col)
+            .ok_or_else(|| invalid("result", "missing pivot"))?;
         let value = row.get(col).copied().unwrap_or(0.0);
         if value == 0.0 || !value.is_finite() {
             return Err(invalid("result", "singular edge system"));
         }
-        for cell in row.iter_mut() { *cell /= value; }
+        for cell in row.iter_mut() {
+            *cell /= value;
+        }
         let normalized = *row;
         for (i, row) in matrix.iter_mut().enumerate() {
             if i != col {
                 let factor = row.get(col).copied().unwrap_or(0.0);
-                for (cell, p) in row.iter_mut().zip(normalized) { *cell -= factor * p; }
+                for (cell, p) in row.iter_mut().zip(normalized) {
+                    *cell -= factor * p;
+                }
             }
         }
     }

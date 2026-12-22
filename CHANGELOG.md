@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust annular uniform and ring loads with independent supported, clamped, guided and free edges.
+
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
 ## Unreleased
