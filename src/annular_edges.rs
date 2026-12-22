@@ -180,11 +180,11 @@ fn evaluate<T: Float>(
     let [a, b, r] = geometry;
     let nu = plate.nu.to_f64();
     let mut matrix = [[0.0; 5]; 4];
-    for ((edge, x), rows) in edges.into_iter().zip([b / a, 1.0]).zip(matrix.chunks_exact_mut(2)) {
+    for (((edge, x), rows), inner) in edges.into_iter().zip([b / a, 1.0]).zip(matrix.chunks_exact_mut(2)).zip([true, false]) {
         let columns = basis(x).map(|v| conditions(edge, x, nu, v));
         let mut rhs = conditions(edge, x, nu, particular(x, ring));
         // A ring on the inner boundary supplies its own prescribed shear.
-        if x == b / a && ring == Some(x) && matches!(edge, AnnularEdge::Free | AnnularEdge::Guided) {
+        if inner && ring == Some(x) && matches!(edge, AnnularEdge::Free | AnnularEdge::Guided) {
             if let Some(flux) = rhs.last_mut() { *flux -= 1.0 / x; }
         }
         for (i, row) in rows.iter_mut().enumerate() {
