@@ -97,6 +97,7 @@ ricemath:platesshells:invalid_input
 ## Functions
 
 All numeric arguments must be full, real `double` or `single` arrays.
+The `series_sum_*` helpers also take a function handle and require scalar controls.
 In the tables, **numeric** means either class. Integer and logical classes are not accepted.
 The unit `1` means no unit.
 An **S** input can be a scalar or an array of any shape.
@@ -136,6 +137,8 @@ The computed bending stiffness must be finite and positive in the selected numbe
 | [`spherical_dome_snow`](#spherical_dome_snow) | Tells you the forces in the skin of a round dome that carries a load such as snow. |
 | [`conical_roof_weight`](#conical_roof_weight) | Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. |
 | [`cylinder_edge`](#cylinder_edge) | Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. |
+| [`series_sum_st`](#series_sum_st) | Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges. |
+| [`series_sum_aitken`](#series_sum_aitken) | Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio. |
 | [`version`](#version) | Read the library version. |
 | [`ricemath_platesshells_call`](#ricemath_platesshells_call) | Call by name and obtain error details. |
 
@@ -924,6 +927,84 @@ w = 2.897837e-06 m
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+### `series_sum_st`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+**Call:** `result = ricemath.platesshells.series_sum_st(max_terms, rel_tol, term)`.
+
+**Inputs:** These helpers take scalar controls and a function handle. They do not expand arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `term` | function handle | 1 | `term(k)`, with double index `k` counted from zero | Returns one full, real, finite numeric scalar |
+| `max_terms` | numeric scalar | 1 | Maximum number of terms | Integer; 1 to 2^32-1 |
+| `rel_tol` | numeric scalar | 1 | Relative tolerance | Finite; > 0 |
+
+**Result:** A scalar struct with double fields `sum` (dimensionless) and `terms`
+(the integer count used). Numeric single inputs and callback values are converted to double.
+These helpers use the double precision C exports; there is no single precision C export.
+
+**Errors:** `ricemath:platesshells:invalid_input` names `rel_tol` for an invalid tolerance,
+`max_terms` for an invalid limit or failure to stop, `term` for an invalid handle or result,
+and `sum` for a non-finite running sum.
+Correct the named input or increase the limit when the series is known to converge.
+A function handle exception is raised after the C call returns, with its original identifier
+and message. This also applies to the two-output dispatcher form. Handles may call these
+helpers again; each call keeps its own callback context.
+
+**Example:**
+
+```matlab
+r = ricemath.platesshells.series_sum_st(100, 1e-12, @(k) 0.5 ^ k);
+fprintf('sum = %.9g\n', r.sum);
+```
+
+```text
+sum = 2
+```
+
+**Method:** ST adds terms in order. It stops when `abs(term(k)) <= rel_tol * abs(sum)`. A small term does not bound the tail of a slowly converging series. Check convergence separately.
+
+### `series_sum_aitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+**Call:** `result = ricemath.platesshells.series_sum_aitken(max_terms, rel_tol, term)`.
+
+**Inputs:** These helpers take scalar controls and a function handle. They do not expand arrays.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `term` | function handle | 1 | `term(k)`, with double index `k` counted from zero | Returns one full, real, finite numeric scalar |
+| `max_terms` | numeric scalar | 1 | Maximum number of terms | Integer; 3 to 2^32-1 |
+| `rel_tol` | numeric scalar | 1 | Relative tolerance | Finite; > 0 |
+
+**Result:** A scalar struct with double fields `sum` (dimensionless) and `terms`
+(the integer count used). Numeric single inputs and callback values are converted to double.
+These helpers use the double precision C exports; there is no single precision C export.
+
+**Errors:** `ricemath:platesshells:invalid_input` names `rel_tol` for an invalid tolerance,
+`max_terms` for an invalid limit or failure to stop, `term` for an invalid handle or result,
+and `sum` for a non-finite running sum. A non-finite estimate names `extrapolated sum`.
+Correct the named input or increase the limit when the series is known to converge.
+A function handle exception is raised after the C call returns, with its original identifier
+and message. This also applies to the two-output dispatcher form. Handles may call these
+helpers again; each call keeps its own callback context.
+
+**Example:**
+
+```matlab
+r = ricemath.platesshells.series_sum_aitken(100, 1e-12, @(k) 0.5 ^ k);
+fprintf('sum = %.9g\n', r.sum);
+```
+
+```text
+sum = 2
+```
+
+**Method:** A2 uses Aitken delta-squared on the last three partial sums. It stops when two successive estimates differ by at most `rel_tol` times the newer magnitude. A zero denominator uses the partial sum. A geometric series stops after four terms.
+
 ### `version`
 
 **In plain words:** Gives the version of the loaded library.
@@ -1017,7 +1098,10 @@ Use the identifier and detail fields rather than matching the full message.
 
 ## Number types
 
-Use `double` for normal calculations. If any numeric input is `single`, the call
+The `series_sum_st` and `series_sum_aitken` helpers always use double precision.
+Their scalar single inputs are converted to double.
+
+For the plate and shell functions, use `double` for normal calculations. If any numeric input is `single`, the call
 uses single precision and the result fields are `single`.
 Material, geometry, and load values then use single precision.
 A `single` input in a fixed vector, `edge`, or `terms` also selects this precision.
@@ -1038,11 +1122,14 @@ These functions do not check whether a real structure meets these assumptions.
 A series call returns the partial sum for the requested `terms`.
 Navier uses that many odd terms in each direction. Levy uses one series.
 Repeat a call with more terms and compare the results, especially the moments.
-There is no automatic convergence check. More terms cost more calculation time.
+These plate functions have no automatic convergence check. More terms cost more calculation time.
+For a caller-supplied term sequence, `series_sum_st` and `series_sum_aitken` offer stop rules.
 A point force has a singular local moment; do not treat a finite sum there as an exact value.
 Displayed examples round their output to nine significant digits.
 
 ## Release notes
+
+Added `series_sum_st` and `series_sum_aitken` for function handles.
 
 Version 0.1.1 provides the numeric functions listed above, array expansion from scalars,
 and single and double precision through the C library.
