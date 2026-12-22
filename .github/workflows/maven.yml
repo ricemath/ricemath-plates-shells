@@ -127,6 +127,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
           unset RICEMATH_PLATES_SHELLS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
           bash java/ci-jdk.sh java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java/test-classes" com.ricemath.platesshells.BindingTest
+          bash java/ci-jdk.sh java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java/test-classes" com.ricemath.platesshells.LoaderTest bundled
 
   publish:
     needs: replay

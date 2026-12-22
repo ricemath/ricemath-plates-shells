@@ -40,6 +40,14 @@ public final class LoaderTest {
      * @throws Exception on a failed check
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("bundled")) {
+            String classpath = System.getProperty("java.class.path");
+            run(classpath, null, null, "", true);
+            String failure = run(classpath, null, null, "", false, "unbundled");
+            if (!failure.contains("unbundled") || !failure.contains("ricemath.plates-shells.lib")) throw new AssertionError(failure);
+            System.out.println("bundled loader: cleanup and missing platform: pass");
+            return;
+        }
         if (args[0].equals("missing-probe")) {
             NativeLibrary.load();
             throw new AssertionError("unbundled platform unexpectedly loaded");
