@@ -882,8 +882,23 @@ print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0
                  str(reference), str(abs(reference)), '1002001', '-']))
 ";
 
+/// True when `python3` starts; a test that needs it prints a SKIP reason and returns otherwise.
+fn python3_starts() -> bool {
+    let started = std::process::Command::new("python3")
+        .args(["-I", "-c", ""])
+        .output()
+        .is_ok();
+    if !started {
+        eprintln!("SKIP: python3 cannot start");
+    }
+    started
+}
+
 #[test]
 fn independent_annular_routes_and_square_centre_at_sixty_digits() {
+    if !python3_starts() {
+        return;
+    }
     // D2.5, D2.21: independent biharmonic solve; O/S agree to 1e-25 at fresh points.
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", ANNULAR_DECIMAL])
@@ -1168,6 +1183,9 @@ for line in open(sys.argv[1]):
 
 #[test]
 fn fresh_points_python_binding_bits_equal_rust() {
+    if !python3_starts() {
+        return;
+    }
     let (dir, root) = (binding_dir("python"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.py"), PYTHON_RUNNER).unwrap();
@@ -1467,11 +1485,18 @@ mod bindings {
     }
 
     #[test]
-    #[should_panic(expected = "child failed: reason-from-stderr")]
     fn failed_child_message_starts_with_its_stderr() {
-        let mut command = Command::new("python3");
-        command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
-        run(command);
+        if !super::python3_starts() {
+            return;
+        }
+        let failure = std::panic::catch_unwind(|| {
+            let mut command = Command::new("python3");
+            command.args(["-I", "-c", "raise SystemExit('reason-from-stderr')"]);
+            run(command)
+        })
+        .expect_err("child must fail");
+        let message = failure.downcast_ref::<String>().expect("panic message");
+        assert!(message.starts_with("child failed: reason-from-stderr"));
     }
 
     fn build(args: &[&str]) {
@@ -1640,6 +1665,9 @@ func main() {
         run(cc);
         assert_eq!(run(Command::new(dir.join("neg_radius"))), REJECTED, "C");
         // Python over the same C library.
+        if !super::python3_starts() {
+            return;
+        }
         let mut python = Command::new("python3");
         python.args(["-I", "-c", PYTHON]);
         python.arg(release.join("libricemath_plates_shells_capi.so"));
