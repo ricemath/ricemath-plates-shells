@@ -13,3 +13,4 @@ Maven offline validation parsed the project but cannot package because Maven plu
 The cache-local gate rerun is progressing; Maven packaging is deferred to CI because the offline Maven source plugin is absent. All Maven metadata and workflow regression checks remain green.
 Gate rerun passed staticcheck with writable caches and is checking the remaining bindings. No source, fixture, or dependency changes were needed for the environment failure.
 Java gate passed: bundled-jar replay reported JAVA GREEN (53 C exports, f64/f32 fixtures, expanded plate cases, callbacks and threads). Loader normalization, extraction cleanup, and missing-platform tests passed.
+Java jar replay, loader tests, user-page examples and Javadoc all passed in the full gate. C, WebAssembly and Python checks also passed; gate is now running Perl and the remaining wrappers.
