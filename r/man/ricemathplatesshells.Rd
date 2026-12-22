@@ -22,6 +22,11 @@
 \alias{navier_uniform}
 \alias{navier_patch}
 \alias{navier_point}
+\alias{annular_uniform_edges}
+\alias{annular_ring}
+\alias{levy_edges_uniform}
+\alias{levy_edges_hydrostatic}
+\alias{levy_edges_point}
 \title{Plate and shell formulas}
 \description{
 Closed-form results for round plates, rectangular plates, cylinder edges and

@@ -3,7 +3,7 @@
 #define PLATESSHELLS_XLL_REPLAY_H
 #include "xll_abi.h"
 #include <windows.h>
-enum Shape { SHAPE_round, SHAPE_ring, SHAPE_tri, SHAPE_duo, SHAPE_four, SHAPE_cyl, SHAPE_mom, SHAPE_npatch, SHAPE_npoint };
+enum Shape { SHAPE_round, SHAPE_ring, SHAPE_tri, SHAPE_duo, SHAPE_four, SHAPE_cyl, SHAPE_mom, SHAPE_npatch, SHAPE_npoint, SHAPE_aedge, SHAPE_aring, SHAPE_ledge, SHAPE_hledge, SHAPE_pledge };
 /* One typed UDF call for the shape; v holds the numeric arguments in order. */
 XLOPER12 *call_udf(int shape, FARPROC address, const double *v);
 /* Nonzero when got matches the native status and the wanted numeric bits. */
@@ -12,4 +12,6 @@ int compare_result(const XLOPER12 *got, int status, const double *want, int want
 int run_replay(HMODULE module, const char *path);
 /* Returns the number of failed checks of the replay field parsers. */
 int test_replay_parser(void);
+int test_plate_call(int shape, FARPROC address);
+int replay_plate_cases(HMODULE module);
 #endif

@@ -14,15 +14,15 @@ HEADER = ROOT / "capi" / "include" / "ricemath_platesshells.h"
 OUT = ROOT / "matlab" / "generated"
 PKG = OUT / "+ricemath" / "+platesshells"
 COPYRIGHT = next(
-    ln
-    for ln in (ROOT / "LICENSE-MIT").read_text().splitlines()
-    if ln.startswith("Copyright")
+    ln for ln in (ROOT / "LICENSE-MIT").read_text().splitlines() if ln.startswith("Copyright")
 )
-VEC_LEN = {"loads": 2, "size": 2, "at": 2, "patch": 4, "load": 2}
+VEC_LEN = {"loads": 2, "size": 2, "at": 2, "patch": 4, "load": 2, "load_at": 2}
 LEN = "length (consistent units)"
 UNITS = {
     "plate": "[E, h, nu]: Young modulus, thickness, Poisson ratio (1x3 real)",
     "edge": "edge code (integer scalar)",
+    "edges": "two integer edge codes: inner/outer for annular; lower/upper for Levy",
+    "load_at": "[x, y]: interior load point (1x2 real)",
     "terms": "number of series terms (integer scalar)",
     "term": "function handle: term(k), with k counted from zero; one real finite scalar",
     "max_terms": "integer scalar, 1..2^32-1 for ST, 3..2^32-1 for Aitken",
@@ -53,7 +53,7 @@ STRUCT = re.compile(r"typedef struct (RmPlatesshellsResult\w+) \{([^}]*)\}")
 
 def kind_of(pname: str) -> str:
     """Return the argument kind letter of one C parameter."""
-    fixed = {"plate": "P", "edge": "E", "terms": "T"}
+    fixed = {"plate": "P", "edge": "E", "edges": "B", "terms": "T"}
     if pname in fixed:
         return fixed[pname]
     return str(VEC_LEN[pname]) if pname in VEC_LEN else "s"
@@ -89,7 +89,9 @@ def parse() -> list[Func]:
             if pname == "out":
                 result = ptype.split()[0]
             elif pname != "detail":
-                kinds.append(kind_of(pname))
+                kinds.append(
+                    "2" if name == "levy_edges_hydrostatic" and pname == "q" else kind_of(pname)
+                )
                 names.append(pname)
         funcs.append((name, doc, kinds, names, structs[result], result))
     return funcs
@@ -125,6 +127,8 @@ def adapter(fn: Func, suffix: str) -> str:
                 f"({ctype})a->plate[1], ({ctype})a->plate[2]}};"
             )
             call.append("&plate")
+        elif kind == "B":
+            call.append("a->edges")
         elif kind == "E":
             call.append("a->edge")
         elif kind == "T":
@@ -140,11 +144,10 @@ def adapter(fn: Func, suffix: str) -> str:
             vi += 1
     lines.append(f"    {result}{sfx} r = {{{', '.join(['0'] * len(fields))}}};")
     args = ", ".join([*call, "&r", "d"])
-    lines.append(f"    const int32_t code = rm_platesshells_{name}{sfx}({args});")
-    lines.append("    if (code == 0) {")
-    lines += [
-        f"        out[{k}] = (double)r.{field};" for k, field in enumerate(fields)
-    ]
+    lines.extend(
+        (f"    const int32_t code = rm_platesshells_{name}{sfx}({args});", "    if (code == 0) {")
+    )
+    lines += [f"        out[{k}] = (double)r.{field};" for k, field in enumerate(fields)]
     lines += ["    }", "    return code;", "}", ""]
     return "\n".join(lines)
 
@@ -162,6 +165,7 @@ def table(funcs: list[Func]) -> str:
         "    double sc[8];",
         "    double vec[3][4];",
         "    int32_t edge;",
+        "    int32_t edges[2];",
         "    uint32_t terms;",
         "    RmPlatesshellsTermFn term;",
         "    void *ctx;",
@@ -199,9 +203,7 @@ def wrapper(fn: Func) -> str:
     name, doc, _kinds, names, fields, _r = fn
     if not _r:
         doc = "Sum term(k) from k = 0 with " + (
-            "the small-term stop (ST)"
-            if name.endswith("_st")
-            else "Aitken delta-squared (A2)"
+            "the small-term stop (ST)" if name.endswith("_st") else "Aitken delta-squared (A2)"
         )
     argl = ", ".join(names)
     lines = [
@@ -213,9 +215,7 @@ def wrapper(fn: Func) -> str:
         "% single input calls the single precision export and gives single):",
     ]
     if not _r:
-        lines[-2:] = [
-            "% Inputs (numeric scalars are converted to double; no array expansion):"
-        ]
+        lines[-2:] = ["% Inputs (numeric scalars are converted to double; no array expansion):"]
     lines += [f"%   {n}: {UNITS.get(n, 'real number')}" for n in names]
     lines += [
         "%",

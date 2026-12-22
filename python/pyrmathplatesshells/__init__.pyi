@@ -7,7 +7,9 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PlatesShellsError as PlatesShellsError
 from ._errors import UnknownError as UnknownError
+from ._functions import AnnularEdge as AnnularEdge
 from ._functions import Edge as Edge
+from ._functions import LevyEdge as LevyEdge
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
@@ -149,5 +151,89 @@ def navier_point_f32(
     p: _F,
     load: tuple[_F, _F],
     at: tuple[_F, _F],
+    terms: int,
+) -> RectangularResult: ...
+def annular_uniform_edges(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    a: _F,
+    b: _F,
+    q: _F,
+    r: _F,
+) -> Result5: ...
+def annular_uniform_edges_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    a: _F,
+    b: _F,
+    q: _F,
+    r: _F,
+) -> Result5: ...
+def annular_ring(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    a: _F,
+    b: _F,
+    p: _F,
+    c: _F,
+    r: _F,
+) -> Result5: ...
+def annular_ring_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    a: _F,
+    b: _F,
+    p: _F,
+    c: _F,
+    r: _F,
+) -> Result5: ...
+def levy_edges_uniform(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    q: _F,
+    at: tuple[_F, _F] | list[_F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_uniform_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    q: _F,
+    at: tuple[_F, _F] | list[_F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_hydrostatic(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    q: tuple[_F, _F] | list[_F],
+    at: tuple[_F, _F] | list[_F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_hydrostatic_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    q: tuple[_F, _F] | list[_F],
+    at: tuple[_F, _F] | list[_F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_point(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    p: _F,
+    load_at: tuple[_F, _F] | list[_F],
+    at: tuple[_F, _F] | list[_F],
+    terms: int,
+) -> RectangularResult: ...
+def levy_edges_point_f32(
+    plate: Plate,
+    edges: tuple[int, int] | list[int],
+    size: tuple[_F, _F] | list[_F],
+    p: _F,
+    load_at: tuple[_F, _F] | list[_F],
+    at: tuple[_F, _F] | list[_F],
     terms: int,
 ) -> RectangularResult: ...

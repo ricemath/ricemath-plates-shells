@@ -87,6 +87,209 @@ public final class PlatesShells {
      */
     public record ResultMomentsF32(float w, float mx, float my, float mxy) {}
 
+    /** Annular edge codes, ordered as in the C ABI. */
+    public enum AnnularEdge { /** Zero displacement and radial moment. */ SIMPLY_SUPPORTED, /** Zero displacement and slope. */ CLAMPED, /** Zero slope and shear. */ GUIDED, /** Zero radial moment and shear. */ FREE }
+    /** Levy edge codes, ordered as in the C ABI. */
+    public enum LevyEdge { /** Zero displacement and normal moment. */ SIMPLY_SUPPORTED, /** Zero displacement and slope. */ CLAMPED, /** Zero normal moment and effective shear. */ FREE }
+    private static MemorySegment edges(Arena arena, Enum<?>[] values) {
+        Objects.requireNonNull(values, "edges");
+        if (values.length != 2) throw new IllegalArgumentException("edges must have length 2");
+        return arena.allocateFrom(JAVA_INT, Objects.requireNonNull(values[0], "lower edge").ordinal(), Objects.requireNonNull(values[1], "upper edge").ordinal());
+    }
+    private static final MethodHandle FN_ANNULAR_UNIFORM_EDGES = function("annular_uniform_edges", JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS);
+    /** Calculates annular uniform edges.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param a input; see the user page for units and edge order
+     * @param b input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param r input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static Result5 annularUniformEdges(Plate plate, AnnularEdge[] edges, double a, double b, double q, double r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_ANNULAR_UNIFORM_EDGES, plate(arena, plate), edges(arena, edges), a, b, q, r, out, detail), detail);
+            return new Result5(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32));
+        }
+    }
+    private static final MethodHandle FN_ANNULAR_UNIFORM_EDGES_F32 = function("annular_uniform_edges_f32", JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS);
+    /** Calculates annular uniform edges.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param a input; see the user page for units and edge order
+     * @param b input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param r input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static Result5F32 annularUniformEdges(PlateF32 plate, AnnularEdge[] edges, float a, float b, float q, float r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_ANNULAR_UNIFORM_EDGES_F32, plate(arena, plate), edges(arena, edges), a, b, q, r, out, detail), detail);
+            return new Result5F32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12), out.get(JAVA_FLOAT, 16));
+        }
+    }
+    private static final MethodHandle FN_ANNULAR_RING = function("annular_ring", JAVA_INT, ADDRESS, ADDRESS, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS);
+    /** Calculates annular ring.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param a input; see the user page for units and edge order
+     * @param b input; see the user page for units and edge order
+     * @param p input; see the user page for units and edge order
+     * @param c input; see the user page for units and edge order
+     * @param r input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static Result5 annularRing(Plate plate, AnnularEdge[] edges, double a, double b, double p, double c, double r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_ANNULAR_RING, plate(arena, plate), edges(arena, edges), a, b, p, c, r, out, detail), detail);
+            return new Result5(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32));
+        }
+    }
+    private static final MethodHandle FN_ANNULAR_RING_F32 = function("annular_ring_f32", JAVA_INT, ADDRESS, ADDRESS, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS);
+    /** Calculates annular ring.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param a input; see the user page for units and edge order
+     * @param b input; see the user page for units and edge order
+     * @param p input; see the user page for units and edge order
+     * @param c input; see the user page for units and edge order
+     * @param r input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static Result5F32 annularRing(PlateF32 plate, AnnularEdge[] edges, float a, float b, float p, float c, float r) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(20, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_ANNULAR_RING_F32, plate(arena, plate), edges(arena, edges), a, b, p, c, r, out, detail), detail);
+            return new Result5F32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12), out.get(JAVA_FLOAT, 16));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_UNIFORM = function("levy_edges_uniform", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_DOUBLE, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges uniform.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMoments levyEdgesUniform(Plate plate, LevyEdge[] edges, double[] size, double q, double[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_UNIFORM, plate(arena, plate), edges(arena, edges), array(arena, size, 2), q, array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMoments(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_UNIFORM_F32 = function("levy_edges_uniform_f32", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_FLOAT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges uniform.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMomentsF32 levyEdgesUniform(PlateF32 plate, LevyEdge[] edges, float[] size, float q, float[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_UNIFORM_F32, plate(arena, plate), edges(arena, edges), array(arena, size, 2), q, array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMomentsF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_HYDROSTATIC = function("levy_edges_hydrostatic", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges hydrostatic.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMoments levyEdgesHydrostatic(Plate plate, LevyEdge[] edges, double[] size, double[] q, double[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_HYDROSTATIC, plate(arena, plate), edges(arena, edges), array(arena, size, 2), array(arena, q, 2), array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMoments(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_HYDROSTATIC_F32 = function("levy_edges_hydrostatic_f32", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges hydrostatic.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param q input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMomentsF32 levyEdgesHydrostatic(PlateF32 plate, LevyEdge[] edges, float[] size, float[] q, float[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_HYDROSTATIC_F32, plate(arena, plate), edges(arena, edges), array(arena, size, 2), array(arena, q, 2), array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMomentsF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_POINT = function("levy_edges_point", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_DOUBLE, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges point.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param p input; see the user page for units and edge order
+     * @param loadAt input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMoments levyEdgesPoint(Plate plate, LevyEdge[] edges, double[] size, double p, double[] loadAt, double[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_POINT, plate(arena, plate), edges(arena, edges), array(arena, size, 2), p, array(arena, loadAt, 2), array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMoments(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24));
+        }
+    }
+    private static final MethodHandle FN_LEVY_EDGES_POINT_F32 = function("levy_edges_point_f32", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_FLOAT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates levy edges point.
+     * @param plate input; see the user page for units and edge order
+     * @param edges input; see the user page for units and edge order
+     * @param size input; see the user page for units and edge order
+     * @param p input; see the user page for units and edge order
+     * @param loadAt input; see the user page for units and edge order
+     * @param at input; see the user page for units and edge order
+     * @param terms input; see the user page for units and edge order
+     * @return calculated components
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultMomentsF32 levyEdgesPoint(PlateF32 plate, LevyEdge[] edges, float[] size, float p, float[] loadAt, float[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_LEVY_EDGES_POINT_F32, plate(arena, plate), edges(arena, edges), array(arena, size, 2), p, array(arena, loadAt, 2), array(arena, at, 2), terms, out, detail), detail);
+            return new ResultMomentsF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12));
+        }
+    }
     // FFM requires this restricted operation at the checked C ABI boundary.
     @SuppressWarnings("restricted")
     private static MethodHandle function(String name, MemoryLayout result, MemoryLayout... args) {

@@ -16,3 +16,7 @@ Set `RICEMATH_PLATES_SHELLS_LIB` to the path of the shared library.
     print $out->{w}, "\n";
 
 See the [Perl API document](https://github.com/ricemath/ricemath-plates-shells/blob/HEAD/docs/perl.md).
+
+Expanded plate loads: `annular_uniform_edges`, `annular_ring`,
+`levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point`.
+Each has an `_f32` form. See [calls, units, limits and checked examples](../docs/perl.md#expanded-plate-loads).

@@ -104,3 +104,21 @@ Independent mpmath boundary solves and load equilibrium checks supply the fixtur
 No requested Levy load or edge pair is left out. Line loads, circular non-central
 loads and other language bindings remain separate work. The functions are module
 members, consistent with the annular expansion; binding pages remain unchanged.
+
+## Language binding continuation (2026-12-22)
+
+C and Java now expose all five expansion functions in double and float precision.
+Python ctypes and pyo3 expose the same five functions and their `_f32` variants.
+MATLAB/Octave wrappers are generated from the C header with integer edge pairs.
+C, Java and Python replay the independent annular and Levy reference files in place;
+C and Java page examples are compiled and their printed outputs checked.
+The off-centre circular functions remain absent because no Rust API exists.
+WebAssembly/JavaScript also exposes all five in both precisions, with reference and page replay.
+The Excel add-in exposes the same five double-precision calls, with generated metadata,
+independent-reference/error tests and checked worksheet examples.
+Perl now exposes all five in both precisions, with reference replay and input-error tests.
+R exposes all five using its numeric double values, with independent reference replay.
+Fortran exposes all five in both precisions, with reference/error replay and checked page examples.
+The Excel XLL exposes all five worksheet calls with double precision and independent reference replay.
+COBOL, Go and Ada
+still need all five functions, reference/error tests and user-page examples.

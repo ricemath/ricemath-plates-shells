@@ -1002,6 +1002,151 @@ Example of a failed call. The radius is negative:
 code=513 kind=1 name=invalid_input position=1 field=radius reason=must be finite and greater than 0
 ```
 
+### `annular_uniform_edges`
+
+Call `rm_platesshells_annular_uniform_edges(plate, edges, a, b, q, r, out, detail)`.
+
+The annular edge pair is [inner, outer]: 0 simply supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain deflection. Radii obey a > b > 0 and b <= r <= a; c is the ring radius in [b,a]. Pressure q has force/area units; p is total ring force. At the ring, shear is the outer-side limit.
+
+Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+```c
+int32_t rm_platesshells_annular_uniform_edges(const RmPlatesshellsPlate *plate, const int32_t *edges, double a, double b, double q, double r, RmPlatesshellsResult5 *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_annular_uniform_edges_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, float a, float b, float q, float r, RmPlatesshellsResult5_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+int32_t edges[2] = {1, 3};
+RmPlatesshellsResult5 result;
+int32_t code = rm_platesshells_annular_uniform_edges(&plate, edges, 1, .2, 1, .5, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.0132129412
+```
+
+### `annular_ring`
+
+Call `rm_platesshells_annular_ring(plate, edges, a, b, p, c, r, out, detail)`.
+
+The annular edge pair is [inner, outer]: 0 simply supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain deflection. Radii obey a > b > 0 and b <= r <= a; c is the ring radius in [b,a]. Pressure q has force/area units; p is total ring force. At the ring, shear is the outer-side limit.
+
+Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+```c
+int32_t rm_platesshells_annular_ring(const RmPlatesshellsPlate *plate, const int32_t *edges, double a, double b, double p, double c, double r, RmPlatesshellsResult5 *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_annular_ring_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, float a, float b, float p, float c, float r, RmPlatesshellsResult5_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+int32_t edges[2] = {1, 3};
+RmPlatesshellsResult5 result;
+int32_t code = rm_platesshells_annular_ring(&plate, edges, 1, .2, 1, .6, .5, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.0037226879
+```
+
+### `levy_edges_uniform`
+
+Call `rm_platesshells_levy_edges_uniform(plate, edges, size, q, at, terms, out, detail)`.
+
+The Levy edge pair is [lower, upper] at y = -b/2 and b/2: 0 simply supported, 1 clamped, 2 free. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+```c
+int32_t rm_platesshells_levy_edges_uniform(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, double q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_levy_edges_uniform_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, float q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+int32_t edges[2] = {1, 2};
+double size[2] = {2,3}, at[2] = {1,0};
+RmPlatesshellsResultMoments result;
+int32_t code = rm_platesshells_levy_edges_uniform(&plate, edges, size, 1, at, 21, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.1271466928
+```
+
+### `levy_edges_hydrostatic`
+
+Call `rm_platesshells_levy_edges_hydrostatic(plate, edges, size, q, at, terms, out, detail)`.
+
+The Levy edge pair is [lower, upper] at y = -b/2 and b/2: 0 simply supported, 1 clamped, 2 free. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+```c
+int32_t rm_platesshells_levy_edges_hydrostatic(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, const double *q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_levy_edges_hydrostatic_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, const float *q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+int32_t edges[2] = {1, 2};
+double size[2] = {2,3}, at[2] = {1,0};
+double q[2] = {1,2};
+RmPlatesshellsResultMoments result;
+int32_t code = rm_platesshells_levy_edges_hydrostatic(&plate, edges, size, q, at, 21, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.2025362161
+```
+
+### `levy_edges_point`
+
+Call `rm_platesshells_levy_edges_point(plate, edges, size, p, load_at, at, terms, out, detail)`.
+
+The Levy edge pair is [lower, upper] at y = -b/2 and b/2: 0 simply supported, 1 clamped, 2 free. The x edges are simply supported. size is [a,b], at is [x,y], and load_at is the interior force position. Hydrostatic q is [q_lo,q_hi]; scalar q is uniform pressure. Pressure has force/area units and p has force units. terms must be positive and specifies the partial sum. Point moments are singular at the load point.
+
+Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes.
+
+```c
+int32_t rm_platesshells_levy_edges_point(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, double p, const double *load_at, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_levy_edges_point_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, float p, const float *load_at, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+int32_t edges[2] = {1, 2};
+double size[2] = {2,3}, at[2] = {1,0};
+double load_at[2] = {1,.3};
+RmPlatesshellsResultMoments result;
+int32_t code = rm_platesshells_levy_edges_point(&plate, edges, size, 1, load_at, at, 21, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.0529118730
+```
+
 ## Number types
 
 The `double` functions use 64-bit floats and the `_f32` functions use 32-bit floats. The library does no unit conversion. Angles are in radians. Counts are `uint32_t` and the edge code is `int32_t`.

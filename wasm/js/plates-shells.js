@@ -46,6 +46,11 @@ const members = [
   ['navierUniform', 'navier_uniform', 'e h nu a b q x y terms', moments],
   ['navierPatch', 'navier_patch', 'e h nu a b q xi eta u v x y terms', moments],
   ['navierPoint', 'navier_point', 'e h nu a b p xi eta x y terms', moments],
+  ['annularUniformEdges', 'annular_uniform_edges', 'e h nu inner outer a b q r', round],
+  ['annularRing', 'annular_ring', 'e h nu inner outer a b p c r', round],
+  ['levyEdgesUniform', 'levy_edges_uniform', 'e h nu lower upper a b q x y terms', moments],
+  ['levyEdgesHydrostatic', 'levy_edges_hydrostatic', 'e h nu lower upper a b qLo qHi x y terms', moments],
+  ['levyEdgesPoint', 'levy_edges_point', 'e h nu lower upper a b p xi eta x y terms', moments],
 ];
 
 /** File name of the module packaged next to this file by wasm/build-npm.sh. */

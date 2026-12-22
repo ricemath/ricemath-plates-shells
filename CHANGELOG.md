@@ -1,6 +1,10 @@
 # Release notes
 
+- Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
+
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
+
+- Perl, R, Fortran and the Excel XLL: add the five expanded plate-load functions, with checked examples; Perl and Fortran also supply float forms.
 
 ## Unreleased
 

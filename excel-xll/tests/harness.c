@@ -27,6 +27,11 @@ static int reject_registration;
 #define EXPECT_npoint "QBBBQBQQB$"
 #define EXPECT_round "QBBBBBBB$"
 #define EXPECT_ring "QBBBBBBBB$"
+#define EXPECT_aedge "QBBBQBBBB$"
+#define EXPECT_aring "QBBBQBBBBB$"
+#define EXPECT_ledge "QBBBQQBQB$"
+#define EXPECT_hledge "QBBBQQQQB$"
+#define EXPECT_pledge "QBBBQQBQQB$"
 static const struct Registration { const char *procedure; const char *name; const char *type; const char *help; } expected_rows[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, "PLATESSHELLS." #id, EXPECT_##shape, help},
 #include "udf_list.h"
@@ -137,6 +142,11 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     compare_cells(call_udf(SHAPE_npoint, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_npoint, a, (const double[]){-1, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5})); \
 } while (0)
+#define TEST_aedge(c, proc) check(test_plate_call(SHAPE_aedge, (proc)))
+#define TEST_aring(c, proc) check(test_plate_call(SHAPE_aring, (proc)))
+#define TEST_ledge(c, proc) check(test_plate_call(SHAPE_ledge, (proc)))
+#define TEST_hledge(c, proc) check(test_plate_call(SHAPE_hledge, (proc)))
+#define TEST_pledge(c, proc) check(test_plate_call(SHAPE_pledge, (proc)))
 #define UDF(c, id, shape, help) \
     static void test_##c(HMODULE module) { \
         const RmPlatesshellsPlate plate = {2e11, 0.02, 0.3}; (void)plate; \
@@ -199,6 +209,7 @@ int main(int argc, char **argv) {
         if (bad != NULL) { check(bad->xltype == xltypeErr && bad->val.err == xlerrValue); }
     }
     failures += test_replay_parser();
+    failures += replay_plate_cases(module);
     check_exports();
     check(check_docs(module));
     check(argc > 2);

@@ -10,7 +10,7 @@ import pytest
 
 from .test_pyo3 import NATIVE, ROOT, copy_native, expect, run_python
 
-FORMS = 38  # 19 functions, each with an f64 and an f32 form
+FORMS = 48  # 24 functions, each with an f64 and an f32 form
 MIN_SUCCESSES = 30  # the sample inputs are valid for nearly every form
 
 SCRIPT = """
@@ -18,7 +18,8 @@ import array, inspect, json, math
 import pyrmathplatesshells as p
 from pyrmathplatesshells import _functions, _native_pyo3 as n
 plate = p.Plate(200e9, 0.01, 0.3)
-values = {"edge": p.Edge.Clamped, "a": 1.0, "b": 0.4, "q": 1e4, "p": 1e3, "r": 0.5, "c": 0.3,
+values = {"edges": (1,0), "load_at": (1.0, 0.1), "edge": p.Edge.Clamped,
+          "a": 1.0, "b": 0.4, "q": 1e4, "p": 1e3, "r": 0.5, "c": 0.3,
           "radius": 2.0, "loads": (10.0, 5.0), "x": 0.1, "g": 1e3, "s": 2.0, "phi": 0.5,
           "alpha": 0.5, "r0": 3.0, "size": (2.0, 1.0), "at": (1.0, 0.5), "terms": 9,
           "load": (1.0, 0.5), "patch": (1.0, 0.5, 0.4, 0.2), "plate": plate}
@@ -39,6 +40,8 @@ for name, f in _functions.FUNCTIONS.items():
     out["sig"][name] = [[(q.name, str(q.kind), repr(q.default)) for q in
                          inspect.signature(x).parameters.values()] for x in (f, getattr(n, name))]
     good = {k: values[k] for k in inspect.signature(f).parameters}
+    if name.startswith("levy_edges_hydrostatic"):
+        good["q"] = (1e4, 2e4)
     bad = dict(good, plate=p.Plate(-1.0, 0.01, 0.3)) if "plate" in good else {
         k: math.nan for k in good}
     out["calls"][name] = both(name, good) + both(name, bad)

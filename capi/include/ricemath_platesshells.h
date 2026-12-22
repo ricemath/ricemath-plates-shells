@@ -123,6 +123,26 @@ int32_t rm_platesshells_navier_patch_f32(const RmPlatesshellsPlate_f32 *plate, c
 int32_t rm_platesshells_navier_point(const RmPlatesshellsPlate *plate, const double *size, double p, const double *load, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
 /* Simply supported rectangular plate under a point force at load. */
 int32_t rm_platesshells_navier_point_f32(const RmPlatesshellsPlate_f32 *plate, const float *size, float p, const float *load, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* `annular_uniform_edges`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free. */
+int32_t rm_platesshells_annular_uniform_edges(const RmPlatesshellsPlate *plate, const int32_t *edges, double a, double b, double q, double r, RmPlatesshellsResult5 *out, RmPlatesshellsErrorDetail *detail);
+/* `annular_uniform_edges`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free. */
+int32_t rm_platesshells_annular_uniform_edges_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, float a, float b, float q, float r, RmPlatesshellsResult5_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* `annular_ring`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free. */
+int32_t rm_platesshells_annular_ring(const RmPlatesshellsPlate *plate, const int32_t *edges, double a, double b, double p, double c, double r, RmPlatesshellsResult5 *out, RmPlatesshellsErrorDetail *detail);
+/* `annular_ring`: edges points to two codes; inner/outer: 0 supported, 1 clamped, 2 guided, 3 free. */
+int32_t rm_platesshells_annular_ring_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, float a, float b, float p, float c, float r, RmPlatesshellsResult5_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_uniform`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_uniform(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, double q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_uniform`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_uniform_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, float q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_hydrostatic`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_hydrostatic(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, const double *q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_hydrostatic`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_hydrostatic_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, const float *q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_point`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_point(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, double p, const double *load_at, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
+/* `levy_edges_point`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
+int32_t rm_platesshells_levy_edges_point_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, float p, const float *load_at, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
 /* The kind of a code: `code & 255`. */
 int32_t rm_platesshells_error_kind(int32_t code);
 /* The name of a kind as a static 0 terminated text; `unknown` for another value. */

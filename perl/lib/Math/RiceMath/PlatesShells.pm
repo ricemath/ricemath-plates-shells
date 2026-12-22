@@ -12,6 +12,19 @@ use File::Spec;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @functions = (
+    [   annular_uniform_edges => 'rm_platesshells_annular_uniform_edges',
+        [qw(plate edges a b q r)], 5
+    ],
+    [ annular_ring => 'rm_platesshells_annular_ring', [qw(plate edges a b p c r)], 5 ],
+    [   levy_edges_uniform => 'rm_platesshells_levy_edges_uniform',
+        [qw(plate edges size q at terms)], 'Moments'
+    ],
+    [   levy_edges_hydrostatic => 'rm_platesshells_levy_edges_hydrostatic',
+        [qw(plate edges size pressures at terms)], 'Moments'
+    ],
+    [   levy_edges_point => 'rm_platesshells_levy_edges_point',
+        [qw(plate edges size p load at terms)], 'Moments'
+    ],
     [ circular_uniform   => 'rm_platesshells_circular_uniform',   [qw(plate edge a q r)],     5 ],
     [ annular_uniform    => 'rm_platesshells_annular_uniform',    [qw(plate edge a b q r)],   5 ],
     [ annular_inner_load => 'rm_platesshells_annular_inner_load', [qw(plate edge a b p r)],   5 ],
@@ -471,6 +484,46 @@ Use more terms near the load. Returns the rectangular result.
 
 C<float> form of L</navier_point>. Example: C<navier_point_f32( $plate, [ 2, 3 ], 5000, [ 1,
 1.5 ], [ 0.8, 1.2 ], 25 )>.
+
+=head2 annular_uniform_edges, annular_uniform_edges_f32
+
+    annular_uniform_edges($plate, edges, a, b, q, r)
+
+Use annular_uniform_edges_f32 for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+
+=head2 annular_ring, annular_ring_f32
+
+    annular_ring($plate, edges, a, b, p, c, r)
+
+Use annular_ring_f32 for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns Result5(w, slope, mr, mt, shear). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+
+=head2 levy_edges_uniform, levy_edges_uniform_f32
+
+    levy_edges_uniform($plate, edges, size, q, at, terms)
+
+Use levy_edges_uniform_f32 for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+
+=head2 levy_edges_hydrostatic, levy_edges_hydrostatic_f32
+
+    levy_edges_hydrostatic($plate, edges, size, q, at, terms)
+
+Use levy_edges_hydrostatic_f32 for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
+
+=head2 levy_edges_point, levy_edges_point_f32
+
+    levy_edges_point($plate, edges, size, p, load_at, at, terms)
+
+Use levy_edges_point_f32 for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns RectangularResult(w, mx, my, mxy). Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are InvalidInputError; malformed arrays raise ValueError or TypeError. Both ctypes and pyo3 provide the same names.
 
 =head1 ERRORS
 

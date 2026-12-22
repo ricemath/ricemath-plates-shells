@@ -142,6 +142,12 @@ The computed bending stiffness must be finite and positive in the selected numbe
 | [`version`](#version) | Read the library version. |
 | [`ricemath_platesshells_call`](#ricemath_platesshells_call) | Call by name and obtain error details. |
 
+| [`annular_uniform_edges`](#annular_uniform_edges) | Expanded plate load with independent edges. |
+| [`annular_ring`](#annular_ring) | Expanded plate load with independent edges. |
+| [`levy_edges_uniform`](#levy_edges_uniform) | Expanded plate load with independent edges. |
+| [`levy_edges_hydrostatic`](#levy_edges_hydrostatic) | Expanded plate load with independent edges. |
+| [`levy_edges_point`](#levy_edges_point) | Expanded plate load with independent edges. |
+
 ### `circular_uniform`
 
 **In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
@@ -1155,6 +1161,168 @@ The examples on this page are checked with Octave. MATLAB execution has not been
 The batch functions are in the Rust library only.
 
 Not in this language: `spherepressurebatch`, `cylinderpressurebatch`, `batchkernel`
+
+## Expanded plate loads
+
+### `annular_uniform_edges`
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Call:** `result = ricemath.platesshells.annular_uniform_edges(plate, edges, a, b, q, r)`. Single inputs select float precision; other inputs select double.
+
+**Inputs:** Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| plate | numeric 1x3 | force/area, length, 1 | [E,h,nu] | E,h positive; -1 < nu <= .5 |
+| edges | numeric 1x2 | 1 | independent edge codes | Integer codes above |
+| remaining | numeric | consistent units | a, b, q, r | Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit. |
+
+**Result:** A struct with w, slope, mr, mt, shear. Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length).
+
+**Errors:** Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths.
+
+**Example:**
+
+```matlab
+p = [12,1,.3];
+r = ricemath.platesshells.annular_uniform_edges(p, [1,3], 1, .2, 1, .5);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.0132129412
+```
+
+**Method:** The C wrapper calls the corresponding Rust expansion function.
+
+### `annular_ring`
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Call:** `result = ricemath.platesshells.annular_ring(plate, edges, a, b, p, c, r)`. Single inputs select float precision; other inputs select double.
+
+**Inputs:** Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| plate | numeric 1x3 | force/area, length, 1 | [E,h,nu] | E,h positive; -1 < nu <= .5 |
+| edges | numeric 1x2 | 1 | independent edge codes | Integer codes above |
+| remaining | numeric | consistent units | a, b, p, c, r | Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit. |
+
+**Result:** A struct with w, slope, mr, mt, shear. Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length).
+
+**Errors:** Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths.
+
+**Example:**
+
+```matlab
+p = [12,1,.3];
+r = ricemath.platesshells.annular_ring(p, [1,3], 1, .2, 1, .6, .5);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.0037226879
+```
+
+**Method:** The C wrapper calls the corresponding Rust expansion function.
+
+### `levy_edges_uniform`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Call:** `result = ricemath.platesshells.levy_edges_uniform(plate, edges, size, q, at, terms)`. Single inputs select float precision; other inputs select double.
+
+**Inputs:** The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| plate | numeric 1x3 | force/area, length, 1 | [E,h,nu] | E,h positive; -1 < nu <= .5 |
+| edges | numeric 1x2 | 1 | independent edge codes | Integer codes above |
+| remaining | numeric | consistent units | size, q, at, terms | The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit. |
+
+**Result:** A struct with w, mx, my, mxy. Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length).
+
+**Errors:** Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths.
+
+**Example:**
+
+```matlab
+p = [12,1,.3];
+r = ricemath.platesshells.levy_edges_uniform(p, [1,2], [2,3], 1, [1,0], 21);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.1271466928
+```
+
+**Method:** The C wrapper calls the corresponding Rust expansion function.
+
+### `levy_edges_hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Call:** `result = ricemath.platesshells.levy_edges_hydrostatic(plate, edges, size, q, at, terms)`. Single inputs select float precision; other inputs select double.
+
+**Inputs:** The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| plate | numeric 1x3 | force/area, length, 1 | [E,h,nu] | E,h positive; -1 < nu <= .5 |
+| edges | numeric 1x2 | 1 | independent edge codes | Integer codes above |
+| remaining | numeric | consistent units | size, q, at, terms | The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit. |
+
+**Result:** A struct with w, mx, my, mxy. Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length).
+
+**Errors:** Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths.
+
+**Example:**
+
+```matlab
+p = [12,1,.3];
+r = ricemath.platesshells.levy_edges_hydrostatic(p, [1,2], [2,3], [1,2], [1,0], 21);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.2025362161
+```
+
+**Method:** The C wrapper calls the corresponding Rust expansion function.
+
+### `levy_edges_point`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Call:** `result = ricemath.platesshells.levy_edges_point(plate, edges, size, p, load_at, at, terms)`. Single inputs select float precision; other inputs select double.
+
+**Inputs:** The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| plate | numeric 1x3 | force/area, length, 1 | [E,h,nu] | E,h positive; -1 < nu <= .5 |
+| edges | numeric 1x2 | 1 | independent edge codes | Integer codes above |
+| remaining | numeric | consistent units | size, p, load_at, at, terms | The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit. |
+
+**Result:** A struct with w, mx, my, mxy. Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length).
+
+**Errors:** Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths.
+
+**Example:**
+
+```matlab
+p = [12,1,.3];
+r = ricemath.platesshells.levy_edges_point(p, [1,2], [2,3], 1, [1,.3], [1,0], 21);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.0529118730
+```
+
+**Method:** The C wrapper calls the corresponding Rust expansion function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

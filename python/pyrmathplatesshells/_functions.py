@@ -10,6 +10,8 @@ from inspect import Parameter, Signature
 from . import _errors, _native
 
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
+AnnularEdge = IntEnum("AnnularEdge", {"SimplySupported": 0, "Clamped": 1, "Guided": 2, "Free": 3})
+LevyEdge = IntEnum("LevyEdge", {"SimplySupported": 0, "Clamped": 1, "Free": 2})
 TYPES = {}
 _names = {
     "plate": "Plate",
@@ -23,7 +25,7 @@ for _key, _name in _names.items():
     TYPES[_key] = make_dataclass(_name, _fields, frozen=True, namespace={"__module__": __package__})
 
 
-VECTORS = {"loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
+VECTORS = {"edges": 2, "load_at": 2, "loads": 2, "size": 2, "at": 2, "load": 2, "patch": 4}
 
 
 def vector(value: object, name: str, count: int) -> tuple:
@@ -49,6 +51,8 @@ def factory(name: str, params: str, out: str) -> Callable:
         for key, count in VECTORS.items():
             if key in bound.arguments:
                 bound.arguments[key] = vector(bound.arguments[key], key, count)
+        if name.removesuffix("_f32") == "levy_edges_hydrostatic":
+            bound.arguments["q"] = vector(bound.arguments["q"], "q", 2)
         if "patch" in bound.arguments:
             xi, eta, u, v = bound.arguments["patch"]
             scalar = ct.c_float if name.endswith("_f32") else ct.c_double
@@ -79,5 +83,5 @@ FUNCTIONS = {
     for suffix in ("", "_f32")
 }
 exports = list(FUNCTIONS) + [value.__name__ for value in TYPES.values()]
-exports += ["Edge", "LibraryNotFoundError"]
+exports += ["AnnularEdge", "LevyEdge", "Edge", "LibraryNotFoundError"]
 exports += [name for name in vars(_errors) if name.endswith("Error")]

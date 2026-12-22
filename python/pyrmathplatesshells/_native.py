@@ -79,6 +79,11 @@ CALLS = (
     ("navier_uniform", "plate size q at terms", "outm"),
     ("navier_patch", "plate size q patch at terms", "outm"),
     ("navier_point", "plate size p load at terms", "outm"),
+    ("annular_uniform_edges", "plate edges a b q r", "out5"),
+    ("annular_ring", "plate edges a b p c r", "out5"),
+    ("levy_edges_uniform", "plate edges size q at terms", "outm"),
+    ("levy_edges_hydrostatic", "plate edges size q at terms", "outm"),
+    ("levy_edges_point", "plate edges size p load_at at terms", "outm"),
 )
 PROTOTYPES = {}
 for _name, _params, _out in CALLS:
@@ -86,9 +91,13 @@ for _name, _params, _out in CALLS:
         _types = {
             "plate": ct.POINTER(RESULTS["plate"][_precision]),
             "edge": ct.c_int32,
+            "edges": ct.POINTER(ct.c_int32),
+            "load_at": ct.POINTER(_scalar),
             "terms": ct.c_uint32,
             **dict.fromkeys(("loads", "size", "at", "load", "patch"), ct.POINTER(_scalar)),
         }
+        if _name == "levy_edges_hydrostatic":
+            _types["q"] = ct.POINTER(_scalar)
         _args = [_types.get(p, _scalar) for p in _params.split()]
         _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
         _symbol = "rm_platesshells_" + _name + ("_f32" if _precision else "")

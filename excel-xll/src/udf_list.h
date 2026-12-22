@@ -18,3 +18,8 @@ UDF(torus_pressure, TORUS_PRESSURE, four, "Torus under internal pressure. p: for
 UDF(navier_uniform, NAVIER_UNIFORM, mom, "Navier plate under uniform pressure. E,q: force/area; h,size,at,w: length; terms: count; mx,my,mxy: moment/length.")
 UDF(navier_patch, NAVIER_PATCH, npatch, "Navier plate under a patch pressure (4 values). E,q: force/area; h,size,patch,at,w: length; terms: count; mx,my,mxy: moment/length.")
 UDF(navier_point, NAVIER_POINT, npoint, "Navier plate under a point force (2 position values). E: force/area; p: force; h,size,load,at,w: length; terms: count; mx,my,mxy: moment/length.")
+UDF(annular_uniform_edges, ANNULAR_UNIFORM_EDGES, aedge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
+UDF(annular_ring, ANNULAR_RING, aring, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
+UDF(levy_edges_uniform, LEVY_EDGES_UNIFORM, ledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
+UDF(levy_edges_hydrostatic, LEVY_EDGES_HYDROSTATIC, hledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
+UDF(levy_edges_point, LEVY_EDGES_POINT, pledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")

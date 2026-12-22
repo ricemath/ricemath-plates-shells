@@ -809,6 +809,51 @@ print join( q{ }, map { $_ . '=' . sprintf '%.10g', $result->{$_} } qw(w slope m
 w=7.841907449e-07 slope=-2.6080074e-06 mx=12.64002667 qx=-296.0698541
 ```
 
+## Expanded plate loads
+
+Use `$plate = { e => 12, h => 1, nu => 0.3 }` for these examples.
+Import each function from `Math::RiceMath::PlatesShells` before calling it.
+
+### `annular_uniform_edges`
+
+Call `annular_uniform_edges($plate, edges, a, b, q, r)`. Use `annular_uniform_edges_f32` for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `annular_uniform_edges($plate, [1,3], 1, .2, 1, .5)->{w}` prints `0.0132129412` with `printf "%.10f", ...`.
+
+### `annular_ring`
+
+Call `annular_ring($plate, edges, a, b, p, c, r)`. Use `annular_ring_f32` for single precision. Edges are inner then outer: 0 supported, 1 clamped, 2 guided, 3 free. At least one edge must restrain displacement. Radii require a > b > 0, b <= r <= a, and b <= c <= a. p is total ring force; ring shear is the outer-side limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `Result5(w, slope, mr, mt, shear)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `annular_ring($plate, [1,3], 1, .2, 1, .6, .5)->{w}` prints `0.0037226879` with `printf "%.10f", ...`.
+
+### `levy_edges_uniform`
+
+Call `levy_edges_uniform($plate, edges, size, q, at, terms)`. Use `levy_edges_uniform_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_uniform($plate, [1,2], [2,3], 1, [1,0], 21)->{w}` prints `0.1271466928` with `printf "%.10f", ...`.
+
+### `levy_edges_hydrostatic`
+
+Call `levy_edges_hydrostatic($plate, edges, size, q, at, terms)`. Use `levy_edges_hydrostatic_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_hydrostatic($plate, [1,2], [2,3], [1,2], [1,0], 21)->{w}` prints `0.2025362161` with `printf "%.10f", ...`.
+
+### `levy_edges_point`
+
+Call `levy_edges_point($plate, edges, size, p, load_at, at, terms)`. Use `levy_edges_point_f32` for single precision. The x edges are simply supported. Edges are lower then upper: 0 supported, 1 clamped, 2 free. size is [a,b], at is [x,y], with 0 <= x <= a and -b/2 <= y <= b/2. Hydrostatic q is [q_lo,q_hi]. The point force position load_at must be inside the plate. terms specifies the positive partial-sum limit.
+
+Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
+
+Example: `levy_edges_point($plate, [1,2], [2,3], 1, [1,.3], [1,0], 21)->{w}` prints `0.0529118730` with `printf "%.10f", ...`.
+
 ## Errors
 
 A call that fails throws an object of the class `Math::RiceMath::PlatesShells::Error` or one of its subclasses: `InvalidInput`, `NullPointer`, `Panic` and `UnknownError`. `LibraryNotFound` is thrown when the C library cannot load. Catch the call with `eval`, save `$@` at once, and use `->isa` to select the subclass. The text of the object is a short message.

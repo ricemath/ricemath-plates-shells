@@ -928,6 +928,391 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ANNULAR_UNIFORM_EDGES",
+      "name": "ANNULAR_UNIFORM_EDGES",
+      "description": "annular uniform edges.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner",
+          "description": "Inner edge: 0 supported, 1 clamped, 2 guided, 3 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer",
+          "description": "Outer edge: 0 supported, 1 clamped, 2 guided, 3 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Uniform pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_RING",
+      "name": "ANNULAR_RING",
+      "description": "annular ring.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner",
+          "description": "Inner edge: 0 supported, 1 clamped, 2 guided, 3 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outer",
+          "description": "Outer edge: 0 supported, 1 clamped, 2 guided, 3 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Total applied force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEVY_EDGES_UNIFORM",
+      "name": "LEVY_EDGES_UNIFORM",
+      "description": "levy edges uniform.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "Lower edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Uniform pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Positive series limit, integer at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEVY_EDGES_HYDROSTATIC",
+      "name": "LEVY_EDGES_HYDROSTATIC",
+      "description": "levy edges hydrostatic.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "Lower edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qLo",
+          "description": "Lower-edge pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qHi",
+          "description": "Upper-edge pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Positive series limit, integer at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEVY_EDGES_POINT",
+      "name": "LEVY_EDGES_POINT",
+      "description": "levy edges point.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "Lower edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper edge: 0 supported, 1 clamped, 2 free.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Total applied force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "xi",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Coordinate or side (length), finite within the plate geometry.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Positive series limit, integer at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

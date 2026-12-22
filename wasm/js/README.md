@@ -728,6 +728,126 @@ console.log(JSON.stringify(m.f64.cylinderEdge(2.1e11, 0.01, 0.3, 1, 100, 50, 0.2
 
 - **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
+### `annularUniformEdges`
+
+**In plain words:** Tells you the bending response with independent edge choices.
+
+**Call:** `m.f64.annularUniformEdges(e,h,nu,inner,outer,a,b,q,r)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Material inputs E,h,nu have units force/area, length and 1. Use one consistent unit system.
+
+**Result:** An immutable record with w, slope, mr, mt, shear. Deflection has length units, moments are moment per length, slope is dimensionless, shear is force per length.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason.
+
+**Example:**
+
+```js
+console.log(m.f64.annularUniformEdges(12,1,.3,1,3,1,.2,1,.5).w.toFixed(10));
+```
+
+```text
+0.0132129412
+```
+
+**Method:** Calls the Rust expansion formula with the supplied series term limit.
+
+### `annularRing`
+
+**In plain words:** Tells you the bending response with independent edge choices.
+
+**Call:** `m.f64.annularRing(e,h,nu,inner,outer,a,b,p,c,r)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, slope, mr, mt, shear]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Material inputs E,h,nu have units force/area, length and 1. Use one consistent unit system.
+
+**Result:** An immutable record with w, slope, mr, mt, shear. Deflection has length units, moments are moment per length, slope is dimensionless, shear is force per length.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason.
+
+**Example:**
+
+```js
+console.log(m.f64.annularRing(12,1,.3,1,3,1,.2,1,.6,.5).w.toFixed(10));
+```
+
+```text
+0.0037226879
+```
+
+**Method:** Calls the Rust expansion formula with the supplied series term limit.
+
+### `levyEdgesUniform`
+
+**In plain words:** Tells you the bending response with independent edge choices.
+
+**Call:** `m.f64.levyEdgesUniform(e,h,nu,lower,upper,a,b,q,x,y,terms)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Material inputs E,h,nu have units force/area, length and 1. Use one consistent unit system.
+
+**Result:** An immutable record with w, mx, my, mxy. Deflection has length units, moments are moment per length, slope is dimensionless, shear is force per length.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason.
+
+**Example:**
+
+```js
+console.log(m.f64.levyEdgesUniform(12,1,.3,1,2,2,3,1,1,0,21).w.toFixed(10));
+```
+
+```text
+0.1271466928
+```
+
+**Method:** Calls the Rust expansion formula with the supplied series term limit.
+
+### `levyEdgesHydrostatic`
+
+**In plain words:** Tells you the bending response with independent edge choices.
+
+**Call:** `m.f64.levyEdgesHydrostatic(e,h,nu,lower,upper,a,b,qLo,qHi,x,y,terms)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Material inputs E,h,nu have units force/area, length and 1. Use one consistent unit system.
+
+**Result:** An immutable record with w, mx, my, mxy. Deflection has length units, moments are moment per length, slope is dimensionless, shear is force per length.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason.
+
+**Example:**
+
+```js
+console.log(m.f64.levyEdgesHydrostatic(12,1,.3,1,2,2,3,1,2,1,0,21).w.toFixed(10));
+```
+
+```text
+0.2025362161
+```
+
+**Method:** Calls the Rust expansion formula with the supplied series term limit.
+
+### `levyEdgesPoint`
+
+**In plain words:** Tells you the bending response with independent edge choices.
+
+**Call:** `m.f64.levyEdgesPoint(e,h,nu,lower,upper,a,b,p,xi,eta,x,y,terms)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. The result is [w, mx, my, mxy]; deflection has length units, slope is dimensionless, moments are moment per length, and shear is force per length. Invalid geometry, nonfinite loads, invalid edges or a nonfinite result return an error code and detail. Null input/output pointers return their argument-position code. Outputs change only on success; detail may be null. The `_f32` variant uses float inputs and results with the same edge codes. Material inputs E,h,nu have units force/area, length and 1. Use one consistent unit system.
+
+**Result:** An immutable record with w, mx, my, mxy. Deflection has length units, moments are moment per length, slope is dimensionless, shear is force per length.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason.
+
+**Example:**
+
+```js
+console.log(m.f64.levyEdgesPoint(12,1,.3,1,2,2,3,1,1,.3,1,0,21).w.toFixed(10));
+```
+
+```text
+0.0529118730
+```
+
+**Method:** Calls the Rust expansion formula with the supplied series term limit.
+
 ## Errors
 
 A call with a bad input throws `PlatesShellsError`. It is a subclass of `Error`. It has these fields:

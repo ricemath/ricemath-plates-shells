@@ -6,6 +6,9 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <math.h>
+#include <float.h>
+#include "ricemath_platesshells.h"
 #include <libloaderapi.h>
 #include <minwindef.h>
 typedef struct { XLOPER12 operand; XLOPER12 cells[4]; } Slice;
@@ -22,11 +25,31 @@ typedef XLOPER12 *(WINAPI *F8)(double, double, double, double, double, double, d
 typedef XLOPER12 *(WINAPI *Fcyl)(double, double, double, double, XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Fmom)(double, double, double, XLOPER12 *, double, XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Fnav)(double, double, double, XLOPER12 *, double, XLOPER12 *, XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Faedge)(double, double, double, XLOPER12 *, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Faring)(double, double, double, XLOPER12 *, double, double, double, double, double);
+typedef XLOPER12 *(WINAPI *Fledge)(double, double, double, XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Fhledge)(double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Fpledge)(double, double, double, XLOPER12 *, XLOPER12 *, double, XLOPER12 *, XLOPER12 *, double);
 /* One typed call per shape: the Windows x64 ABI needs the exact signature. */
 #define CALL(type, ...) (((type)(void (*)(void))address)(__VA_ARGS__))
 XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
-    Slice first = {0}; Slice second = {0}; Slice third = {0};
+    Slice first = {0}; Slice second = {0}; Slice third = {0}; Slice fourth = {0};
     switch (shape) {
+    case SHAPE_aedge:
+        fill_slice(&first, v + 3, 2);
+        return CALL(Faedge, v[0], v[1], v[2], &first.operand, v[5], v[6], v[7], v[8]);
+    case SHAPE_aring:
+        fill_slice(&first, v + 3, 2);
+        return CALL(Faring, v[0], v[1], v[2], &first.operand, v[5], v[6], v[7], v[8], v[9]);
+    case SHAPE_ledge:
+        fill_slice(&first, v + 3, 2); fill_slice(&second, v + 5, 2); fill_slice(&third, v + 8, 2);
+        return CALL(Fledge, v[0], v[1], v[2], &first.operand, &second.operand, v[7], &third.operand, v[10]);
+    case SHAPE_hledge:
+        fill_slice(&first, v + 3, 2); fill_slice(&second, v + 5, 2); fill_slice(&third, v + 7, 2); fill_slice(&fourth, v + 9, 2);
+        return CALL(Fhledge, v[0], v[1], v[2], &first.operand, &second.operand, &third.operand, &fourth.operand, v[11]);
+    case SHAPE_pledge:
+        fill_slice(&first, v + 3, 2); fill_slice(&second, v + 5, 2); fill_slice(&third, v + 8, 2); fill_slice(&fourth, v + 10, 2);
+        return CALL(Fpledge, v[0], v[1], v[2], &first.operand, &second.operand, v[7], &third.operand, &fourth.operand, v[12]);
     case SHAPE_round: return CALL(F7, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
     case SHAPE_ring: return CALL(F8, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
     case SHAPE_tri: return CALL(F3, v[0], v[1], v[2]);
@@ -44,7 +67,7 @@ XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
         return CALL(Fnav, v[0], v[1], v[2], &first.operand, v[5], &second.operand, &third.operand, v[10]);
     }
 }
-static const int shape_values[] = {7, 8, 3, 2, 4, 7, 9, 13, 11};
+static const int shape_values[] = {7, 8, 3, 2, 4, 7, 9, 13, 11, 9, 10, 11, 12, 13};
 static const struct { const char *name; int shape; } replay_names[] = {
 #define UDF(c, id, shape, help) {#c, SHAPE_##shape},
 #include "udf_list.h"
@@ -162,4 +185,120 @@ int test_replay_parser(void) {
     failures += !(parse_bits("0000000000000000,", values, 2) == -1);
     failures += !(parse_bits("0000000000000000", values, 0) == -1);
     return failures;
+}
+/* Given each new load, a worksheet call preserves C bits and rejects an invalid plate. */
+int test_plate_call(int shape, FARPROC address) {
+    if (address == NULL) { return 0; }
+    double a[13] = {12, 1, 0.3, 1, 3, 1, 0.2, 1, 0.5};
+    if (shape == SHAPE_aring) { a[8] = 0.6; a[9] = 0.5; }
+    if (shape >= SHAPE_ledge) {
+        const double levy[13] = {12, 1, 0.3, 1, 2, 2, 3, 1, 1, 0, 21};
+        memcpy(a, levy, sizeof(a));
+        if (shape == SHAPE_hledge) { a[8] = 2; a[9] = 1; a[10] = 0; a[11] = 21; }
+        if (shape == SHAPE_pledge) { a[8] = 1; a[9] = 0.3; a[10] = 1; a[11] = 0; a[12] = 21; }
+    }
+    const RmPlatesshellsPlate plate = {a[0], a[1], a[2]};
+    const int32_t edges[2] = {(int32_t)a[3], (int32_t)a[4]};
+    RmPlatesshellsResult5 r = {0}; RmPlatesshellsResultMoments m = {0}; int32_t status = 0;
+    switch (shape) {
+    case SHAPE_aedge: status = rm_platesshells_annular_uniform_edges(&plate, edges, a[5], a[6], a[7], a[8], &r, NULL); break;
+    case SHAPE_aring: status = rm_platesshells_annular_ring(&plate, edges, a[5], a[6], a[7], a[8], a[9], &r, NULL); break;
+    case SHAPE_ledge: status = rm_platesshells_levy_edges_uniform(&plate, edges, a+5, a[7], a+8, 21, &m, NULL); break;
+    case SHAPE_hledge: status = rm_platesshells_levy_edges_hydrostatic(&plate, edges, a+5, a+7, a+9, 21, &m, NULL); break;
+    case SHAPE_pledge: status = rm_platesshells_levy_edges_point(&plate, edges, a+5, a[7], a+8, a+10, 21, &m, NULL); break;
+    default: return 0;
+    }
+    const double round[] = {r.w, r.slope, r.mr, r.mt, r.shear};
+    const double moments[] = {m.w, m.mx, m.my, m.mxy};
+    int ok = status == 0 && compare_result(call_udf(shape, address, a), 0,
+        shape < SHAPE_ledge ? round : moments, shape < SHAPE_ledge ? 5 : 4);
+    const char *const names[] = {"annular_uniform_edges", "annular_ring", "levy_edges_uniform", "levy_edges_hydrostatic", "levy_edges_point"};
+    char expected[128] = {0}; (void)snprintf(expected, sizeof(expected), "%s w=%.10f", names[shape-SHAPE_aedge], shape < SHAPE_ledge ? r.w : m.w);
+    FILE *page = fopen("docs/excel-xll.md", "r");
+    if (page == NULL) { return 0; }
+    char line[2048] = {0}; int found = 0;
+    while (fgets(line, sizeof(line), page) != NULL) { if (strstr(line, expected) != NULL) { found = 1; } }
+    ok = ok && found && !ferror(page); (void)fclose(page);
+    a[0] = -1;
+    ok = ok && compare_result(call_udf(shape, address, a), 1, NULL, 0);
+    a[0] = 12; a[3] = 0.5;
+    ok = ok && compare_result(call_udf(shape, address, a), 1, NULL, 0);
+    return ok;
+}
+static int plate_edge(const char *text, int levy) {
+    if (strcmp(text, "ss") == 0) { return 0; }
+    if (strcmp(text, "clamped") == 0) { return 1; }
+    if (strcmp(text, "guided") == 0) { return 2; }
+    return levy ? 2 : 3;
+}
+static void plate_numbers(const char *text, double a[8]) {
+    const char *p = text;
+    for (size_t i = 0; i < 8; ++i) {
+        char *end = NULL; a[i] = strtod(p, &end);
+        if (*end != ',') { break; }
+        p = end + 1;
+    }
+}
+static int plate_columns(char *line, char *f[10]) {
+    size_t n = 0;
+    for (char *p = line; n < 10;) {
+        f[n++] = p; p = strchr(p, '\t');
+        if (p == NULL) { break; }
+        *p++ = '\0';
+    }
+    return n == 10;
+}
+typedef struct { double input[13]; char name[64]; int index; double expected; double bound; } PlateCase;
+static int parse_plate_case(char *const f[10], int annular, PlateCase *c) {
+    double a[8] = {0}; plate_numbers(f[3], a);
+    double *v = c->input; v[0] = a[0]; v[1] = a[1]; v[2] = a[2];
+    if (annular) {
+        char *comma = strchr(f[1], ',');
+        if (comma == NULL) { return 0; }
+        *comma++ = '\0';
+        v[3] = plate_edge(f[1], 0); v[4] = plate_edge(comma, 0);
+        v[5] = a[3]; v[6] = a[4]; v[7] = a[5]; v[8] = a[7];
+        if (strcmp(f[0], "annular_ring") == 0) { v[8] = a[6]; v[9] = a[7]; }
+        (void)snprintf(c->name, sizeof(c->name), "%s", f[0]); c->index = (int)strtol(f[4], NULL, 10);
+        c->expected = strtod(f[6], NULL); c->bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
+        return 1;
+    }
+    v[3] = plate_edge(f[1], 1); v[4] = plate_edge(f[2], 1); v[5] = a[3]; v[6] = a[4]; v[7] = a[5];
+    int at = 8;
+    if (strcmp(f[0], "hydrostatic") == 0) { v[8] = a[6]; at = 9; }
+    if (strcmp(f[0], "point") == 0) { v[8] = a[6]; v[9] = a[7]; at = 10; }
+    v[at] = strtod(f[4], NULL); v[at+1] = strtod(f[5], NULL); v[at+2] = strtod(f[6], NULL);
+    (void)snprintf(c->name, sizeof(c->name), "levy_edges_%s", f[0]); c->index = (int)strtol(f[7], NULL, 10);
+    c->expected = strtod(f[8], NULL); c->bound = 1e-10*strtod(f[9], NULL);
+    return 1;
+}
+static int check_plate_row(HMODULE module, char *line, int annular) {
+    char *f[10] = {0}; PlateCase c = {0};
+    if (!plate_columns(line, f) || !parse_plate_case(f, annular, &c)) { return 0; }
+    int shape = find_shape(c.name); char symbol[96] = {0};
+    (void)snprintf(symbol, sizeof(symbol), "xll_%s", c.name);
+    FARPROC address = GetProcAddress(module, symbol);
+    if (shape < 0 || address == NULL) { return 0; }
+    const XLOPER12 *got = call_udf(shape, address, c.input);
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL
+        || c.index < 0 || c.index >= got->val.array.columns) { return 0; }
+    double value = got->val.array.lparray[c.index].val.num;
+    return value >= -DBL_MAX && value <= DBL_MAX && fabs(value-c.expected) <= c.bound;
+}
+/* Given independent reference tables, all new worksheet loads satisfy the Rust bounds. */
+int replay_plate_cases(HMODULE module) {
+    const char *const tables[] = {"tests/data/annular_edges.tsv", "tests/data/levy_edges.tsv"};
+    int bad = 0; int rows = 0;
+    for (size_t table = 0; table < 2; ++table) {
+        FILE *file = fopen(tables[table], "r");
+        if (file == NULL) { return 1; }
+        char line[4096] = {0};
+        while (fgets(line, sizeof(line), file) != NULL) {
+            if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+            bad += !check_plate_row(module, line, table == 0); ++rows;
+        }
+        if (ferror(file)) { ++bad; } (void)fclose(file);
+    }
+    (void)printf("expanded plate reference rows: %d, differences: %d\n", rows, bad);
+    return bad + (rows < 1000);
 }

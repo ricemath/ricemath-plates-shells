@@ -1,5 +1,9 @@
 //! Numbered WebAssembly calls, with results widened to f64.
 use core::{cell::RefCell, ffi::CStr};
+use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
+use ricemath_plates_shells::levy_edges::{
+    LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
+};
 use ricemath_plates_shells::{
     Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
     circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
@@ -48,6 +52,19 @@ impl Input<'_> {
     fn count(&mut self) -> Result<u32, Fault> {
         self.raw().to_string().parse().map_err(|_| Fault::BadCall("count must be a u32 integer"))
     }
+    fn annular_edge(&mut self) -> Result<AnnularEdge, Error> {
+        match self.raw() {
+            0.0 => Ok(AnnularEdge::SimplySupported), 1.0 => Ok(AnnularEdge::Clamped),
+            2.0 => Ok(AnnularEdge::Guided), 3.0 => Ok(AnnularEdge::Free),
+            _ => Err(Error::InvalidInput { name: "edges", reason: "must be 0, 1, 2 or 3" }),
+        }
+    }
+    fn levy_edge(&mut self) -> Result<LevyEdge, Error> {
+        match self.raw() {
+            0.0 => Ok(LevyEdge::SimplySupported), 1.0 => Ok(LevyEdge::Clamped), 2.0 => Ok(LevyEdge::Free),
+            _ => Err(Error::InvalidInput { name: "edges", reason: "must be 0, 1 or 2" }),
+        }
+    }
     fn edge(&mut self) -> Result<Edge, Error> {
         match self.raw() {
             0.0 => Ok(Edge::SimplySupported), 1.0 => Ok(Edge::Clamped),
@@ -57,7 +74,7 @@ impl Input<'_> {
 }
 #[rustfmt::skip]
 macro_rules! width {
-    (plate) => {3}; (edge) => {1}; (scalar) => {1}; (pair) => {2}; (loads) => {2}; (quad) => {4}; (count) => {1};
+    (annular) => {2}; (levy) => {2}; (plate) => {3}; (edge) => {1}; (scalar) => {1}; (pair) => {2}; (loads) => {2}; (quad) => {4}; (count) => {1};
 }
 #[rustfmt::skip]
 macro_rules! names {
@@ -66,6 +83,8 @@ macro_rules! names {
 }
 #[rustfmt::skip]
 macro_rules! read {
+    (annular, $i:ident, $err:ident) => { [$i.annular_edge().map_err($err)?, $i.annular_edge().map_err($err)?] };
+    (levy, $i:ident, $err:ident) => { [$i.levy_edge().map_err($err)?, $i.levy_edge().map_err($err)?] };
     (plate, $i:ident, $err:ident) => { Plate::new($i.scalar::<T>(), $i.scalar::<T>(), $i.scalar::<T>()).map_err($err)? };
     (edge, $i:ident, $err:ident) => { $i.edge().map_err($err)? };
     (scalar, $i:ident, $err:ident) => { $i.scalar::<T>() };
@@ -82,7 +101,7 @@ macro_rules! pass {
 macro_rules! dispatch {
     ($($id:literal: $name:ident ($($p:ident: $k:ident),*)),* $(,)?) => {
         /// Function numbers in C export declaration order; names are zero terminated.
-        pub const FUNCTION_NAMES: [&CStr; 19] = [$(const { match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(s) => s, Err(_) => c"" } }),*];
+        pub const FUNCTION_NAMES: [&CStr; 24] = [$(const { match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(s) => s, Err(_) => c"" } }),*];
         /// Calls the Rust core, replacing `out` with fields in core result order.
         ///
         /// # Errors
@@ -124,6 +143,11 @@ dispatch! {
     16: navier_uniform(plate: plate, size: pair, q: scalar, at: pair, terms: count),
     17: navier_patch(plate: plate, size: pair, q: scalar, patch: quad, at: pair, terms: count),
     18: navier_point(plate: plate, size: pair, p: scalar, load: pair, at: pair, terms: count),
+    19: annular_uniform_edges(plate: plate, edges: annular, a: scalar, b: scalar, q: scalar, r: scalar),
+    20: annular_ring(plate: plate, edges: annular, a: scalar, b: scalar, p: scalar, c: scalar, r: scalar),
+    21: levy_edges_uniform(plate: plate, edges: levy, size: pair, q: scalar, at: pair, terms: count),
+    22: levy_edges_hydrostatic(plate: plate, edges: levy, size: pair, q: pair, at: pair, terms: count),
+    23: levy_edges_point(plate: plate, edges: levy, size: pair, p: scalar, load_at: pair, at: pair, terms: count),
 }
 #[rustfmt::skip]
 struct State { args: Vec<f64>, out: Vec<f64>, detail: RmPlatesshellsErrorDetail }
@@ -182,7 +206,7 @@ pub extern "C" fn rm_platesshells_wasm_error_ptr() -> u32 {
 /// Number of supported functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_wasm_function_count() -> u32 {
-    19
+    24
 }
 /// Address of a static zero terminated name; zero for unknown numbers.
 #[unsafe(no_mangle)]
@@ -279,8 +303,8 @@ mod tests {
         assert_eq!(size_of::<RmPlatesshellsErrorDetail>(), 208);
         assert_eq!(offset_of!(RmPlatesshellsErrorDetail, field), 48);
         assert_eq!(offset_of!(RmPlatesshellsErrorDetail, reason), 80);
-        assert_eq!(rm_platesshells_wasm_function_count(), 19);
-        assert_eq!(rm_platesshells_wasm_function_name(19), 0);
+        assert_eq!(rm_platesshells_wasm_function_count(), 24);
+        assert_eq!(rm_platesshells_wasm_function_name(24), 0);
     }
     #[test] fn names_follow_exports() {
         let source = include_str!("../../capi/src/lib.rs");

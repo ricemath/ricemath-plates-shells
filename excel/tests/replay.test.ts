@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/plates-shells.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
+import { replayPlateCases } from "./lib/plate_cases.ts";
 import { bits, fixtures, results } from "./lib/fixtures.ts";
 await test("every f64 member has a custom function and every result row replays", async (): Promise<void> => {
   const path = process.env.RICEMATH_PLATES_SHELLS_RESULTS;
@@ -51,6 +52,7 @@ await test("every f64 member has a custom function and every result row replays"
     }
     seen.add(member);
   }
+  replayPlateCases(custom, seen);
   assert.equal(seen.size, bindings.size);
   console.log(`Excel replay: ${String(rows.length)} f64 rows with equal bits; 0 unbound rows`);
 });

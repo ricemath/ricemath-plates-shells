@@ -8,6 +8,7 @@ typedef struct RmArgs {
     double sc[8];
     double vec[3][4];
     int32_t edge;
+    int32_t edges[2];
     uint32_t terms;
     RmPlatesshellsTermFn term;
     void *ctx;
@@ -582,6 +583,176 @@ static int32_t rm_call_navier_point_f32(const RmArgs *a, double *out,
     return code;
 }
 
+static int32_t rm_call_annular_uniform_edges_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    RmPlatesshellsResult5 r = {0, 0, 0, 0, 0};
+    const int32_t code = rm_platesshells_annular_uniform_edges(&plate, a->edges, (double)a->sc[0], (double)a->sc[1], (double)a->sc[2], (double)a->sc[3], &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.slope;
+        out[2] = (double)r.mr;
+        out[3] = (double)r.mt;
+        out[4] = (double)r.shear;
+    }
+    return code;
+}
+
+static int32_t rm_call_annular_uniform_edges_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    RmPlatesshellsResult5_f32 r = {0, 0, 0, 0, 0};
+    const int32_t code = rm_platesshells_annular_uniform_edges_f32(&plate, a->edges, (float)a->sc[0], (float)a->sc[1], (float)a->sc[2], (float)a->sc[3], &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.slope;
+        out[2] = (double)r.mr;
+        out[3] = (double)r.mt;
+        out[4] = (double)r.shear;
+    }
+    return code;
+}
+
+static int32_t rm_call_annular_ring_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    RmPlatesshellsResult5 r = {0, 0, 0, 0, 0};
+    const int32_t code = rm_platesshells_annular_ring(&plate, a->edges, (double)a->sc[0], (double)a->sc[1], (double)a->sc[2], (double)a->sc[3], (double)a->sc[4], &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.slope;
+        out[2] = (double)r.mr;
+        out[3] = (double)r.mt;
+        out[4] = (double)r.shear;
+    }
+    return code;
+}
+
+static int32_t rm_call_annular_ring_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    RmPlatesshellsResult5_f32 r = {0, 0, 0, 0, 0};
+    const int32_t code = rm_platesshells_annular_ring_f32(&plate, a->edges, (float)a->sc[0], (float)a->sc[1], (float)a->sc[2], (float)a->sc[3], (float)a->sc[4], &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.slope;
+        out[2] = (double)r.mr;
+        out[3] = (double)r.mt;
+        out[4] = (double)r.shear;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_uniform_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    const double v0[2] = {(double)a->vec[0][0], (double)a->vec[0][1]};
+    const double v1[2] = {(double)a->vec[1][0], (double)a->vec[1][1]};
+    RmPlatesshellsResultMoments r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_uniform(&plate, a->edges, v0, (double)a->sc[0], v1, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_uniform_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    const float v0[2] = {(float)a->vec[0][0], (float)a->vec[0][1]};
+    const float v1[2] = {(float)a->vec[1][0], (float)a->vec[1][1]};
+    RmPlatesshellsResultMoments_f32 r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_uniform_f32(&plate, a->edges, v0, (float)a->sc[0], v1, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_hydrostatic_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    const double v0[2] = {(double)a->vec[0][0], (double)a->vec[0][1]};
+    const double v1[2] = {(double)a->vec[1][0], (double)a->vec[1][1]};
+    const double v2[2] = {(double)a->vec[2][0], (double)a->vec[2][1]};
+    RmPlatesshellsResultMoments r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_hydrostatic(&plate, a->edges, v0, v1, v2, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_hydrostatic_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    const float v0[2] = {(float)a->vec[0][0], (float)a->vec[0][1]};
+    const float v1[2] = {(float)a->vec[1][0], (float)a->vec[1][1]};
+    const float v2[2] = {(float)a->vec[2][0], (float)a->vec[2][1]};
+    RmPlatesshellsResultMoments_f32 r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_hydrostatic_f32(&plate, a->edges, v0, v1, v2, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_point_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    const double v0[2] = {(double)a->vec[0][0], (double)a->vec[0][1]};
+    const double v1[2] = {(double)a->vec[1][0], (double)a->vec[1][1]};
+    const double v2[2] = {(double)a->vec[2][0], (double)a->vec[2][1]};
+    RmPlatesshellsResultMoments r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_point(&plate, a->edges, v0, (double)a->sc[0], v1, v2, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
+static int32_t rm_call_levy_edges_point_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    const float v0[2] = {(float)a->vec[0][0], (float)a->vec[0][1]};
+    const float v1[2] = {(float)a->vec[1][0], (float)a->vec[1][1]};
+    const float v2[2] = {(float)a->vec[2][0], (float)a->vec[2][1]};
+    RmPlatesshellsResultMoments_f32 r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_levy_edges_point_f32(&plate, a->edges, v0, (float)a->sc[0], v1, v2, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mx;
+        out[2] = (double)r.my;
+        out[3] = (double)r.mxy;
+    }
+    return code;
+}
+
 static int32_t rm_call_series_sum_st_f64(const RmArgs *a, double *out,
                                         RmPlatesshellsErrorDetail *d)
 {
@@ -622,6 +793,11 @@ static const RmEntry rm_table[] = {
     {"navier_uniform", "P2s2T", 4, "w mx my mxy", rm_call_navier_uniform_f64, rm_call_navier_uniform_f32},
     {"navier_patch", "P2s42T", 4, "w mx my mxy", rm_call_navier_patch_f64, rm_call_navier_patch_f32},
     {"navier_point", "P2s22T", 4, "w mx my mxy", rm_call_navier_point_f64, rm_call_navier_point_f32},
+    {"annular_uniform_edges", "PBssss", 5, "w slope mr mt shear", rm_call_annular_uniform_edges_f64, rm_call_annular_uniform_edges_f32},
+    {"annular_ring", "PBsssss", 5, "w slope mr mt shear", rm_call_annular_ring_f64, rm_call_annular_ring_f32},
+    {"levy_edges_uniform", "PB2s2T", 4, "w mx my mxy", rm_call_levy_edges_uniform_f64, rm_call_levy_edges_uniform_f32},
+    {"levy_edges_hydrostatic", "PB222T", 4, "w mx my mxy", rm_call_levy_edges_hydrostatic_f64, rm_call_levy_edges_hydrostatic_f32},
+    {"levy_edges_point", "PB2s22T", 4, "w mx my mxy", rm_call_levy_edges_point_f64, rm_call_levy_edges_point_f32},
     {"series_sum_st", "TsF", 2, "sum terms", rm_call_series_sum_st_f64, NULL},
     {"series_sum_aitken", "TsF", 2, "sum terms", rm_call_series_sum_aitken_f64, NULL},
 };

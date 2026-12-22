@@ -24,7 +24,10 @@ public final class PageTest {
         String page = Files.readString(Path.of("java/README.md"));
         Matcher source = Pattern.compile("```java\\n(.*?)```", Pattern.DOTALL).matcher(page);
         Matcher expected = Pattern.compile("Output:\\n\\n```text\\n(.*?)```", Pattern.DOTALL).matcher(page);
-        if (!source.find() || !expected.find()) throw new AssertionError("example missing");
+        int examples = 0;
+        while (source.find()) {
+        if (!expected.find()) throw new AssertionError("example output missing");
+        examples++;
         Path folder = Files.createTempDirectory(Path.of("target/java"), "example-");
         Path file = folder.resolve("Example.java");
         Files.writeString(file, source.group(1));
@@ -34,6 +37,8 @@ public final class PageTest {
         String output = run(List.of(Path.of(home, "bin", "java").toString(), "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
             "-Dricemath.plates-shells.lib=" + Path.of(args[0]).toAbsolutePath(), "-cp", classes + java.io.File.pathSeparator + folder, "Example"));
         if (!output.equals(expected.group(1))) throw new AssertionError("example output: " + output);
-        System.out.println("user page example and error output: pass");
+        }
+        if (examples != 2) throw new AssertionError("example count " + examples);
+        System.out.println("user page examples and error output: pass");
     }
 }
