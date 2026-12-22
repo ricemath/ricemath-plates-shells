@@ -51,7 +51,9 @@ def cond(kind: str, i: int, d: list[MPFloat], nu: MPFloat) -> MPFloat:
     return d[2] - nu * d[0] if i == 0 else d[3] - (2 - nu) * d[1]
 
 
-def solve_single(kinds: tuple[str, str], t: MPFloat, nu: MPFloat, rlo: MPFloat, rhi: MPFloat) -> Profile:
+def solve_single(
+    kinds: tuple[str, str], t: MPFloat, nu: MPFloat, rlo: MPFloat, rhi: MPFloat
+) -> Profile:
     """Return u -> [Y, Y', Y'', Y'''] on -t..t for a load linear in u."""
     slope = (rhi - rlo) / (2 * t)
 
@@ -176,7 +178,11 @@ def run_case(
             snap[m] = ([r.copy() for r in acc], [r.copy() for r in acca])
     # A dimensional load scale remains nonzero at symmetry axes and supported edges,
     # where the exact component and every evaluated series term can both vanish.
-    force = abs(mpf(args[5])) if func == "point" else max(abs(mpf(v)) for v in args[5:]) * a**2
+    force = (
+        abs(mpf(args[5]))
+        if func == "point"
+        else max(abs(mpf(v)) for v in args[5:]) * a**2
+    )
     scales = [force * a**2 / d, force, force, force]
     argtext = ",".join(repr(v) for v in args)
     rows = []
