@@ -16,12 +16,6 @@ Under construction. The Kotlin package will give you a Kotlin library for plates
 
 The package is available from a source checkout. See the [MATLAB and Octave page](../matlab.md) for installation and function examples.
 
-<a id="csharp"></a>
-
-## C# and .NET
-
-Under construction. The C# and .NET package will give you a .NET library for plates and shells that you can call from C# and other .NET languages. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
-
 <a id="excel"></a>
 
 ## Excel
