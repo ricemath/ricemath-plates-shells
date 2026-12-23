@@ -451,3 +451,5 @@ fn corner<const N: usize>(
         Ok((g, s))
     })
 }
+
+impl core::error::Error for Unavailable {}
