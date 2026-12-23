@@ -90,7 +90,7 @@ def patch(r: MPFloat, *, outer: bool, edge: str) -> list[MPFloat]:
 
 def fmt(value: MPFloat) -> str:
     """Print twelve significant digits, retaining a bound for precision residue."""
-    return "<1e-45" if abs(value) < mp.mpf("1e-45") else mp.nstr(value, 12)
+    return "<1e-45" if abs(value) < mp.mpf("1e-45") else str(mp.nstr(value, 12))
 
 
 def component_value(r: MPFloat, *, outer: bool, edge: str, index: int) -> MPFloat:
@@ -175,7 +175,6 @@ def full_log_rows() -> list[str]:
 
 def main() -> None:
     """Write the page from its inventory, limits and calculated seam rows."""
-    mp.mp.dps = 50
     rows = []
     for name in functions():
         if name in LIMITS:
