@@ -97,11 +97,11 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", f[0], err)
 		}
-		i, _ := strconv.Atoi(f[4])
+		i := mustInt(t, f[4])
 		for j, want := range floats(t, f[6]) {
 			closeTo(t, out[i].Gradient[j], want, f[0]+" gradient")
 		}
-		std, _ := strconv.ParseFloat(f[7], 64)
+		std := mustFloat(t, f[7])
 		closeTo(t, out[i].StdDev, std, f[0]+" std_dev")
 		rows++
 	}
@@ -119,7 +119,10 @@ func TestUncertainValueHasPlainBitsAndExactGivesZero(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, _ := CircularUniform(plate.Plain, EdgeClamped, 2, 3, 0.7)
+	want, err := CircularUniform(plate.Plain, EdgeClamped, 2, 3, 0.7)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i := range want {
 		if math.Float64bits(got[i].Value) != math.Float64bits(want[i]) || got[i].StdDev != 0 {
 			t.Fatalf("output %d: %v want %v", i, got[i], want[i])
@@ -129,7 +132,10 @@ func TestUncertainValueHasPlainBitsAndExactGivesZero(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, _ := SpherePressure(2.0, 3.0)
+	plain, err := SpherePressure(2.0, 3.0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if m[0].Value != plain[0] || m[1].StdDev <= 0 || m[0].Gradient != nil {
 		t.Fatalf("%v", m)
 	}
@@ -182,4 +188,34 @@ func TestUncertainPatchSeamCornerWarns(t *testing.T) {
 			t.Fatalf("output %d: %v", i, r)
 		}
 	}
+}
+
+// mustFloat parses a fixture float or fails the test.
+func mustFloat(t *testing.T, s string) float64 {
+	t.Helper()
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+// mustInt parses a fixture integer or fails the test.
+func mustInt(t *testing.T, s string) int {
+	t.Helper()
+	v, err := strconv.Atoi(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+// mustUint32 parses a fixture unsigned integer or fails the test.
+func mustUint32(t *testing.T, s string) uint32 {
+	t.Helper()
+	v, err := strconv.ParseUint(s, 10, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return uint32(v)
 }

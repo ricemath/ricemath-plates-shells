@@ -62,10 +62,10 @@ func annularReference[T Float](t *testing.T, file string) {
 		if err != nil {
 			t.Fatalf("%v: %v", f, err)
 		}
-		idx, _ := strconv.Atoi(f[4])
-		o, _ := strconv.ParseFloat(f[6], 64)
-		scale, _ := strconv.ParseFloat(f[7], 64)
-		k, _ := strconv.ParseFloat(f[8], 64)
+		idx := mustInt(t, f[4])
+		o := mustFloat(t, f[6])
+		scale := mustFloat(t, f[7])
+		k := mustFloat(t, f[8])
 		if d := math.Abs(float64(got[idx]) - o); !(d <= k*float64(epsilon[T]())*scale) {
 			t.Fatalf("%v: got %v diff %v", f, got[idx], d)
 		}
@@ -88,9 +88,12 @@ func invalidName(err error) string {
 }
 
 func TestAnnularEdgesInvalidInputs(t *testing.T) {
-	plate, _ := NewPlate(12.0, 1.0, 0.3)
+	plate, err := NewPlate(12.0, 1.0, 0.3)
+	if err != nil {
+		t.Fatal(err)
+	}
 	e := [2]AnnularEdge{AnnularClamped, AnnularFree}
-	_, err := AnnularUniformEdges(plate, [2]AnnularEdge{AnnularFree, AnnularGuided}, 1, 0.2, 1, 0.5)
+	_, err = AnnularUniformEdges(plate, [2]AnnularEdge{AnnularFree, AnnularGuided}, 1, 0.2, 1, 0.5)
 	if invalidName(err) != "edges" {
 		t.Fatalf("edges: %v", err)
 	}
@@ -122,12 +125,12 @@ func TestLevyEdgesReference(t *testing.T) {
 	rows := refRows(t, "levy_edges.tsv")
 	for _, f := range rows {
 		a := nums(t, f[3])
-		x, _ := strconv.ParseFloat(f[4], 64)
-		y, _ := strconv.ParseFloat(f[5], 64)
-		terms, _ := strconv.ParseUint(f[6], 10, 32)
-		idx, _ := strconv.Atoi(f[7])
-		o, _ := strconv.ParseFloat(f[8], 64)
-		scale, _ := strconv.ParseFloat(f[9], 64)
+		x := mustFloat(t, f[4])
+		y := mustFloat(t, f[5])
+		terms := mustUint32(t, f[6])
+		idx := mustInt(t, f[7])
+		o := mustFloat(t, f[8])
+		scale := mustFloat(t, f[9])
 		plate, err := NewPlate(a[0], a[1], a[2])
 		if err != nil {
 			t.Fatal(err)
@@ -154,7 +157,10 @@ func TestLevyEdgesReference(t *testing.T) {
 }
 
 func TestLevyEdgesInvalidInputs(t *testing.T) {
-	plate, _ := NewPlate(12.0, 1.0, 0.3)
+	plate, err := NewPlate(12.0, 1.0, 0.3)
+	if err != nil {
+		t.Fatal(err)
+	}
 	ed := [2]LevyEdge{LevyEdgeFree, LevyEdgeClamped}
 	ok, at := [2]float64{2, 3}, [2]float64{1, 0.5}
 	check := func(want string, err error) {
@@ -163,7 +169,7 @@ func TestLevyEdgesInvalidInputs(t *testing.T) {
 			t.Fatalf("want %s, got %v", want, err)
 		}
 	}
-	_, err := LevyEdgesUniform(plate, ed, [2]float64{0, 3}, 1, at, 5)
+	_, err = LevyEdgesUniform(plate, ed, [2]float64{0, 3}, 1, at, 5)
 	check("size", err)
 	_, err = LevyEdgesUniform(plate, ed, ok, math.NaN(), at, 5)
 	check("q", err)
