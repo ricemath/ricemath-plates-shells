@@ -10,7 +10,11 @@ type Fn = (...args: number[]) => (number | string)[][];
 const wasm = process.env.RICEMATH_PLATES_SHELLS_WASM;
 assert.ok(wasm, "RICEMATH_PLATES_SHELLS_WASM is not set");
 setEngine(await load(readFileSync(wasm)));
-const all = (name: string, from: object): Fn => (from as Record<string, Fn>)[name]!;
+const all = (name: string, from: object): Fn => {
+  const fn = (from as Record<string, Fn | undefined>)[name];
+  assert.ok(fn, `missing function ${name}`);
+  return fn;
+};
 
 // Reference name, the plain function and the _U function of the add-in.
 const names = new Map([
