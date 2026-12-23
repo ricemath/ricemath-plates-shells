@@ -1,0 +1,26 @@
+name: circular_offcentre
+module: circular_offcentre
+status: implemented
+row: PLATES-CIRCULAR-OFF-CENTRE-LOAD-RS
+items: [circular_offcentre]
+signatures: |
+  pub fn circular_offcentre<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, c: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+summary: "solid circular plate, simply supported or clamped, under a point force at radius c; result [w, mr, mt, mrt] at (r, theta)"
+fixture: circular_offcentre.tsv circular_offcentre ss
+formula: "Fourier series in the angle; each mode is the regular pair x^n, x^(n+2) plus a jump part of the radial biharmonic equation, with the edge conditions fixing the regular pair (module doc). The load at the centre gives circular_point."
+range_note: "a > 0; p finite; c in [0, a); r in (0, a] and not the load point; theta finite (radians); terms >= 1. Partial sum over n = 0..=terms; convergence like (min(r,c)/max(r,c))^n."
+citations:
+  - source: "Fourier series solution of the Kirchhoff plate equation for a circular plate"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80+ digits; a general six-coefficient linear solve per mode (edge, continuity of value, slope and curvature, unit shear-derivative jump) with power-log basis functions, and the axisymmetric edge reaction against the load; both float types."
+    test: tests/circular_offcentre.rs
+  - route: X
+    what: "No independent plate package used."
+    test: tests/circular_offcentre.rs
+  - route: P
+    what: "Centre-load limit against circular_point, reciprocity, edge conditions, invalid inputs in argument order."
+    test: tests/circular_offcentre.rs
+types: [f32, f64]

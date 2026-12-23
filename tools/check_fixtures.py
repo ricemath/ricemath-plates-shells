@@ -45,6 +45,7 @@ def check_expansion_data() -> list[str]:
         ("annular_edges.tsv", "gen_annular_edges.py"),
         ("annular_edges_f32.tsv", "gen_annular_edges.py"),
         ("levy_edges.tsv", "gen_levy_edges.py"),
+        ("circular_offcentre.tsv", "gen_circular_offcentre.py"),
     ):
         source = ROOT / "tools/oracle" / generator
         path = ROOT / "tests/data" / name
