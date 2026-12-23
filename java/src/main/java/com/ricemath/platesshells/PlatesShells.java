@@ -3,6 +3,8 @@ package com.ricemath.platesshells;
 
 import java.lang.foreign.*;
 import java.lang.invoke.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import static java.lang.foreign.ValueLayout.*;
 
@@ -1074,5 +1076,386 @@ public final class PlatesShells {
      */
     public static SeriesResult seriesSumAitken(Term term, int maxTerms, double relTol) {
         return series(SERIES_AITKEN, term, maxTerms, relTol);
+    }
+
+    private static final System.Logger LOG = System.getLogger("com.ricemath.platesshells");
+    private static final String[] OUT5 = {"w", "slope", "mr", "mt", "shear"};
+    private static final String[] OUT2 = {"n_meridian", "n_hoop"};
+    private static Uncertain5 propagate5(MethodHandle handle, String[] inputs, int edge, double[] value, double[] stdDev, double[][] corr) {
+        Output[] o = propagate(handle, inputs, edge, OUT5, value, stdDev, corr);
+        return new Uncertain5(o[0], o[1], o[2], o[3], o[4], warnings(o, inputs));
+    }
+    private static Uncertain2 propagate2(MethodHandle handle, String[] inputs, int edge, double[] value, double[] stdDev, double[][] corr) {
+        Output[] o = propagate(handle, inputs, edge, OUT2, value, stdDev, corr);
+        return new Uncertain2(o[0], o[1], warnings(o, inputs));
+    }
+    private static List<String> warnings(Output[] outputs, String[] inputs) {
+        List<String> found = new ArrayList<>();
+        for (Output output : outputs) {
+            for (String text : output.warningTexts()) if (!found.contains(text)) found.add(text);
+        }
+        if (!found.isEmpty()) LOG.log(System.Logger.Level.WARNING, "near_limit: " + String.join("; ", found));
+        return found;
+    }
+    private static Output[] propagate(MethodHandle handle, String[] inputs, int edge, String[] outNames, double[] value, double[] stdDev, double[][] corr) {
+        Objects.requireNonNull(value, "value");
+        Objects.requireNonNull(stdDev, "stdDev");
+        int n = inputs.length;
+        int m = outNames.length;
+        if (value.length != n || stdDev.length != n) throw new IllegalArgumentException("Expected " + n + " inputs");
+        for (double s : stdDev) {
+            if (!(s >= 0.0) || Double.isInfinite(s)) throw new PlatesException(PlatesException.Kind.BAD_STD_DEV, "std_dev", "std_dev is negative, infinite or NaN");
+        }
+        double[] flat = null;
+        if (corr != null) {
+            if (corr.length != n) throw new PlatesException(PlatesException.Kind.BAD_CORRELATION, "corr", "the correlation matrix must be n by n");
+            flat = new double[n * n];
+            for (int i = 0; i < n; i++) {
+                if (corr[i] == null || corr[i].length != n) throw new PlatesException(PlatesException.Kind.BAD_CORRELATION, "corr", "the correlation matrix must be n by n");
+                System.arraycopy(corr[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment outValue = arena.allocate(8L * m, 8);
+            MemorySegment outStd = arena.allocate(8L * m, 8);
+            MemorySegment outNote = arena.allocate(4L * m, 4);
+            MemorySegment outGrad = arena.allocate(8L * m * n, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemorySegment corrSegment = flat == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_DOUBLE, flat);
+            int code = edge >= 0
+                ? (int) invoke(handle, edge, arena.allocateFrom(JAVA_DOUBLE, value), arena.allocateFrom(JAVA_DOUBLE, stdDev), corrSegment, outValue, outStd, outNote, outGrad, detail)
+                : (int) invoke(handle, arena.allocateFrom(JAVA_DOUBLE, value), arena.allocateFrom(JAVA_DOUBLE, stdDev), corrSegment, outValue, outStd, outNote, outGrad, detail);
+            check(code, detail);
+            Output[] result = new Output[m];
+            for (int k = 0; k < m; k++) {
+                int note = outNote.getAtIndex(JAVA_INT, k);
+                int kind = note & 255;
+                int position = (note >> 8) - 1;
+                String input = position >= 0 && position < n ? inputs[position] : "an input";
+                double[] gradient = new double[n];
+                for (int i = 0; i < n; i++) gradient[i] = outGrad.getAtIndex(JAVA_DOUBLE, (long) k * n + i);
+                String reason = kind == 2 ? "unavailable: the output jumps across a seam near input " + input : null;
+                String warning = kind == 1 ? outNames[k] + " is near a limit of input " + input : null;
+                result[k] = new Output(outNames[k], outValue.getAtIndex(JAVA_DOUBLE, k), outStd.getAtIndex(JAVA_DOUBLE, k), gradient, reason, warning);
+            }
+            return result;
+        }
+    }
+    private static final MethodHandle FN_CIRCULAR_UNIFORM_PROPAGATE = function("circular_uniform_propagate", JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CIRCULAR_UNIFORM = {"e", "h", "nu", "a", "q", "r"};
+    /** Calculates circular uniform with uncertainty from arrays and a correlation matrix.
+     * @param edge edge input; see the user page for units
+     * @param value all inputs in the order of the plain method; the plate gives e, h, nu first
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain5 circularUniformPropagate(Edge edge, double[] value, double[] stdDev, double[][] corr) {
+        return propagate5(FN_CIRCULAR_UNIFORM_PROPAGATE, NAMES_CIRCULAR_UNIFORM, Objects.requireNonNull(edge, "edge").ordinal(), value, stdDev, corr);
+    }
+    /** Calculates circular uniform for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param plate measured plate: modulus, thickness and Poisson ratio
+     * @param edge edge input; see the user page for units
+     * @param a measured input, value and standard deviation
+     * @param q measured input, value and standard deviation
+     * @param r measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain5 circularUniform(MeasuredPlate plate, Edge edge, Measured a, Measured q, Measured r) {
+        Measured[] all = MeasuredPlate.join(plate, a, q, r);
+        return circularUniformPropagate(edge, Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_ANNULAR_UNIFORM_PROPAGATE = function("annular_uniform_propagate", JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_ANNULAR_UNIFORM = {"e", "h", "nu", "a", "b", "q", "r"};
+    /** Calculates annular uniform with uncertainty from arrays and a correlation matrix.
+     * @param edge edge input; see the user page for units
+     * @param value all inputs in the order of the plain method; the plate gives e, h, nu first
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain5 annularUniformPropagate(Edge edge, double[] value, double[] stdDev, double[][] corr) {
+        return propagate5(FN_ANNULAR_UNIFORM_PROPAGATE, NAMES_ANNULAR_UNIFORM, Objects.requireNonNull(edge, "edge").ordinal(), value, stdDev, corr);
+    }
+    /** Calculates annular uniform for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param plate measured plate: modulus, thickness and Poisson ratio
+     * @param edge edge input; see the user page for units
+     * @param a measured input, value and standard deviation
+     * @param b measured input, value and standard deviation
+     * @param q measured input, value and standard deviation
+     * @param r measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain5 annularUniform(MeasuredPlate plate, Edge edge, Measured a, Measured b, Measured q, Measured r) {
+        Measured[] all = MeasuredPlate.join(plate, a, b, q, r);
+        return annularUniformPropagate(edge, Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_ANNULAR_INNER_LOAD_PROPAGATE = function("annular_inner_load_propagate", JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_ANNULAR_INNER_LOAD = {"e", "h", "nu", "a", "b", "p", "r"};
+    /** Calculates annular inner load with uncertainty from arrays and a correlation matrix.
+     * @param edge edge input; see the user page for units
+     * @param value all inputs in the order of the plain method; the plate gives e, h, nu first
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain5 annularInnerLoadPropagate(Edge edge, double[] value, double[] stdDev, double[][] corr) {
+        return propagate5(FN_ANNULAR_INNER_LOAD_PROPAGATE, NAMES_ANNULAR_INNER_LOAD, Objects.requireNonNull(edge, "edge").ordinal(), value, stdDev, corr);
+    }
+    /** Calculates annular inner load for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param plate measured plate: modulus, thickness and Poisson ratio
+     * @param edge edge input; see the user page for units
+     * @param a measured input, value and standard deviation
+     * @param b measured input, value and standard deviation
+     * @param p measured input, value and standard deviation
+     * @param r measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain5 annularInnerLoad(MeasuredPlate plate, Edge edge, Measured a, Measured b, Measured p, Measured r) {
+        Measured[] all = MeasuredPlate.join(plate, a, b, p, r);
+        return annularInnerLoadPropagate(edge, Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_CIRCULAR_POINT_PROPAGATE = function("circular_point_propagate", JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CIRCULAR_POINT = {"e", "h", "nu", "a", "p", "r"};
+    /** Calculates circular point with uncertainty from arrays and a correlation matrix.
+     * @param edge edge input; see the user page for units
+     * @param value all inputs in the order of the plain method; the plate gives e, h, nu first
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain5 circularPointPropagate(Edge edge, double[] value, double[] stdDev, double[][] corr) {
+        return propagate5(FN_CIRCULAR_POINT_PROPAGATE, NAMES_CIRCULAR_POINT, Objects.requireNonNull(edge, "edge").ordinal(), value, stdDev, corr);
+    }
+    /** Calculates circular point for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param plate measured plate: modulus, thickness and Poisson ratio
+     * @param edge edge input; see the user page for units
+     * @param a measured input, value and standard deviation
+     * @param p measured input, value and standard deviation
+     * @param r measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain5 circularPoint(MeasuredPlate plate, Edge edge, Measured a, Measured p, Measured r) {
+        Measured[] all = MeasuredPlate.join(plate, a, p, r);
+        return circularPointPropagate(edge, Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_CIRCULAR_PATCH_PROPAGATE = function("circular_patch_propagate", JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CIRCULAR_PATCH = {"e", "h", "nu", "a", "q", "c", "r"};
+    /** Calculates circular patch with uncertainty from arrays and a correlation matrix.
+     * @param edge edge input; see the user page for units
+     * @param value all inputs in the order of the plain method; the plate gives e, h, nu first
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain5 circularPatchPropagate(Edge edge, double[] value, double[] stdDev, double[][] corr) {
+        return propagate5(FN_CIRCULAR_PATCH_PROPAGATE, NAMES_CIRCULAR_PATCH, Objects.requireNonNull(edge, "edge").ordinal(), value, stdDev, corr);
+    }
+    /** Calculates circular patch for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param plate measured plate: modulus, thickness and Poisson ratio
+     * @param edge edge input; see the user page for units
+     * @param a measured input, value and standard deviation
+     * @param q measured input, value and standard deviation
+     * @param c measured input, value and standard deviation
+     * @param r measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain5 circularPatch(MeasuredPlate plate, Edge edge, Measured a, Measured q, Measured c, Measured r) {
+        Measured[] all = MeasuredPlate.join(plate, a, q, c, r);
+        return circularPatchPropagate(edge, Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_SPHERICAL_DOME_WEIGHT_PROPAGATE = function("spherical_dome_weight_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_SPHERICAL_DOME_WEIGHT = {"g", "radius", "phi"};
+    /** Calculates spherical dome weight with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 sphericalDomeWeightPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_SPHERICAL_DOME_WEIGHT_PROPAGATE, NAMES_SPHERICAL_DOME_WEIGHT, -1, value, stdDev, corr);
+    }
+    /** Calculates spherical dome weight for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param g measured input, value and standard deviation
+     * @param radius measured input, value and standard deviation
+     * @param phi measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 sphericalDomeWeight(Measured g, Measured radius, Measured phi) {
+        Measured[] all = Measured.join(g, radius, phi);
+        return sphericalDomeWeightPropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_SPHERICAL_DOME_SNOW_PROPAGATE = function("spherical_dome_snow_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_SPHERICAL_DOME_SNOW = {"s", "radius", "phi"};
+    /** Calculates spherical dome snow with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 sphericalDomeSnowPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_SPHERICAL_DOME_SNOW_PROPAGATE, NAMES_SPHERICAL_DOME_SNOW, -1, value, stdDev, corr);
+    }
+    /** Calculates spherical dome snow for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param s measured input, value and standard deviation
+     * @param radius measured input, value and standard deviation
+     * @param phi measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 sphericalDomeSnow(Measured s, Measured radius, Measured phi) {
+        Measured[] all = Measured.join(s, radius, phi);
+        return sphericalDomeSnowPropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_CONICAL_ROOF_WEIGHT_PROPAGATE = function("conical_roof_weight_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CONICAL_ROOF_WEIGHT = {"g", "alpha", "s"};
+    /** Calculates conical roof weight with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 conicalRoofWeightPropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_CONICAL_ROOF_WEIGHT_PROPAGATE, NAMES_CONICAL_ROOF_WEIGHT, -1, value, stdDev, corr);
+    }
+    /** Calculates conical roof weight for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param g measured input, value and standard deviation
+     * @param alpha measured input, value and standard deviation
+     * @param s measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 conicalRoofWeight(Measured g, Measured alpha, Measured s) {
+        Measured[] all = Measured.join(g, alpha, s);
+        return conicalRoofWeightPropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_SPHERE_PRESSURE_PROPAGATE = function("sphere_pressure_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_SPHERE_PRESSURE = {"p", "radius"};
+    /** Calculates sphere pressure with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 spherePressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_SPHERE_PRESSURE_PROPAGATE, NAMES_SPHERE_PRESSURE, -1, value, stdDev, corr);
+    }
+    /** Calculates sphere pressure for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param p measured input, value and standard deviation
+     * @param radius measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 spherePressure(Measured p, Measured radius) {
+        Measured[] all = Measured.join(p, radius);
+        return spherePressurePropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_CYLINDER_PRESSURE_PROPAGATE = function("cylinder_pressure_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CYLINDER_PRESSURE = {"p", "radius"};
+    /** Calculates cylinder pressure with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 cylinderPressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_CYLINDER_PRESSURE_PROPAGATE, NAMES_CYLINDER_PRESSURE, -1, value, stdDev, corr);
+    }
+    /** Calculates cylinder pressure for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param p measured input, value and standard deviation
+     * @param radius measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 cylinderPressure(Measured p, Measured radius) {
+        Measured[] all = Measured.join(p, radius);
+        return cylinderPressurePropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_CONE_PRESSURE_PROPAGATE = function("cone_pressure_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_CONE_PRESSURE = {"p", "alpha", "r0"};
+    /** Calculates cone pressure with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 conePressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_CONE_PRESSURE_PROPAGATE, NAMES_CONE_PRESSURE, -1, value, stdDev, corr);
+    }
+    /** Calculates cone pressure for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param p measured input, value and standard deviation
+     * @param alpha measured input, value and standard deviation
+     * @param r0 measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 conePressure(Measured p, Measured alpha, Measured r0) {
+        Measured[] all = Measured.join(p, alpha, r0);
+        return conePressurePropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_ELLIPSOID_PRESSURE_PROPAGATE = function("ellipsoid_pressure_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_ELLIPSOID_PRESSURE = {"p", "a", "b", "phi"};
+    /** Calculates ellipsoid pressure with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 ellipsoidPressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_ELLIPSOID_PRESSURE_PROPAGATE, NAMES_ELLIPSOID_PRESSURE, -1, value, stdDev, corr);
+    }
+    /** Calculates ellipsoid pressure for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param p measured input, value and standard deviation
+     * @param a measured input, value and standard deviation
+     * @param b measured input, value and standard deviation
+     * @param phi measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 ellipsoidPressure(Measured p, Measured a, Measured b, Measured phi) {
+        Measured[] all = Measured.join(p, a, b, phi);
+        return ellipsoidPressurePropagate(Measured.values(all), Measured.stdDevs(all), null);
+    }
+    private static final MethodHandle FN_TORUS_PRESSURE_PROPAGATE = function("torus_pressure_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+    private static final String[] NAMES_TORUS_PRESSURE = {"p", "a", "r0", "phi"};
+    /** Calculates torus pressure with uncertainty from arrays and a correlation matrix.
+     * @param value all inputs in the order of the plain method
+     * @param stdDev standard deviation of each input, in the same order
+     * @param corr correlation matrix, or null for independent inputs
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, a standard deviation or the matrix, or no output is available
+     */
+    public static Uncertain2 torusPressurePropagate(double[] value, double[] stdDev, double[][] corr) {
+        return propagate2(FN_TORUS_PRESSURE_PROPAGATE, NAMES_TORUS_PRESSURE, -1, value, stdDev, corr);
+    }
+    /** Calculates torus pressure for numbers with an uncertainty. The value of each output equals the plain result.
+     * @param p measured input, value and standard deviation
+     * @param a measured input, value and standard deviation
+     * @param r0 measured input, value and standard deviation
+     * @param phi measured input, value and standard deviation
+     * @return value, standard deviation and gradient of each output, with warnings
+     * @throws PlatesException if the C library rejects an input, or no output is available
+     */
+    public static Uncertain2 torusPressure(Measured p, Measured a, Measured r0, Measured phi) {
+        Measured[] all = Measured.join(p, a, r0, phi);
+        return torusPressurePropagate(Measured.values(all), Measured.stdDevs(all), null);
     }
 }
