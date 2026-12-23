@@ -168,6 +168,24 @@ func plainShell[T Float](k kind, x []T) ([]T, error) {
 	return two[:], err
 }
 
+func checkCorrelation(r [][]float64) error {
+	bad := func(reason string) error { return &CorrelationError{Reason: reason} }
+	for i, row := range r {
+		for j, v := range row {
+			if math.IsNaN(v) || math.IsInf(v, 0) || math.Abs(v-r[j][i]) > 0 {
+				return bad("is not finite and symmetric")
+			}
+			if i == j && math.Abs(v-1) > 0 {
+				return bad("has a diagonal other than 1")
+			}
+			if math.Abs(v) > 1 {
+				return bad("is not positive semidefinite")
+			}
+		}
+	}
+	return nil
+}
+
 // correlation checks r (identity when nil): finite, symmetric, unit diagonal, positive semidefinite.
 func correlation[T Float](n int, in [][]T) ([][]float64, error) {
 	bad := func(reason string) error { return &CorrelationError{Reason: reason} }
@@ -191,18 +209,8 @@ func correlation[T Float](n int, in [][]T) ([][]float64, error) {
 			}
 		}
 	}
-	for i, row := range r {
-		for j, v := range row {
-			if math.IsNaN(v) || math.IsInf(v, 0) || math.Abs(v-r[j][i]) > 0 {
-				return nil, bad("is not finite and symmetric")
-			}
-			if i == j && math.Abs(v-1) > 0 {
-				return nil, bad("has a diagonal other than 1")
-			}
-			if math.Abs(v) > 1 {
-				return nil, bad("is not positive semidefinite")
-			}
-		}
+	if err := checkCorrelation(r); err != nil {
+		return nil, err
 	}
 	// Unpivoted LDL^T also accepts singular PSD matrices. A zero pivot needs a zero residual column.
 	const tol = 64 * 0x1p-52
@@ -314,19 +322,54 @@ func unavailable[T Float](reason string) Result[T] {
 	return Result[T]{Value: nan, StdDev: nan, Err: &UnavailableError{Reason: reason}}
 }
 
-func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full bool, outputs int) ([]Result[T], error) {
-	names := k.names()
+func finish[T Float](d derivative, nominal T, warning *Warning, u []float64, full bool) (Result[T], bool) {
+	bad := false
+	for j, g := range d.g {
+		if (math.IsNaN(g) || math.IsInf(g, 0)) && (full || u[j] > 0) {
+			bad = true
+		}
+	}
+	std := T(d.s)
+	bad = bad || !isFinite(std)
+	if full {
+		for _, g := range d.g {
+			bad = bad || !isFinite(T(g))
+		}
+	}
+	if bad {
+		return Result[T]{}, false
+	}
+	res := Result[T]{Value: nominal, StdDev: std, Warning: warning}
+	if full {
+		res.Gradient = make([]T, len(d.g))
+		for j, g := range d.g {
+			res.Gradient[j] = T(g)
+		}
+	}
+	return res, true
+}
+
+func checkStds[T Float](names []string, values, stds []T) error {
 	n := len(names)
 	if len(values) != n {
-		return nil, &InvalidInputError{Name: "values", Reason: fmt.Sprintf("must have %d entries", n)}
+		return &InvalidInputError{Name: "values", Reason: fmt.Sprintf("must have %d entries", n)}
 	}
 	if len(stds) != n {
-		return nil, &InvalidInputError{Name: "std_devs", Reason: fmt.Sprintf("must have %d entries", n)}
+		return &InvalidInputError{Name: "std_devs", Reason: fmt.Sprintf("must have %d entries", n)}
 	}
 	for i, s := range stds {
 		if !isFinite(s) || s < 0 {
-			return nil, &StdDevError{Input: names[i]}
+			return &StdDevError{Input: names[i]}
 		}
+	}
+	return nil
+}
+
+func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full bool, outputs int) ([]Result[T], error) {
+	names := k.names()
+	n := len(names)
+	if err := checkStds(names, values, stds); err != nil {
+		return nil, err
 	}
 	r, err := correlation(n, matrix)
 	if err != nil {
@@ -377,30 +420,11 @@ func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full 
 			failed++
 			continue
 		}
-		bad := false
-		for j, g := range d.g {
-			if (math.IsNaN(g) || math.IsInf(g, 0)) && (full || u[j] > 0) {
-				bad = true
-			}
-		}
-		std := T(d.s)
-		bad = bad || !isFinite(std)
-		if full {
-			for _, g := range d.g {
-				bad = bad || !isFinite(T(g))
-			}
-		}
-		if bad {
+		res, ok := finish(d, nominal[i], warning, u, full)
+		if !ok {
 			out[i] = unavailable[T](missingReason)
 			failed++
 			continue
-		}
-		res := Result[T]{Value: nominal[i], StdDev: std, Warning: warning}
-		if full {
-			res.Gradient = make([]T, n)
-			for j, g := range d.g {
-				res.Gradient[j] = T(g)
-			}
 		}
 		out[i] = res
 	}
