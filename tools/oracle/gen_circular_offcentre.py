@@ -114,7 +114,6 @@ def mode(n: int, edge: str, nu: MPFloat, xi: MPFloat, x: MPFloat) -> list[MPFloa
 
 def deriv_sum(terms: list[Term], coefs: list[MPFloat], x: MPFloat) -> MPFloat:
     """Return u''' + u'' - u' at x (edge reaction of mode zero, n = 0)."""
-
     return dk(terms, coefs, 3, x) + dk(terms, coefs, 2, x) - dk(terms, coefs, 1, x)
 
 
