@@ -18,3 +18,4 @@ Gate stopped at staticcheck: its default cache is read-only in this sandbox. Rer
 Completed remaining f64 Rust property coverage: overflow, NaN tolerance, harmonic caveat, growing-series exhaustion and Aitken zero denominator.
 The expanded focused series test passes; gate rerun uses writable temporary caches and is progressing.
 Gate rerun remains active with writable caches; final focused series coverage is 69 passing assertions.
+Go lint passed with zero issues after cache redirection; remaining gate stages continue.
