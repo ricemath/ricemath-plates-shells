@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "ricemath_platesshells.h"
+#include "ricemath_platesshells_uncertain.h"
 
 typedef RmPlatesshellsErrorDetail Detail;
 typedef RmPlatesshellsPlate Plate;
@@ -218,6 +219,69 @@ SEXP C_rm_call(SEXP sid, SEXP sx) {
   return res;
 }
 
+/* .Call(C_rm_propagate, id, edge, value, std_dev, corr): the _propagate form of a function with an
+ * uncertain version. id is the function number of C_rm_call. corr is a numeric n x n matrix or NULL.
+ * Returns list(code, field, reason, value, std_dev, note, grad); grad is outputs x inputs row-major. */
+#define PROP_ARGS value, sd, corr, ov, os, on, grad, &d
+#define PROP_PARAMS const double *value, const double *sd, const double *corr, double *ov, double *os, int32_t *on, double *grad
+static int32_t prop_dispatch(int id, int edge, PROP_PARAMS, Detail *dp) {
+  Detail d;
+  int32_t code;
+  switch (id) {
+    case 0: code = rm_platesshells_circular_uniform_propagate(edge, PROP_ARGS); break;
+    case 1: code = rm_platesshells_annular_uniform_propagate(edge, PROP_ARGS); break;
+    case 2: code = rm_platesshells_annular_inner_load_propagate(edge, PROP_ARGS); break;
+    case 3: code = rm_platesshells_circular_point_propagate(edge, PROP_ARGS); break;
+    case 4: code = rm_platesshells_circular_patch_propagate(edge, PROP_ARGS); break;
+    case 6: code = rm_platesshells_spherical_dome_weight_propagate(PROP_ARGS); break;
+    case 7: code = rm_platesshells_spherical_dome_snow_propagate(PROP_ARGS); break;
+    case 8: code = rm_platesshells_conical_roof_weight_propagate(PROP_ARGS); break;
+    case 11: code = rm_platesshells_sphere_pressure_propagate(PROP_ARGS); break;
+    case 12: code = rm_platesshells_cylinder_pressure_propagate(PROP_ARGS); break;
+    case 13: code = rm_platesshells_cone_pressure_propagate(PROP_ARGS); break;
+    case 14: code = rm_platesshells_ellipsoid_pressure_propagate(PROP_ARGS); break;
+    case 15: code = rm_platesshells_torus_pressure_propagate(PROP_ARGS); break;
+    default: Rf_error("bad call: this function has no uncertain version");
+  }
+  *dp = d;
+  return code;
+}
+
+SEXP C_rm_propagate(SEXP sid, SEXP sedge, SEXP svalue, SEXP ssd, SEXP scorr) {
+  int id = Rf_asInteger(sid);
+  int n = Rf_length(svalue);
+  if (TYPEOF(svalue) != REALSXP || TYPEOF(ssd) != REALSXP || Rf_length(ssd) != n) {
+    Rf_error("bad call: value and std_dev must be numeric vectors of the same length");
+  }
+  const double *corr = NULL;
+  if (scorr != R_NilValue) {
+    if (TYPEOF(scorr) != REALSXP || Rf_length(scorr) != n * n) Rf_error("bad call: corr must be n x n");
+    corr = REAL(scorr);
+  }
+  int nout = (id <= 4) ? 5 : 2;
+  SEXP ov = PROTECT(Rf_allocVector(REALSXP, nout));
+  SEXP os = PROTECT(Rf_allocVector(REALSXP, nout));
+  SEXP on = PROTECT(Rf_allocVector(INTSXP, nout));
+  SEXP gr = PROTECT(Rf_allocVector(REALSXP, nout * n));
+  Detail d;
+  memset(&d, 0, sizeof d);
+  int32_t code = prop_dispatch(id, Rf_asInteger(sedge), REAL(svalue), REAL(ssd), corr, REAL(ov), REAL(os),
+                               INTEGER(on), REAL(gr), &d);
+  d.field[sizeof d.field - 1] = 0;
+  d.reason[sizeof d.reason - 1] = 0;
+  const char *names[] = {"code", "field", "reason", "value", "std_dev", "note", "grad", ""};
+  SEXP res = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger(code));
+  SET_VECTOR_ELT(res, 1, Rf_mkString(d.field));
+  SET_VECTOR_ELT(res, 2, Rf_mkString(d.reason));
+  SET_VECTOR_ELT(res, 3, ov);
+  SET_VECTOR_ELT(res, 4, os);
+  SET_VECTOR_ELT(res, 5, on);
+  SET_VECTOR_ELT(res, 6, gr);
+  UNPROTECT(5);
+  return res;
+}
+
 SEXP C_rm_version(void) { return Rf_mkString(rm_platesshells_version()); }
 
 SEXP C_rm_kind_name(SEXP scode) {
@@ -226,6 +290,7 @@ SEXP C_rm_kind_name(SEXP scode) {
 
 static const R_CallMethodDef CALLS[] = {
     {"C_rm_call", (DL_FUNC)&C_rm_call, 2},
+    {"C_rm_propagate", (DL_FUNC)&C_rm_propagate, 5},
     {"C_rm_version", (DL_FUNC)&C_rm_version, 0},
     {"C_rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
     {NULL, NULL, 0},

@@ -65,6 +65,7 @@ def test_sections_and_public_names() -> None:
         "Functions",
         "Errors",
         "Number types",
+        "Uncertainty",
         "Accuracy",
         "Release notes",
         "Help",
@@ -131,11 +132,16 @@ def test_plate_limits_and_error_guidance() -> None:
 def test_signatures_and_function_examples() -> None:
     """Given the public stubs, when compared, then every function has its call and example."""
     stub = ast.parse((ROOT / "python/pyrmathplatesshells/__init__.pyi").read_text(encoding="utf-8"))
+    seen: set[str] = set()
     for node in stub.body:
         if not isinstance(node, ast.FunctionDef) or node.name.endswith("_f32"):
             continue
+        if node.name in seen:  # the later overloads are for uncertain numbers
+            continue
+        seen.add(node.name)
         section = README.partition(f"\n### `{node.name}`\n")[2].partition("\n##")[0]
-        signature = ast.unparse(node).split(":\n", 1)[0].replace("_F", "float")
+        signature = ast.unparse(node).split("def ", 1)[1].split(":\n", 1)[0].replace("_F", "float")
+        signature = "def " + signature
         require(f"`{signature}`" in section, f"signature differs: {node.name}")
         require(f"plates.{node.name}(" in section, f"no example for {node.name}")
         for argument in node.args.args:

@@ -134,6 +134,7 @@ Types and names that are not functions:
 | `Result2` | `n_meridian`, `n_hoop` |
 | `RectangularResult` | `w`, `mx`, `my`, `mxy` |
 | `Edge` | edge code enumeration |
+| `NearLimitWarning` | warning (a `UserWarning`) when an uncertain input is within 2 standard deviations of its limit; it names the input |
 | `LibraryNotFoundError` | the C library file was not found (an `OSError`) |
 | `PlatesShellsError` | base class of the errors below |
 | `InvalidInputError` | the core refused an input (also a `ValueError`) |
