@@ -4,4 +4,5 @@ export(circular_uniform, annular_uniform, annular_inner_load, circular_point, ci
 export(cylinder_edge, spherical_dome_weight, spherical_dome_snow, conical_roof_weight)
 export(levy_simply_supported, levy_clamped, sphere_pressure, cylinder_pressure, cone_pressure)
 export(ellipsoid_pressure, torus_pressure, navier_uniform, navier_patch, navier_point)
-export(annular_uniform_edges, annular_ring, levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point)
+S3method(print, uncertain_result)
+export(annular_uniform_edges,annular_ring, levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point)

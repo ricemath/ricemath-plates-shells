@@ -7,7 +7,7 @@ from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
-from . import _errors, _native
+from . import _errors, _native, _uncertain
 
 Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 AnnularEdge = IntEnum("AnnularEdge", {"SimplySupported": 0, "Clamped": 1, "Guided": 2, "Free": 3})
@@ -41,6 +41,9 @@ def vector(value: object, name: str, count: int) -> tuple:
     return values
 
 
+PLAIN = frozenset((int, float, Edge, AnnularEdge, LevyEdge))
+
+
 def factory(name: str, params: str, out: str) -> Callable:
     """Build a bound call with the Rust parameter names and owned C storage."""
     signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
@@ -48,6 +51,13 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
+        if any(type(v) not in PLAIN for v in bound.arguments.values()) and _uncertain.has_measured(
+            bound.arguments,
+        ):
+            if name.endswith("_f32"):
+                message = f"{name}: an uncertain number is not accepted by the _f32 function"
+                raise TypeError(message)
+            return _uncertain.call(name, out, dict(bound.arguments))
         for key, count in VECTORS.items():
             if key in bound.arguments:
                 bound.arguments[key] = vector(bound.arguments[key], key, count)
@@ -83,5 +93,5 @@ FUNCTIONS = {
     for suffix in ("", "_f32")
 }
 exports = list(FUNCTIONS) + [value.__name__ for value in TYPES.values()]
-exports += ["AnnularEdge", "LevyEdge", "Edge", "LibraryNotFoundError"]
+exports += ["AnnularEdge", "LevyEdge", "Edge", "LibraryNotFoundError", "NearLimitWarning"]
 exports += [name for name in vars(_errors) if name.endswith("Error")]
