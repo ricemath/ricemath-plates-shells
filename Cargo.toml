@@ -15,6 +15,7 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    "!/tests/plain_api_unchanged.rs", "!/tests/plain_support/**",
     "!/tests/doc_examples.rs", "!/tests/sverif.rs", "!/tests/validation_report.rs",
 ]
 
