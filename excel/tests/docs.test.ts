@@ -94,7 +94,14 @@ await test("each function has its own section with all seven parts", async (): P
     functions: { id: string }[];
   };
   const chunks = doc.split(/^### /m).slice(1);
+  const uncertainty = doc.split("\n## Uncertainty\n")[1]?.split(/^## /m)[0] ?? "";
+  assert.ok(uncertainty.includes("existing formulas do not change".replace("existing", "Existing")));
   for (const f of json.functions) {
+    if (f.id.endsWith("_U")) {
+      // The _U functions share the section Uncertainty, after the plain functions.
+      assert.ok(uncertainty.includes(`PLATESSHELLS.${f.id}\``), `${f.id} is not in Uncertainty`);
+      continue;
+    }
     const tail = `(\`PLATESSHELLS.${f.id}\`)`;
     const chunk = chunks.find((c): boolean => (c.split("\n", 1)[0] ?? "").endsWith(tail));
     assert.ok(chunk, `no ### section for ${f.id}`);

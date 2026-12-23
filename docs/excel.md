@@ -1026,6 +1026,53 @@ The row of the result (12 significant digits):
 
 **Method:** Calls the Rust expansion formula through WebAssembly.
 
+## Uncertainty
+
+This section is for a measured input that has a standard deviation. Existing formulas do not change:
+the name, the arguments and the result of each function above stay the same.
+
+A function with the suffix `_U` takes the same inputs in the same order. After them come one standard
+deviation for each input, in the same order. The input `edge` is a choice, not a measurement, so it has
+no standard deviation. An empty standard deviation cell counts as 0, which means an exact input. A standard
+deviation has the unit of its input. For a temperature it is a difference.
+
+The same name cannot work, because a cell holds one number. This is why the uncertain call has its own
+name. The result of `_U` is a table with one row for each output and three columns: the value, the
+standard deviation, and a note. The value is the same number as the plain call gives. The note is empty,
+or it is the text `near_limit: ` and the name of the input, when a value plus or minus 2 standard
+deviations leaves the range of that input (the result is still valid). When one output cannot be given
+with a correct standard deviation, its first two cells show `#N/A` and its note cell tells why; the other
+outputs are normal. A refused call (for example a negative standard deviation) shows `#NUM!` and the
+hover message names `std_dev`.
+
+The plain formula and the `_U` formula, side by side:
+
+| Plain | With uncertainty |
+|---|---|
+| `=PLATESSHELLS.SPHERE_PRESSURE(1000, 10)` | `=PLATESSHELLS.SPHERE_PRESSURE_U(1000, 10, 20, 0.1)` |
+| 5000 and 5000 (one row) | 5000, 111.803398875, "" and 5000, 111.803398875, "" (two rows) |
+
+| Function | With uncertainty |
+|---|---|
+| `PLATESSHELLS.CIRCULAR` | `PLATESSHELLS.CIRCULAR_U` |
+| `PLATESSHELLS.ANNULAR` | `PLATESSHELLS.ANNULAR_U` |
+| `PLATESSHELLS.ANNULAR_INNER_LOAD` | `PLATESSHELLS.ANNULAR_INNER_LOAD_U` |
+| `PLATESSHELLS.CIRCULAR_LOAD` | `PLATESSHELLS.CIRCULAR_LOAD_U` |
+| `PLATESSHELLS.CIRCULAR_PATCH` | `PLATESSHELLS.CIRCULAR_PATCH_U` |
+| `PLATESSHELLS.SPHERICAL_DOME_WEIGHT` | `PLATESSHELLS.SPHERICAL_DOME_WEIGHT_U` |
+| `PLATESSHELLS.SPHERICAL_DOME_SNOW` | `PLATESSHELLS.SPHERICAL_DOME_SNOW_U` |
+| `PLATESSHELLS.CONICAL_ROOF_WEIGHT` | `PLATESSHELLS.CONICAL_ROOF_WEIGHT_U` |
+| `PLATESSHELLS.SPHERE_PRESSURE` | `PLATESSHELLS.SPHERE_PRESSURE_U` |
+| `PLATESSHELLS.CYLINDER_PRESSURE` | `PLATESSHELLS.CYLINDER_PRESSURE_U` |
+| `PLATESSHELLS.CONE_PRESSURE` | `PLATESSHELLS.CONE_PRESSURE_U` |
+| `PLATESSHELLS.ELLIPSOID_PRESSURE` | `PLATESSHELLS.ELLIPSOID_PRESSURE_U` |
+| `PLATESSHELLS.TORUS_PRESSURE` | `PLATESSHELLS.TORUS_PRESSURE_U` |
+
+These functions have no `_U` form yet: `CYLINDER_EDGE`, `LEVY_SIMPLY_SUPPORTED`, `LEVY_CLAMPED`,
+`NAVIER_UNIFORM`, `NAVIER_PATCH`, `NAVIER_POINT`, `ANNULAR_UNIFORM_EDGES`, `ANNULAR_RING`,
+`LEVY_EDGES_UNIFORM`, `LEVY_EDGES_HYDROSTATIC` and `LEVY_EDGES_POINT`. They take cell ranges or a
+count of terms, or the library does not give an uncertain call for them.
+
 ## Errors
 
 A refused input is an Excel error, and the hover message tells why.
