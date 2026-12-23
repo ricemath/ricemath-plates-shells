@@ -20,3 +20,4 @@ Writable caches resolved the environment failure: staticcheck, golangci-lint and
 Go cross builds and standalone-module checks passed; Ada build, formatting and proof steps completed, and its tests are running. The gate reports the existing optional gnatcheck step as SKIPPED.
 Ada's 13 tests, Java's 53-export replay, C smoke tests and WebAssembly bit replay passed. The gate is checking Python bindings, then the remaining language integrations.
 Python completed with 98 passing tests and existing skips/warnings. Octave package and API checks are passing; the remaining gate integrations continue without any change to implementation or data.
+Octave replay finished with zero differences and the built Python wheel passed all eight installation/replay tests. Perl syntax and lint checks passed, and the Perl test suite is running.
