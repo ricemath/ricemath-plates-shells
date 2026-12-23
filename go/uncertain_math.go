@@ -171,6 +171,24 @@ func (k kind) limits(x *[7]dual) []limit {
 // evaluate gives the five outputs. side is 0 for the nominal branch, 1 for the
 // inner side and 2 for the outer side of the seam.
 func evaluate(k kind, edge Edge, x *[7]dual, side int) [5]dual {
+	switch k {
+	case kUniform:
+		return uniform(edge, x)
+	case kPoint:
+		return point(edge, x)
+	case kPatch:
+		return patch(edge, x, side)
+	case kAnnular, kInner:
+		return annular(k, edge, x)
+	case kSphere, kCylinder, kCone, kEllipsoid, kTorus, kWeight, kSnow, kRoof, kPlate:
+		pair := shell(k, x)
+		return [5]dual{pair[0], pair[1], konst(0), konst(0), konst(0)}
+	}
+	return [5]dual{}
+}
+
+// shell gives the two outputs of the membrane, dome, roof and plate-rigidity kinds.
+func shell(k kind, x *[7]dual) [2]dual {
 	p, a, b, phi := x[0], x[1], x[2], x[3]
 	one, two, zero := konst(1), konst(2), konst(0)
 	var pair [2]dual
@@ -204,16 +222,9 @@ func evaluate(k kind, edge Edge, x *[7]dual, side int) [5]dual {
 	case kPlate:
 		d := p.mul(a).mul(a).mul(a).div(konst(12).mul(one.sub(b)).mul(one.add(b)))
 		pair = [2]dual{d, zero}
-	case kUniform:
-		return uniform(edge, x)
-	case kPoint:
-		return point(edge, x)
-	case kPatch:
-		return patch(edge, x, side)
-	default:
-		return annular(k, edge, x)
+	case kUniform, kPoint, kPatch, kAnnular, kInner:
 	}
-	return [5]dual{pair[0], pair[1], zero, zero, zero}
+	return pair
 }
 
 func rigidity(e, h, nu dual) dual {

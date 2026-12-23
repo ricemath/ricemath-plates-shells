@@ -114,28 +114,38 @@ func plainOf[T Float](k kind, edge Edge, x []T) ([]T, error) {
 		}
 		return []T{p.D}, nil
 	}
-	var five [5]T
-	var two [2]T
-	var err error
 	if k >= kUniform && k <= kInner {
-		var p *Plate[T]
-		if p, err = NewPlate(x[0], x[1], x[2]); err != nil {
+		p, err := NewPlate(x[0], x[1], x[2])
+		if err != nil {
 			return nil, err
 		}
-		switch k {
-		case kUniform:
-			five, err = CircularUniform(p, edge, x[3], x[4], x[5])
-		case kPoint:
-			five, err = CircularPoint(p, edge, x[3], x[4], x[5])
-		case kPatch:
-			five, err = CircularPatch(p, edge, x[3], x[4], x[5], x[6])
-		case kAnnular:
-			five, err = AnnularUniform(p, edge, x[3], x[4], x[5], x[6])
-		default:
-			five, err = AnnularInnerLoad(p, edge, x[3], x[4], x[5], x[6])
-		}
-		return five[:], err
+		return plainPlate(k, p, edge, x)
 	}
+	return plainShell(k, x)
+}
+
+func plainPlate[T Float](k kind, p *Plate[T], edge Edge, x []T) ([]T, error) {
+	var five [5]T
+	var err error
+	switch k {
+	case kUniform:
+		five, err = CircularUniform(p, edge, x[3], x[4], x[5])
+	case kPoint:
+		five, err = CircularPoint(p, edge, x[3], x[4], x[5])
+	case kPatch:
+		five, err = CircularPatch(p, edge, x[3], x[4], x[5], x[6])
+	case kAnnular:
+		five, err = AnnularUniform(p, edge, x[3], x[4], x[5], x[6])
+	case kInner:
+		five, err = AnnularInnerLoad(p, edge, x[3], x[4], x[5], x[6])
+	case kSphere, kCylinder, kCone, kEllipsoid, kTorus, kWeight, kSnow, kRoof, kPlate:
+	}
+	return five[:], err
+}
+
+func plainShell[T Float](k kind, x []T) ([]T, error) {
+	var two [2]T
+	var err error
 	switch k {
 	case kSphere:
 		two, err = SpherePressure(x[0], x[1])
@@ -151,8 +161,9 @@ func plainOf[T Float](k kind, edge Edge, x []T) ([]T, error) {
 		two, err = SphericalDomeWeight(x[0], x[1], x[2])
 	case kSnow:
 		two, err = SphericalDomeSnow(x[0], x[1], x[2])
-	default:
+	case kRoof:
 		two, err = ConicalRoofWeight(x[0], x[1], x[2])
+	case kUniform, kPoint, kPatch, kAnnular, kInner, kPlate:
 	}
 	return two[:], err
 }
