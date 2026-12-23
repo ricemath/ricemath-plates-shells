@@ -79,11 +79,11 @@ sub series_binding {
             || $max_terms != int $max_terms )
         {
             Math::RiceMath::PlatesShells::Error::InvalidInput->throw(
-                status    => 513,
+                status    => 1,
                 kind      => 1,
                 kind_name => 'invalid_input',
                 field     => 'max_terms',
-                position  => 1,
+                position  => -1,
                 reason    => 'must be an integer from 0 to 4294967295'
             );
         }

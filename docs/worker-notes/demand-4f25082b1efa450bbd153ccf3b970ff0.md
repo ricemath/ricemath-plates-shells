@@ -10,3 +10,5 @@ Confirmed reference and docs tests pass in seconds, with Perl critic clean. Gate
 Shutdown warnings also occur in the unchanged smoke test. Added uint32 range/truncation rejection so Perl cannot silently wrap max_terms.
 Validation remains within the authorized scope; no Rust, C, fixture or gate changes were needed.
 Gate passed workspace tests and is continuing across native targets and language checks; focused Perl tests remain green.
+Confirmed native series errors have status 1 and unknown position; Perl-only range errors now follow that convention.
+Focused tests pass after matching native error status; page and fixture integrity checks pass. Full gate continues.

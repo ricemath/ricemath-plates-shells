@@ -102,7 +102,7 @@ field=radius reason=must be finite and greater than 0
 
 ## Functions
 
-All arguments are positional. `plate` is a hash reference `{ e => E, h => h, nu => nu }`. The library checks the fields and computes the flexural rigidity. `edge` is 0 for a simply supported edge or 1 for a clamped edge. Fixed arrays are array references: `size = [a, b]`, `at = [x, y]`, `load = [xi, eta]`, `patch = [xi, eta, u, v]` (the centre and the side lengths), and `loads = [m0, q0]`. `terms` is a positive unsigned 32-bit integer. A Navier plate uses `y` in `[0, b]`, and a Levy plate uses `y` in `[-b/2, b/2]`. A series gives the sum of the first `terms` terms. You choose `terms` and check that the result has settled. Every call returns a new hash reference. A call with the wrong number of arguments gives a Perl usage error.
+All arguments are positional. `plate` is a hash reference `{ e => E, h => h, nu => nu }`. The library checks the fields and computes the flexural rigidity. `edge` is 0 for a simply supported edge or 1 for a clamped edge. Fixed arrays are array references: `size = [a, b]`, `at = [x, y]`, `load = [xi, eta]`, `patch = [xi, eta, u, v]` (the centre and the side lengths), and `loads = [m0, q0]`. `terms` is a positive unsigned 32-bit integer. A Navier plate uses `y` in `[0, b]`, and a Levy plate uses `y` in `[-b/2, b/2]`. A plate series gives the sum of the first `terms` terms. You choose `terms` and check that the result has settled. Every call returns a new hash reference. A call with the wrong number of arguments gives a Perl usage error.
 
 | Functions | Arguments | Result keys |
 |---|---|---|
