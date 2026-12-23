@@ -74,6 +74,8 @@ func legacyAnnularEdge(edges [2]AnnularEdge) (Edge, bool) {
 		return EdgeSimplySupported, true
 	case AnnularClamped:
 		return EdgeClamped, true
+	case AnnularGuided, AnnularFree:
+		return 0, false
 	}
 	return 0, false
 }
@@ -195,6 +197,8 @@ func annularConditions(edge AnnularEdge, x, nu float64, v [4]float64) [2]float64
 		return [2]float64{w, slope}
 	case AnnularGuided:
 		return [2]float64{slope, flux}
+	case AnnularFree:
+		return [2]float64{moment, flux}
 	}
 	return [2]float64{moment, flux}
 }

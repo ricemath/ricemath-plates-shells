@@ -172,16 +172,16 @@ func levyGauss[T Float](a [][]T, b []T) ([]T, bool) {
 		for r := col + 1; r < n; r++ {
 			f := a[r][col] / piv
 			for c := col; c < n; c++ {
-				a[r][c] = a[r][c] - T(f*a[col][c])
+				a[r][c] -= T(f * a[col][c])
 			}
-			b[r] = b[r] - T(f*b[col])
+			b[r] -= T(f * b[col])
 		}
 	}
 	x := make([]T, n)
 	for i := n - 1; i >= 0; i-- {
 		s := b[i]
 		for j := i + 1; j < n; j++ {
-			s = s - T(a[i][j]*x[j])
+			s -= T(a[i][j] * x[j])
 		}
 		x[i] = s / a[i][i]
 	}
@@ -226,7 +226,7 @@ func levyEval[T Float](c []T, bas [4][4]T, particular [4]T) [4]T {
 	out := particular
 	for k, bk := range bas[:len(c)] {
 		for i, d := range bk {
-			out[i] = out[i] + T(c[k]*d)
+			out[i] += T(c[k] * d)
 		}
 	}
 	return out

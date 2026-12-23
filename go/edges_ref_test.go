@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,7 +13,7 @@ import (
 // refRows reads a reference file of tests/data in place and drops comments and the header.
 func refRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	data, err := os.ReadFile("../tests/data/" + name)
+	data, err := os.ReadFile(filepath.Join("..", "tests", "data", name)) //nolint:gosec // fixed test data path
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,8 +28,9 @@ func refRows(t *testing.T, name string) [][]string {
 
 func nums(t *testing.T, s string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, f := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)
