@@ -321,4 +321,5 @@ This generated page is a planning and compatibility reference.
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
