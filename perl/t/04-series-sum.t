@@ -78,6 +78,16 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
         "$name exhausted limit"
     );
 
+    $error = dies(
+        sub {
+            $call->( 10, 1e-12, sub { return 1e308; } );
+        }
+    );
+    is( [ $error->kind_name, $error->field ],
+        [ 'invalid_input',   'sum' ],
+        "$name detects running sum overflow"
+    );
+
     # Given a dying callback, when C returns, then the original exception is rethrown once.
     my $failure = bless {}, 'SeriesCallbackFailure';
     my $calls   = 0;
@@ -131,6 +141,37 @@ if (   Math::RiceMath::PlatesShells->can('series_sum_st')
     is( Math::RiceMath::PlatesShells::series_sum_st( 5, 1e-9, sub { return 0; } ),
         { sum => 0, terms => 1 },
         'ST zero terms stop at once'
+    );
+}
+
+# Given the remaining f64 Rust properties, when summed, then the same caveats and errors hold.
+if (   Math::RiceMath::PlatesShells->can('series_sum_st')
+    && Math::RiceMath::PlatesShells->can('series_sum_aitken') )
+{
+    my $harmonic = sub { my ($k) = @_; return 1 / ( $k + 1 ); };
+    my $out      = Math::RiceMath::PlatesShells::series_sum_st( 1000, 1e-3, $harmonic );
+    ok( $out->{sum} > 4 && $out->{terms} < 1000, 'ST is not a divergence test' );
+    my $error = dies(
+        sub {
+            Math::RiceMath::PlatesShells::series_sum_st( 500, 1e-3, geometric(-2) );
+        }
+    );
+    is( [ $error->kind_name, $error->field ],
+        [ 'invalid_input',   'max_terms' ],
+        'ST growing alternating series exhausts limit'
+    );
+    $error = dies(
+        sub {
+            Math::RiceMath::PlatesShells::series_sum_aitken( 1000, 1e-12, $harmonic );
+        }
+    );
+    is( [ $error->kind_name, $error->field ],
+        [ 'invalid_input',   'max_terms' ],
+        'Aitken harmonic series exhausts limit'
+    );
+    is( Math::RiceMath::PlatesShells::series_sum_aitken( 5, 1e-9, sub { return 0; } ),
+        { sum => 0, terms => 4 },
+        'Aitken zero denominator uses partial sum'
     );
 }
 done_testing();
