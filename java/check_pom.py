@@ -17,7 +17,7 @@ def _parse_root(pom: pathlib.Path) -> ET.Element:
     parser = ET.XMLPullParser(["end"])
     parser.feed(pom.read_bytes())
     parser.close()
-    elements = [e for _, e in parser.read_events() if isinstance(e, ET.Element)]
+    elements = [ev[1] for ev in parser.read_events() if isinstance(ev[1], ET.Element)]
     if not elements:
         _fail("empty POM")
     return elements[-1]
