@@ -24,3 +24,5 @@ Go race tests and benchmark checks passed; cross builds are running. No further 
 Gate reached Python native-extension checks after the earlier language and cross-build stages.
 MATLAB/Octave package tests passed; packaging and Perl distribution gate stages are next.
 All Perl syntax, POD and lint checks passed in the gate; formatting and distribution checks continue.
+Full Perl suite and standalone distribution checks passed, followed by R; gate is validating Excel and remaining native bindings.
+Gate Perl results: 998 assertions in checkout, 175 in standalone distribution; Excel passed and XLL harness is running.
