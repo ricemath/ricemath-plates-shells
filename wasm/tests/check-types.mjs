@@ -13,7 +13,8 @@ assert.deepEqual(names(declarations, /^export\s+(?:const|class|function)\s+(\w+)
 const body = declarations.match(/export interface Functions \{([\s\S]*?)\n\}/)?.[1];
 assert.ok(body, 'Functions declaration is missing');
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_plates_shells_wasm.wasm'));
-assert.deepEqual(names(body, /^\s+(\w+)\(/gm), Object.keys(m.f64).sort());
+// Overloads (plain first, then uncertain) repeat a name in the declaration.
+assert.deepEqual([...new Set(names(body, /^\s+(\w+)\(/gm))], Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
 assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
