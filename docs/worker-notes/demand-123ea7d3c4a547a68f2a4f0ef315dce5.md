@@ -17,3 +17,4 @@ Full gate passed Rust, SIMD, no_std, docs and the microcontroller build, then st
 The final gate is rerunning with writable XDG and golangci caches. Task-specific tests, generated data, and documentation are complete; the remaining work is verification.
 The gate rerun continues successfully with writable caches; focused compatibility tests and generated-output checks remain green. No source or baseline changes have been made during this verification run.
 Writable caches resolved the environment failure: staticcheck, golangci-lint and Go race tests passed. The full gate is continuing through the bindings; the implementation remains unchanged.
+Go cross builds and standalone-module checks passed; Ada build, formatting and proof steps completed, and its tests are running. The gate reports the existing optional gnatcheck step as SKIPPED.
