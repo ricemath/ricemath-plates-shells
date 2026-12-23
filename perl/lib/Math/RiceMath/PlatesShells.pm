@@ -68,11 +68,14 @@ for my $row (@functions) {
 }
 
 sub series_sum_st {
+    my @args = @_;
     require Math::RiceMath::PlatesShells::FFI;
-    return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_st')->(@_);
+    return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_st')
+        ->(@args);
 }
 
 sub series_sum_aitken {
+    my @args = @_;
     require Math::RiceMath::PlatesShells::FFI;
     return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_aitken')
         ->(@_);

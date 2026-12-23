@@ -89,6 +89,7 @@ sub series_binding {
         my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new;
         my $status
             = $function->call( $callback, undef, $max_terms, $rel_tol, \$sum, \$terms, $detail );
+        ## no critic (ErrorHandling::RequireCarping) -- Rethrow the exact callback exception after the native call.
         die $failure                                                       if $failed;
         croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         return { sum => $sum, terms => $terms };

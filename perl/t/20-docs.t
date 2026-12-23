@@ -55,10 +55,8 @@ for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
 }
 
 # Given each series entry, when its example runs, then its output and required details match.
-like(
-    $doc, qr/double [ ]because [ ]the [ ]C [ ]library [ ]has [ ]only [ ]double [ ]callbacks
-    [ ]and [ ]no [ ]`_f32` [ ]exports/xms, 'Series double-only ABI reason'
-);
+my $double_reason = 'double because the C library has only double callbacks and no `_f32` exports';
+like( $doc, qr/\Q$double_reason\E/xms, 'Series double-only ABI reason' );
 for my $name (qw(series_sum_st series_sum_aitken)) {
     my ($entry) = $doc =~ /^\#\#\# [ ]`\Q$name\E`\n(.*?)(?=^\#|\z)/xms;
     ok( defined $entry, "$name entry exists" );
@@ -73,7 +71,7 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     open my $capture, '>', \$actual or croak "Cannot capture output: $OS_ERROR";
     {
         local *STDOUT = $capture;
-        my $success = eval $code;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Execute the documented Perl example to check its printed result.
+        eval $code;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Execute the documented Perl example to check its printed result.
         is( $EVAL_ERROR, q{}, "$name documented example runs" );
     }
     close $capture or croak "Cannot close capture: $OS_ERROR";

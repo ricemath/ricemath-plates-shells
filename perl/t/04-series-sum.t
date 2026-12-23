@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use POSIX qw(HUGE_VAL);
+use Carp  qw(croak);
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::PlatesShells;
@@ -74,14 +75,20 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     my $calls   = 0;
     $error = dies(
         sub {
-            $call->( 100, 1e-12, sub { $calls++; die $failure; } );
+            $call->( 100, 1e-12, sub { $calls++; croak $failure; } );
         }
     );
     is( $error, $failure, "$name preserves exception object" );
     is( $calls, 1,        "$name stops after callback failure" );
     is( dies(
             sub {
-                $call->( 10, 1e-6, sub { die "term failed\n"; } );
+                $call->(
+                    10, 1e-6,
+                    sub {
+                        ## no critic (ErrorHandling::RequireCarping) -- Verify a caller die is preserved verbatim across C.
+                        die "term failed\n";
+                    }
+                );
             }
         ),
         "term failed\n",
