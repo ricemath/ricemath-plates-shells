@@ -9,3 +9,4 @@ Perl lint fixes complete; full gate is running. Investigating shutdown warnings 
 Confirmed reference and docs tests pass in seconds, with Perl critic clean. Gate is still in prerequisite tests.
 Shutdown warnings also occur in the unchanged smoke test. Added uint32 range/truncation rejection so Perl cannot silently wrap max_terms.
 Validation remains within the authorized scope; no Rust, C, fixture or gate changes were needed.
+Gate passed workspace tests and is continuing across native targets and language checks; focused Perl tests remain green.
