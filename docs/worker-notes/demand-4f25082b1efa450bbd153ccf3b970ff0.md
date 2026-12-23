@@ -23,3 +23,4 @@ Go lint passed with zero issues after cache redirection; remaining gate stages c
 Go race tests and benchmark checks passed; cross builds are running. No further implementation changes.
 Gate reached Python native-extension checks after the earlier language and cross-build stages.
 MATLAB/Octave package tests passed; packaging and Perl distribution gate stages are next.
+All Perl syntax, POD and lint checks passed in the gate; formatting and distribution checks continue.
