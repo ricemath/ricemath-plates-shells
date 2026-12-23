@@ -8,12 +8,12 @@ type LevyEdge int
 
 // The three edge conditions of the Levy functions with mixed edges.
 const (
-	// LevySimplySupported has no deflection and no bending moment.
-	LevySimplySupported LevyEdge = iota
-	// LevyClamped has no deflection and no slope.
-	LevyClamped
-	// LevyFree has no bending moment and no Kirchhoff edge shear.
-	LevyFree
+	// LevyEdgeSimplySupported has no deflection and no bending moment.
+	LevyEdgeSimplySupported LevyEdge = iota
+	// LevyEdgeClamped has no deflection and no slope.
+	LevyEdgeClamped
+	// LevyEdgeFree has no bending moment and no Kirchhoff edge shear.
+	LevyEdgeFree
 )
 
 // LevyEdgesUniform gives the partial sum [w, mx, my, mxy] over odd m <= terms for a uniform
@@ -201,11 +201,11 @@ func levyBasis[T Float](u, u0, u1 T) [4][4]T {
 
 func levyCond[T Float](kind LevyEdge, i int, d [4]T, nu T) T {
 	switch {
-	case i == 0 && kind != LevyFree:
+	case i == 0 && kind != LevyEdgeFree:
 		return d[0]
-	case kind == LevySimplySupported:
+	case kind == LevyEdgeSimplySupported:
 		return d[2]
-	case kind == LevyClamped:
+	case kind == LevyEdgeClamped:
 		return d[1]
 	case i == 0:
 		return d[2] - T(nu*d[0])
