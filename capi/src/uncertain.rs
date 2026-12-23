@@ -93,7 +93,7 @@ pub struct RmPlatesshellsUncertain5<T> {
     pub shear: RmMeasuredOut<T>,
 }
 
-type Params<'a> = &'a [&'a [&'a str]];
+type Params<'a> = &'a [&'a [&'static str]];
 
 fn position(params: Params<'_>, input: &str) -> Option<usize> {
     params.iter().position(|p| p.contains(&input))
@@ -322,7 +322,6 @@ export_u!("Uncertain `torus_pressure`.",
 ///
 /// # Safety
 /// Pointers are null or valid as the exported functions document.
-#[allow(clippy::too_many_arguments, reason = "mirrors the C signature")]
 unsafe fn propagate_c<const N: usize, const M: usize>(
     names: Params<'_>,
     base: usize,
