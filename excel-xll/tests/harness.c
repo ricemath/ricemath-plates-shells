@@ -16,6 +16,7 @@
 #include "replay.h"
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002 && xlfRegister == 149, "engine function numbers");
 int check_docs(HMODULE module);
+int check_uncertain(HMODULE module);
 static int failures;
 static int reject_registration;
 #define EXPECT_tri "QBBB$"
@@ -32,10 +33,18 @@ static int reject_registration;
 #define EXPECT_ledge "QBBBQQBQB$"
 #define EXPECT_hledge "QBBBQQQQB$"
 #define EXPECT_pledge "QBBBQQBQQB$"
+#define EXPECT_round_u "QBBBBBBBBBBBBB$"
+#define EXPECT_ring_u "QBBBBBBBBBBBBBBB$"
+#define EXPECT_tri_u "QBBBBBB$"
+#define EXPECT_duo_u "QBBBB$"
+#define EXPECT_four_u "QBBBBBBBB$"
 static const struct Registration { const char *procedure; const char *name; const char *type; const char *help; } expected_rows[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, "PLATESSHELLS." #id, EXPECT_##shape, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(c, id, shape, help) {"xll_" #c "_u", "PLATESSHELLS." #id "_U", EXPECT_##shape##_u, help},
+#include "udf_u_list.h"
+#undef UDFU
 };
 static unsigned registrations[sizeof(expected_rows) / sizeof(expected_rows[0])];
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -212,6 +221,7 @@ int main(int argc, char **argv) {
     failures += replay_plate_cases(module);
     check_exports();
     check(check_docs(module));
+    check(check_uncertain(module));
     check(argc > 2);
     if (argc > 2) { failures += run_replay(module, argv[2]); }
     reject_registration = 1; check(open() == 0);
