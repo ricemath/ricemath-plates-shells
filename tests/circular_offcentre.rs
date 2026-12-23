@@ -14,7 +14,7 @@ fn references<T: Float>(data: &str, max_terms: u32) -> usize {
             Edge::SimplySupported
         };
         let args: Vec<f64> = fields[3].split(',').map(|s| s.parse().unwrap()).collect();
-        let terms = args[8] as u32;
+        let terms: u32 = fields[3].rsplit(',').next().unwrap().parse().unwrap();
         if terms > max_terms {
             continue;
         }
