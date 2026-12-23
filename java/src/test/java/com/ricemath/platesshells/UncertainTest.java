@@ -107,7 +107,7 @@ public final class UncertainTest {
         Result5 i = circularUniform(p, Edge.CLAMPED, 2, 3, 1);
         Result5F32 f = circularUniform(pf, Edge.CLAMPED, 2.0f, 3.0f, 0.7f);
         Result2 s = spherePressure(3.0, 2.0);
-        Result2 si = spherePressure(3, 2);
+        Result2F32 si = spherePressure(3, 2); // int literals pick the float method, as before
         Result2F32 sf = spherePressure(3.0f, 2.0f);
         Result2 t = torusPressure(3.0, 1.0, 2.0, 0.7);
         Result2F32 tf = torusPressure(3.0f, 1.0f, 2.0f, 0.7f);
