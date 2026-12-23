@@ -230,6 +230,90 @@ pub extern "C" fn rm_platesshells_wasm_status_name(status: i32) -> u32 {
 pub extern "C" fn rm_platesshells_wasm_version() -> u32 {
     address(capi::rm_platesshells_version())
 }
+type PlateProp = unsafe extern "C" fn(
+    i32, *const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64,
+    *mut RmPlatesshellsErrorDetail,
+) -> i32;
+type PlainProp = unsafe extern "C" fn(
+    *const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64,
+    *mut RmPlatesshellsErrorDetail,
+) -> i32;
+/// A propagation function of the C library, with its input and output counts.
+enum Prop {
+    Plate(PlateProp, usize, usize),
+    Plain(PlainProp, usize, usize),
+}
+#[rustfmt::skip]
+fn prop(function: u32) -> Option<Prop> {
+    Some(match function {
+        0 => Prop::Plate(capi::rm_platesshells_circular_uniform_propagate, 6, 5),
+        1 => Prop::Plate(capi::rm_platesshells_annular_uniform_propagate, 7, 5),
+        2 => Prop::Plate(capi::rm_platesshells_annular_inner_load_propagate, 7, 5),
+        3 => Prop::Plate(capi::rm_platesshells_circular_point_propagate, 6, 5),
+        4 => Prop::Plate(capi::rm_platesshells_circular_patch_propagate, 7, 5),
+        6 => Prop::Plain(capi::rm_platesshells_spherical_dome_weight_propagate, 3, 2),
+        7 => Prop::Plain(capi::rm_platesshells_spherical_dome_snow_propagate, 3, 2),
+        8 => Prop::Plain(capi::rm_platesshells_conical_roof_weight_propagate, 3, 2),
+        11 => Prop::Plain(capi::rm_platesshells_sphere_pressure_propagate, 2, 2),
+        12 => Prop::Plain(capi::rm_platesshells_cylinder_pressure_propagate, 2, 2),
+        13 => Prop::Plain(capi::rm_platesshells_cone_pressure_propagate, 3, 2),
+        14 => Prop::Plain(capi::rm_platesshells_ellipsoid_pressure_propagate, 4, 2),
+        15 => Prop::Plain(capi::rm_platesshells_torus_pressure_propagate, 4, 2),
+        _ => return None,
+    })
+}
+fn run_u(function: u32, edge: i32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let State { args, out, detail } = s;
+        out.clear();
+        *detail = ZERO;
+        let Some(entry) = prop(function) else {
+            *detail = Fault::BadCall("function has no uncertain form").detail();
+            return detail.code;
+        };
+        let (n, m) = match entry {
+            Prop::Plate(_, n, m) | Prop::Plain(_, n, m) => (n, m),
+        };
+        if args.len() != 2 * n {
+            *detail = Fault::BadCall("wrong argument count").detail();
+            return detail.code;
+        }
+        out.resize(3 * m + m * n, 0.0);
+        let (values, rest) = out.split_at_mut(m);
+        let (stds, rest) = rest.split_at_mut(m);
+        let (notes, grad) = rest.split_at_mut(m);
+        let mut note = [0_i32; 5];
+        let (value, std_dev) = args.split_at(n);
+        // SAFETY: every pointer is valid for the counts above: n inputs, m outputs, m * n
+        // gradient entries; `corr` is null (independent inputs) and `detail` is one record.
+        let status = unsafe {
+            match entry {
+                Prop::Plate(f, _, _) => f(edge, value.as_ptr(), std_dev.as_ptr(), core::ptr::null(),
+                    values.as_mut_ptr(), stds.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), detail),
+                Prop::Plain(f, _, _) => f(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(),
+                    values.as_mut_ptr(), stds.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), detail),
+            }
+        };
+        if status == 0 {
+            for (dst, src) in notes.iter_mut().zip(note) { *dst = f64::from(src); }
+        } else {
+            out.clear();
+        }
+        status
+    })
+}
+/// Runs an uncertain call of the f64 functions: the input buffer holds the values, then the
+/// standard deviations (independent inputs). The result buffer holds the output values, the
+/// standard deviations, the notes and the gradient rows. `edge` is the discrete edge, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_platesshells_wasm_call_u(function: u32, edge: i32) -> i32 {
+    run_u(function, edge)
+}
+/// Address of a static zero terminated text for a note.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_platesshells_wasm_note_text(note: i32) -> u32 {
+    address(capi::rm_platesshells_note_text(note))
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
