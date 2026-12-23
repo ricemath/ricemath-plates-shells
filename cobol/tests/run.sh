@@ -11,3 +11,6 @@ cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay" cobol/tests/repl
 cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/example" cobol/examples/example.cob \
   target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
 "$out/example"
+cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay_edges" cobol/tests/replay_edges.cob cobol/tests/shim.c \
+  target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
+"$out/replay_edges" "tests/data/annular_edges.tsv tests/data/levy_edges.tsv"
