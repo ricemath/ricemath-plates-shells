@@ -12,7 +12,7 @@ SOURCE = ROOT / "capi" / "src" / "uncertain.rs"
 HEADER = ROOT / "capi" / "include" / "ricemath_platesshells_uncertain.h"
 CT = {"f64": ("double", ""), "f32": ("float", "_f32")}
 U_RE = re.compile(
-    r'export_u!\("([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^;]*);\s*out:\s*(\w+)\)', re.S
+    r'export_u!\("([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^;]*);\s*out:\s*(\w+)\)', re.DOTALL
 )
 P_RE = re.compile(
     r'export_p!\("([^"]*)",\s*(\w+),\s*(\d+),\s*(\d+),\s*\[([^\]]*)\],\s*(plate )?\w+\)'
@@ -20,7 +20,7 @@ P_RE = re.compile(
 
 
 def u_param(kind: str, name: str, f: str) -> str:
-    t, s = CT[f]
+    s = CT[f][1]
     if kind == "plate":
         return f"const RmPlatesshellsMeasuredPlate{s} *{name}"
     if kind == "edge":
@@ -86,11 +86,19 @@ def build() -> str:
     for doc, name, n, m, ins, plate in P_RE.findall(src):
         args = ["int32_t edge"] if plate else []
         args += [
-            "const double *value", "const double *std_dev", "const double *corr",
-            "double *out_value", "double *out_std_dev", "int32_t *out_note", "double *out_grad",
+            "const double *value",
+            "const double *std_dev",
+            "const double *corr",
+            "double *out_value",
+            "double *out_std_dev",
+            "int32_t *out_note",
+            "double *out_grad",
             "RmPlatesshellsErrorDetail *detail",
         ]
-        out += [f"/* {doc} {n} inputs, {m} outputs. */", f"int32_t {name}({', '.join(args)});"]
+        out += [
+            f"/* {doc} {n} inputs, {m} outputs. */",
+            f"int32_t {name}({', '.join(args)});",
+        ]
     out += [
         "/* A static text for a note. */",
         "const char *rm_platesshells_note_text(int32_t note);",
