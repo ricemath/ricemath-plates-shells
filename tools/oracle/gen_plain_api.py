@@ -2,7 +2,6 @@
 
 import pathlib
 import subprocess
-import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -10,12 +9,33 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def main() -> None:
     """Capture the read-only Rust inventory and result dump deterministically."""
     result = subprocess.run(
-        [shutil.which("nice") or "/usr/bin/nice", "-n", "10", "cargo", "test", "--offline", "--locked", "-j", "2",
-         "--test", "plain_api_unchanged", "dump_plain_api", "--", "--ignored", "--nocapture"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            "/usr/bin/nice",
+            "-n",
+            "10",
+            "cargo",
+            "test",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--test",
+            "plain_api_unchanged",
+            "dump_plain_api",
+            "--",
+            "--ignored",
+            "--nocapture",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
-    rows = sorted(line.removeprefix("PIN\t") for line in result.stdout.splitlines()
-                  if line.startswith("PIN\t"))
+    rows = sorted(
+        line.removeprefix("PIN\t")
+        for line in result.stdout.splitlines()
+        if line.startswith("PIN\t")
+    )
     if not rows:
         message = "Rust dump produced no pins"
         raise ValueError(message)

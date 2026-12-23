@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import pathlib
 import re
-from typing import Any
+from functools import partial
+from typing import Any, TypeAlias
 
 import mpmath as mp
+
+MPFloat: TypeAlias = Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -24,10 +27,12 @@ LIMITS = {
         "P: r=c; L: c/a=0.5, outer r/a=0.5 and r/c=2; edge discrete",
     ),
     "annular::annular_uniform": (
-        "0 < b < a; q finite; b <= r <= a", "L: b/a=0.5 and r/a=0.5; edge discrete",
+        "0 < b < a; q finite; b <= r <= a",
+        "L: b/a=0.5 and r/a=0.5; edge discrete",
     ),
     "annular::annular_inner_load": (
-        "0 < b < a; p finite; b <= r <= a", "L: b/a=0.5 and r/a=0.5; edge discrete",
+        "0 < b < a; p finite; b <= r <= a",
+        "L: b/a=0.5 and r/a=0.5; edge discrete",
     ),
     "membrane::sphere_pressure": ("radius > 0; p finite", "None"),
     "membrane::cylinder_pressure": ("radius > 0; p finite", "None"),
@@ -52,7 +57,7 @@ def functions() -> list[str]:
     return sorted(names)
 
 
-def patch(r: Any, *, outer: bool, edge: str) -> list[Any]:
+def patch(r: MPFloat, *, outer: bool, edge: str) -> list[MPFloat]:
     """Evaluate either analytic patch branch with a=q=D=1, c=0.4, nu=0.3."""
     c, nu = mp.mpf("0.4"), mp.mpf("0.3")
     k = 4 * c**2 * mp.log(c) - c**4
@@ -68,20 +73,33 @@ def patch(r: Any, *, outer: bool, edge: str) -> list[Any]:
             -r / 2,
         ]
     return [
-        -(-c**4 * mp.log(r) - 2 * c**2 * mp.log(c)
-          - 2 * c**2 * r**2 * mp.log(r / c) + (k / 2 - c**2) * (1 - r**2)) / 16,
+        -(
+            -(c**4) * mp.log(r)
+            - 2 * c**2 * mp.log(c)
+            - 2 * c**2 * r**2 * mp.log(r / c)
+            + (k / 2 - c**2) * (1 - r**2)
+        )
+        / 16,
         (c**4 / r + 4 * c**2 * r * mp.log(r / c) + k * r) / 16,
-        -(4 * c**2 * ((1 + nu) * mp.log(r / c) + 1)
-          + (1 + nu) * k - (1 - nu) * c**4 / r**2) / 16,
-        -(4 * c**2 * ((1 + nu) * mp.log(r / c) + nu)
-          + (1 + nu) * k + (1 - nu) * c**4 / r**2) / 16,
-        -c**2 / (2 * r),
+        -(4 * c**2 * ((1 + nu) * mp.log(r / c) + 1) + (1 + nu) * k - (1 - nu) * c**4 / r**2) / 16,
+        -(4 * c**2 * ((1 + nu) * mp.log(r / c) + nu) + (1 + nu) * k + (1 - nu) * c**4 / r**2) / 16,
+        -(c**2) / (2 * r),
     ]
 
 
-def fmt(value: Any) -> str:
+def fmt(value: MPFloat) -> str:
     """Print twelve significant digits, retaining a bound for precision residue."""
     return "<1e-45" if abs(value) < mp.mpf("1e-45") else mp.nstr(value, 12)
+
+
+def component_value(r: MPFloat, *, outer: bool, edge: str, index: int) -> MPFloat:
+    """Select one explicit patch component for differentiation."""
+    return patch(r, outer=outer, edge=edge)[index]
+
+
+def log_near_one(x: MPFloat) -> MPFloat:
+    """Evaluate the second exact logarithm formula."""
+    return mp.log1p(x - 1)
 
 
 def seam_rows() -> list[str]:
@@ -90,20 +108,24 @@ def seam_rows() -> list[str]:
     c = mp.mpf("0.4")
     for edge in ("clamped", "ss"):
         for i, component in enumerate(("w", "slope", "mr", "mt", "qr")):
-            left = lambda r, i=i, edge=edge: patch(r, outer=False, edge=edge)[i]
-            right = lambda r, i=i, edge=edge: patch(r, outer=True, edge=edge)[i]
+            left = partial(component_value, outer=False, edge=edge, index=i)
+            right = partial(component_value, outer=True, edge=edge, index=i)
             step = right(c) - left(c)
             dl, dr = mp.diff(left, c), mp.diff(right, c)
             sigma = mp.mpf("0.01") * max(abs(dl), abs(dr))
             assert abs(step) <= sigma / 100
-            rows.append(f"| P {edge}, {component} | {fmt(step)} | {fmt(dl)} | {fmt(dr)} "
-                        f"| {fmt(sigma)} | corner |")
+            rows.append(
+                f"| P {edge}, {component} | {fmt(step)} | {fmt(dl)} | {fmt(dr)} "
+                f"| {fmt(sigma)} | corner |"
+            )
     for point in (mp.mpf("0.5"), mp.mpf(2)):
-        left = lambda x: mp.log(x)
-        right = lambda x: mp.log1p(x - 1)
-        rows.append(f"| L ratio={point} | {fmt(right(point) - left(point))} "
-                    f"| {fmt(mp.diff(left, point))} | {fmt(mp.diff(right, point))} "
-                    f"| {fmt(mp.mpf('0.01') / point)} | corner |")
+        left = mp.log
+        right = log_near_one
+        rows.append(
+            f"| L ratio={point} | {fmt(right(point) - left(point))} "
+            f"| {fmt(mp.diff(left, point))} | {fmt(mp.diff(right, point))} "
+            f"| {fmt(mp.mpf('0.01') / point)} | corner |"
+        )
     return rows
 
 
@@ -126,7 +148,7 @@ def main() -> None:
             elif name.endswith("batch_kernel"):
                 reason = "helper returning a kernel name, no real result"
             rows.append(f"| `{name}` | Out: {reason} | See source signature | Not applicable |")
-    introduction = f"""# Uncertainty scope
+    introduction = """# Uncertainty scope
 
 This page lists the existing Rust functions for the uncertainty work. Plain calls
 keep their signatures and their result bits. No uncertainty API is added here.
@@ -220,8 +242,16 @@ scope decision, but does not invalidate existing plain API pins.
 This generated page is a planning and compatibility reference.
 """
     target = ROOT / "docs/uncertainty-scope.md"
-    target.write_text(introduction + "\n".join(rows) + "\n" + explanation
-                      + "\n".join(seam_rows()) + "\n" + ending, encoding="utf-8")
+    target.write_text(
+        introduction
+        + "\n".join(rows)
+        + "\n"
+        + explanation
+        + "\n".join(seam_rows())
+        + "\n"
+        + ending,
+        encoding="utf-8",
+    )
     print(f"uncertainty scope: {len(rows)} functions, 12 seam component rows")
 
 

@@ -103,11 +103,7 @@ pub(crate) fn signatures(
         } else {
             &source
         };
-        let marker = if module == "float" {
-            "fn "
-        } else {
-            "pub fn "
-        };
+        let marker = if module == "float" { "fn " } else { "pub fn " };
         for tail in text.split(marker).skip(1) {
             let end = if module == "float" {
                 tail.find(['{', ';'])
