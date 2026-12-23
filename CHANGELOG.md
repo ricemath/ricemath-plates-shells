@@ -1,12 +1,15 @@
 # Release notes
 
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
+- Add Go functions with the suffix U and Propagate that take and return numbers with an uncertainty.
 
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
 
 - Perl, R, Fortran and the Excel XLL: add the five expanded plate-load functions, with checked examples; Perl and Fortran also supply float forms.
 
 ## Unreleased
+
+C: the optional header `ricemath_platesshells_uncertain.h` adds `_u`, `_f32_u` and `_propagate` functions for numbers with an uncertainty. The plain header and the plain calls do not change.
 
 Rust: `circular_offcentre` is new: a solid circular plate (simply supported or clamped edge) under a point force away from the centre, with deflection and moments.
 

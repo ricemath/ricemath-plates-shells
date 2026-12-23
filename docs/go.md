@@ -207,3 +207,25 @@ Invalid input: true
 Argument: e; reason: must be finite and greater than 0
 Error: invalid input e: must be finite and greater than 0
 ```
+
+## Uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument.
+
+A later, optional step gives each input as a measured number (`Measured{Value, StdDev}`, in the
+order of the plain call). The plain call and the uncertain call side by side:
+
+```go
+plate, _ := platesshells.NewPlate(210e9, 0.02, 0.3)
+plain, _ := platesshells.CircularUniform(plate, platesshells.EdgeSimplySupported, 1.5, 10000, 0)
+
+mplate, _ := platesshells.NewPlateU(platesshells.Exact(210e9), platesshells.Exact(0.02), platesshells.Exact(0.3))
+res, _ := platesshells.CircularUniformU(mplate, platesshells.EdgeSimplySupported,
+	platesshells.Exact(1.5), platesshells.Measured[float64]{Value: 10000, StdDev: 500}, platesshells.Exact(0))
+// res[0].Value has the same bits as plain[0]; res[0].StdDev is the first-order deviation.
+```
+
+Each `U` function has a `Propagate` form that takes slices and a correlation matrix and gives the
+full gradient. A nominal value within 2 standard deviations of a limit gives the result with a
+`Warning` that names the input. An output that first-order uncertainty cannot give has NaN and an
+`Err`. `errors.As` reads `*StdDevError`, `*CorrelationError` and `*UnavailableError`.
