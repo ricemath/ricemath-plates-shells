@@ -226,7 +226,7 @@ All methods are static on `PlatesShells`. A slice is a `ReadOnlySpan<double>` or
 
 ### `LevySimplySupported`
 
-**In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `NavierUniform` and uses a shorter series. Use it when you want a fast and exact answer.
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
 
 **Inputs:**
 - `plate`: the plate from `new Plate(e, h, nu)`.
@@ -436,9 +436,9 @@ Takes an encoded error `int` of the C library and returns its `ErrorKind`. It is
 
 Takes an encoded error `int` of the C library and returns its name as a `string`.
 
-All functions in the C header are callable. There is no function that cannot be called from C#.
+All functions in the C header are callable. There are no unsupported C exports. The batch functions are available in Rust only.
 
-Not in this language: none
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
 ## Edge pairs
 
