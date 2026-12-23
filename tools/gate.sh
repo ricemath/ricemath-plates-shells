@@ -426,6 +426,18 @@ dotnet build csharp/tests/RiceMath.PlatesShells.Tests.csproj --no-restore -nolog
 dotnet format csharp/tests/RiceMath.PlatesShells.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" dotnet run --project csharp/tests/RiceMath.PlatesShells.Tests.csproj --no-build --no-restore
 
+step "C#: pack for this platform, check metadata, replay from the local package only"
+rm -rf target/csharp/native target/csharp/pkg target/csharp/packages
+case "$(uname -m)" in aarch64|arm64) csharp_rid=linux-arm64 ;; *) csharp_rid=linux-x64 ;; esac
+mkdir -p "target/csharp/native/$csharp_rid/native" target/csharp/pkg
+cp target/release/libricemath_plates_shells_capi.so "target/csharp/native/$csharp_rid/native/"
+csharp_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+dotnet pack csharp/src/RiceMath.PlatesShells.csproj -c Release -nologo -o target/csharp/pkg
+python3 -I csharp/check_nupkg.py "target/csharp/pkg/RiceMath.PlatesShells.$csharp_version.nupkg" "$csharp_rid"
+dotnet restore csharp/package-test/RiceMath.PlatesShells.PackageTests.csproj -nologo --source target/csharp/pkg -p:PlatesVersion="$csharp_version"
+dotnet build csharp/package-test/RiceMath.PlatesShells.PackageTests.csproj --no-restore -nologo -p:PlatesVersion="$csharp_version"
+env -u RICEMATH_PLATES_SHELLS_LIB -u LD_LIBRARY_PATH dotnet run --project csharp/package-test/RiceMath.PlatesShells.PackageTests.csproj --no-build --no-restore -p:PlatesVersion="$csharp_version"
+
 step "C library: header names equal the exported symbols"
 grep -ohE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h capi/include/ricemath_platesshells_uncertain.h | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt

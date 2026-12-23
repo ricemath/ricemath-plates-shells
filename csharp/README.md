@@ -12,7 +12,7 @@ Use .NET 10 or later. The assembly is `RiceMath.PlatesShells`. It calls the C li
 dotnet add package RiceMath.PlatesShells --version 0.1.2
 ```
 
-The package carries the C library for each platform under `runtimes/<rid>/native/`. To use your own build of the C library, set the environment variable `RICEMATH_PLATES_SHELLS_LIB` to the full path of the file. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`.
+The package carries the C library for each platform under `runtimes/<rid>/native/`. The platforms are linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because no workflow of this repository builds the C library for it; on win-arm64 set `RICEMATH_PLATES_SHELLS_LIB` to your own build. To use your own build of the C library, set the environment variable `RICEMATH_PLATES_SHELLS_LIB` to the full path of the file. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`.
 
 From a source checkout, build the C library and the assembly:
 
