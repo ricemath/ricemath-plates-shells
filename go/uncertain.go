@@ -365,6 +365,32 @@ func checkStds[T Float](names []string, values, stds []T) error {
 	return nil
 }
 
+func setup[T Float](k kind, values, stds []T, r [][]float64) ([]float64, [7]dual, *Warning, bool) {
+	n := len(k.names())
+	u := make([]float64, n)
+	var x [7]dual
+	for i := range x {
+		v := 0.0
+		if i < n {
+			v = float64(values[i])
+			u[i] = float64(stds[i])
+		}
+		x[i] = variable(v, i)
+	}
+	var warning *Warning
+	for _, l := range k.limits(&x) {
+		if near(l.d, u, r) && warning == nil {
+			warning = &Warning{Input: l.name}
+		}
+	}
+	seam, has := k.seam(&x)
+	crossing := has && near(seam, u, r)
+	if crossing {
+		warning = &Warning{Input: "r/c"}
+	}
+	return u, x, warning, crossing
+}
+
 func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full bool, outputs int) ([]Result[T], error) {
 	names := k.names()
 	n := len(names)
@@ -390,27 +416,7 @@ func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full 
 		}
 		return out, nil
 	}
-	u := make([]float64, n)
-	var x [7]dual
-	for i := range x {
-		v := 0.0
-		if i < n {
-			v = float64(values[i])
-			u[i] = float64(stds[i])
-		}
-		x[i] = variable(v, i)
-	}
-	var warning *Warning
-	for _, l := range k.limits(&x) {
-		if near(l.d, u, r) && warning == nil {
-			warning = &Warning{Input: l.name}
-		}
-	}
-	seam, has := k.seam(&x)
-	crossing := has && near(seam, u, r)
-	if crossing {
-		warning = &Warning{Input: "r/c"}
-	}
+	u, x, warning, crossing := setup(k, values, stds, r)
 	derivatives := corner(k, edge, &x, u, r, crossing)
 	failed := 0
 	for i := range out {
