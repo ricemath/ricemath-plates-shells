@@ -54,4 +54,28 @@ for my $name (@Math::RiceMath::PlatesShells::EXPORT_OK) {
     like( $api // q{}, qr/`\Q$name\E`/xms, "API documents $name" );
 }
 
+# Given each series entry, when its example runs, then its output and required details match.
+my $double_reason = 'double because the C library has only double callbacks and no `_f32` exports';
+like( $doc, qr/\Q$double_reason\E/xms, 'Series double-only ABI reason' );
+for my $name (qw(series_sum_st series_sum_aitken)) {
+    my ($entry) = $doc =~ /^\#\#\# [ ]`\Q$name\E`\n(.*?)(?=^\#|\z)/xms;
+    ok( defined $entry, "$name entry exists" );
+    next if !defined $entry;
+    for my $part (qw(Inputs Units Result Errors)) {
+        like( $entry, qr/\*\*\Q$part\E:/xms, "$name documents $part" );
+    }
+    my ( $code, $output ) = $entry =~ /```perl [ ]example\n(.*?)```.*?```text\n(.*?)```/xms;
+    ok( defined $code && defined $output, "$name has example and output" );
+    next if !defined $code || !defined $output;
+    my $actual = q{};
+    open my $capture, '>', \$actual or croak "Cannot capture output: $OS_ERROR";
+    {
+        local *STDOUT = $capture;
+        my $example_ok = eval $code;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Execute the documented Perl example to check its printed result.
+        ok( $example_ok, "$name documented example runs" ) or diag($EVAL_ERROR);
+    }
+    close $capture or croak "Cannot close capture: $OS_ERROR";
+    is( $actual, $output, "$name documented output" );
+}
+
 done_testing();

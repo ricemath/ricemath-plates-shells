@@ -1,6 +1,7 @@
 Revision history for Math-RiceMath-PlatesShells
 
 v0.1.2
+    - Add double-only series_sum_st and series_sum_aitken with deferred callback errors.
     - The version follows the Rust crate 0.1.2. No change to the functions.
 
 v0.1.1

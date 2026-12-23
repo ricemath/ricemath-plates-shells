@@ -4,7 +4,7 @@
 
 This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
 
-This module is the Perl version of the library. It calls the C library of this repository. It has one function for each calculation, in a double precision form and in a single precision form that ends with `_f32`. Use one consistent system of units, for example newtons and metres. Angles are in radians.
+This module is the Perl version of the library. It calls the C library of this repository. The plate and shell calculations have double precision forms and single precision forms that end with `_f32`. The series convergence helpers use double because the C library has only double callbacks and no `_f32` exports for these helpers. Use one consistent system of units, for example newtons and metres. Angles are in radians.
 
 ## Install
 
@@ -102,10 +102,12 @@ field=radius reason=must be finite and greater than 0
 
 ## Functions
 
-All arguments are positional. `plate` is a hash reference `{ e => E, h => h, nu => nu }`. The library checks the fields and computes the flexural rigidity. `edge` is 0 for a simply supported edge or 1 for a clamped edge. Fixed arrays are array references: `size = [a, b]`, `at = [x, y]`, `load = [xi, eta]`, `patch = [xi, eta, u, v]` (the centre and the side lengths), and `loads = [m0, q0]`. `terms` is a positive unsigned 32-bit integer. A Navier plate uses `y` in `[0, b]`, and a Levy plate uses `y` in `[-b/2, b/2]`. A series gives the sum of the first `terms` terms. You choose `terms` and check that the result has settled. Every call returns a new hash reference. A call with the wrong number of arguments gives a Perl usage error.
+All arguments are positional. `plate` is a hash reference `{ e => E, h => h, nu => nu }`. The library checks the fields and computes the flexural rigidity. `edge` is 0 for a simply supported edge or 1 for a clamped edge. Fixed arrays are array references: `size = [a, b]`, `at = [x, y]`, `load = [xi, eta]`, `patch = [xi, eta, u, v]` (the centre and the side lengths), and `loads = [m0, q0]`. `terms` is a positive unsigned 32-bit integer. A Navier plate uses `y` in `[0, b]`, and a Levy plate uses `y` in `[-b/2, b/2]`. A plate series gives the sum of the first `terms` terms. You choose `terms` and check that the result has settled. Every call returns a new hash reference. A call with the wrong number of arguments gives a Perl usage error.
 
 | Functions | Arguments | Result keys |
 |---|---|---|
+| [`series_sum_st`](#series_sum_st) | `max_terms, rel_tol, term` | `sum, terms` |
+| [`series_sum_aitken`](#series_sum_aitken) | `max_terms, rel_tol, term` | `sum, terms` |
 | [`circular_uniform`](#circular_uniform), `circular_uniform_f32` | `plate, edge, a, q, r` | `w, slope, mr, mt, shear` |
 | [`annular_uniform`](#annular_uniform), `annular_uniform_f32` | `plate, edge, a, b, q, r` | `w, slope, mr, mt, shear` |
 | [`annular_inner_load`](#annular_inner_load), `annular_inner_load_f32` | `plate, edge, a, b, p, r` | `w, slope, mr, mt, shear` |
@@ -853,6 +855,57 @@ Call `levy_edges_point($plate, edges, size, p, load_at, at, terms)`. Use `levy_e
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
 
 Example: `levy_edges_point($plate, [1,2], [2,3], 1, [1,.3], [1,0], 21)->{w}` prints `0.0529118730` with `printf "%.10f", ...`.
+
+## Series convergence helpers
+
+These helpers use double because the C library has only double callbacks and no `_f32` exports for these helpers.
+A callback exception is caught inside the callback and rethrown after the C call returns.
+
+### `series_sum_st`
+
+- **In plain words:** Adds terms in order. Stops when the term magnitude is at most `rel_tol` times the sum magnitude. This rule does not prove convergence.
+- **Inputs:** `series_sum_st(max_terms, rel_tol, term)`. `max_terms` is an integer from 1 to 4294967295. `rel_tol` is finite and positive. `term` is a code reference that takes the index `k`, counted from zero, and returns a finite term.
+- **Units:** Terms, the sum and `rel_tol` are dimensionless. The caller scales the result. `max_terms` and `terms` are counts.
+- **Result:** A new hash reference with `sum` and `terms`, the sum and number of terms used.
+- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum` (or `extrapolated sum` for Aitken). Callback exceptions are rethrown after C returns.
+- **Method:** Adds terms in order. Stops when the term magnitude is at most `rel_tol` times the sum magnitude. This rule does not prove convergence.
+
+```perl example
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::PlatesShells qw(series_sum_st);
+
+my $result = series_sum_st(500, 1e-12, sub { my ($k) = @_; return 0.5 ** $k; });
+printf "sum=%.10g terms=%d\n", $result->{sum}, $result->{terms};
+```
+
+```text
+sum=2 terms=40
+```
+
+### `series_sum_aitken`
+
+- **In plain words:** Applies Aitken delta-squared to three partial sums. Stops when two successive estimates agree within `rel_tol` times the newer estimate magnitude.
+- **Inputs:** `series_sum_aitken(max_terms, rel_tol, term)`. `max_terms` is an integer from 3 to 4294967295. `rel_tol` is finite and positive. `term` is a code reference that takes the index `k`, counted from zero, and returns a finite term.
+- **Units:** Terms, the sum and `rel_tol` are dimensionless. The caller scales the result. `max_terms` and `terms` are counts.
+- **Result:** A new hash reference with `sum` and `terms`, the sum and number of terms used.
+- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum` (or `extrapolated sum` for Aitken). Callback exceptions are rethrown after C returns.
+- **Method:** Applies Aitken delta-squared to three partial sums. Stops when two successive estimates agree within `rel_tol` times the newer estimate magnitude.
+
+```perl example
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::PlatesShells qw(series_sum_aitken);
+
+my $result = series_sum_aitken(500, 1e-12, sub { my ($k) = @_; return 0.5 ** $k; });
+printf "sum=%.10g terms=%d\n", $result->{sum}, $result->{terms};
+```
+
+```text
+sum=2 terms=4
+```
 
 ## Errors
 

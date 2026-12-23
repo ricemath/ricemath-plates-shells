@@ -67,6 +67,22 @@ for my $row (@functions) {
     }
 }
 
+sub series_sum_st {
+    my @args = @_;
+    require Math::RiceMath::PlatesShells::FFI;
+    return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_st')
+        ->(@args);
+}
+
+sub series_sum_aitken {
+    my @args = @_;
+    require Math::RiceMath::PlatesShells::FFI;
+    return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_aitken')
+        ->(@args);
+}
+
+push @EXPORT_OK, qw(series_sum_st series_sum_aitken);
+
 my $releases = 'https://github.com/ricemath/ricemath-plates-shells/releases';
 
 sub library_filenames {
@@ -206,7 +222,8 @@ Nothing is exported by default. Import names from C<@EXPORT_OK>:
     use Math::RiceMath::PlatesShells qw(circular_uniform sphere_pressure);
 
 All functions below are in C<@EXPORT_OK>. The unsuffixed form uses C<double>. The C<_f32> form uses
-C<float>. C<find_library> and C<library_filenames> are loader helpers, not optional exports.
+C<float>. The series convergence helpers use only C<double>; the C ABI has no
+C<_f32> callback exports. C<find_library> and C<library_filenames> are loader helpers, not optional exports.
 
 =head1 FUNCTIONS
 
@@ -224,11 +241,36 @@ unit length). Cylinder edge results have C<w>, C<slope>, C<mx> and C<qx> (shear 
 
 Every numeric call throws C<Math::RiceMath::PlatesShells::Error::InvalidInput> for an invalid plate,
 nonfinite input, domain violation or checked numeric failure. See L</ERRORS> for shared failures and
-error accessors. Series calls return only the requested partial sum. C<terms> is an integer in [1,
-4294967295]. There is no automatic convergence rule. Examples use C<$plate = { e => 210e9, h =>
+error accessors. Plate series calls return only the requested partial sum. C<terms> is an integer in [1,
+4294967295]. Plate series calls have no automatic convergence rule. Examples use C<$plate = { e => 210e9, h =>
 0.02, nu => 0.3 }> where needed. Import each function before use. Each C<_f32> form has the same
 arguments, limits, result keys and errors as its linked double form. Its inputs and results use
 C<float> rounding.
+
+=head2 series_sum_st
+
+C<series_sum_st(max_terms, rel_tol, term)> sums C<term(k)> from index 0. C<term> is a
+code reference. C<max_terms> is an integer from 1 to 4294967295; C<rel_tol> is finite
+and positive. Terms and the sum are dimensionless; the caller scales them. Returns
+C<{ sum =E<gt> value, terms =E<gt> count }>. Stops when the term magnitude is at most
+C<rel_tol> times the sum magnitude. This is not a divergence test.
+Throws C<InvalidInput> for invalid inputs, a nonfinite term or sum, or no stop within
+the limit. A callback exception is rethrown after C returns. Double only.
+
+    my $r = series_sum_st(500, 1e-12, sub { my ($k) = @_; return 0.5 ** $k; });
+    printf "sum=%.10g terms=%d\n", $r->{sum}, $r->{terms}; # sum=2 terms=40
+
+=head2 series_sum_aitken
+
+C<series_sum_aitken(max_terms, rel_tol, term)> takes the same inputs and returns the
+same keys as L</series_sum_st>, but C<max_terms> must be at least 3. Units are
+dimensionless. It applies Aitken delta-squared to partial sums and stops when two
+successive estimates agree within C<rel_tol> times the newer estimate's magnitude.
+Throws C<InvalidInput> for invalid inputs, nonfinite terms, sums or estimates, or no
+stop within the limit. Callback exceptions are rethrown after C returns. Double only.
+
+    my $r = series_sum_aitken(100, 1e-12, sub { my ($k) = @_; return 0.5 ** $k; });
+    printf "sum=%.10g terms=%d\n", $r->{sum}, $r->{terms}; # sum=2 terms=4
 
 =head2 circular_uniform
 
