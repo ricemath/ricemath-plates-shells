@@ -1313,6 +1313,863 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CIRCULAR_U",
+      "name": "CIRCULAR_U",
+      "description": "Solid circular plate under a uniform pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure in force per area (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviation of e, same unit as e; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, same unit as h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_sd",
+          "description": "Standard deviation of nu, same unit as nu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, same unit as q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_U",
+      "name": "ANNULAR_U",
+      "description": "Annular plate under a uniform pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Outer radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Inner radius in length (0 < b < a).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure in force per area (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [b, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviation of e, same unit as e; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, same unit as h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_sd",
+          "description": "Standard deviation of nu, same unit as nu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, same unit as b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, same unit as q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_INNER_LOAD_U",
+      "name": "ANNULAR_INNER_LOAD_U",
+      "description": "Annular plate under a line load on the inner edge. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Outer radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Inner radius in length (0 < b < a).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Line load in force per length (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [b, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviation of e, same unit as e; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, same unit as h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_sd",
+          "description": "Standard deviation of nu, same unit as nu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, same unit as b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_LOAD_U",
+      "name": "CIRCULAR_LOAD_U",
+      "description": "Solid circular plate under a central point force. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Point force in force (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the point in length, in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviation of e, same unit as e; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, same unit as h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_sd",
+          "description": "Standard deviation of nu, same unit as nu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_PATCH_U",
+      "name": "CIRCULAR_PATCH_U",
+      "description": "Central disk pressure on a circular plate. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus (force/area), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Thickness (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio, finite in (-1, 0.5].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Loaded disk radius (length), in (0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Evaluation radius (length), in [0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviation of e, same unit as e; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, same unit as h; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_sd",
+          "description": "Standard deviation of nu, same unit as nu; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, same unit as q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, same unit as c; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_DOME_WEIGHT_U",
+      "name": "SPHERICAL_DOME_WEIGHT_U",
+      "description": "Spherical dome membrane forces under shell weight. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Shell weight (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Crown angle (rad), finite in [0, pi).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_sd",
+          "description": "Standard deviation of g, same unit as g; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, same unit as radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sd",
+          "description": "Standard deviation of phi, same unit as phi; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_DOME_SNOW_U",
+      "name": "SPHERICAL_DOME_SNOW_U",
+      "description": "Spherical dome membrane forces under snow. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Snow load per horizontal area (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Crown angle (rad), finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, same unit as s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, same unit as radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sd",
+          "description": "Standard deviation of phi, same unit as phi; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_ROOF_WEIGHT_U",
+      "name": "CONICAL_ROOF_WEIGHT_U",
+      "description": "Conical roof membrane forces under shell weight. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Shell weight (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Apex half angle (rad), finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Distance along generator (length), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_sd",
+          "description": "Standard deviation of g, same unit as g; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, same unit as alpha; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviation of s, same unit as s; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_PRESSURE_U",
+      "name": "SPHERE_PRESSURE_U",
+      "description": "Spherical shell membrane forces under internal pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, same unit as radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE_U",
+      "name": "CYLINDER_PRESSURE_U",
+      "description": "Closed cylinder membrane forces under internal pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Shell radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, same unit as radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONE_PRESSURE_U",
+      "name": "CONE_PRESSURE_U",
+      "description": "Conical shell membrane forces under internal pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Apex half angle (rad), finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Parallel radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, same unit as alpha; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0_sd",
+          "description": "Standard deviation of r0, same unit as r0; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOID_PRESSURE_U",
+      "name": "ELLIPSOID_PRESSURE_U",
+      "description": "Ellipsoid membrane forces under internal pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Equatorial semi-axis (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Polar semi-axis (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Normal angle (rad), finite in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, same unit as b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sd",
+          "description": "Standard deviation of phi, same unit as phi; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TORUS_PRESSURE_U",
+      "name": "TORUS_PRESSURE_U",
+      "description": "Torus membrane forces under internal pressure. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pressure (force/area), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Tube radius (length), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Tube centre radius (length), finite > a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Normal angle (rad), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_sd",
+          "description": "Standard deviation of a, same unit as a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0_sd",
+          "description": "Standard deviation of r0, same unit as r0; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sd",
+          "description": "Standard deviation of phi, same unit as phi; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
