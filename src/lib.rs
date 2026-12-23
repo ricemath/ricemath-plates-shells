@@ -60,6 +60,7 @@ pub mod annular;
 pub mod annular_edges;
 pub mod batch;
 pub mod circular_load;
+pub mod circular_offcentre;
 pub mod cylinder_edge;
 pub mod dome;
 pub mod levy;

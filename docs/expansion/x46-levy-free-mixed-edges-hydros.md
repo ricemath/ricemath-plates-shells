@@ -67,12 +67,8 @@ The other twelve pairs are implemented for both loads. Endpoint ring forces are 
 No previous API or reference file was changed; free-inner legacy cases retain their original arithmetic.
 The generator solves separate inner/outer expansions and checks radial quadrature and equilibrium.
 
-Left out: the circular point load away from the centre, for both simply supported and clamped
-edges. It needs a nonaxisymmetric Green function or Fourier solution, with separate singular-point
-and angular-derivative validation. That independent implementation and oracle exceed this session's
-writing and verification scope after finishing both whole annular functions. No circular off-centre
-API is advertised. A continuation should implement both edges and validate central-load limits,
-reciprocity, angular symmetry, edge conditions, singularity handling and load equilibrium.
+The circular point load away from the centre was first left out here. It is now written: see
+"Off-centre circular point load (2026-12-22)" below. Both edges are implemented.
 The circular patch item from X46 remains as previously recorded. Other language bindings
 are left for their assigned tasks; this section supplies the Rust signatures for those tasks.
 
@@ -112,7 +108,7 @@ Python ctypes and pyo3 expose the same five functions and their `_f32` variants.
 MATLAB/Octave wrappers are generated from the C header with integer edge pairs.
 C, Java and Python replay the independent annular and Levy reference files in place;
 C and Java page examples are compiled and their printed outputs checked.
-The off-centre circular functions remain absent because no Rust API exists.
+The off-centre circular function is now in Rust (`circular_offcentre`); the other languages do not have it yet.
 WebAssembly/JavaScript also exposes all five in both precisions, with reference and page replay.
 The Excel add-in exposes the same five double-precision calls, with generated metadata,
 independent-reference/error tests and checked worksheet examples.
@@ -122,3 +118,20 @@ Fortran exposes all five in both precisions, with reference/error replay and che
 The Excel XLL exposes all five worksheet calls with double precision and independent reference replay.
 COBOL, Go and Ada
 still need all five functions, reference/error tests and user-page examples.
+
+
+## Off-centre circular point load (2026-12-22)
+
+PLATES-CIRCULAR-OFF-CENTRE-LOAD-RS adds `ricemath_plates_shells::circular_offcentre::circular_offcentre`:
+
+```rust
+pub fn circular_offcentre<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, c: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
+```
+
+A solid plate of radius `a` (simply supported or clamped edge) has the force `p` at the radius `c`
+on the line `theta = 0`. `at = [r, theta]` (length, radians). The result is `[w, mr, mt, mrt]`:
+deflection (length), radial and tangential bending moments and twisting moment (force times
+length per length). `terms` is the last harmonic of the Fourier sum; `c = 0` gives the present
+centre-load function. The moments are infinite at the load, so that point is rejected.
+Independent mpmath mode solves (`tools/oracle/gen_circular_offcentre.py`, `tests/data/circular_offcentre.tsv`)
+supply the references. No other language has the function yet; no binding page lists it.

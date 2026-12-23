@@ -563,3 +563,30 @@ four edge conditions. Simply supported or clamped edges restrain deflection.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Off-centre point load on a circular plate (Rust module)
+
+This function is in `ricemath_plates_shells::circular_offcentre`. Other language bindings do not have it yet.
+
+### `circular_offcentre`
+
+```rust
+let values = circular_offcentre(&plate, Edge::Clamped, 1.0, 500.0, 0.5, [0.25, 1.0], 60)?;
+```
+
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
+
+**Inputs:** A plate; the edge (simply supported or clamped); radius `a` (length); force `p`; load
+radius `c` from `0` up to but not including `a` (length); the point `[r, theta]` with `r` in
+`(0, a]` (length) and `theta` in radians from the load line; `terms`, the last harmonic of the
+sum (at least 1; use more when `r` is close to `c`).
+
+**Result:** `[w, mr, mt, mrt]`: deflection (length), radial and tangential bending moments and
+twisting moment (force times length per length). With `c = 0` the values are those of `circular_point`.
+
+**It fails when:** Values are not finite, `c` is not in `[0, a)`, `r` is not in `(0, a]`, the point
+is the load point (the moments are infinite there), `terms` is 0, or the result is not finite.
+
+**Method:** A Fourier series in the angle; each harmonic is solved in closed form with the edge
+conditions (module doc).

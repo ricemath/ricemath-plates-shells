@@ -47,3 +47,5 @@ Annular expansion: direct integration of the axisymmetric Kirchhoff equation and
 conditions (`src/annular_edges.rs`); method citation `read: none`, `locator: missing`.
 No book, paper or outside program was used. The new oracle uses mpmath 1.3.0 and numpy 2.3.5
 for values only, with versions recorded in generated headers.
+
+Off-centre circular point load (`src/circular_offcentre.rs`): derived from the plate equation by Fourier series; no text source was read; method citation `read: none`, `locator: missing`. The reference generator `tools/oracle/gen_circular_offcentre.py` uses mpmath only as a value source.
