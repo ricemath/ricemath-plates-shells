@@ -2,12 +2,14 @@ package Math::RiceMath::PlatesShells::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use English        qw(-no_match_vars);
-use POSIX          qw(HUGE_VAL);
-use Scalar::Util   qw(looks_like_number);
-use Cwd            qw(abs_path);
-use File::Basename qw(dirname);
+use Carp                  qw(carp croak);
+use Scalar::Util          qw(blessed);
+use FFI::Platypus::Buffer qw(scalar_to_pointer);
+use English               qw(-no_match_vars);
+use POSIX                 qw(HUGE_VAL);
+use Scalar::Util          qw(looks_like_number);
+use Cwd                   qw(abs_path);
+use File::Basename        qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::PlatesShells;
@@ -54,6 +56,116 @@ sub binding {
             :                       qw(n_meridian n_hoop);
         return { map { $_ => $out->$_() } @fields };
     };
+}
+
+# True when an argument is an Uncertain object or holds a record with a value and std_dev.
+sub needs_uncertain {
+    my @args = @_;
+    for my $arg (@args) {
+        next     if !ref $arg;
+        return 1 if blessed $arg;
+        next     if ref $arg ne 'HASH';
+        return 1 if exists $arg->{value} || exists $arg->{std_dev};
+        return 1 if grep { ref $_ } values %{$arg};
+    }
+    return 0;
+}
+
+my %outputs = ( 5 => [qw(w slope mr mt shear)], 2 => [qw(n_meridian n_hoop)] );
+
+# Split the arguments into values, standard deviations, input names and the edge choice.
+sub collect_inputs {
+    my ( $names, @args ) = @_;
+    my ( @values, @stds, @inputs );
+    my $edge = 0;
+    for my $i ( 0 .. $#args ) {
+        my ( $input, $arg ) = ( $names->[$i], $args[$i] );
+        my @real = $input eq 'plate' ? qw(e h nu) : ($input);
+        if ( $input eq 'edge' ) {
+            croak 'edge is a discrete choice: pass a plain number' if ref $arg;
+            $edge = $arg;
+            next;
+        }
+        if ( $input eq 'plate' ) {
+            croak 'plate: pass e, h and nu in a hash { e => ..., h => ..., nu => ... }'
+                if ref $arg ne 'HASH';
+        }
+        for my $k (@real) {
+            my $one = $input eq 'plate' ? $arg->{$k} : $arg;
+            if ( blessed $one ) {
+                croak
+                    "$k: an Uncertain object would lose its correlations; pass { value => ..., std_dev => ... } and use the gradient";
+            }
+            if ( ref $one eq 'HASH' ) {
+                croak "$k: an uncertain input needs the keys value and std_dev"
+                    if !defined $one->{value} || !defined $one->{std_dev};
+                push @values, 0 + $one->{value};
+                push @stds,   0 + $one->{std_dev};
+            }
+            else {
+                push @values, 0 + $one;
+                push @stds,   0;
+            }
+            push @inputs, $k;
+        }
+    }
+    return ( \@values, \@stds, \@inputs, $edge );
+}
+
+# Measured inputs: a plain number or { value => ..., std_dev => ... }; the inputs are independent.
+sub uncertain_call {
+    my ( $name, $names, $shape, @args ) = @_;
+    croak 'This function has no uncertain form'
+        if $shape !~ /\A[25]\z/xms || $name =~ /edges|ring/xms;
+    croak 'Wrong argument count' if @args != @{$names};
+    my ( $values, $stds, $inputs, $edge ) = collect_inputs( $names, @args );
+    my ( @values, @stds, @inputs ) = ();
+    @values = @{$values};
+    @stds   = @{$stds};
+    @inputs = @{$inputs};
+    my ( $n, $m ) = ( scalar @inputs, $shape );
+    my $plate    = $names->[0] eq 'plate';
+    my $ffi      = library();
+    my @types    = ( $plate ? 'sint32' : () );
+    my $function = $ffi->function( "${name}_propagate",
+        [ @types, ('opaque') x 7, "record(${prefix}::Detail)*" ], 'sint32' );
+    my $note_text = $ffi->function( 'rm_platesshells_note_text' => ['sint32'] => 'string' );
+    my ( $vb, $sb ) = ( pack( 'd*', @values ), pack( 'd*', @stds ) );
+    my ( $ov, $os, $on, $og )
+        = ( "\0" x ( 8 * $m ), "\0" x ( 8 * $m ), "\0" x ( 4 * $m ), "\0" x ( 8 * $m * $n ) );
+    my $detail = Math::RiceMath::PlatesShells::FFI::Detail->new;
+    my $status = $function->call(
+        ( $plate ? $edge : () ), scalar_to_pointer($vb),
+        scalar_to_pointer($sb),  undef,
+        scalar_to_pointer($ov),  scalar_to_pointer($os),
+        scalar_to_pointer($on),  scalar_to_pointer($og),
+        $detail
+    );
+    croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
+    my @v    = unpack 'd*', $ov;
+    my @s    = unpack 'd*', $os;
+    my @note = unpack 'l*', $on;
+    my @g    = unpack 'd*', $og;
+    my ( %result, %unavailable, @warnings );
+
+    for my $i ( 0 .. $m - 1 ) {
+        my $field = $outputs{$shape}[$i];
+        my $kind  = $note[$i] & 255;
+        my $input = $inputs[ ( $note[$i] >> 8 ) - 1 ] // q{};
+        if ( $kind == 2 ) {
+            $result{$field} = undef;
+            $unavailable{$field}
+                = $note_text->( $note[$i] ) . ( $input ne q{} ? " ($input)" : q{} );
+            next;
+        }
+        my %gradient;
+        @gradient{@inputs} = @g[ $i * $n .. $i * $n + $n - 1 ];
+        $result{$field}    = { value => $v[$i], std_dev => $s[$i], gradient => \%gradient };
+        push @warnings, "near_limit: $input"
+            if $kind == 1 && !grep { $_ eq "near_limit: $input" } @warnings;
+    }
+    carp $_ for @warnings;
+    return { %result, warnings => \@warnings, unavailable => \%unavailable };
 }
 
 sub series_binding {
