@@ -77,7 +77,10 @@ func annularReference[T Float](t *testing.T, file string) {
 }
 
 func TestAnnularEdgesReferenceF64(t *testing.T) { annularReference[float64](t, "annular_edges.tsv") }
-func TestAnnularEdgesReferenceF32(t *testing.T) { annularReference[float32](t, "annular_edges_f32.tsv") }
+
+func TestAnnularEdgesReferenceF32(t *testing.T) {
+	annularReference[float32](t, "annular_edges_f32.tsv")
+}
 
 func invalidName(err error) string {
 	var e *InvalidInputError
