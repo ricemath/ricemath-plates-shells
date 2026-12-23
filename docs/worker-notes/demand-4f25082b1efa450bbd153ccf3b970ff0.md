@@ -12,3 +12,6 @@ Validation remains within the authorized scope; no Rust, C, fixture or gate chan
 Gate passed workspace tests and is continuing across native targets and language checks; focused Perl tests remain green.
 Confirmed native series errors have status 1 and unknown position; Perl-only range errors now follow that convention.
 Focused tests pass after matching native error status; page and fixture integrity checks pass. Full gate continues.
+Full gate has passed workspace and cross-architecture SIMD checks and reached no_std checks; no additional scope changes.
+Review confirmed both exported signatures and documentation example checks; waiting for remaining gate stages.
+Gate stopped at staticcheck: its default cache is read-only in this sandbox. Rerun unchanged gate with XDG and Go lint caches in /tmp.
