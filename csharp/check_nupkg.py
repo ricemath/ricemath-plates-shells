@@ -67,7 +67,10 @@ def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
         parser = ET.XMLPullParser(["end"])
         parser.feed(archive.read(nuspec))
         parser.close()
-        meta = [element for _, element in parser.read_events()][-1].find("{*}metadata")
+        elements = [e for _, e in parser.read_events() if isinstance(e, ET.Element)]
+        if not elements:
+            _fail("empty nuspec")
+        meta = elements[-1].find("{*}metadata")
     if meta is None:
         _fail("no metadata in the nuspec")
     _check_meta(meta, version)

@@ -17,7 +17,10 @@ def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
     parser = ET.XMLPullParser(["end"])
     parser.feed(pom.read_bytes())
     parser.close()
-    root = [element for _, element in parser.read_events()][-1]
+    elements = [e for _, e in parser.read_events() if isinstance(e, ET.Element)]
+    if not elements:
+        _fail("empty POM")
+    root = elements[-1]
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
     def text(path: str) -> str:
