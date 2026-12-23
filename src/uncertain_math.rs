@@ -92,7 +92,7 @@ impl Mul for D {
         let g = core::array::from_fn(|i| {
             let a = self.g.get(i).copied().unwrap_or(0.0) * rhs.v;
             let b = rhs.g.get(i).copied().unwrap_or(0.0) * self.v;
-            a + b
+            sum(a, b)
         });
         Self {
             v: self.v * rhs.v,
@@ -105,8 +105,12 @@ impl Div for D {
     fn div(self, rhs: Self) -> Self {
         let v = self.v / rhs.v;
         let g = core::array::from_fn(|i| {
-            let a = rhs.g.get(i).copied().unwrap_or(0.0) * v;
-            (self.g.get(i).copied().unwrap_or(0.0) - a) / rhs.v
+            quotient_slope(
+                self.g.get(i).copied().unwrap_or(0.0),
+                rhs.g.get(i).copied().unwrap_or(0.0),
+                v,
+                rhs.v,
+            )
         });
         Self { v, g }
     }
@@ -146,16 +150,16 @@ impl Kind {
             Self::Plate => &["e", "h", "nu"],
         }
     }
-    pub(crate) fn seam(self, x: [D; 7]) -> Option<D> {
-        let [_, _, _, _, _, c, r] = x;
+    pub(crate) fn seam(self, x: &[D; 7]) -> Option<D> {
+        let [_, _, _, _, _, c, r] = *x;
         if matches!(self, Self::Patch) {
             Some(r - c)
         } else {
             None
         }
     }
-    pub(crate) fn limits(self, x: [D; 7]) -> [(D, &'static str); 12] {
-        let [a, b, c, d, e, f, g] = x;
+    pub(crate) fn limits(self, x: &[D; 7]) -> [(D, &'static str); 12] {
+        let [a, b, c, d, e, f, g] = *x;
         let one = D::ONE;
         let half = D::from_f64(0.5);
         let pi = D::PI;
@@ -223,8 +227,8 @@ impl Kind {
     }
 }
 
-pub(crate) fn evaluate(kind: Kind, edge: Edge, x: [D; 7], side: Option<bool>) -> [D; 5] {
-    let [p, a, b, phi, _, _, _] = x;
+pub(crate) fn evaluate(kind: Kind, edge: Edge, x: &[D; 7], side: Option<bool>) -> [D; 5] {
+    let [p, a, b, phi, _, _, _] = *x;
     let one = D::ONE;
     let two = D::TWO;
     let zero = D::ZERO;
@@ -270,8 +274,8 @@ pub(crate) fn evaluate(kind: Kind, edge: Edge, x: [D; 7], side: Option<bool>) ->
     [a, b, zero, zero, zero]
 }
 
-fn uniform(edge: Edge, x: [D; 7]) -> [D; 5] {
-    let [e, h, nu, a, q, r, _] = x;
+fn uniform(edge: Edge, x: &[D; 7]) -> [D; 5] {
+    let [e, h, nu, a, q, r, _] = *x;
     let d = e * h * h * h / (D::from_f64(12.0) * (D::ONE - nu) * (D::ONE + nu));
 
     let (one, two, three) = (D::ONE, D::TWO, D::from_f64(3.0));
@@ -292,12 +296,11 @@ fn uniform(edge: Edge, x: [D; 7]) -> [D; 5] {
             q * (two * (one - nu) * a * a + (one + three * nu) * s) / sixteen,
         ],
     };
-    let out = [w, slope, mr, mt, -(q * r / two)];
-    out
+    [w, slope, mr, mt, -(q * r / two)]
 }
 
-fn point(edge: Edge, x: [D; 7]) -> [D; 5] {
-    let [e, h, nu, a, p, r, _] = x;
+fn point(edge: Edge, x: &[D; 7]) -> [D; 5] {
+    let [e, h, nu, a, p, r, _] = *x;
     let d = e * h * h * h / (D::from_f64(12.0) * (D::ONE - nu) * (D::ONE + nu));
 
     let (one, two, three) = (D::ONE, D::TWO, D::from_f64(3.0));
@@ -327,12 +330,11 @@ fn point(edge: Edge, x: [D; 7]) -> [D; 5] {
             )
         }
     };
-    let out = [w, slope, mr, mt, -(p / (two * pi)) / r];
-    out
+    [w, slope, mr, mt, -(p / (two * pi)) / r]
 }
 
-fn patch(edge: Edge, x: [D; 7], side: Option<bool>) -> [D; 5] {
-    let [e, h, nu, a, q, c, r] = x;
+fn patch(edge: Edge, x: &[D; 7], side: Option<bool>) -> [D; 5] {
+    let [e, h, nu, a, q, c, r] = *x;
     let d = e * h * h * h / (D::from_f64(12.0) * (D::ONE - nu) * (D::ONE + nu));
 
     let (one, two) = (D::ONE, D::TWO);
@@ -353,7 +355,7 @@ fn patch(edge: Edge, x: [D; 7], side: Option<bool>) -> [D; 5] {
     let kk = q / d * a * a * a / sixteen;
     let m16 = q * a * a / sixteen;
     let omg = (a - c) / a * ((a + c) / a);
-    if !side.unwrap_or(r.v > c.v) {
+    if side.unwrap_or(r.v <= c.v) {
         let wg = -(a * kk) * (-((g4 + two * g2) * lg) + (k1 / two - g2) * omg);
         let d2 = (c - r) / a * ((c + r) / a);
         let w = wg - a * kk * (d2 * ((g2 + rho_sq) / four + k1 / two));
@@ -378,8 +380,8 @@ fn patch(edge: Edge, x: [D; 7], side: Option<bool>) -> [D; 5] {
     }
 }
 
-fn annular(kind: Kind, edge: Edge, x: [D; 7]) -> [D; 5] {
-    let [e, h, nu, a, b, load, r] = x;
+fn annular(kind: Kind, edge: Edge, x: &[D; 7]) -> [D; 5] {
+    let [e, h, nu, a, b, load, r] = *x;
     let one = D::ONE;
     let d = e * h * h * h / (D::from_f64(12.0) * (one - nu) * (one + nu));
     let rho = r / a;
@@ -399,8 +401,8 @@ fn annular(kind: Kind, edge: Edge, x: [D; 7]) -> [D; 5] {
         let sixteen = D::from_f64(16.0);
         let (c1, c2) = match edge {
             Edge::Clamped => {
-                let rhs1 = be2 * (four * (one + nu) * lb + (one - nu));
-                let c2 = -((rhs1 + (one + nu)) * be2) / den;
+                let boundary = be2 * (four * (one + nu) * lb + (one - nu));
+                let c2 = -((boundary + (one + nu)) * be2) / den;
                 (-one - c2, c2)
             }
             Edge::SimplySupported => {
@@ -449,4 +451,11 @@ fn annular(kind: Kind, edge: Edge, x: [D; 7]) -> [D; 5] {
         let qr = -(p / (two * D::PI)) / r;
         [w, slope, mr, mt, qr]
     }
+}
+
+fn sum(a: f64, b: f64) -> f64 {
+    a + b
+}
+fn quotient_slope(a: f64, b: f64, v: f64, den: f64) -> f64 {
+    (a - b * v) / den
 }

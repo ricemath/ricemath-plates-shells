@@ -218,7 +218,7 @@ pub fn circular_uniform_propagate<T: Float>(
         true,
         || {
             let [e, h, nu, a, q, r] = values;
-            let plate = crate::Plate::new(e, h, nu)?;
+            let plate = Plate::new(e, h, nu)?;
             circular_uniform(&plate, edge, a, q, r)
         },
     )

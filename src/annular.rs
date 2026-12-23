@@ -391,7 +391,7 @@ pub fn annular_uniform_propagate<T: Float>(
         true,
         || {
             let [e, h, nu, a, b, q, r] = values;
-            let plate = crate::Plate::new(e, h, nu)?;
+            let plate = Plate::new(e, h, nu)?;
             annular_uniform(&plate, edge, a, b, q, r)
         },
     )
@@ -490,7 +490,7 @@ pub fn annular_inner_load_propagate<T: Float>(
         true,
         || {
             let [e, h, nu, a, b, p, r] = values;
-            let plate = crate::Plate::new(e, h, nu)?;
+            let plate = Plate::new(e, h, nu)?;
             annular_inner_load(&plate, edge, a, b, p, r)
         },
     )

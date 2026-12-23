@@ -243,10 +243,10 @@ fn correlation<const N: usize>(r: Option<[[f64; N]; N]>) -> Result<[[f64; N]; N]
                 .and_then(|x| x.get(i))
                 .copied()
                 .ok_or_else(|| bad("has invalid dimensions"))?;
-            if !v.is_finite() || v != other {
+            if !v.is_finite() || (v - other).abs() > 0.0 {
                 return Err(bad("is not finite and symmetric"));
             }
-            if i == j && v != 1.0 {
+            if i == j && (v - 1.0).abs() > 0.0 {
                 return Err(bad("has a diagonal other than 1"));
             }
             if v.abs() > 1.0 {
@@ -334,7 +334,7 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
     let x: [D; 7] =
         core::array::from_fn(|i| D::variable(values.get(i).copied().map_or(0.0, Float::to_f64), i));
     let mut warning = None;
-    for (distance, input) in kind.limits(x) {
+    for (distance, input) in kind.limits(&x) {
         if near(distance, &u, &r) && warning.is_none() {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
@@ -342,7 +342,7 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
             });
         }
     }
-    let seam = kind.seam(x);
+    let seam = kind.seam(&x);
     let crossing = seam.is_some_and(|d| near(d, &u, &r));
     if crossing {
         warning = Some(Warning {
@@ -350,63 +350,15 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
             input: "r/c",
         });
     }
-    let y = evaluate(kind, edge, x, None);
-    let sides = if crossing {
-        Some((
-            evaluate(kind, edge, x, Some(false)),
-            evaluate(kind, edge, x, Some(true)),
-        ))
-    } else {
-        None
-    };
     let missing = Unavailable {
         reason: "no finite uncertainty or gradient in the output type",
     };
+    let derivatives = corner(kind, edge, &x, &u, &r, crossing);
     let fields = core::array::from_fn(|i| {
         let Some(&value) = nominal.get(i) else {
             return Err(missing);
         };
-        let Some(&dy) = y.get(i) else {
-            return Err(missing);
-        };
-        let mut g: [f64; N] = core::array::from_fn(|j| dy.g.get(j).copied().unwrap_or(0.0));
-        let mut s = deviation(&g, &u, &r);
-        if let Some((left, right)) = sides {
-            if let (Some(l), Some(rr)) = (left.get(i), right.get(i)) {
-                let gl = core::array::from_fn(|j| l.g.get(j).copied().unwrap_or(0.0));
-                let gr = core::array::from_fn(|j| rr.g.get(j).copied().unwrap_or(0.0));
-                let sl = deviation(&gl, &u, &r);
-                let sr = deviation(&gr, &u, &r);
-                if sl >= sr {
-                    g = gl;
-                    s = sl;
-                } else {
-                    g = gr;
-                    s = sr;
-                }
-                // Compare the actual side values at the switching surface, never extrapolated nominal values.
-                let mut at = x;
-                if let (Some(c), Some(rad)) = (x.get(5), at.get_mut(6)) {
-                    *rad = *c;
-                }
-                let yl = evaluate(kind, edge, at, Some(false));
-                let yr = evaluate(kind, edge, at, Some(true));
-                let step = yl
-                    .get(i)
-                    .zip(yr.get(i))
-                    .map_or(0.0, |(a, b)| (a.v - b.v).abs());
-                if step > 0.01 * s {
-                    return Err(Unavailable {
-                        reason: "r/c seam has an output jump",
-                    });
-                }
-                if s > 0.0 {
-                    let factor = (s + step) / s;
-                    g = g.map(|v| v * factor);
-                    s += step;
-                }
-            }
-        }
+        let (mut g, s) = derivatives.get(i).copied().unwrap_or(Err(missing))?;
         if !full {
             for (v, &s) in g.iter_mut().zip(&u) {
                 if s == 0.0 && !v.is_finite() {
@@ -432,4 +384,70 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
         return Err(UncertainError::Unavailable(missing));
     }
     Ok(Fields { fields })
+}
+
+fn corner<const N: usize>(
+    kind: Kind,
+    edge: Edge,
+    x: &[D; 7],
+    u: &[f64; N],
+    r: &[[f64; N]; N],
+    crossing: bool,
+) -> [Result<([f64; N], f64), Unavailable>; 5] {
+    let y = evaluate(kind, edge, x, None);
+    let sides = if crossing {
+        Some((
+            evaluate(kind, edge, x, Some(false)),
+            evaluate(kind, edge, x, Some(true)),
+        ))
+    } else {
+        None
+    };
+    let missing = Unavailable {
+        reason: "no finite uncertainty or gradient in the output type",
+    };
+    core::array::from_fn(|i| {
+        let Some(&dy) = y.get(i) else {
+            return Err(missing);
+        };
+        let mut g: [f64; N] = core::array::from_fn(|j| dy.g.get(j).copied().unwrap_or(0.0));
+        let mut s = deviation(&g, u, r);
+        if let Some((left, right)) = sides {
+            if let (Some(l), Some(rr)) = (left.get(i), right.get(i)) {
+                let gl = core::array::from_fn(|j| l.g.get(j).copied().unwrap_or(0.0));
+                let gr = core::array::from_fn(|j| rr.g.get(j).copied().unwrap_or(0.0));
+                let sl = deviation(&gl, u, r);
+                let sr = deviation(&gr, u, r);
+                if sl >= sr {
+                    g = gl;
+                    s = sl;
+                } else {
+                    g = gr;
+                    s = sr;
+                }
+                // Compare the actual side values at the switching surface, never extrapolated nominal values.
+                let mut at = *x;
+                if let (Some(c), Some(rad)) = (x.get(5), at.get_mut(6)) {
+                    *rad = *c;
+                }
+                let yl = evaluate(kind, edge, &at, Some(false));
+                let yr = evaluate(kind, edge, &at, Some(true));
+                let step = yl
+                    .get(i)
+                    .zip(yr.get(i))
+                    .map_or(0.0, |(a, b)| (a.v - b.v).abs());
+                if step > 0.01 * s {
+                    return Err(Unavailable {
+                        reason: "r/c seam has an output jump",
+                    });
+                }
+                if s > 0.0 {
+                    let factor = (s + step) / s;
+                    g = g.map(|v| v * factor);
+                    s += step;
+                }
+            }
+        }
+        Ok((g, s))
+    })
 }

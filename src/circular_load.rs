@@ -336,7 +336,7 @@ pub fn circular_point_propagate<T: Float>(
         true,
         || {
             let [e, h, nu, a, p, r] = values;
-            let plate = crate::Plate::new(e, h, nu)?;
+            let plate = Plate::new(e, h, nu)?;
             circular_point(&plate, edge, a, p, r)
         },
     )
@@ -435,7 +435,7 @@ pub fn circular_patch_propagate<T: Float>(
         true,
         || {
             let [e, h, nu, a, q, c, r] = values;
-            let plate = crate::Plate::new(e, h, nu)?;
+            let plate = Plate::new(e, h, nu)?;
             circular_patch(&plate, edge, a, q, c, r)
         },
     )
