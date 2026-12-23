@@ -231,11 +231,24 @@ pub extern "C" fn rm_platesshells_wasm_version() -> u32 {
     address(capi::rm_platesshells_version())
 }
 type PlateProp = unsafe extern "C" fn(
-    i32, *const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64,
+    i32,
+    *const f64,
+    *const f64,
+    *const f64,
+    *mut f64,
+    *mut f64,
+    *mut i32,
+    *mut f64,
     *mut RmPlatesshellsErrorDetail,
 ) -> i32;
 type PlainProp = unsafe extern "C" fn(
-    *const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64,
+    *const f64,
+    *const f64,
+    *const f64,
+    *mut f64,
+    *mut f64,
+    *mut i32,
+    *mut f64,
     *mut RmPlatesshellsErrorDetail,
 ) -> i32;
 /// A propagation function of the C library, with its input and output counts.
@@ -288,14 +301,33 @@ fn run_u(function: u32, edge: i32) -> i32 {
         // gradient entries; `corr` is null (independent inputs) and `detail` is one record.
         let status = unsafe {
             match entry {
-                Prop::Plate(f, _, _) => f(edge, value.as_ptr(), std_dev.as_ptr(), core::ptr::null(),
-                    values.as_mut_ptr(), stds.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), detail),
-                Prop::Plain(f, _, _) => f(value.as_ptr(), std_dev.as_ptr(), core::ptr::null(),
-                    values.as_mut_ptr(), stds.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), detail),
+                Prop::Plate(f, _, _) => f(
+                    edge,
+                    value.as_ptr(),
+                    std_dev.as_ptr(),
+                    core::ptr::null(),
+                    values.as_mut_ptr(),
+                    stds.as_mut_ptr(),
+                    note.as_mut_ptr(),
+                    grad.as_mut_ptr(),
+                    detail,
+                ),
+                Prop::Plain(f, _, _) => f(
+                    value.as_ptr(),
+                    std_dev.as_ptr(),
+                    core::ptr::null(),
+                    values.as_mut_ptr(),
+                    stds.as_mut_ptr(),
+                    note.as_mut_ptr(),
+                    grad.as_mut_ptr(),
+                    detail,
+                ),
             }
         };
         if status == 0 {
-            for (dst, src) in notes.iter_mut().zip(note) { *dst = f64::from(src); }
+            for (dst, src) in notes.iter_mut().zip(note) {
+                *dst = f64::from(src);
+            }
         } else {
             out.clear();
         }
