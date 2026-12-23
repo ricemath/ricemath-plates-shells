@@ -115,7 +115,7 @@ RESULT_TYPES = {out: _result_type(out) for out in SIZES}
 
 
 def call(name: str, out: str, arguments: dict) -> object:
-    """Run the _propagate function and build the result with the operators of the caller's objects."""
+    """Run the _propagate function; build the result with the operators of the inputs."""
     if name not in PROPAGATED:
         message = f"{name}: an uncertain number is not accepted by this function"
         raise TypeError(message)
