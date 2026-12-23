@@ -22,7 +22,7 @@ _UC = [
     ("Kotlin", "kotlin"),
     ("Fortran", "fortran"),
     ("MATLAB and Octave", "matlab"),
-    ("C# and .NET", "csharp"),
+    ("C# and .NET", None),
     ("Excel", "excel"),
     ("PHP", "php"),
     ("Swift", "swift"),
@@ -30,7 +30,13 @@ _UC = [
 ]
 _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [
-    (f"[{n}]({U}java/README.md)" if n == "Java" else f"[{n}]({U}docs/perl.md)")
+    (
+        f"[{n}]({U}java/README.md)"
+        if n == "Java"
+        else f"[{n}]({U}csharp/README.md)"
+        if n == "C# and .NET"
+        else f"[{n}]({U}docs/perl.md)"
+    )
     if k is None
     else f"[{n} (under construction)]({UC}{k})"
     for n, k in _UC
@@ -79,6 +85,7 @@ PAGE_GLOBS = [
     "README.md",
     "python/README.md",
     "java/README.md",
+    "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
