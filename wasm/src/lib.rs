@@ -299,9 +299,9 @@ fn run_u(function: u32, edge: i32) -> i32 {
         let (value, std_dev) = args.split_at(n);
         // SAFETY: every pointer is valid for the counts above: n inputs, m outputs, m * n
         // gradient entries; `corr` is null (independent inputs) and `detail` is one record.
-        let status = unsafe {
-            match entry {
-                Prop::Plate(f, _, _) => f(
+        let status = match entry {
+            Prop::Plate(f, _, _) => unsafe {
+                f(
                     edge,
                     value.as_ptr(),
                     std_dev.as_ptr(),
@@ -311,8 +311,10 @@ fn run_u(function: u32, edge: i32) -> i32 {
                     note.as_mut_ptr(),
                     grad.as_mut_ptr(),
                     detail,
-                ),
-                Prop::Plain(f, _, _) => f(
+                )
+            },
+            Prop::Plain(f, _, _) => unsafe {
+                f(
                     value.as_ptr(),
                     std_dev.as_ptr(),
                     core::ptr::null(),
@@ -321,8 +323,8 @@ fn run_u(function: u32, edge: i32) -> i32 {
                     note.as_mut_ptr(),
                     grad.as_mut_ptr(),
                     detail,
-                ),
-            }
+                )
+            },
         };
         if status == 0 {
             for (dst, src) in notes.iter_mut().zip(note) {
