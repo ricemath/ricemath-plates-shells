@@ -130,7 +130,7 @@ fn given_invalid_correlations_when_propagated_then_rejected_and_singular_psd_is_
     for (rho, expected) in [(1.0, 0.35), (-1.0, 0.05), (0.0, 0.25)] {
         let f = sphere_pressure_propagate([2.0, 3.0], [0.1, 0.2], Some([[1.0, rho], [rho, 1.0]]))?;
         close(
-            f.fields.first().ok_or("field")?.as_ref()?.output.std_dev,
+            f.fields.first().copied().ok_or("field")??.output.std_dev,
             expected,
             "correlation",
         );
