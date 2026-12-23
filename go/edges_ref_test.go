@@ -2,9 +2,9 @@ package platesshells
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -13,7 +13,7 @@ import (
 // refRows reads a reference file of tests/data in place and drops comments and the header.
 func refRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "tests", "data", name)) //nolint:gosec // fixed test data path
+	data, err := fs.ReadFile(os.DirFS("../tests/data"), name)
 	if err != nil {
 		t.Fatal(err)
 	}
