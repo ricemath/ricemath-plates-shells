@@ -6,3 +6,4 @@ Added reference, invalid-input, callback-failure and nested-call tests; first ru
 Implemented lexical FFI closures and double-only exports; added user entries, function lists and executable documentation checks.
 Focused tests and checked examples pass; correcting lint findings before full gate.
 Perl lint fixes complete; full gate is running. Investigating shutdown warnings from focused tests.
+Confirmed reference and docs tests pass in seconds, with Perl critic clean. Gate is still in prerequisite tests.
