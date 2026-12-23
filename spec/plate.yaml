@@ -6,6 +6,8 @@ row: seed
 items: [Plate]
 signatures: |
   pub struct Plate<T> { pub e: T, pub h: T, pub nu: T, pub d: T }  (non_exhaustive)
+  pub fn new_u(e: Measured<T>, h: Measured<T>, nu: Measured<T>) -> Result<MeasuredPlate<T>, UncertainError>
+  pub fn new_propagate(values: [T; 3], std_devs: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
   pub fn new(e: T, h: T, nu: T) -> Result<Self, Error>
   pub enum Edge { SimplySupported, Clamped }  (non_exhaustive)
 summary: "the plate (E, h, nu) and its flexural rigidity D; the edge condition"

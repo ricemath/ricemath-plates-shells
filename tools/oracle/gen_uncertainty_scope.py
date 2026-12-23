@@ -182,7 +182,9 @@ def main() -> None:
             rows.append(f"| `{name}` | In scope | {limits} | {seams} |")
         else:
             reason = "takes fixed arrays (geometry, loads or edge pairs)"
-            if name.startswith("float::"):
+            if name.endswith(("_u", "_propagate")) or name.startswith("uncertain::"):
+                reason = "uncertainty API, not a plain function"
+            elif name.startswith("float::"):
                 reason = "numeric helper; conversion, exact predicate or elementary operation"
             elif name.startswith("convergence::"):
                 reason = "takes a callback and an integer work limit"

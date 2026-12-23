@@ -3,8 +3,18 @@ name: membrane
 module: membrane
 status: implemented
 row: MEMBRANE-PRESSURE
-items: [sphere_pressure, cylinder_pressure, cone_pressure, ellipsoid_pressure, torus_pressure]
+items: [torus_pressure_u, torus_pressure_propagate, ellipsoid_pressure_u, ellipsoid_pressure_propagate, cone_pressure_u, cone_pressure_propagate, cylinder_pressure_u, cylinder_pressure_propagate, sphere_pressure_u, sphere_pressure_propagate, sphere_pressure, cylinder_pressure, cone_pressure, ellipsoid_pressure, torus_pressure]
 signatures: |
+  pub fn torus_pressure_u<T: Float>(p: crate::uncertain::Measured<T>, a: crate::uncertain::Measured<T>, r0: crate::uncertain::Measured<T>, phi: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn torus_pressure_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<crate::uncertain::Fields<T, 4, 2>, crate::uncertain::UncertainError>
+  pub fn ellipsoid_pressure_u<T: Float>(p: crate::uncertain::Measured<T>, a: crate::uncertain::Measured<T>, b: crate::uncertain::Measured<T>, phi: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn ellipsoid_pressure_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<crate::uncertain::Fields<T, 4, 2>, crate::uncertain::UncertainError>
+  pub fn cone_pressure_u<T: Float>(p: crate::uncertain::Measured<T>, alpha: crate::uncertain::Measured<T>, r0: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn cone_pressure_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError>
+  pub fn cylinder_pressure_u<T: Float>(p: crate::uncertain::Measured<T>, radius: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn cylinder_pressure_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<crate::uncertain::Fields<T, 2, 2>, crate::uncertain::UncertainError>
+  pub fn sphere_pressure_u<T: Float>(p: crate::uncertain::Measured<T>, radius: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn sphere_pressure_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<crate::uncertain::Fields<T, 2, 2>, crate::uncertain::UncertainError>
   pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
   pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error>
   pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error>

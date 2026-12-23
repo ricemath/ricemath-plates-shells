@@ -1,0 +1,43 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: uncertain
+module: uncertain
+status: implemented
+row: PLATES-UNCERTAIN-02-RUST-U-FUNCTIONS
+items: [Measured, WarningKind, Warning, Uncertain, Unavailable, UncertainError, Propagated, Membrane, Circular, Fields, MeasuredPlate]
+signatures: |
+  pub struct Measured
+  pub enum WarningKind
+  pub struct Warning
+  pub struct Uncertain
+  pub struct Unavailable
+  pub enum UncertainError
+  pub struct Propagated
+  pub struct Membrane
+  pub struct Circular
+  pub struct Fields
+  pub struct MeasuredPlate
+summary: "Opt-in measured inputs, available outputs, full gradients and correlation validation"
+fixture: cases.tsv sphere_pressure
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; corners select one complete side gradient with largest deviation"
+range_note: "p finite; radius, a, b, r0 > 0; cone alpha in [0, pi/2); ellipsoid phi in [0, pi]; torus r0 > a"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "float mirror and route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S, cone, ellipsoid, torus: the axial pressure resultant of the cap by mpmath.quad and the Laplace equation with r1 from mpmath.diff of the meridian; sphere and cylinder: definitions; agreement 1e-30 of scale); bound k * eps * scale"
+    test: tests/uncertain.rs
+  - route: X
+    what: "none: no independent package computes shell membrane forces on this machine"
+    test: tests/uncertain.rs
+  - route: P
+    what: "the input errors; the ellipsoid with a = b equals the sphere; the cone with alpha = 0 equals the cylinder; the Laplace equation holds for each result"
+    test: tests/uncertain.rs
+types: [f32, f64]

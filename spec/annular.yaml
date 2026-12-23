@@ -3,8 +3,12 @@ name: annular
 module: annular
 status: implemented
 row: ANNULAR-PLATES
-items: [annular_uniform, annular_inner_load]
+items: [annular_inner_load_u, annular_inner_load_propagate, annular_uniform_u, annular_uniform_propagate, annular_uniform, annular_inner_load]
 signatures: |
+  pub fn annular_inner_load_u<T: Float>(plate: &crate::uncertain::MeasuredPlate<T>, edge: Edge, a: crate::uncertain::Measured<T>, b: crate::uncertain::Measured<T>, p: crate::uncertain::Measured<T>, r: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError>
+  pub fn annular_inner_load_propagate<T: Float>(edge: Edge, values: [T; 7], std_devs: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<crate::uncertain::Fields<T, 7, 5>, crate::uncertain::UncertainError>
+  pub fn annular_uniform_u<T: Float>(plate: &crate::uncertain::MeasuredPlate<T>, edge: Edge, a: crate::uncertain::Measured<T>, b: crate::uncertain::Measured<T>, q: crate::uncertain::Measured<T>, r: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError>
+  pub fn annular_uniform_propagate<T: Float>(edge: Edge, values: [T; 7], std_devs: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<crate::uncertain::Fields<T, 7, 5>, crate::uncertain::UncertainError>
   pub fn annular_uniform<T: Float>(plate: &Plate<T>, edge: Edge, a: T, b: T, q: T, r: T) -> Result<[T; 5], Error>
   pub fn annular_inner_load<T: Float>(plate: &Plate<T>, edge: Edge, a: T, b: T, p: T, r: T) -> Result<[T; 5], Error>
 summary: "an annular plate with a free inner edge under a uniform load or an inner edge line load"

@@ -51,6 +51,8 @@ mod simd;
 mod error;
 mod float;
 mod plate;
+pub mod uncertain;
+mod uncertain_math;
 
 pub mod circular;
 

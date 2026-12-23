@@ -173,3 +173,201 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
     let sa = alpha.sin();
     finite_result([-(g * s / c / T::TWO), -(g * s * (sa * sa) / c)])
 }
+
+/// First-order uncertainty for [`spherical_dome_weight`].
+///
+/// # Usage
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::spherical_dome_weight_u, uncertain::Measured};
+/// let result = spherical_dome_weight_u(Measured::exact(3.0), Measured::exact(2.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`spherical_dome_weight_propagate`] for full gradients and correlations.
+pub fn spherical_dome_weight_u<T: Float>(
+    g: crate::uncertain::Measured<T>,
+    radius: crate::uncertain::Measured<T>,
+    phi: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Weight,
+        crate::Edge::Clamped,
+        [g.value(), radius.value(), phi.value()],
+        [g.std_dev(), radius.std_dev(), phi.std_dev()],
+        None,
+        false,
+        || spherical_dome_weight(g.value(), radius.value(), phi.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`spherical_dome_weight`].
+/// # Usage
+/// Arrays are ordered `[g, radius, phi]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::spherical_dome_weight_propagate, Edge};
+/// let result = spherical_dome_weight_propagate([3.0, 2.0, 0.7_f64], [0.0; 3], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`spherical_dome_weight_u`] for measured arguments.
+pub fn spherical_dome_weight_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Weight,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [g, radius, phi] = values;
+            spherical_dome_weight(g, radius, phi)
+        },
+    )
+}
+
+/// First-order uncertainty for [`spherical_dome_snow`].
+///
+/// # Usage
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::spherical_dome_snow_u, uncertain::Measured};
+/// let result = spherical_dome_snow_u(Measured::exact(2.0), Measured::exact(2.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`spherical_dome_snow_propagate`] for full gradients and correlations.
+pub fn spherical_dome_snow_u<T: Float>(
+    s: crate::uncertain::Measured<T>,
+    radius: crate::uncertain::Measured<T>,
+    phi: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Snow,
+        crate::Edge::Clamped,
+        [s.value(), radius.value(), phi.value()],
+        [s.std_dev(), radius.std_dev(), phi.std_dev()],
+        None,
+        false,
+        || spherical_dome_snow(s.value(), radius.value(), phi.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`spherical_dome_snow`].
+/// # Usage
+/// Arrays are ordered `[s, radius, phi]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::spherical_dome_snow_propagate, Edge};
+/// let result = spherical_dome_snow_propagate([2.0, 2.0, 0.7_f64], [0.0; 3], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`spherical_dome_snow_u`] for measured arguments.
+pub fn spherical_dome_snow_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Snow,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [s, radius, phi] = values;
+            spherical_dome_snow(s, radius, phi)
+        },
+    )
+}
+
+/// First-order uncertainty for [`conical_roof_weight`].
+///
+/// # Usage
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::conical_roof_weight_u, uncertain::Measured};
+/// let result = conical_roof_weight_u(Measured::exact(3.0), Measured::exact(0.4), Measured::exact(2.0)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`conical_roof_weight_propagate`] for full gradients and correlations.
+pub fn conical_roof_weight_u<T: Float>(
+    g: crate::uncertain::Measured<T>,
+    alpha: crate::uncertain::Measured<T>,
+    s: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Roof,
+        crate::Edge::Clamped,
+        [g.value(), alpha.value(), s.value()],
+        [g.std_dev(), alpha.std_dev(), s.std_dev()],
+        None,
+        false,
+        || conical_roof_weight(g.value(), alpha.value(), s.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`conical_roof_weight`].
+/// # Usage
+/// Arrays are ordered `[g, alpha, s]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{dome::conical_roof_weight_propagate, Edge};
+/// let result = conical_roof_weight_propagate([3.0, 0.4, 2.0_f64], [0.0; 3], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`conical_roof_weight_u`] for measured arguments.
+pub fn conical_roof_weight_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Roof,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [g, alpha, s] = values;
+            conical_roof_weight(g, alpha, s)
+        },
+    )
+}

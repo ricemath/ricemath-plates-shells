@@ -3,8 +3,10 @@ name: circular
 module: circular
 status: implemented
 row: seed
-items: [circular_uniform]
+items: [circular_uniform_u, circular_uniform_propagate, circular_uniform]
 signatures: |
+  pub fn circular_uniform_u<T: Float>(plate: &crate::uncertain::MeasuredPlate<T>, edge: Edge, a: crate::uncertain::Measured<T>, q: crate::uncertain::Measured<T>, r: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError>
+  pub fn circular_uniform_propagate<T: Float>(edge: Edge, values: [T; 6], std_devs: [T; 6], correlation: Option<[[T; 6]; 6]>) -> Result<crate::uncertain::Fields<T, 6, 5>, crate::uncertain::UncertainError>
   pub fn circular_uniform<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, r: T) -> Result<[T; 5], Error>
 summary: "a solid circular plate under a uniform load: w, slope, Mr, Mt, Qr (simply supported or clamped edge)"
 fixture: cases.tsv circular_uniform ss
