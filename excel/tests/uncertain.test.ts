@@ -10,7 +10,7 @@ type Fn = (...args: number[]) => (number | string)[][];
 const wasm = process.env.RICEMATH_PLATES_SHELLS_WASM;
 assert.ok(wasm, "RICEMATH_PLATES_SHELLS_WASM is not set");
 setEngine(await load(readFileSync(wasm)));
-const all = (name: string, from: object): Fn => (from as Record<string, Fn>)[name] as Fn;
+const all = (name: string, from: object): Fn => (from as Record<string, Fn>)[name]!;
 
 // Reference name, the plain function and the _U function of the add-in.
 const names = new Map([
@@ -31,7 +31,10 @@ const names = new Map([
 const plates = new Set(["circular_uniform", "annular_uniform", "annular_inner_load", "circular_point", "circular_patch"]);
 
 function close(got: number, want: number, what: string): void {
-  assert.ok(Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-15, `${what}: ${String(got)} vs ${String(want)}`);
+  assert.ok(
+    Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-15,
+    `${what}: ${String(got)} vs ${String(want)}`,
+  );
 }
 function list(text: string | undefined): number[] {
   return (text ?? "").split(",").map(Number);
