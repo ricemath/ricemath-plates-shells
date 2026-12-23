@@ -11,3 +11,4 @@ Temporary cache resolved the sandbox failure: Go lint reports zero issues, race 
 Ada, Java, C smoke and WebAssembly bit replay checks passed. Python binding build and tests are next; no additional changes have been required.
 Python bindings passed: 98 tests, 3 skips. Octave lint, docs, errors, initial API and package tests passed; the rest of the Octave suite is still running.
 Octave completed with zero failures and 11,130 matching replay rows; installed Python wheel passed eight tests. Perl syntax, documentation and critic checks passed; remaining gate checks continue.
+Perl passed 998 repository tests and 175 standalone distribution tests. The gate is now running R binding tests; only the original two generator findings have needed code edits.
