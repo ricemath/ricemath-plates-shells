@@ -10,9 +10,11 @@ public final class Output {
     private final double stdDev;
     private final double[] gradient;
     private final String reason;
-    Output(String name, double value, double stdDev, double[] gradient, String reason) {
-        this.name = name; this.value = value; this.stdDev = stdDev; this.gradient = gradient; this.reason = reason;
+    private final String warning;
+    Output(String name, double value, double stdDev, double[] gradient, String reason, String warning) {
+        this.name = name; this.value = value; this.stdDev = stdDev; this.gradient = gradient; this.reason = reason; this.warning = warning;
     }
+    java.util.List<String> warningTexts() { return warning == null ? java.util.List.of() : java.util.List.of(warning); }
     /** Tests the output.
      * @return true when value and standard deviation can be read
      */
