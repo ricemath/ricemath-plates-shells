@@ -8,6 +8,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+C: the optional header `ricemath_platesshells_uncertain.h` adds `_u`, `_f32_u` and `_propagate` functions for numbers with an uncertainty. The plain header and the plain calls do not change.
+
 Rust: `circular_offcentre` is new: a solid circular plate (simply supported or clamped edge) under a point force away from the centre, with deflection and moments.
 
 - Perl: add double-only `series_sum_st` and `series_sum_aitken` with safe callbacks and checked examples.
