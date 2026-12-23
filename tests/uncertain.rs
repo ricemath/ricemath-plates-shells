@@ -146,3 +146,305 @@ fn given_invalid_correlations_when_propagated_then_rejected_and_singular_psd_is_
     ));
     Ok(())
 }
+
+#[test]
+fn given_each_ranged_input_when_two_sigma_reaches_limit_then_warning_names_input()
+-> Result<(), AnyError> {
+    let cases: &[(&str, &[f64], &[(usize, &str, f64)])] = &[
+        (
+            "plate",
+            &[12.0, 1.0, 0.3],
+            &[
+                (0, "e", 12.0),
+                (1, "h", 1.0),
+                (2, "nu", 0.2),
+                (2, "nu", 1.3),
+            ],
+        ),
+        (
+            "circular_uniform",
+            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
+            &[
+                (0, "e", 12.0),
+                (1, "h", 1.0),
+                (2, "nu", 0.2),
+                (3, "a", 2.0),
+                (5, "r", 0.7),
+                (5, "r", 1.3),
+            ],
+        ),
+        (
+            "circular_point",
+            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
+            &[(5, "r", 0.7), (5, "r", 1.3)],
+        ),
+        (
+            "circular_patch",
+            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.7],
+            &[(5, "c", 0.8), (5, "c", 1.2), (6, "r", 0.7), (6, "r", 1.3)],
+        ),
+        (
+            "annular_uniform",
+            &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
+            &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
+        ),
+        (
+            "annular_inner_load",
+            &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
+            &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
+        ),
+        ("sphere_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
+        ("cylinder_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
+        (
+            "cone_pressure",
+            &[3.0, 0.4, 2.0],
+            &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "r0", 2.0)],
+        ),
+        (
+            "ellipsoid_pressure",
+            &[3.0, 2.0, 1.0, 0.7],
+            &[
+                (1, "a", 2.0),
+                (2, "b", 1.0),
+                (3, "phi", 0.7),
+                (3, "phi", 2.5),
+            ],
+        ),
+        (
+            "torus_pressure",
+            &[3.0, 1.0, 2.0, 0.7],
+            &[(1, "a", 1.0), (2, "r0", 1.0)],
+        ),
+        (
+            "spherical_dome_weight",
+            &[3.0, 2.0, 0.7],
+            &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 2.5)],
+        ),
+        (
+            "spherical_dome_snow",
+            &[3.0, 2.0, 0.7],
+            &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 0.9)],
+        ),
+        (
+            "conical_roof_weight",
+            &[3.0, 0.4, 2.0],
+            &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "s", 2.0)],
+        ),
+    ];
+    for &(name, x, inputs) in cases {
+        for &(i, input, distance) in inputs {
+            let mut u = vec![0.0; x.len()];
+            *u.get_mut(i).ok_or("input")? = 0.6 * distance;
+            let out = upper(name, Edge::Clamped, x, &u)?;
+            assert!(out.iter().all(|v| v.warning.is_some()), "{name} {input}");
+            // A physical patch corner can be nearer than the input limit.
+            if name != "circular_patch" {
+                assert!(
+                    out.iter()
+                        .any(|v| v.warning.is_some_and(|w| w.input == input)),
+                    "{name} {input}: {out:?}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+struct Random(u64);
+impl Random {
+    fn normal(&mut self) -> f64 {
+        (0..12)
+            .map(|_| {
+                self.0 = self
+                    .0
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) / 4_294_967_296.0 - 0.5
+            })
+            .sum()
+    }
+}
+fn monte_carlo(
+    name: &str,
+    x: &[f64],
+    u: &[f64],
+    rho: Option<f64>,
+    edge: Edge,
+) -> Result<Vec<f64>, AnyError> {
+    let mut random = Random(8_471_032);
+    let mut means = vec![0.0; plain(name, edge, x)?.len()];
+    let mut squares = means.clone();
+    for sample in 1..=40_000 {
+        let mut z: Vec<_> = x.iter().map(|_| random.normal()).collect();
+        if let Some(rho) = rho {
+            let a = *z.first().ok_or("normal")?;
+            let b = z.get_mut(1).ok_or("normal")?;
+            *b = rho * a + (1.0 - rho * rho).sqrt() * *b;
+        }
+        let v: Vec<_> = x
+            .iter()
+            .zip(u)
+            .zip(z)
+            .map(|((&x, &u), z)| x + u * z)
+            .collect();
+        for ((&y, mean), square) in plain(name, edge, &v)?
+            .iter()
+            .zip(&mut means)
+            .zip(&mut squares)
+        {
+            let delta = y - *mean;
+            *mean += delta / f64::from(sample);
+            *square += delta * (y - *mean);
+        }
+    }
+    Ok(squares.iter().map(|s| (s / 39_999.0).sqrt()).collect())
+}
+#[test]
+fn given_five_functions_when_fixed_seed_sampled_then_deviations_cover_sampling()
+-> Result<(), AnyError> {
+    for (name, x) in [
+        ("sphere_pressure", vec![3.0, 2.0]),
+        ("ellipsoid_pressure", vec![3.0, 2.0, 1.0, 0.7]),
+        ("spherical_dome_weight", vec![3.0, 2.0, 0.7]),
+        ("annular_uniform", vec![12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7]),
+        ("circular_patch", vec![12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.8]),
+    ] {
+        let u: Vec<_> = x.iter().map(|v| v * 0.0001).collect();
+        let sampled = monte_carlo(name, &x, &u, None, Edge::Clamped)?;
+        for (out, mc) in upper(name, Edge::Clamped, &x, &u)?.iter().zip(sampled) {
+            assert!(out.std_dev >= 0.99 * mc, "{name}: {} < {mc}", out.std_dev);
+        }
+    }
+    let f =
+        sphere_pressure_propagate([3.0, 2.0], [0.0003, 0.0002], Some([[1.0, 0.7], [0.7, 1.0]]))?;
+    let mc = monte_carlo(
+        "sphere_pressure",
+        &[3.0, 2.0],
+        &[0.0003, 0.0002],
+        Some(0.7),
+        Edge::Clamped,
+    )?;
+    for (v, &mc) in f.fields.into_iter().zip(&mc) {
+        assert!(v?.output.std_dev >= 0.99 * mc);
+    }
+    Ok(())
+}
+
+#[test]
+fn given_each_seam_from_both_sides_when_crossed_then_warns_with_full_gradient()
+-> Result<(), AnyError> {
+    use ricemath_plates_shells::circular_load::circular_patch_propagate;
+    for edge in [Edge::Clamped, Edge::SimplySupported] {
+        for delta in [-0.00001, 0.00001] {
+            for (name, x, index) in [
+                (
+                    "circular_point",
+                    vec![12.0, 1.0, 0.3, 1.0, 3.0, 0.5 + delta],
+                    5,
+                ),
+                (
+                    "circular_patch",
+                    vec![12.0, 1.0, 0.3, 1.0, 3.0, 0.5 + delta, 0.75],
+                    5,
+                ),
+                (
+                    "circular_patch",
+                    vec![12.0, 1.0, 0.3, 1.0, 3.0, 0.2, 0.5 + delta],
+                    6,
+                ),
+                (
+                    "circular_patch",
+                    vec![12.0, 1.0, 0.3, 1.0, 3.0, 0.3, 0.6 + delta],
+                    6,
+                ),
+                (
+                    "annular_uniform",
+                    vec![12.0, 1.0, 0.3, 1.0, 0.5 + delta, 3.0, 0.75],
+                    4,
+                ),
+                (
+                    "annular_uniform",
+                    vec![12.0, 1.0, 0.3, 1.0, 0.2, 3.0, 0.5 + delta],
+                    6,
+                ),
+                (
+                    "annular_inner_load",
+                    vec![12.0, 1.0, 0.3, 1.0, 0.5 + delta, 3.0, 0.75],
+                    4,
+                ),
+                (
+                    "annular_inner_load",
+                    vec![12.0, 1.0, 0.3, 1.0, 0.2, 3.0, 0.5 + delta],
+                    6,
+                ),
+            ] {
+                let mut u = vec![0.0; x.len()];
+                *u.get_mut(index).ok_or("index")? = 0.001;
+                assert!(
+                    upper(name, edge, &x, &u)?
+                        .iter()
+                        .all(|v| v.warning.is_some()),
+                    "{name}"
+                );
+                let many: Vec<_> = x.iter().map(|v| v * 0.001).collect();
+                assert!(
+                    upper(name, edge, &x, &many)?
+                        .iter()
+                        .all(|v| v.warning.is_some()),
+                    "{name}"
+                );
+            }
+            for rho in [-0.9, 0.0, 0.9] {
+                let x = [12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.8 + delta];
+                let mut u = [0.0; 7];
+                *u.get_mut(5).ok_or("c")? = 0.001;
+                *u.get_mut(6).ok_or("r")? = 0.001;
+                let mut r: [[f64; 7]; 7] = core::array::from_fn(|i| {
+                    core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })
+                });
+                if let Some(row) = r.get_mut(5) {
+                    if let Some(v) = row.get_mut(6) {
+                        *v = rho;
+                    }
+                }
+                if let Some(row) = r.get_mut(6) {
+                    if let Some(v) = row.get_mut(5) {
+                        *v = rho;
+                    }
+                }
+                for out in circular_patch_propagate(edge, x, u, Some(r))?.fields {
+                    let out = out?;
+                    assert!(out.output.warning.is_some());
+                    let variance: f64 = out
+                        .gradient
+                        .iter()
+                        .zip(u)
+                        .enumerate()
+                        .map(|(i, (&gi, ui))| {
+                            out.gradient
+                                .iter()
+                                .zip(u)
+                                .enumerate()
+                                .map(|(j, (&gj, uj))| {
+                                    gi * ui
+                                        * gj
+                                        * uj
+                                        * r.get(i)
+                                            .and_then(|row| row.get(j))
+                                            .copied()
+                                            .unwrap_or(0.0)
+                                })
+                                .sum::<f64>()
+                        })
+                        .sum();
+                    close(
+                        out.output.std_dev,
+                        variance.max(0.0).sqrt(),
+                        "corner full gradient",
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}

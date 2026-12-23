@@ -20,22 +20,38 @@ and have no real-valued slope across the choice.
 | Public function (module::name) | Decision | Input limits | Interior seams |
 |---|---|---|---|
 | `annular::annular_inner_load` | In scope | 0 < b < a; p finite; b <= r <= a | L: b/a=0.5 and r/a=0.5; edge discrete |
+| `annular::annular_inner_load_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `annular::annular_inner_load_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `annular::annular_uniform` | In scope | 0 < b < a; q finite; b <= r <= a | L: b/a=0.5 and r/a=0.5; edge discrete |
+| `annular::annular_uniform_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `annular::annular_uniform_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `annular_edges::annular_ring` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `annular_edges::annular_uniform_edges` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `batch::batch_kernel` | Out: helper returning a kernel name, no real result | See source signature | Not applicable |
 | `batch::cylinder_pressure_batch` | Out: batch arrays; SIMD dispatch shares this API | See source signature | Not applicable |
 | `batch::sphere_pressure_batch` | Out: batch arrays; SIMD dispatch shares this API | See source signature | Not applicable |
 | `circular::circular_uniform` | In scope | a > 0; q finite; 0 <= r <= a | None; edge is discrete |
+| `circular::circular_uniform_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `circular::circular_uniform_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `circular_load::circular_patch` | In scope | a > 0; q finite; 0 < c <= a; 0 <= r <= a | P: r=c; L: c/a=0.5, outer r/a=0.5 and r/c=2; edge discrete |
+| `circular_load::circular_patch_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `circular_load::circular_patch_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `circular_load::circular_point` | In scope | a > 0; p finite; 0 < r <= a | L: r/a=0.5; edge discrete |
+| `circular_load::circular_point_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `circular_load::circular_point_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `circular_offcentre::circular_offcentre` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `convergence::series_sum_aitken` | Out: takes a callback and an integer work limit | See source signature | Not applicable |
 | `convergence::series_sum_st` | Out: takes a callback and an integer work limit | See source signature | Not applicable |
 | `cylinder_edge::cylinder_edge` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `dome::conical_roof_weight` | In scope | g finite; 0 <= alpha < pi/2; s >= 0 | None |
+| `dome::conical_roof_weight_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `dome::conical_roof_weight_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `dome::spherical_dome_snow` | In scope | radius > 0; s finite; 0 <= phi <= pi/2 | None |
+| `dome::spherical_dome_snow_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `dome::spherical_dome_snow_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `dome::spherical_dome_weight` | In scope | radius > 0; g finite; 0 <= phi < pi | None |
+| `dome::spherical_dome_weight_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `dome::spherical_dome_weight_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `float::abs` | Out: numeric helper; conversion, exact predicate or elementary operation | See source signature | Not applicable |
 | `float::cos` | Out: numeric helper; conversion, exact predicate or elementary operation | See source signature | Not applicable |
 | `float::exp` | Out: numeric helper; conversion, exact predicate or elementary operation | See source signature | Not applicable |
@@ -59,14 +75,30 @@ and have no real-valued slope across the choice.
 | `levy_edges::levy_edges_point` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `levy_edges::levy_edges_uniform` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `membrane::cone_pressure` | In scope | r0 > 0; p finite; 0 <= alpha < pi/2 | None |
+| `membrane::cone_pressure_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `membrane::cone_pressure_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `membrane::cylinder_pressure` | In scope | radius > 0; p finite | None |
+| `membrane::cylinder_pressure_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `membrane::cylinder_pressure_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `membrane::ellipsoid_pressure` | In scope | a,b > 0; p finite; 0 <= phi <= pi | None |
+| `membrane::ellipsoid_pressure_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `membrane::ellipsoid_pressure_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `membrane::sphere_pressure` | In scope | radius > 0; p finite | None |
+| `membrane::sphere_pressure_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `membrane::sphere_pressure_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `membrane::torus_pressure` | In scope | a > 0; r0 > a; p,phi finite | None |
+| `membrane::torus_pressure_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `membrane::torus_pressure_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 | `navier::navier_patch` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `navier::navier_point` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `navier::navier_uniform` | Out: takes fixed arrays (geometry, loads or edge pairs) | See source signature | Not applicable |
 | `plate::new` | In scope | e,h > 0; -1 < nu <= 0.5; computed D finite and > 0 | None |
+| `plate::new_propagate` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `plate::new_u` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `uncertain::exact` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `uncertain::new` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `uncertain::std_dev` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
+| `uncertain::value` | Out: uncertainty API, not a plain function | See source signature | Not applicable |
 
 ## Steps and slopes
 
