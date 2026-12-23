@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NullPointerError as NullPointerError
@@ -21,7 +21,7 @@ class Measured(Protocol):
     @property
     def std_dev(self) -> float: ...
 
-_M = _F | Measured
+_M: TypeAlias = _F | Measured
 
 class NearLimitWarning(UserWarning): ...
 
