@@ -14,3 +14,4 @@ Both generators reproduce byte-identical data. Final focused tests, clippy, Ruff
 The gate passed AVX2 and forced-scalar checks and has reached ARM64 NEON under QEMU. No additional implementation changes are planned while the remaining language and platform checks run.
 Verified the change stays below 3000 added lines and 50 new functions (27 named functions). Waiting for the gate's no_std, binding, and platform checks; all task-specific checks are green.
 Full gate passed Rust, SIMD, no_std, docs and the microcontroller build, then staticcheck failed because its default cache directory is read-only. Rerunning with tool caches in a writable temporary directory; no gate weakening is needed.
+The final gate is rerunning with writable XDG and golangci caches. Task-specific tests, generated data, and documentation are complete; the remaining work is verification.
