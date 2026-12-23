@@ -294,7 +294,7 @@ fn deviation<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f
     let scale = g
         .iter()
         .zip(u)
-        .map(|(a, b)| (a * b).abs())
+        .map(|(a, b)| if *b == 0.0 { 0.0 } else { (a * b).abs() })
         .fold(0.0, f64::max);
     if scale == 0.0 {
         return 0.0;
@@ -302,7 +302,9 @@ fn deviation<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f
     let mut sum = 0.0;
     for ((&gi, &ui), row) in g.iter().zip(u).zip(r) {
         for ((&gj, &uj), &rij) in g.iter().zip(u).zip(row) {
-            sum += (gi * ui / scale) * (gj * uj / scale) * rij;
+            if ui > 0.0 && uj > 0.0 {
+                sum += (gi * ui / scale) * (gj * uj / scale) * rij;
+            }
         }
     }
     scale * libm::sqrt(sum.max(0.0))
@@ -330,6 +332,20 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
     }
     let r = correlation(matrix.map(|r| r.map(|row| row.map(Float::to_f64))))?;
     let nominal = plain()?;
+    if !full && stds.iter().all(|s| *s == T::ZERO) {
+        return Ok(Fields {
+            fields: nominal.map(|value| {
+                Ok(Propagated {
+                    output: Uncertain {
+                        value,
+                        std_dev: T::ZERO,
+                        warning: None,
+                    },
+                    gradient: [T::ZERO; N],
+                })
+            }),
+        });
+    }
     let u = stds.map(Float::to_f64);
     let x: [D; 7] =
         core::array::from_fn(|i| D::variable(values.get(i).copied().map_or(0.0, Float::to_f64), i));
@@ -358,15 +374,18 @@ pub(crate) fn run<T: Float, const N: usize, const M: usize>(
         let Some(&value) = nominal.get(i) else {
             return Err(missing);
         };
-        let (mut g, s) = derivatives.get(i).copied().unwrap_or(Err(missing))?;
-        if !full {
-            for (v, &s) in g.iter_mut().zip(&u) {
-                if s == 0.0 && !v.is_finite() {
-                    *v = 0.0;
-                }
-            }
+        let (g, s) = derivatives.get(i).copied().unwrap_or(Err(missing))?;
+        if g.iter()
+            .zip(&u)
+            .any(|(g, u)| !g.is_finite() && (full || *u > 0.0))
+        {
+            return Err(missing);
         }
-        let gradient = g.map(T::from_f64);
+        let gradient = if full {
+            g.map(T::from_f64)
+        } else {
+            [T::ZERO; N]
+        };
         let std_dev = T::from_f64(s);
         if !std_dev.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
             return Err(missing);

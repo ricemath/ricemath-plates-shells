@@ -464,3 +464,16 @@ fn given_linked_patch_inputs_when_corner_crossed_then_full_side_covariance_is_pr
     }
     Ok(())
 }
+
+#[test]
+fn given_extreme_exact_inputs_when_called_then_unused_derivatives_do_not_hide_plain_values()
+-> Result<(), AnyError> {
+    let x = [1e300_f64, 1e-100, 0.3, 1.0, 0.0, 0.0];
+    let f = upper("circular_uniform", Edge::Clamped, &x, &[0.0; 6])?;
+    let expected = plain("circular_uniform", Edge::Clamped, &x)?;
+    for (v, p) in f.iter().zip(expected) {
+        assert_eq!(v.value.to_bits(), p.to_bits());
+        assert_eq!(v.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    Ok(())
+}
