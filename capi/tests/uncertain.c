@@ -178,7 +178,7 @@ static int split_row(char *line, char **col, int max) {
 
 static void replay_row(const Fn *fn, char **col) {
     double a[8] = {0};
-    const double sd[8] = {0};
+    double sd[8] = {0};
     double expect_grad[8] = {0};
     double plain[5];
     double g[40];
