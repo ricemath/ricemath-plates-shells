@@ -287,6 +287,7 @@ cargo test --offline --locked $J --workspace
 
 step "batch benchmark document and README checks"
 cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench plain_calls
 
 step "SIMD: AVX2, forced scalar, and no_std fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
