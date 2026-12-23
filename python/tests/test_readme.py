@@ -140,7 +140,8 @@ def test_signatures_and_function_examples() -> None:
             continue
         seen.add(node.name)
         section = README.partition(f"\n### `{node.name}`\n")[2].partition("\n##")[0]
-        signature = ast.unparse(node).split(":\n", 1)[0].replace("_F", "float")
+        signature = ast.unparse(node).split("def ", 1)[1].split(":\n", 1)[0].replace("_F", "float")
+        signature = "def " + signature
         require(f"`{signature}`" in section, f"signature differs: {node.name}")
         require(f"plates.{node.name}(" in section, f"no example for {node.name}")
         for argument in node.args.args:
