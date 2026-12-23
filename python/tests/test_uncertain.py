@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Uncertain numbers: a small affine test class, the reference table, warnings and plain calls."""
 
@@ -76,7 +75,9 @@ def invoke(row: dict, make: object) -> object:
         call["plate"] = plates.Plate(*inputs[:3])
         inputs, names = inputs[3:], names[1:]
     if "edge" in names:
-        call["edge"] = plates.Edge.Clamped if row["method"] == "clamped" else plates.Edge.SimplySupported
+        call["edge"] = (
+            plates.Edge.Clamped if row["method"] == "clamped" else plates.Edge.SimplySupported
+        )
         names.remove("edge")
     call.update(zip(names, inputs, strict=True))
     return getattr(plates, row["function"])(**call)
@@ -91,7 +92,7 @@ def test_plain_numbers_keep_type_and_do_not_import_the_uncertain_package() -> No
 
 
 def test_reference_table_std_dev_and_value_bits() -> None:
-    """Given the reference rows, when called with uncertain inputs, then values and std_dev match."""
+    """Given the reference rows, when called with uncertain inputs, then std_dev matches."""
     checked = 0
     for row in table():
         if row["function"] not in plates._uncertain.PROPAGATED:  # noqa: SLF001
@@ -112,7 +113,7 @@ def test_reference_table_std_dev_and_value_bits() -> None:
 
 
 def test_same_input_in_two_calls_keeps_the_correlation() -> None:
-    """Given one uncertain input in two calls, when subtracted, then the std_dev is the combined one."""
+    """Given one input in two calls, when subtracted, then the std_dev is the combined one."""
     x = Affine(3.0, 0.01)
     first, second = plates.sphere_pressure(2.0, x), plates.sphere_pressure(2.0, x)
     assert (first.n_hoop - second.n_hoop).std_dev == 0.0  # noqa: S101
@@ -136,4 +137,10 @@ def test_error_near_limit_warning_and_bad_std_dev() -> None:
 def test_arrays_refuse_uncertain_numbers() -> None:
     """Given an uncertain number in an array argument, then a type error is raised."""
     with pytest.raises(TypeError):
-        plates.navier_uniform(plates.Plate(1.0, 1.0, 0.3), (Affine(1.0, 0.1), 1.0), 1.0, (0.5, 0.5), 5)
+        plates.navier_uniform(
+            plates.Plate(1.0, 1.0, 0.3),
+            (Affine(1.0, 0.1), 1.0),
+            1.0,
+            (0.5, 0.5),
+            5,
+        )

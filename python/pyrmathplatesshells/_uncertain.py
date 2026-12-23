@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Numbers with an uncertainty: any object with `nominal` and `std_dev`, through the C _propagate calls."""
+"""Numbers with an uncertainty: objects with `nominal` and `std_dev`, via the C _propagate calls."""
 
 import ctypes as ct
 import math
@@ -10,9 +10,21 @@ from numbers import Real
 from . import _errors, _native
 
 PROPAGATED = frozenset(
-    "circular_uniform annular_uniform annular_inner_load circular_point circular_patch "
-    "spherical_dome_weight spherical_dome_snow conical_roof_weight sphere_pressure "
-    "cylinder_pressure cone_pressure ellipsoid_pressure torus_pressure".split()
+    [
+        "circular_uniform",
+        "annular_uniform",
+        "annular_inner_load",
+        "circular_point",
+        "circular_patch",
+        "spherical_dome_weight",
+        "spherical_dome_snow",
+        "conical_roof_weight",
+        "sphere_pressure",
+        "cylinder_pressure",
+        "cone_pressure",
+        "ellipsoid_pressure",
+        "torus_pressure",
+    ],
 )
 SIZES = {"out5": 5, "out2": 2}
 NOTE_NEAR_LIMIT = 1
@@ -34,7 +46,9 @@ def has_measured(arguments: dict) -> bool:
         if isinstance(value, (tuple, list)):
             if any(is_measured(item) for item in value):
                 return True
-        elif is_measured(value) or any(is_measured(getattr(value, n, None)) for n in ("e", "h", "nu")):
+        elif is_measured(value) or any(
+            is_measured(getattr(value, n, None)) for n in ("e", "h", "nu")
+        ):
             return True
     return False
 
@@ -109,7 +123,11 @@ def call(name: str, out: str, arguments: dict) -> object:
     count, size = len(objects), SIZES[out]
     value = (ct.c_double * count)(*map(_nominal, objects))
     std_dev = (ct.c_double * count)(*map(_std_dev, objects))
-    out_value, out_std, out_note = (ct.c_double * size)(), (ct.c_double * size)(), (ct.c_int32 * size)()
+    out_value, out_std, out_note = (
+        (ct.c_double * size)(),
+        (ct.c_double * size)(),
+        (ct.c_int32 * size)(),
+    )
     gradient = (ct.c_double * (size * count))()
     detail = _native.ErrorDetail()
     function = getattr(_native.LIB, "rm_platesshells_" + name + "_propagate")
@@ -126,7 +144,17 @@ def call(name: str, out: str, arguments: dict) -> object:
     ]
     head = [int(rest["edge"])] if "edge" in rest else []
     corr = _correlation(objects)
-    code = function(*head, value, std_dev, corr, out_value, out_std, out_note, gradient, ct.byref(detail))
+    code = function(
+        *head,
+        value,
+        std_dev,
+        corr,
+        out_value,
+        out_std,
+        out_note,
+        gradient,
+        ct.byref(detail),
+    )
     if code:
         _error(code, detail)
     unavailable, values = {}, []
