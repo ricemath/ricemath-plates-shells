@@ -146,7 +146,8 @@ def test_error_near_limit_warning_and_bad_std_dev() -> None:
 def test_arrays_refuse_uncertain_numbers() -> None:
     """Given an uncertain number in an array argument, then a type error is raised."""
     with pytest.raises(TypeError):
-        plates.navier_uniform(
+        navier: Any = plates.navier_uniform
+        navier(
             plates.Plate(1.0, 1.0, 0.3),
             (Affine(1.0, 0.1), 1.0),
             1.0,
