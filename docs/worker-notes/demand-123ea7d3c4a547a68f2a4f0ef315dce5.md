@@ -10,3 +10,4 @@ Generated the complete 48-function scope table and 50-digit patch/logarithm seam
 Focused API and scope tests pass in 0.06 seconds; the first full gate stopped on rustfmt after the inventory correction. Fixed Python lint issues; next rerun formatting and gate, and strengthen per-function logarithm seam evidence.
 The complete inventory now pins 48 Rust and 53 C signatures plus 156 result records. Added full-record, one-sided logarithm seam derivatives; the full gate has reached workspace tests with no library-source changes.
 Full gate workspace tests are passing, including the new API/scope test; final focused checks also cover nonempty scope reasons and required scalar signature pins. Reviewing generated seams and changed paths before the final gate pass.
+Both generators reproduce byte-identical data. Final focused tests, clippy, Ruff and page checks pass; full gate has passed ordinary workspace tests and benchmark checks and is running SIMD/no_std validation.
