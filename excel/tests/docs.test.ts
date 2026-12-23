@@ -95,7 +95,7 @@ await test("each function has its own section with all seven parts", async (): P
   };
   const chunks = doc.split(/^### /m).slice(1);
   const uncertainty = doc.split("\n## Uncertainty\n")[1]?.split(/^## /m)[0] ?? "";
-  assert.ok(uncertainty.includes("existing formulas do not change".replace("existing", "Existing")));
+  assert.ok(uncertainty.includes("Existing formulas do not change"));
   for (const f of json.functions) {
     if (f.id.endsWith("_U")) {
       // The _U functions share the section Uncertainty, after the plain functions.
