@@ -86,16 +86,16 @@ def invoke(row: dict, make: object) -> object:
 def test_plain_numbers_keep_type_and_do_not_import_the_uncertain_package() -> None:
     """Given plain numbers, when a function runs, then the type is float and nothing is imported."""
     result = plates.sphere_pressure(2.0, 3.0)
-    assert type(result.n_hoop) is float  # noqa: S101
-    assert "pyrmathuncertain" not in sys.modules  # noqa: S101
-    assert result.n_hoop == plates.sphere_pressure(Affine(2.0).nominal, 3.0).n_hoop  # noqa: S101
+    assert type(result.n_hoop) is float
+    assert "pyrmathuncertain" not in sys.modules
+    assert result.n_hoop == plates.sphere_pressure(Affine(2.0).nominal, 3.0).n_hoop
 
 
 def test_reference_table_std_dev_and_value_bits() -> None:
     """Given the reference rows, when called with uncertain inputs, then std_dev matches."""
     checked = 0
     for row in table():
-        if row["function"] not in plates._uncertain.PROPAGATED:  # noqa: SLF001
+        if row["function"] not in plates._uncertain.PROPAGATED:
             continue
         plain = invoke(row, lambda a, _s: a)
         with warnings.catch_warnings():
@@ -104,34 +104,34 @@ def test_reference_table_std_dev_and_value_bits() -> None:
         field = _native.FIELDS[CALLS[row["function"]][1]].split()[int(row["index"])]
         value = getattr(measured, field)
         if value is None:
-            assert field in measured.unavailable  # noqa: S101
+            assert field in measured.unavailable
             continue
-        assert value.nominal == getattr(plain, field)  # noqa: S101
-        assert value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12), row  # noqa: S101
+        assert value.nominal == getattr(plain, field)
+        assert value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12), row
         checked += 1
-    assert checked > 20  # noqa: PLR2004, S101
+    assert checked > 20
 
 
 def test_same_input_in_two_calls_keeps_the_correlation() -> None:
     """Given one input in two calls, when subtracted, then the std_dev is the combined one."""
     x = Affine(3.0, 0.01)
     first, second = plates.sphere_pressure(2.0, x), plates.sphere_pressure(2.0, x)
-    assert (first.n_hoop - second.n_hoop).std_dev == 0.0  # noqa: S101
+    assert (first.n_hoop - second.n_hoop).std_dev == 0.0
     third = plates.sphere_pressure(2.0, Affine(3.0, 0.01))
-    assert (first.n_hoop - third.n_hoop).std_dev > 0.0  # noqa: S101
+    assert (first.n_hoop - third.n_hoop).std_dev > 0.0
 
 
 def test_error_near_limit_warning_and_bad_std_dev() -> None:
     """Given invalid input or a limit, then an error names the input and a warning names it too."""
     with pytest.raises(plates.InvalidInputError) as caught:
         plates.sphere_pressure(2.0, Affine(-3.0, 0.01))
-    assert caught.value.name == "radius"  # noqa: S101
+    assert caught.value.name == "radius"
     with pytest.raises(plates.InvalidInputError) as caught:
         plates.sphere_pressure(2.0, Affine(3.0, math.nan))
-    assert "std_dev" in str(caught.value)  # noqa: S101
+    assert "std_dev" in str(caught.value)
     with pytest.warns(plates.NearLimitWarning, match="radius"):
         result = plates.sphere_pressure(2.0, Affine(0.01, 0.01))
-    assert result.unavailable == {}  # noqa: S101
+    assert result.unavailable == {}
 
 
 def test_arrays_refuse_uncertain_numbers() -> None:
