@@ -8,3 +8,4 @@ The gate has passed prerequisite, page, fixture, spec and lint checks and reache
 Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Earlier suites passed, including ARM64 and no_std; rerunning with XDG_CACHE_HOME in writable temporary storage.
 Second gate run uses a temporary cache and has passed Rust, C API, WebAssembly and benchmark documentation checks again; waiting for remaining platform and binding checks.
 Temporary cache resolved the sandbox failure: Go lint reports zero issues, race tests and cross builds pass. ARM64 SIMD, no_std and microcontroller checks also pass; remaining binding checks are running.
+Ada, Java, C smoke and WebAssembly bit replay checks passed. Python binding build and tests are next; no additional changes have been required.
