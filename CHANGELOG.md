@@ -1,4 +1,5 @@
 # Release notes
+- Perl: add double-only `series_sum_st` and `series_sum_aitken` with safe callbacks and checked examples.
 
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
 
