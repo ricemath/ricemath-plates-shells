@@ -424,7 +424,7 @@ const imageTools = ["bash", "dirname", "find", "sort", "grep", "git", "tar", "mk
   "c++", "cc", "g++", "gcc", "nm", "perl", "prove", "podchecker", "python3"];
 const aptTools = new Map([
   ["wine", "wine"], ["x86_64-w64-mingw32-gcc", "gcc-mingw-w64-x86-64"], ["gfortran", "gfortran"],
-  ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"], ["cobc", "gnucobol"],
+  ["clang-tidy", "clang-tidy"], ["cppcheck", "cppcheck"], ["cobc", "gnucobol"], ["dotnet", "dotnet-sdk-10.0"],
   ["octave", "octave"], ["mkoctfile", "liboctave-dev"],
   ["perlcritic", "libperl-critic-perl"], ["perltidy", "perltidy"],
   ["FFI::Platypus", "libffi-platypus-perl"], ["Test2::V0", "libtest2-suite-perl"],
