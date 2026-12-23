@@ -4,3 +4,4 @@ Use an explicit string conversion and a scoped precision context, then regenerat
 Run focused API tests, available Python checks and the declared project gate.
 Fixed fmt's return type with str() and replaced the dps assignment with workdps(50); Pyright, Vulture, Ruff, generation, page checks and four focused Rust tests pass. The generated page is unchanged; the full gate is running.
 The gate has passed prerequisite, page, fixture, spec and lint checks and reached the Rust and binding suites; no further source edits are needed.
+- 2026-12-23T10:11:21Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-123ea7d3c4a547a68f2a4f0ef315dce5.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tests/plain_support/mod.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
