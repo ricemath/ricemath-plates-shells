@@ -37,7 +37,7 @@ func LevyEdgesUniform[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, q 
 // LevyEdgesHydrostatic gives the partial sum for a pressure that is linear in y, uniform in
 // x, with q = [qLo, qHi] at y = -b/2 and y = +b/2. Other arguments, result and errors are as
 // for LevyEdgesUniform; "q" names either nonfinite value.
-func LevyEdgesHydrostatic[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, q [2]T, at [2]T, terms uint32) ([4]T, error) {
+func LevyEdgesHydrostatic[T Float](plate *Plate[T], edges [2]LevyEdge, size, q, at [2]T, terms uint32) ([4]T, error) {
 	if err := checkLevySize(size); err != nil {
 		return [4]T{}, err
 	}
@@ -57,7 +57,7 @@ func LevyEdgesHydrostatic[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T
 // loadAt = [xi, eta]. xi is in [0, a] and eta is in the open interval (-b/2, b/2). The moments
 // are infinite at the load point: do not evaluate them there. InvalidInputError names "size",
 // "p", "load_at", "at" and "terms" in that order, and "result".
-func LevyEdgesPoint[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, p T, loadAt [2]T, at [2]T, terms uint32) ([4]T, error) {
+func LevyEdgesPoint[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, p T, loadAt, at [2]T, terms uint32) ([4]T, error) {
 	a, b := size[0], size[1]
 	xi, eta := loadAt[0], loadAt[1]
 	if err := checkLevySize(size); err != nil {
@@ -232,7 +232,7 @@ func levyEval[T Float](c []T, bas [4][4]T, particular [4]T) [4]T {
 	return out
 }
 
-func levyMatrix[T Float](n int) ([][]T, []T) {
+func levyMatrix[T Float](n int) (matrix [][]T, vector []T) {
 	a := make([][]T, n)
 	for i := range a {
 		a[i] = make([]T, n)

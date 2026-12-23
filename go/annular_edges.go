@@ -221,7 +221,7 @@ func evaluateAnnular[T Float](plate *Plate[T], edges [2]AnnularEdge, geometry [3
 			matrix[2*k+i][4] = -rhs[i]
 		}
 	}
-	coefficients, ok := solveAnnular(matrix)
+	coefficients, ok := solveAnnular(&matrix)
 	if !ok {
 		return [5]T{}, &InvalidInputError{Name: "result", Reason: "singular edge system"}
 	}
@@ -251,7 +251,7 @@ func evaluateAnnular[T Float](plate *Plate[T], edges [2]AnnularEdge, geometry [3
 	return v, nil
 }
 
-func solveAnnular(m [4][5]float64) ([4]float64, bool) {
+func solveAnnular(m *[4][5]float64) ([4]float64, bool) {
 	for col := 0; col < 4; col++ {
 		pivot := col
 		for i := col + 1; i < 4; i++ {
