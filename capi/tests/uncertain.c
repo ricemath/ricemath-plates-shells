@@ -120,14 +120,14 @@ MEM_FN(torus_pressure, 4)
 typedef int (*PlainFn)(const double *, int, double *);
 typedef int (*UFn)(const rm_measured *, int, rm_measured_out *);
 typedef int (*PFn)(int, const double *, const double *, rm_measured_out *, double *);
-typedef struct { const char *name; int n, m; PlainFn plain; UFn u; PFn p; } Fn;
-#define ROW(NAME, N, M) {#NAME, N, M, plain_##NAME, u_##NAME, p_##NAME}
+typedef struct { const char *name; int n; PlainFn plain; UFn u; PFn p; } Fn;
+#define ROW(NAME, N) {#NAME, N, plain_##NAME, u_##NAME, p_##NAME}
 static const Fn table[] = {
-    ROW(circular_uniform, 6, 5), ROW(annular_uniform, 7, 5), ROW(annular_inner_load, 7, 5),
-    ROW(circular_point, 6, 5), ROW(circular_patch, 7, 5), ROW(spherical_dome_weight, 3, 2),
-    ROW(spherical_dome_snow, 3, 2), ROW(conical_roof_weight, 3, 2), ROW(sphere_pressure, 2, 2),
-    ROW(cylinder_pressure, 2, 2), ROW(cone_pressure, 3, 2), ROW(ellipsoid_pressure, 4, 2),
-    ROW(torus_pressure, 4, 2)};
+    ROW(circular_uniform, 6), ROW(annular_uniform, 7), ROW(annular_inner_load, 7),
+    ROW(circular_point, 6), ROW(circular_patch, 7), ROW(spherical_dome_weight, 3),
+    ROW(spherical_dome_snow, 3), ROW(conical_roof_weight, 3), ROW(sphere_pressure, 2),
+    ROW(cylinder_pressure, 2), ROW(cone_pressure, 3), ROW(ellipsoid_pressure, 4),
+    ROW(torus_pressure, 4)};
 
 static int parse_list(const char *s, double *out, int max) {
     int n = 0;
@@ -178,7 +178,7 @@ static int split_row(char *line, char **col, int max) {
 
 static void replay_row(const Fn *fn, char **col) {
     double a[8] = {0};
-    double sd[8] = {0};
+    const double sd[8] = {0};
     double expect_grad[8] = {0};
     double plain[5];
     double g[40];
@@ -244,7 +244,7 @@ static void replay(const char *path) {
 }
 
 static void bad_std_dev_cases(rm_measured p) {
-    double bad[3] = {-1.0, INFINITY, NAN};
+    const double bad[3] = {-1.0, INFINITY, NAN};
     RmPlatesshellsUncertain2 out;
     RmPlatesshellsUncertain2 before;
     RmPlatesshellsErrorDetail d;
@@ -280,15 +280,15 @@ static void range_cases(rm_measured p) {
 }
 
 static void propagate_cases(void) {
-    double v[2] = {3.0, 2.0};
-    double sd[2] = {0.1, 0.1};
+    const double v[2] = {3.0, 2.0};
+    const double sd[2] = {0.1, 0.1};
     double ov[2] = {-1, -1};
     double os[2] = {-1, -1};
     double os2[2];
     double g[4];
-    double corr_bad[4] = {2.0, 0.0, 0.0, 1.0};
-    double corr_id[4] = {1.0, 0.0, 0.0, 1.0};
-    double bsd[2] = {0.1, -0.1};
+    const double corr_bad[4] = {2.0, 0.0, 0.0, 1.0};
+    const double corr_id[4] = {1.0, 0.0, 0.0, 1.0};
+    const double bsd[2] = {0.1, -0.1};
     int32_t on[2] = {-1, -1};
     int32_t s;
     check("NULL value", (rm_platesshells_sphere_pressure_propagate(NULL, sd, NULL, ov, os, on, NULL, NULL) & 255) == RM_PLATESSHELLS_NULL_POINTER);
