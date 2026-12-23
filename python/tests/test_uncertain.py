@@ -116,7 +116,7 @@ def test_reference_table_std_dev_and_value_bits() -> None:
             ensure(field in measured.unavailable)
             continue
         ensure(value.nominal == getattr(plain, field))
-        ensure(value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12), row)
+        ensure(value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12))
         checked += 1
     ensure(checked > MIN_CHECKED)
 
