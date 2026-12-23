@@ -19,6 +19,8 @@ Ops.uncertain <- function(e1, e2) {
   mk(value, abs(coef), coef)
 }
 
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 p <- plate(200e9, 0.01, 0.3)
 
 test_that("plain calls give the same result and need no uncertain class", {

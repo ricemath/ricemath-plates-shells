@@ -78,7 +78,7 @@ rm_run_u <- function(name, edge, plate, inputs) {
   }
   objects <- c(parts, unname(inputs))
   for (x in objects) {
-    if ((!is.numeric(x) && !rm_is_u(x)) || length(x) != 1L) {
+    if (is.numeric(x) && length(x) != 1L || !is.numeric(x) && !rm_is_u(x)) {
       stop(sprintf("%s: an uncertain function takes single numbers, not arrays", name), call. = FALSE)
     }
   }
