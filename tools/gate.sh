@@ -418,7 +418,7 @@ step "Java: javadoc with no warnings"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/api java/src/main/java/com/ricemath/platesshells/*.java
 
 step "C library: header names equal the exported symbols"
-grep -oE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h | tr -d '(' | sort > target/capi/declared.txt
+grep -ohE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h capi/include/ricemath_platesshells_uncertain.h | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_plates_shells_capi.so | awk '{print $3}' | grep '^rm_platesshells_' | sort > target/capi/exported.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: header is valid C99 and C++11"
@@ -429,6 +429,11 @@ c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only -x 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
+step "C library: uncertain header and C test"
+python3 -I tools/gen_capi_uncertain.py --check
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/uncertain && target/capi/uncertain tests/data/uncertain_reference.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests -fsyntax-only capi/tests/uncertain_header.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests -fsyntax-only -x c++ capi/tests/uncertain_header.c
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_plates_shells_capi.a -ldl -lpthread -lm -o target/capi/example-static
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_plates_shells_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
