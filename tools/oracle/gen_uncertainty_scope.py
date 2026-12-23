@@ -11,6 +11,7 @@ import re
 from functools import partial
 from typing import Any, TypeAlias
 
+import formulas
 import mpmath as mp
 
 MPFloat: TypeAlias = Any
@@ -129,6 +130,49 @@ def seam_rows() -> list[str]:
     return rows
 
 
+def logarithm_output(x: MPFloat, *, kind: str, edge: str) -> list[MPFloat]:
+    """Evaluate full records at inherited logarithm seams using the existing oracle."""
+    one, nu = mp.mpf(1), mp.mpf("0.3")
+    if kind == "point r/a":
+        return formulas.circular_point(one, nu, edge, (one, one, x))[0]
+    if kind.startswith("patch"):
+        c, r = mp.mpf("0.2"), x
+        if kind == "patch c/a":
+            c, r = x, mp.mpf("0.75")
+        elif kind == "patch r/c":
+            c = mp.mpf("0.3")
+        return formulas.circular_patch(one, nu, edge, (one, one, c, r))[0]
+    b, r = (x, mp.mpf("0.75")) if kind.endswith("b/a") else (mp.mpf("0.2"), x)
+    load = "uniform" if kind.startswith("uniform") else "inner"
+    return formulas.annular(one, nu, edge, (one, b, load, one, r))[0]
+
+
+def full_log_rows() -> list[str]:
+    """Compute both one-sided derivatives of every affected output record."""
+    rows = []
+    for kind in (
+        "point r/a",
+        "patch c/a",
+        "patch r/a",
+        "patch r/c",
+        "uniform b/a",
+        "uniform r/a",
+        "inner b/a",
+        "inner r/a",
+    ):
+        x = mp.mpf("0.6") if kind == "patch r/c" else mp.mpf("0.5")
+        for edge in ("clamped", "ss"):
+            fun = partial(logarithm_output, kind=kind, edge=edge)
+            left = [mp.diff(lambda v, i=i: fun(v)[i], x, direction=-1) for i in range(5)]
+            right = [mp.diff(lambda v, i=i: fun(v)[i], x, direction=1) for i in range(5)]
+            assert max(abs(a - b) for a, b in zip(left, right, strict=True)) < mp.mpf("1e-45")
+            dl = ", ".join(fmt(v) for v in left)
+            dr = ", ".join(fmt(v) for v in right)
+            sigma = ", ".join(fmt(mp.mpf("0.01") * abs(v)) for v in left)
+            rows.append(f"| {kind}, {edge} | 0 (all) | [{dl}] | [{dr}] | [{sigma}] | corner |")
+    return rows
+
+
 def main() -> None:
     """Write the page from its inventory, limits and calculated seam rows."""
     mp.mp.dps = 50
@@ -213,6 +257,25 @@ cross two, and the exterior patch ratio `r/c` cannot cross one half.
 | Seam and component | Step | Left slope | Right slope | Typical output std_dev | Classification |
 |---|---|---|---|---|---|
 """
+    full_log = """
+## Full output slopes at inherited logarithm seams
+
+The following vectors use `[w, slope, mr, mt, qr]`. They differentiate the full
+existing oracle formulas, using mpmath at 50 digits, once from each direction.
+The logarithm identity above establishes a zero mathematical value step for
+all components. The two independently directed derivatives agree within 1e-45.
+The coordinate is r for r/a or r/c, and c or b for c/a or b/a; a=1 throughout.
+Other inputs: D=1, nu=0.3, unit pressure or unit total force. For point r/a,
+r=0.5. For patch c/a, c=0.5 and r=0.75; for patch r/a, c=0.2 and r=0.5;
+for patch r/c, c=0.3 and r=0.6. For annular b/a, b=0.5 and r=0.75;
+for annular r/a, b=0.2 and r=0.5. Both outer edge choices are shown.
+The typical coordinate standard deviation is 0.01 in each case. A zero local
+slope has zero first-order output standard deviation; its exact zero step still
+meets the rule, but second-order propagation may be needed.
+
+| Seam and edge | Step | Left slopes | Right slopes | Typical output std_dev | Classification |
+|---|---|---|---|---|---|
+"""
     ending = """
 ## Domain edges and excluded functions
 
@@ -248,6 +311,9 @@ This generated page is a planning and compatibility reference.
         + "\n"
         + explanation
         + "\n".join(seam_rows())
+        + "\n"
+        + full_log
+        + "\n".join(full_log_rows())
         + "\n"
         + ending,
         encoding="utf-8",
