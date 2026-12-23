@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>RiceMath.PlatesShells</AssemblyName>
     <RootNamespace>RiceMath.PlatesShells</RootNamespace>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageId>RiceMath.PlatesShells</PackageId>
     <Description>Plates and shells calculations for .NET over the ricemath plates and shells C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
