@@ -14,6 +14,8 @@ Rust: `circular_offcentre` is new: a solid circular plate (simply supported or c
 
 Ada: the series helpers `Series_Sum_St` and `Series_Sum_Aitken` are new, in the generic package `Ricemath_Plates_Shells.Convergence`, with the same rules and errors as Rust.
 
+COBOL: `annular_uniform_edges`, `annular_ring`, `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` are now documented and tested through the C library, with a replay of `tests/data/annular_edges.tsv` and `tests/data/levy_edges.tsv` and one invalid input for each.
+
 Rust library only: `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` (with `LevyEdge`) give the Levy series of a rectangular plate with free, clamped or simply supported edges `y = +-b/2` under a uniform, a linear or a point load.
 - Add Rust annular uniform and ring loads with independent supported, clamped, guided and free edges.
 
