@@ -81,6 +81,7 @@ for name, plate, ins, m in FUNCS:
 w("")
 for name, plate, ins, m in FUNCS:
     w(f"  interface {P}{name}")
+    w(f"    procedure {P}{name}")
     w(f"    module procedure {P}{name}_u")
     w("  end interface")
     w(f"  public :: {P}{name}")

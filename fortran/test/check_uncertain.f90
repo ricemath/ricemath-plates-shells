@@ -75,6 +75,7 @@ contains
     call get_environment_variable('RICEMATH_UNCERTAIN_REFERENCE', path, status=status)
     if (status /= 0) path = '../tests/data/uncertain_reference.tsv'
     open (newunit=unit, file=trim(path), status='old', action='read', iostat=ios)
+    if (ios /= 0) open (newunit=unit, file='tests/data/uncertain_reference.tsv', status='old', action='read', iostat=ios)
     if (ios /= 0) then
       call fail('reference file not found')
       return
@@ -168,7 +169,7 @@ contains
                                         measured(2.0_c_double, 0.0_c_double), res)
     if (a /= 0 .or. b /= 0) call fail('status of plain or uncertain call')
     if (transfer(plain%n_meridian, 0_c_int64_t) /= transfer(res%value(1), 0_c_int64_t)) call fail('value bits')
-    if (res%std_dev(1) /= 0.0_c_double) call fail('exact inputs give std_dev 0')
+    if (abs(res%std_dev(1)) > 0.0_c_double) call fail('exact inputs give std_dev 0')
   end subroutine
 
   subroutine near_limit_note()

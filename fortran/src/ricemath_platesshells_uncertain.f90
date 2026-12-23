@@ -206,54 +206,67 @@ module ricemath_platesshells_uncertain
   end interface
 
   interface rm_platesshells_circular_uniform
+    procedure rm_platesshells_circular_uniform
     module procedure rm_platesshells_circular_uniform_u
   end interface
   public :: rm_platesshells_circular_uniform
   interface rm_platesshells_annular_uniform
+    procedure rm_platesshells_annular_uniform
     module procedure rm_platesshells_annular_uniform_u
   end interface
   public :: rm_platesshells_annular_uniform
   interface rm_platesshells_annular_inner_load
+    procedure rm_platesshells_annular_inner_load
     module procedure rm_platesshells_annular_inner_load_u
   end interface
   public :: rm_platesshells_annular_inner_load
   interface rm_platesshells_circular_point
+    procedure rm_platesshells_circular_point
     module procedure rm_platesshells_circular_point_u
   end interface
   public :: rm_platesshells_circular_point
   interface rm_platesshells_circular_patch
+    procedure rm_platesshells_circular_patch
     module procedure rm_platesshells_circular_patch_u
   end interface
   public :: rm_platesshells_circular_patch
   interface rm_platesshells_spherical_dome_weight
+    procedure rm_platesshells_spherical_dome_weight
     module procedure rm_platesshells_spherical_dome_weight_u
   end interface
   public :: rm_platesshells_spherical_dome_weight
   interface rm_platesshells_spherical_dome_snow
+    procedure rm_platesshells_spherical_dome_snow
     module procedure rm_platesshells_spherical_dome_snow_u
   end interface
   public :: rm_platesshells_spherical_dome_snow
   interface rm_platesshells_conical_roof_weight
+    procedure rm_platesshells_conical_roof_weight
     module procedure rm_platesshells_conical_roof_weight_u
   end interface
   public :: rm_platesshells_conical_roof_weight
   interface rm_platesshells_sphere_pressure
+    procedure rm_platesshells_sphere_pressure
     module procedure rm_platesshells_sphere_pressure_u
   end interface
   public :: rm_platesshells_sphere_pressure
   interface rm_platesshells_cylinder_pressure
+    procedure rm_platesshells_cylinder_pressure
     module procedure rm_platesshells_cylinder_pressure_u
   end interface
   public :: rm_platesshells_cylinder_pressure
   interface rm_platesshells_cone_pressure
+    procedure rm_platesshells_cone_pressure
     module procedure rm_platesshells_cone_pressure_u
   end interface
   public :: rm_platesshells_cone_pressure
   interface rm_platesshells_ellipsoid_pressure
+    procedure rm_platesshells_ellipsoid_pressure
     module procedure rm_platesshells_ellipsoid_pressure_u
   end interface
   public :: rm_platesshells_ellipsoid_pressure
   interface rm_platesshells_torus_pressure
+    procedure rm_platesshells_torus_pressure
     module procedure rm_platesshells_torus_pressure_u
   end interface
   public :: rm_platesshells_torus_pressure
