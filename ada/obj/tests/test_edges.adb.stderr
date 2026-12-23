@@ -1,0 +1,2 @@
+test_edges.adb:161:52: error: value not in range of type "Standard.Long_Float"
+test_edges.adb:161:52: error: static expression fails Constraint_Check
