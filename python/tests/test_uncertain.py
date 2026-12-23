@@ -75,7 +75,7 @@ def table() -> list[dict]:
     return [dict(zip(lines[0], row, strict=True)) for row in lines[1:]]
 
 
-def invoke(row: dict, make: Callable[[float, float], Any]) -> Any:
+def invoke(row: dict, make: Callable[[float, float], Any]) -> object:
     """Call the function of a table row with numbers made by `make(value, std_dev)`."""
     args = [float(x) for x in row["args"].split(",")]
     sds = [float(x) for x in row["std_devs"].split(",")]
@@ -147,8 +147,8 @@ def test_error_near_limit_warning_and_bad_std_dev() -> None:
 
 def test_arrays_refuse_uncertain_numbers() -> None:
     """Given an uncertain number in an array argument, then a type error is raised."""
+    navier: Any = plates.navier_uniform
     with pytest.raises(TypeError):
-        navier: Any = plates.navier_uniform
         navier(
             plates.Plate(1.0, 1.0, 0.3),
             (Affine(1.0, 0.1), 1.0),
