@@ -32,7 +32,13 @@ const names = new Map([
   ["ellipsoid_pressure", ["ellipsoid_pressure", "ellipsoid_pressure_u"]],
   ["torus_pressure", ["torus_pressure", "torus_pressure_u"]],
 ]);
-const plates = new Set(["circular_uniform", "annular_uniform", "annular_inner_load", "circular_point", "circular_patch"]);
+const plates = new Set([
+  "circular_uniform",
+  "annular_uniform",
+  "annular_inner_load",
+  "circular_point",
+  "circular_patch",
+]);
 
 function close(got: number, want: number, what: string): void {
   assert.ok(
@@ -45,9 +51,13 @@ function list(text: string | undefined): number[] {
 }
 
 await test("the _U functions agree with the reference table; the value has the plain bits", () => {
-  const lines = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8")
+  const table = new URL("../../tests/data/uncertain_reference.tsv", import.meta.url);
+  const lines = readFileSync(table, "utf8")
     .split("\n")
-    .filter((l) => l !== "" && !l.startsWith("#") && !l.startsWith("function\t") && !l.startsWith("plate\t"));
+    .filter(
+      (l) =>
+        l !== "" && !l.startsWith("#") && !l.startsWith("function\t") && !l.startsWith("plate\t"),
+    );
   let used = 0;
   for (const line of lines) {
     const c = line.split("\t");

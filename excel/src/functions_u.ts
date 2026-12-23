@@ -56,7 +56,19 @@ export function circular_u(
   q_sd: number,
   r_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.circularUniform({ value: e, stdDev: spread(e_sd) }, { value: h, stdDev: spread(h_sd) }, { value: nu, stdDev: spread(nu_sd) }, edge, { value: a, stdDev: spread(a_sd) }, { value: q, stdDev: spread(q_sd) }, { value: r, stdDev: spread(r_sd) })));
+  return table(
+    call(() =>
+      engine().f64.circularUniform(
+        { value: e, stdDev: spread(e_sd) },
+        { value: h, stdDev: spread(h_sd) },
+        { value: nu, stdDev: spread(nu_sd) },
+        edge,
+        { value: a, stdDev: spread(a_sd) },
+        { value: q, stdDev: spread(q_sd) },
+        { value: r, stdDev: spread(r_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Annular plate under a uniform pressure. With a standard deviation for each input.
@@ -95,7 +107,20 @@ export function annular_u(
   q_sd: number,
   r_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.annularUniform({ value: e, stdDev: spread(e_sd) }, { value: h, stdDev: spread(h_sd) }, { value: nu, stdDev: spread(nu_sd) }, edge, { value: a, stdDev: spread(a_sd) }, { value: b, stdDev: spread(b_sd) }, { value: q, stdDev: spread(q_sd) }, { value: r, stdDev: spread(r_sd) })));
+  return table(
+    call(() =>
+      engine().f64.annularUniform(
+        { value: e, stdDev: spread(e_sd) },
+        { value: h, stdDev: spread(h_sd) },
+        { value: nu, stdDev: spread(nu_sd) },
+        edge,
+        { value: a, stdDev: spread(a_sd) },
+        { value: b, stdDev: spread(b_sd) },
+        { value: q, stdDev: spread(q_sd) },
+        { value: r, stdDev: spread(r_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Annular plate under a line load on the inner edge. With a standard deviation for each input.
@@ -134,7 +159,20 @@ export function annular_inner_load_u(
   p_sd: number,
   r_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.annularInnerLoad({ value: e, stdDev: spread(e_sd) }, { value: h, stdDev: spread(h_sd) }, { value: nu, stdDev: spread(nu_sd) }, edge, { value: a, stdDev: spread(a_sd) }, { value: b, stdDev: spread(b_sd) }, { value: p, stdDev: spread(p_sd) }, { value: r, stdDev: spread(r_sd) })));
+  return table(
+    call(() =>
+      engine().f64.annularInnerLoad(
+        { value: e, stdDev: spread(e_sd) },
+        { value: h, stdDev: spread(h_sd) },
+        { value: nu, stdDev: spread(nu_sd) },
+        edge,
+        { value: a, stdDev: spread(a_sd) },
+        { value: b, stdDev: spread(b_sd) },
+        { value: p, stdDev: spread(p_sd) },
+        { value: r, stdDev: spread(r_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Solid circular plate under a central point force. With a standard deviation for each input.
@@ -169,7 +207,19 @@ export function circular_load_u(
   p_sd: number,
   r_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.circularPoint({ value: e, stdDev: spread(e_sd) }, { value: h, stdDev: spread(h_sd) }, { value: nu, stdDev: spread(nu_sd) }, edge, { value: a, stdDev: spread(a_sd) }, { value: p, stdDev: spread(p_sd) }, { value: r, stdDev: spread(r_sd) })));
+  return table(
+    call(() =>
+      engine().f64.circularPoint(
+        { value: e, stdDev: spread(e_sd) },
+        { value: h, stdDev: spread(h_sd) },
+        { value: nu, stdDev: spread(nu_sd) },
+        edge,
+        { value: a, stdDev: spread(a_sd) },
+        { value: p, stdDev: spread(p_sd) },
+        { value: r, stdDev: spread(r_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Central disk pressure on a circular plate. With a standard deviation for each input.
@@ -208,7 +258,20 @@ export function circular_patch_u(
   c_sd: number,
   r_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.circularPatch({ value: e, stdDev: spread(e_sd) }, { value: h, stdDev: spread(h_sd) }, { value: nu, stdDev: spread(nu_sd) }, edge, { value: a, stdDev: spread(a_sd) }, { value: q, stdDev: spread(q_sd) }, { value: c, stdDev: spread(c_sd) }, { value: r, stdDev: spread(r_sd) })));
+  return table(
+    call(() =>
+      engine().f64.circularPatch(
+        { value: e, stdDev: spread(e_sd) },
+        { value: h, stdDev: spread(h_sd) },
+        { value: nu, stdDev: spread(nu_sd) },
+        edge,
+        { value: a, stdDev: spread(a_sd) },
+        { value: q, stdDev: spread(q_sd) },
+        { value: c, stdDev: spread(c_sd) },
+        { value: r, stdDev: spread(r_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Spherical dome membrane forces under shell weight. With a standard deviation for each input.
@@ -229,7 +292,15 @@ export function spherical_dome_weight_u(
   radius_sd: number,
   phi_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.sphericalDomeWeight({ value: g, stdDev: spread(g_sd) }, { value: radius, stdDev: spread(radius_sd) }, { value: phi, stdDev: spread(phi_sd) })));
+  return table(
+    call(() =>
+      engine().f64.sphericalDomeWeight(
+        { value: g, stdDev: spread(g_sd) },
+        { value: radius, stdDev: spread(radius_sd) },
+        { value: phi, stdDev: spread(phi_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Spherical dome membrane forces under snow. With a standard deviation for each input.
@@ -250,7 +321,15 @@ export function spherical_dome_snow_u(
   radius_sd: number,
   phi_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.sphericalDomeSnow({ value: s, stdDev: spread(s_sd) }, { value: radius, stdDev: spread(radius_sd) }, { value: phi, stdDev: spread(phi_sd) })));
+  return table(
+    call(() =>
+      engine().f64.sphericalDomeSnow(
+        { value: s, stdDev: spread(s_sd) },
+        { value: radius, stdDev: spread(radius_sd) },
+        { value: phi, stdDev: spread(phi_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Conical roof membrane forces under shell weight. With a standard deviation for each input.
@@ -271,7 +350,15 @@ export function conical_roof_weight_u(
   alpha_sd: number,
   s_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.conicalRoofWeight({ value: g, stdDev: spread(g_sd) }, { value: alpha, stdDev: spread(alpha_sd) }, { value: s, stdDev: spread(s_sd) })));
+  return table(
+    call(() =>
+      engine().f64.conicalRoofWeight(
+        { value: g, stdDev: spread(g_sd) },
+        { value: alpha, stdDev: spread(alpha_sd) },
+        { value: s, stdDev: spread(s_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Spherical shell membrane forces under internal pressure. With a standard deviation for each input.
@@ -288,7 +375,14 @@ export function sphere_pressure_u(
   p_sd: number,
   radius_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.spherePressure({ value: p, stdDev: spread(p_sd) }, { value: radius, stdDev: spread(radius_sd) })));
+  return table(
+    call(() =>
+      engine().f64.spherePressure(
+        { value: p, stdDev: spread(p_sd) },
+        { value: radius, stdDev: spread(radius_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Closed cylinder membrane forces under internal pressure. With a standard deviation for each input.
@@ -305,7 +399,14 @@ export function cylinder_pressure_u(
   p_sd: number,
   radius_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.cylinderPressure({ value: p, stdDev: spread(p_sd) }, { value: radius, stdDev: spread(radius_sd) })));
+  return table(
+    call(() =>
+      engine().f64.cylinderPressure(
+        { value: p, stdDev: spread(p_sd) },
+        { value: radius, stdDev: spread(radius_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Conical shell membrane forces under internal pressure. With a standard deviation for each input.
@@ -326,7 +427,15 @@ export function cone_pressure_u(
   alpha_sd: number,
   r0_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.conePressure({ value: p, stdDev: spread(p_sd) }, { value: alpha, stdDev: spread(alpha_sd) }, { value: r0, stdDev: spread(r0_sd) })));
+  return table(
+    call(() =>
+      engine().f64.conePressure(
+        { value: p, stdDev: spread(p_sd) },
+        { value: alpha, stdDev: spread(alpha_sd) },
+        { value: r0, stdDev: spread(r0_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Ellipsoid membrane forces under internal pressure. With a standard deviation for each input.
@@ -351,7 +460,16 @@ export function ellipsoid_pressure_u(
   b_sd: number,
   phi_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.ellipsoidPressure({ value: p, stdDev: spread(p_sd) }, { value: a, stdDev: spread(a_sd) }, { value: b, stdDev: spread(b_sd) }, { value: phi, stdDev: spread(phi_sd) })));
+  return table(
+    call(() =>
+      engine().f64.ellipsoidPressure(
+        { value: p, stdDev: spread(p_sd) },
+        { value: a, stdDev: spread(a_sd) },
+        { value: b, stdDev: spread(b_sd) },
+        { value: phi, stdDev: spread(phi_sd) },
+      ),
+    ),
+  );
 }
 /**
  * Torus membrane forces under internal pressure. With a standard deviation for each input.
@@ -376,5 +494,14 @@ export function torus_pressure_u(
   r0_sd: number,
   phi_sd: number,
 ): (number | string)[][] {
-  return table(call(() => engine().f64.torusPressure({ value: p, stdDev: spread(p_sd) }, { value: a, stdDev: spread(a_sd) }, { value: r0, stdDev: spread(r0_sd) }, { value: phi, stdDev: spread(phi_sd) })));
+  return table(
+    call(() =>
+      engine().f64.torusPressure(
+        { value: p, stdDev: spread(p_sd) },
+        { value: a, stdDev: spread(a_sd) },
+        { value: r0, stdDev: spread(r0_sd) },
+        { value: phi, stdDev: spread(phi_sd) },
+      ),
+    ),
+  );
 }
