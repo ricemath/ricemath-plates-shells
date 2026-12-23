@@ -12,15 +12,20 @@ def _fail(message: str) -> NoReturn:
     raise ValueError(message)
 
 
-def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
-    """Reject incomplete metadata, dependencies, or a mismatched release version."""
+def _parse_root(pom: pathlib.Path) -> ET.Element:
+    """Return the root element of the POM without a DTD or entity expansion."""
     parser = ET.XMLPullParser(["end"])
     parser.feed(pom.read_bytes())
     parser.close()
     elements = [e for _, e in parser.read_events() if isinstance(e, ET.Element)]
     if not elements:
         _fail("empty POM")
-    root = elements[-1]
+    return elements[-1]
+
+
+def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
+    """Reject incomplete metadata, dependencies, or a mismatched release version."""
+    root = _parse_root(pom)
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
     def text(path: str) -> str:
