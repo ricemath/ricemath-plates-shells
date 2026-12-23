@@ -25,6 +25,7 @@ SHELL = [
 
 
 def main(path: str) -> None:
+    """Insert the uncertain-number guard into each listed function of the R file at path."""
     text = Path(path).read_text(encoding="utf-8")
     for name in ROUND + SHELL:
         round_plate = name in ROUND
