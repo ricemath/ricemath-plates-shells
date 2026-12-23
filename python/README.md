@@ -1067,6 +1067,20 @@ The [Python guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/
 - `terms` is an `int` from 1 to 4294967295. It sets the largest series index. Navier sums indices in both directions. Uniform and patch loads use odd indices only. Levy uses odd indices in one direction. The result is a partial sum. Increase `terms` and compare results to check convergence, especially for moments near a point load.
 - A function with the suffix `_f32` passes the numbers to the library as 32-bit numbers. The result is still a Python `float`.
 
+## Uncertainty
+
+Plain calls do not change. A caller who wants an uncertainty can pass numbers that have the attributes `nominal` and `std_dev`, such as `pyrmathuncertain.Uncertain`. This package does not import that library and does not depend on it. Use one measured number for each input, in the order of the plain function.
+
+```python
+import pyrmathplatesshells as plates
+
+plain = plates.circular_uniform(plates.Plate(2.1e11, 0.01, 0.3), plates.Edge.Clamped, 1.0, 1000.0, 0.5)
+# With measured numbers: replace the numbers by (value, std_dev) objects.
+# measured = plates.circular_uniform(plate, plates.Edge.Clamped, a, q, r)
+```
+
+The value of an uncertain result has the same bits as the plain result. If an input is within 2 standard deviations of its limit, the call gives the result and a `NearLimitWarning` that names the input. A result field that is not available is `None`, and the result has `unavailable`, which maps the field name to the reason. Array inputs of the batch functions do not take uncertain numbers.
+
 ## Accuracy
 
 The project compares closed formulas and the same partial series sums with mpmath at 60 digits. It also compares Navier sums with numpy in `float64`. Neither reference uses this package or its core.
