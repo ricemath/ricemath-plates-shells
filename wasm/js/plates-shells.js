@@ -171,10 +171,10 @@ export async function load(source) {
     fields.forEach((field, i) => {
       const note = out[3 * m - m + i] ?? 0;
       const kind = note & 255, input = inputs[(note >> 8) - 1] ?? '';
-      const text = text(invoke('note_text', note) >>> 0);
+      const why = text(invoke('note_text', note) >>> 0);
       if (kind === 2) {
         result[field] = null;
-        unavailable[field] = input ? `${text} (${input})` : text;
+        unavailable[field] = input ? `${why} (${input})` : why;
         return;
       }
       const gradient = Object.fromEntries(inputs.map((x, j) => [x, out[3 * m + i * n + j] ?? NaN]));
