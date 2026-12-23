@@ -1,0 +1,4 @@
+Implement the approved double-only Perl series convergence bindings and checked documentation.
+Read the plan and existing ABI first, then start with a failing Perl test.
+Keep callbacks alive through each C call and rethrow callback failures after returning to Perl.
+Run focused Perl tests and the full project gate; leave Rust, C, and fixtures unchanged.
