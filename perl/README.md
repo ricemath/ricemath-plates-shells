@@ -20,3 +20,9 @@ See the [Perl API document](https://github.com/ricemath/ricemath-plates-shells/b
 Expanded plate loads: `annular_uniform_edges`, `annular_ring`,
 `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point`.
 Each has an `_f32` form. See [calls, units, limits and checked examples](../docs/perl.md#expanded-plate-loads).
+
+Series convergence helpers: `series_sum_st(max_terms, rel_tol, term)` and
+`series_sum_aitken(max_terms, rel_tol, term)`. Pass a code reference for `term(k)`.
+Both return a hash reference with `sum` and `terms`. They use double because the C library
+has only double callbacks and no `_f32` exports for these helpers. Callback exceptions
+are rethrown after C returns. See [checked examples](../docs/perl.md#series-convergence-helpers).

@@ -10,6 +10,7 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 Rust: `circular_offcentre` is new: a solid circular plate (simply supported or clamped edge) under a point force away from the centre, with deflection and moments.
 
+- Perl: add double-only `series_sum_st` and `series_sum_aitken` with safe callbacks and checked examples.
 
 Ada: the series helpers `Series_Sum_St` and `Series_Sum_Aitken` are new, in the generic package `Ricemath_Plates_Shells.Convergence`, with the same rules and errors as Rust.
 

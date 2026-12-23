@@ -420,7 +420,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 ## Series convergence helpers
 
-Available in Rust, Go, C, Python, [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+Available in Rust, Go, C, Python, [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series-convergence-helpers), [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
 
 ### `series_sum_st`
 
@@ -429,6 +429,7 @@ Available in Rust, Go, C, Python, [Ada](https://github.com/ricemath/ricemath-pla
 **Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
 `max_terms` is an integer up to 2^32-1, at least 1.
 `rel_tol` is a finite positive dimensionless relative tolerance.
+In Perl, call `series_sum_st(max_terms, rel_tol, term)` with a code reference. It returns a hash reference with `sum` and `terms`. It uses double because the C library has only double callbacks and no `_f32` exports for these helpers.
 In MATLAB and Octave, call `series_sum_st(max_terms, rel_tol, term)` with a function handle.
 In Ada, instantiate `Ricemath_Plates_Shells.Convergence` with `Float` or `Long_Float`
 and the generic formal function `Term`, then call `Series_Sum_St(Max_Terms, Rel_Tol)`.
@@ -448,6 +449,7 @@ not hold within `max_terms`. A callback error is raised after the native call re
 **Inputs:** `term(k)` gives a real finite dimensionless term, counted from zero.
 `max_terms` is an integer up to 2^32-1, at least 3.
 `rel_tol` is a finite positive dimensionless relative tolerance.
+In Perl, call `series_sum_aitken(max_terms, rel_tol, term)` with a code reference. It returns a hash reference with `sum` and `terms`, in double precision only.
 In MATLAB and Octave, call `series_sum_aitken(max_terms, rel_tol, term)` with a function handle.
 In Ada, use the same generic instance and call `Series_Sum_Aitken(Max_Terms, Rel_Tol)`.
 
