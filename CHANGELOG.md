@@ -1,5 +1,4 @@
 # Release notes
-- Perl: add double-only `series_sum_st` and `series_sum_aitken` with safe callbacks and checked examples.
 
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
 
@@ -8,6 +7,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 - Perl, R, Fortran and the Excel XLL: add the five expanded plate-load functions, with checked examples; Perl and Fortran also supply float forms.
 
 ## Unreleased
+
+- Perl: add double-only `series_sum_st` and `series_sum_aitken` with safe callbacks and checked examples.
 
 Ada: the series helpers `Series_Sum_St` and `Series_Sum_Aitken` are new, in the generic package `Ricemath_Plates_Shells.Convergence`, with the same rules and errors as Rust.
 

@@ -71,8 +71,8 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
     open my $capture, '>', \$actual or croak "Cannot capture output: $OS_ERROR";
     {
         local *STDOUT = $capture;
-        eval $code;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Execute the documented Perl example to check its printed result.
-        is( $EVAL_ERROR, q{}, "$name documented example runs" );
+        my $example_ok = eval $code;    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Execute the documented Perl example to check its printed result.
+        ok( $example_ok, "$name documented example runs" ) or diag($EVAL_ERROR);
     }
     close $capture or croak "Cannot close capture: $OS_ERROR";
     is( $actual, $output, "$name documented output" );

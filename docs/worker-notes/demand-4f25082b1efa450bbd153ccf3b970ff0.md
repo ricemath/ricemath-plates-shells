@@ -5,3 +5,4 @@ Run focused Perl tests and the full project gate; leave Rust, C, and fixtures un
 Added reference, invalid-input, callback-failure and nested-call tests; first run checks missing exports.
 Implemented lexical FFI closures and double-only exports; added user entries, function lists and executable documentation checks.
 Focused tests and checked examples pass; correcting lint findings before full gate.
+Perl lint fixes complete; full gate is running. Investigating shutdown warnings from focused tests.

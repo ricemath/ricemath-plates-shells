@@ -78,7 +78,7 @@ sub series_sum_aitken {
     my @args = @_;
     require Math::RiceMath::PlatesShells::FFI;
     return Math::RiceMath::PlatesShells::FFI::series_binding('rm_platesshells_series_sum_aitken')
-        ->(@_);
+        ->(@args);
 }
 
 push @EXPORT_OK, qw(series_sum_st series_sum_aitken);
