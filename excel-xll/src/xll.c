@@ -257,6 +257,7 @@ static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
 #define SD_duo "sd1,sd2"
 #define SD_four "sd1,sd2,sd3,sd4"
 #include "xll_u.h"
+_Static_assert(N_round_u == 13 && N_ring_u == 15, "argument counts of the _U functions");
 typedef struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; int count; } RegistrationRow;
 static const RegistrationRow rows[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "PLATESSHELLS." #id, NAMES_##id, help, N_##shape},

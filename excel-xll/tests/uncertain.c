@@ -51,7 +51,11 @@ static size_t parse_list(const char *text, double *out, size_t capacity) {
     return n;
 }
 static int close_to(double got, double want) { return fabs(got - want) <= 1e-9 * fabs(want) + 1e-15; }
-static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof(a)) == 0; }
+static int same_bits(double a, double b) {
+    uint64_t x = 0; uint64_t y = 0;
+    memcpy(&x, &a, sizeof(x)); memcpy(&y, &b, sizeof(y));
+    return x == y;
+}
 static int note_is(const XLOPER12 *cell, const char *want) {
     size_t n = strlen(want);
     if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] != n) { return 0; }
@@ -93,7 +97,8 @@ static int reference(HMODULE module) {
     static char line[4096]; int failures = 0; int rows = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         char *fields[8] = {0}; size_t n = 0; char *p = line;
-        line[strcspn(line, "\r\n")] = '\0';
+        const size_t cut = strcspn(line, "\r\n");
+        if (cut < sizeof(line)) { line[cut] = '\0'; }
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "plate\t", 6) == 0) { continue; }
         while (n < 8) { fields[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
         if (n != 8) { ++failures; continue; }
