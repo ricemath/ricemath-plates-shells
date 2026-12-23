@@ -27,6 +27,7 @@
        01  F-FUNC               PIC X(32).
        01  F-M1                 PIC X(16).
        01  F-M2                 PIC X(16).
+       01  F-PAIR               PIC X(40).
        01  F-ARGS               PIC X(600).
        01  F-X                  PIC X(40).
        01  F-Y                  PIC X(40).
@@ -119,8 +120,8 @@
            END-IF
            IF MODE-FLAG = "A"
                UNSTRING CASE-LINE DELIMITED BY X"09" INTO F-FUNC
-                   F-M1 F-DUMMY F-ARGS F-INDEX F-ERROR F-O F-SCALE F-K
-               UNSTRING F-M1 DELIMITED BY "," INTO F-M1 F-M2
+                   F-PAIR F-DUMMY F-ARGS F-INDEX F-ERROR F-O F-SCALE F-K
+               UNSTRING F-PAIR DELIMITED BY "," INTO F-M1 F-M2
            ELSE
                UNSTRING CASE-LINE DELIMITED BY X"09" INTO F-FUNC
                    F-M1 F-M2 F-ARGS F-X F-Y F-TERMS F-INDEX F-O
