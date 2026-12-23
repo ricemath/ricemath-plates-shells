@@ -50,7 +50,7 @@ static size_t parse_list(const char *text, double *out, size_t capacity) {
     }
     return n;
 }
-static int near(double got, double want) { return fabs(got - want) <= 1e-9 * fabs(want) + 1e-15; }
+static int close_to(double got, double want) { return fabs(got - want) <= 1e-9 * fabs(want) + 1e-15; }
 static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof(a)) == 0; }
 static int note_is(const XLOPER12 *cell, const char *want) {
     size_t n = strlen(want);
@@ -82,7 +82,7 @@ static int one_row(HMODULE module, char *fields[8]) {
     const XLOPER12 *row = got->val.array.lparray + 3U * index;
     return row[0].xltype == xltypeNum && row[1].xltype == xltypeNum && row[2].xltype == xltypeStr
         && same_bits(row[0].val.num, plain_result->val.array.lparray[index].val.num)
-        && near(row[1].val.num, strtod(fields[7], NULL));
+        && close_to(row[1].val.num, strtod(fields[7], NULL));
 }
 static int reference(HMODULE module) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
