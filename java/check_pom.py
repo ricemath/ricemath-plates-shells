@@ -4,18 +4,26 @@ import pathlib
 import sys
 import tomllib
 import xml.etree.ElementTree as ET
+from typing import NoReturn
+
+
+def _fail(message: str) -> NoReturn:
+    """Raise a check failure with the message."""
+    raise ValueError(message)
 
 
 def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
     """Reject incomplete metadata, dependencies, or a mismatched release version."""
-    root = ET.parse(pom).getroot()
+    parser = ET.XMLParser()
+    parser.feed(pom.read_bytes())
+    root = parser.close()
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
     def text(path: str) -> str:
         """Return a required, nonempty Maven metadata field."""
         value = root.findtext("/".join("m:" + part for part in path.split("/")), namespaces=ns)
         if not value or not value.strip():
-            raise ValueError(f"missing Maven metadata: {path}")
+            _fail(f"missing Maven metadata: {path}")
         return value.strip()
 
     version = tomllib.loads(cargo.read_text(encoding="utf-8"))["package"]["version"]
@@ -25,22 +33,22 @@ def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
         "url": "https://ricemath.com", "properties/maven.compiler.release": "22",
     }.items():
         if text(field) != expected:
-            raise ValueError(f"Maven {field} must be {expected}")
+            _fail(f"Maven {field} must be {expected}")
     for field in ("name", "description", "developers/developer/id", "developers/developer/name",
                   "scm/connection", "scm/developerConnection", "scm/url"):
         text(field)
     licenses = root.findall("m:licenses/m:license", ns)
     names = {item.findtext("m:name", namespaces=ns) for item in licenses}
     if names != {"MIT License", "Apache License, Version 2.0"}:
-        raise ValueError("Maven must declare both MIT and Apache-2.0 licenses")
+        _fail("Maven must declare both MIT and Apache-2.0 licenses")
     if any(not item.findtext("m:url", namespaces=ns) for item in licenses):
-        raise ValueError("Maven licenses need URLs")
+        _fail("Maven licenses need URLs")
     if root.findall(".//m:dependency", ns):
-        raise ValueError("Java artifact must have no dependency")
+        _fail("Java artifact must have no dependency")
     plugins = root.findall("m:build/m:plugins/m:plugin", ns)
     goals = {goal.text for plugin in plugins for goal in plugin.findall(".//m:goal", ns)}
     if not {"jar-no-fork", "jar"} <= goals:
-        raise ValueError("Maven must attach source and javadoc jars")
+        _fail("Maven must attach source and javadoc jars")
     print(f"Maven metadata: com.ricemath:ricemath-plates-shells:{version}: pass")
 
 

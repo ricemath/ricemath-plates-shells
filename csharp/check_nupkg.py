@@ -6,9 +6,15 @@ import sys
 import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLATFORMS = ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64")
+
+
+def _fail(message: str) -> NoReturn:
+    """Raise a check failure with the message."""
+    raise ValueError(message)
 
 
 def cargo_version() -> str:
@@ -20,7 +26,7 @@ def _field(meta: ET.Element, tag: str) -> str:
     """Return a required nonempty metadata field."""
     value = meta.findtext(f"{{*}}{tag}")
     if not value or not value.strip():
-        raise ValueError(f"missing NuGet metadata: {tag}")
+        _fail(f"missing NuGet metadata: {tag}")
     return value.strip()
 
 
@@ -31,13 +37,13 @@ def _check_meta(meta: ET.Element, version: str) -> None:
         "projectUrl": "https://ricemath.com", "readme": "README.md",
     }.items():
         if _field(meta, tag).rstrip("/") != expected:
-            raise ValueError(f"NuGet {tag} must be {expected}")
+            _fail(f"NuGet {tag} must be {expected}")
     _field(meta, "description")
     repo = meta.find("{*}repository")
     if repo is None or not repo.get("url"):
-        raise ValueError("missing NuGet metadata: repository url")
+        _fail("missing NuGet metadata: repository url")
     if meta.findall(".//{*}dependency"):
-        raise ValueError("the package must have no dependency")
+        _fail("the package must have no dependency")
 
 
 def _check_files(names: list[str], platforms: tuple[str, ...]) -> None:
@@ -45,11 +51,11 @@ def _check_files(names: list[str], platforms: tuple[str, ...]) -> None:
     for rid in platforms:
         prefix = f"runtimes/{rid}/native/"
         if not any(n.startswith(prefix) and not n.endswith("/") for n in names):
-            raise ValueError(f"package has no library for {rid}")
+            _fail(f"package has no library for {rid}")
     if "README.md" not in names:
-        raise ValueError("package has no README.md")
+        _fail("package has no README.md")
     if not any(n.startswith("lib/") and n.endswith(".xml") for n in names):
-        raise ValueError("package has no XML documentation")
+        _fail("package has no XML documentation")
 
 
 def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
@@ -58,9 +64,11 @@ def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
     with zipfile.ZipFile(package) as archive:
         names = archive.namelist()
         nuspec = next(n for n in names if n.endswith(".nuspec"))
-        meta = ET.fromstring(archive.read(nuspec)).find("{*}metadata")
+        parser = ET.XMLParser()
+        parser.feed(archive.read(nuspec))
+        meta = parser.close().find("{*}metadata")
     if meta is None:
-        raise ValueError("no metadata in the nuspec")
+        _fail("no metadata in the nuspec")
     _check_meta(meta, version)
     _check_files(names, platforms)
     print(f"NuGet package: RiceMath.PlatesShells {version}: pass")
@@ -70,19 +78,19 @@ def check_workflow(text: str) -> None:
     """Reject a workflow that publishes on a manual start or uses an unpinned or foreign action."""
     uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.MULTILINE)
     if not uses:
-        raise ValueError("no uses line")
+        _fail("no uses line")
     for use in uses:
         if not re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use) or use.startswith("ricemath/"):
-            raise ValueError(f"action not pinned to a full commit id, or foreign: {use}")
+            _fail(f"action not pinned to a full commit id, or foreign: {use}")
     if "tags: ['v*']" not in text or "workflow_dispatch:" not in text:
-        raise ValueError("the triggers must be a v* tag and a manual start")
+        _fail("the triggers must be a v* tag and a manual start")
     if "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in text:
-        raise ValueError("publishing must need a v* tag")
+        _fail("publishing must need a v* tag")
     if "environment: nuget" not in text or text.count("dotnet nuget push") != 1:
-        raise ValueError("one push step in the environment nuget is needed")
+        _fail("one push step in the environment nuget is needed")
     for rid in PLATFORMS:
         if f"rid: {rid}" not in text:
-            raise ValueError(f"workflow does not build {rid}")
+            _fail(f"workflow does not build {rid}")
 
 
 def main(argv: list[str]) -> int:
@@ -91,7 +99,7 @@ def main(argv: list[str]) -> int:
         check_workflow((ROOT / ".github/workflows/nuget.yml").read_text(encoding="utf-8"))
         props = (ROOT / "csharp/Directory.Build.props").read_text(encoding="utf-8")
         if f"<Version>{cargo_version()}</Version>" not in props:
-            raise ValueError("Directory.Build.props version differs from Cargo.toml")
+            _fail("Directory.Build.props version differs from Cargo.toml")
         if argv:
             rids = tuple(argv[1:]) if len(argv) > 1 else PLATFORMS
             check_package(pathlib.Path(argv[0]), rids)
