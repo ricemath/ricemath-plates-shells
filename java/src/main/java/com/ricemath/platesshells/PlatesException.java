@@ -13,11 +13,14 @@ public final class PlatesException extends RuntimeException {
         /** Invalid mechanical input. */ INVALID_INPUT,
         /** Null native pointer. */ NULL_POINTER,
         /** Native panic caught at the boundary. */ PANIC,
-        /** Unrecognized error kind. */ UNKNOWN_ERROR;
+        /** Unrecognized error kind. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** An output is unavailable. */ UNAVAILABLE;
         static Kind fromCode(int code) {
             return switch (code & 255) {
                 case 0 -> OK; case 1 -> INVALID_INPUT; case 2 -> NULL_POINTER;
-                case 3 -> PANIC; default -> UNKNOWN_ERROR;
+                case 3 -> PANIC; case 5 -> BAD_STD_DEV; case 6 -> BAD_CORRELATION; case 7 -> UNAVAILABLE; default -> UNKNOWN_ERROR;
             };
         }
     }
@@ -43,6 +46,9 @@ public final class PlatesException extends RuntimeException {
             data.get(JAVA_LONG, 8), data.get(JAVA_LONG, 16), data.get(JAVA_LONG, 24),
             data.get(JAVA_DOUBLE, 32), data.get(JAVA_DOUBLE, 40),
             data.asSlice(48, 32).getString(0), data.asSlice(80, 128).getString(0)));
+    }
+    PlatesException(Kind kind, String field, String reason) {
+        this(kind, new Detail(kind == Kind.BAD_STD_DEV ? 5 : kind == Kind.BAD_CORRELATION ? 6 : 7, 0, 0, 0, 0, 0, 0, field, reason));
     }
     private PlatesException(Kind kind, Detail detail) {
         super(kind + ": " + detail.field() + ": " + detail.reason());
