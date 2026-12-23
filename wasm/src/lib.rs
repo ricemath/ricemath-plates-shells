@@ -300,6 +300,7 @@ fn run_u(function: u32, edge: i32) -> i32 {
         // SAFETY: every pointer is valid for the counts above: n inputs, m outputs, m * n
         // gradient entries; `corr` is null (independent inputs) and `detail` is one record.
         let status = match entry {
+            // SAFETY: see above; the pointers match the plate entry's counts.
             Prop::Plate(f, _, _) => unsafe {
                 f(
                     edge,
@@ -313,6 +314,7 @@ fn run_u(function: u32, edge: i32) -> i32 {
                     detail,
                 )
             },
+            // SAFETY: see above; the pointers match the plain entry's counts.
             Prop::Plain(f, _, _) => unsafe {
                 f(
                     value.as_ptr(),
