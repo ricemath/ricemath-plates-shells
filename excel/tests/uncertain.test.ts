@@ -31,7 +31,7 @@ const names = new Map([
 const plates = new Set(["circular_uniform", "annular_uniform", "annular_inner_load", "circular_point", "circular_patch"]);
 
 function close(got: number, want: number, what: string): void {
-  assert.ok(Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-15, `${what}: ${got} vs ${want}`);
+  assert.ok(Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-15, `${what}: ${String(got)} vs ${String(want)}`);
 }
 function list(text: string | undefined): number[] {
   return (text ?? "").split(",").map(Number);
@@ -53,8 +53,8 @@ await test("the _U functions agree with the reference table; the value has the p
     const rows = all(pair[1] ?? "", unc)(...values, ...sds);
     const index = Number(c[4]);
     const row = rows[index] ?? [];
-    assert.equal(Object.is(row[0], plainRows[0]?.[index]), true, `value bits ${c[0]}`);
-    close(row[1] as number, Number(c[7]), `${c[0]} std_dev`);
+    assert.equal(Object.is(row[0], plainRows[0]?.[index]), true, `value bits ${c[0] ?? ""}`);
+    close(row[1] as number, Number(c[7]), `${c[0] ?? ""} std_dev`);
     used += 1;
   }
   assert.ok(used > 40);
