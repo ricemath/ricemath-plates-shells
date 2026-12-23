@@ -37,7 +37,7 @@ def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
         "id": "RiceMath.PlatesShells", "version": version, "license": "MIT OR Apache-2.0",
         "projectUrl": "https://ricemath.com", "readme": "README.md",
     }.items():
-        if text(tag) != expected:
+        if text(tag).rstrip("/") != expected:
             raise ValueError(f"NuGet {tag} must be {expected}")
     text("description")
     repo = meta.find("{*}repository")
