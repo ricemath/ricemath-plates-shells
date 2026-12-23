@@ -58,11 +58,24 @@ sub binding {
     };
 }
 
+# True when an argument is an Uncertain object or holds a record with a value and std_dev.
+sub needs_uncertain {
+    for my $arg (@_) {
+        next if !ref $arg;
+        return 1 if blessed $arg;
+        next     if ref $arg ne 'HASH';
+        return 1 if exists $arg->{value} || exists $arg->{std_dev};
+        return 1 if grep { ref $_ } values %{$arg};
+    }
+    return 0;
+}
+
 my %outputs = ( 5 => [qw(w slope mr mt shear)], 2 => [qw(n_meridian n_hoop)] );
 
 # Measured inputs: a plain number or { value => ..., std_dev => ... }; the inputs are independent.
 sub uncertain_call {
-    my ( $name, $names, @args ) = @_;
+    my ( $name, $names, $shape, @args ) = @_;
+    croak 'This function has no uncertain form' if $shape !~ /\A[25]\z/xms || $name =~ /edges|ring/xms;
     croak 'Wrong argument count' if @args != @{$names};
     my ( @values, @stds, @inputs, $edge );
     $edge = 0;
@@ -96,7 +109,6 @@ sub uncertain_call {
             push @inputs, $k;
         }
     }
-    my $shape = $name =~ /_(?:circular|annular)|^rm_platesshells_(?:circular|annular)/xms ? 5 : 2;
     my ( $n, $m ) = ( scalar @inputs, $shape );
     my $plate = $names->[0] eq 'plate';
     my $ffi   = library();

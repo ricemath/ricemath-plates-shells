@@ -59,8 +59,8 @@ for my $row (@functions) {
         no strict 'refs';
         *{$public} = sub {
             require Math::RiceMath::PlatesShells::FFI;
-            if ( !$single && grep { ref $_ && ref $_ ne 'ARRAY' } @_ ) {
-                return Math::RiceMath::PlatesShells::FFI::uncertain_call( $c_name, $args, @_ );
+            if ( !$single && Math::RiceMath::PlatesShells::FFI::needs_uncertain(@_) ) {
+                return Math::RiceMath::PlatesShells::FFI::uncertain_call( $c_name, $args, $shape, @_ );
             }
             my $call = Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
                 $args, $shape, $single );
