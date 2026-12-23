@@ -6,7 +6,30 @@ This library does the arithmetic of flat plates and thin shells. A plate is a th
 
 ## Install
 
-Use JDK 22 or later. No Java package dependency is needed. Get the [Java sources](https://github.com/ricemath/ricemath-plates-shells/tree/main/java) and the C shared library for your operating system.
+Use JDK 22 or later and enable native access when running Java:
+`java --enable-native-access=ALL-UNNAMED ...`.
+The jar bundles the C library; no separate native installation or Java dependency is needed.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-plates-shells</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-plates-shells:0.1.2'
+```
+
+Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled.
+The native file is extracted to a private temporary directory, unloaded and removed at process exit.
+An unavailable platform error names the platform and `ricemath.plates-shells.lib` override.
 
 From a source checkout, build the native library and compile the Java package:
 
@@ -17,7 +40,7 @@ javac --release 22 -d java-classes java/src/main/java/com/ricemath/platesshells/
 
 On Linux the native file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`.
 
-The loader tries the file in `ricemath.plates-shells.lib`, then `RICEMATH_PLATES_SHELLS_LIB`, then a native file inside the jar, then `java.library.path`. A jar can carry the file at its root or under `native/<platform>/<file>`. Platform is the lowercase operating system name with spaces and punctuation removed, a hyphen, and `os.arch`, such as `linux-amd64`. Each calculation releases its native memory before returning. Calls may run on more than one thread.
+The loader tries the file in `ricemath.plates-shells.lib`, then `RICEMATH_PLATES_SHELLS_LIB`, then a native file inside the jar, then `java.library.path`. The jar carries files under `native/<os>-<arch>/<file>`, where `os` is `linux`, `macos` or `windows`, and `arch` is `x86_64` or `aarch64`. Java's `amd64` and `arm64` names are normalized. A root-level native resource remains supported for existing custom jars. All failures name the platform and the override property.
 
 ## Complete example
 
