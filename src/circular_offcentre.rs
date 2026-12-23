@@ -228,7 +228,8 @@ pub fn circular_offcentre<T: Float>(
     let ratio = if x >= xi { xi / x } else { x / xi };
     let (mut s, mut xn, mut rn) = (T::ONE, T::ONE, T::ONE);
     let (mut cn, mut sn) = (T::ONE, T::ZERO);
-    let (mut sw, mut smr, mut smt, mut smrt) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    let (mut sum_w, mut sum_radial, mut sum_hoop, mut sum_twist) =
+        (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
     for n in 0..=terms {
         let nf = T::from_f64(f64::from(n));
         let m = match n {
@@ -237,10 +238,10 @@ pub fn circular_offcentre<T: Float>(
         };
         let e = if n == 0 { T::ONE } else { T::TWO };
         let tan = m.d1 / x - nf * nf * m.u / (x * x);
-        sw = sw + e * m.u * cn;
-        smr = smr + e * (m.d2 + nu * tan) * cn;
-        smt = smt + e * (tan + nu * m.d2) * cn;
-        smrt = smrt + e * nf * (m.u / (x * x) - m.d1 / x) * sn;
+        sum_w = sum_w + e * m.u * cn;
+        sum_radial = sum_radial + e * (m.d2 + nu * tan) * cn;
+        sum_hoop = sum_hoop + e * (tan + nu * m.d2) * cn;
+        sum_twist = sum_twist + e * nf * (m.u / (x * x) - m.d1 / x) * sn;
         s = s * xi;
         xn = xn * x;
         rn = rn * ratio;
@@ -249,10 +250,10 @@ pub fn circular_offcentre<T: Float>(
     let two_pi = T::TWO * T::PI;
     let k = -(p / two_pi);
     let out = [
-        p * a * a / (two_pi * plate.d) * sw,
-        k * smr,
-        k * smt,
-        k * (T::ONE - nu) * smrt,
+        p * a * a / (two_pi * plate.d) * sum_w,
+        k * sum_radial,
+        k * sum_hoop,
+        k * (T::ONE - nu) * sum_twist,
     ];
     if !out.iter().all(|v| v.is_finite()) {
         return Err(invalid("result", "the result is outside the finite range"));

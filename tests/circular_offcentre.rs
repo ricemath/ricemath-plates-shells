@@ -101,7 +101,10 @@ fn given_edge_conditions_when_at_the_edge_then_they_hold() {
         );
         let (clamped, ss) = (clamped.unwrap(), ss.unwrap());
         assert!(clamped[0].abs() < 1e-14 && ss[0].abs() < 1e-14);
-        assert!(clamped[3].abs() < 1e-12 && ss[1].abs() < 1e-12, "{clamped:?} {ss:?}");
+        assert!(
+            clamped[3].abs() < 1e-12 && ss[1].abs() < 1e-12,
+            "{clamped:?} {ss:?}"
+        );
     }
 }
 
@@ -113,17 +116,38 @@ fn given_invalid_arguments_when_called_then_named_errors_in_argument_order() {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field));
     };
     for a in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        check(circular_offcentre(&plate, e, a, 1.0, 0.5, [0.2, 1.0], 9), "a");
+        check(
+            circular_offcentre(&plate, e, a, 1.0, 0.5, [0.2, 1.0], 9),
+            "a",
+        );
     }
-    check(circular_offcentre(&plate, e, 1.0, f64::NAN, 0.5, [0.2, 1.0], 9), "p");
+    check(
+        circular_offcentre(&plate, e, 1.0, f64::NAN, 0.5, [0.2, 1.0], 9),
+        "p",
+    );
     for c in [-0.1, 1.0, 2.0, f64::NAN, f64::INFINITY] {
-        check(circular_offcentre(&plate, e, 1.0, 1.0, c, [0.2, 1.0], 9), "c");
+        check(
+            circular_offcentre(&plate, e, 1.0, 1.0, c, [0.2, 1.0], 9),
+            "c",
+        );
     }
-    for at in [[0.0, 1.0], [1.5, 1.0], [f64::NAN, 1.0], [0.2, f64::NAN], [0.5, 0.0]] {
+    for at in [
+        [0.0, 1.0],
+        [1.5, 1.0],
+        [f64::NAN, 1.0],
+        [0.2, f64::NAN],
+        [0.5, 0.0],
+    ] {
         check(circular_offcentre(&plate, e, 1.0, 1.0, 0.5, at, 9), "at");
     }
-    check(circular_offcentre(&plate, e, 1.0, 1.0, 0.5, [0.2, 1.0], 0), "terms");
-    check(circular_offcentre(&plate, e, 1e200, 1e200, 0.5e200, [0.2e200, 1.0], 9), "result");
+    check(
+        circular_offcentre(&plate, e, 1.0, 1.0, 0.5, [0.2, 1.0], 0),
+        "terms",
+    );
+    check(
+        circular_offcentre(&plate, e, 1e200, 1e200, 0.5e200, [0.2e200, 1.0], 9),
+        "result",
+    );
     let zero = circular_offcentre(&plate, e, 1.0, 0.0, 0.5, [0.2, 1.0], 9).unwrap();
     assert!(zero.iter().all(|v| *v == 0.0));
 }
