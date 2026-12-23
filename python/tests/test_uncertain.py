@@ -5,7 +5,9 @@ import itertools
 import math
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pyrmathplatesshells as plates
 import pytest
@@ -73,7 +75,7 @@ def table() -> list[dict]:
     return [dict(zip(lines[0], row, strict=True)) for row in lines[1:]]
 
 
-def invoke(row: dict, make: object) -> object:
+def invoke(row: dict, make: Callable[[float, float], Any]) -> Any:
     """Call the function of a table row with numbers made by `make(value, std_dev)`."""
     args = [float(x) for x in row["args"].split(",")]
     sds = [float(x) for x in row["std_devs"].split(",")]

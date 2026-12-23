@@ -33,8 +33,24 @@ class Plate:
     h: _F
     nu: _F
 
+
 @dataclass(frozen=True)
-class Result5:
+class Uncertain5:
+    w: Any
+    slope: Any
+    mr: Any
+    mt: Any
+    shear: Any
+    unavailable: dict[str, str]
+
+@dataclass(frozen=True)
+class Uncertain2:
+    n_meridian: Any
+    n_hoop: Any
+    unavailable: dict[str, str]
+
+@dataclass(frozen=True)
+class Result5(Uncertain5):
     w: _F
     slope: _F
     mr: _F
@@ -49,24 +65,9 @@ class Result4:
     qx: _F
 
 @dataclass(frozen=True)
-class Result2:
+class Result2(Uncertain2):
     n_meridian: _F
     n_hoop: _F
-
-@dataclass(frozen=True)
-class Uncertain5(Result5):
-    w: Any
-    slope: Any
-    mr: Any
-    mt: Any
-    shear: Any
-    unavailable: dict[str, str]
-
-@dataclass(frozen=True)
-class Uncertain2(Result2):
-    n_meridian: Any
-    n_hoop: Any
-    unavailable: dict[str, str]
 
 @overload
 def circular_uniform(plate: Plate, edge: int, a: _F, q: _F, r: _F) -> Result5: ...
