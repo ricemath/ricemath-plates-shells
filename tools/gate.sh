@@ -414,6 +414,8 @@ env -u RICEMATH_PLATES_SHELLS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAV
 step "Java: loader paths and runnable user page"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.LoaderTest "$PWD/target/release/libricemath_plates_shells_capi.so"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.PageTest "$PWD/target/release/libricemath_plates_shells_capi.so"
+step "Java: uncertain overloads replay the reference table"
+java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/target/release/libricemath_plates_shells_capi.so" -cp target/java/classes com.ricemath.platesshells.UncertainTest tests/data/uncertain_reference.tsv
 step "Java: javadoc with no warnings"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/api java/src/main/java/com/ricemath/platesshells/*.java
 

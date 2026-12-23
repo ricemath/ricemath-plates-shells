@@ -1,6 +1,7 @@
 # Release notes
 
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
+- Add Java overloads with `Measured` arguments and `Propagate` methods for numbers with an uncertainty; plain Java calls do not change.
 - Add Go functions with the suffix U and Propagate that take and return numbers with an uncertainty.
 
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
