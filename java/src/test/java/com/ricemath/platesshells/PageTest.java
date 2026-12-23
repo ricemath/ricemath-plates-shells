@@ -38,7 +38,7 @@ public final class PageTest {
             "-Dricemath.plates-shells.lib=" + Path.of(args[0]).toAbsolutePath(), "-cp", classes + java.io.File.pathSeparator + folder, "Example"));
         if (!output.equals(expected.group(1))) throw new AssertionError("example output: " + output);
         }
-        if (examples != 2) throw new AssertionError("example count " + examples);
+        if (examples != 3) throw new AssertionError("example count " + examples);
         System.out.println("user page examples and error output: pass");
     }
 }

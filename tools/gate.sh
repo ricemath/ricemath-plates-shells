@@ -24,7 +24,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc dotnet cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint nm node octave mkoctfile mh_lint perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -414,8 +414,17 @@ env -u RICEMATH_PLATES_SHELLS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAV
 step "Java: loader paths and runnable user page"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.LoaderTest "$PWD/target/release/libricemath_plates_shells_capi.so"
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.platesshells.PageTest "$PWD/target/release/libricemath_plates_shells_capi.so"
+step "Java: uncertain overloads replay the reference table"
+java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/target/release/libricemath_plates_shells_capi.so" -cp target/java/classes com.ricemath.platesshells.UncertainTest tests/data/uncertain_reference.tsv
 step "Java: javadoc with no warnings"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/api java/src/main/java/com/ricemath/platesshells/*.java
+
+step "C#: restore with no package source, build, format check, replay tests"
+require_tool dotnet
+dotnet restore csharp/tests/RiceMath.PlatesShells.Tests.csproj -nologo
+dotnet build csharp/tests/RiceMath.PlatesShells.Tests.csproj --no-restore -nologo
+dotnet format csharp/tests/RiceMath.PlatesShells.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_PLATES_SHELLS_LIB="$PWD/target/release/libricemath_plates_shells_capi.so" dotnet run --project csharp/tests/RiceMath.PlatesShells.Tests.csproj --no-build --no-restore
 
 step "C library: header names equal the exported symbols"
 grep -ohE 'rm_platesshells_[a-z0-9_]+\(' capi/include/ricemath_platesshells.h capi/include/ricemath_platesshells_uncertain.h | tr -d '(' | sort > target/capi/declared.txt

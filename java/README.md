@@ -1,6 +1,6 @@
 # Java plates and shells
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-plates-shells/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
 
 This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
 
@@ -445,6 +445,37 @@ Takes an encoded C error `int` and returns its native name as a `String`. No uni
 All functions in the C header are callable. There are no unsupported C exports. The batch functions are available in Rust only.
 
 Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a reader who knows the standard deviation of an input. Each method listed above for circular and annular plates and for shells has an overload with the same name. All its arguments are `Measured(value, stdDev)`, in the order of the plain method; the plate is a `MeasuredPlate`. Use `Measured.exact(x)` for an exact input. The edge stays an enum.
+
+```java
+import com.ricemath.platesshells.*;
+
+public class Example {
+    public static void main(String[] args) {
+        var plain = PlatesShells.circularUniform(
+            new PlatesShells.Plate(210e9, 0.01, 0.3), PlatesShells.Edge.CLAMPED, 0.5, 1e4, 0.0);
+        var plate = new MeasuredPlate(new Measured(210e9, 2e9), Measured.exact(0.01), Measured.exact(0.3));
+        var result = PlatesShells.circularUniform(plate, PlatesShells.Edge.CLAMPED,
+            new Measured(0.5, 0.001), new Measured(1e4, 100), Measured.exact(0.0));
+        System.out.printf(java.util.Locale.ROOT, "plain w=%.10f%n", plain.w());
+        System.out.printf(java.util.Locale.ROOT, "w=%.10f +/- %.10f%n", result.w().value(), result.w().stdDev());
+        System.out.println("warnings=" + result.warnings());
+    }
+}
+```
+
+Output:
+
+```text
+plain w=0.0005078125
+w=0.0005078125 +/- 0.0000081044
+warnings=[]
+```
+
+The value of an uncertain result has the same bits as the plain result. A warning in `warnings()` means an input is near the end of its range; the result is still valid, and the library also writes one `System.Logger` warning. An output across a jump is not available: `isAvailable()` tests it, and reading it throws `PlatesException`. A negative, infinite or NaN `stdDev` throws `PlatesException` of kind `BAD_STD_DEV`. The methods with the ending `Propagate` take arrays and a correlation matrix.
 
 ## Release notes
 
