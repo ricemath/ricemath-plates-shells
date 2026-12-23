@@ -366,22 +366,23 @@ func propagate[T Float](k kind, edge Edge, values, stds []T, matrix [][]T, full 
 			failed++
 			continue
 		}
-		finite := true
+		bad := false
 		for j, g := range d.g {
-			finite = finite && (!(math.IsNaN(g) || math.IsInf(g, 0)) || (!full && u[j] == 0))
+			if (math.IsNaN(g) || math.IsInf(g, 0)) && (full || u[j] > 0) {
+				bad = true
+			}
 		}
 		std := T(d.s)
-		if finite {
+		bad = bad || !isFinite(std)
+		if full {
 			for _, g := range d.g {
-				finite = finite && isFinite(T(g))
+				bad = bad || !isFinite(T(g))
 			}
 		}
-		if !finite || !isFinite(std) {
-			if full || !finite {
-				out[i] = unavailable[T](missingReason)
-				failed++
-				continue
-			}
+		if bad {
+			out[i] = unavailable[T](missingReason)
+			failed++
+			continue
 		}
 		res := Result[T]{Value: nominal[i], StdDev: std, Warning: warning}
 		if full {
