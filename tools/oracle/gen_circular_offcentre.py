@@ -49,11 +49,16 @@ def basis(n: int) -> tuple[list[Term], list[Term]]:
     return inner, [*inner, (-n, 0), (2 - n, 0)]
 
 
+def dk(terms: list[Term], coefs: list[MPFloat], k: int, x: MPFloat) -> MPFloat:
+    """Return the k-th derivative at x of the combination `coefs` of `terms`."""
+    return mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
+
+
 def shear(terms: list[Term], coefs: list[MPFloat], n: int, x: MPFloat) -> MPFloat:
     """Return d/dx of the mode Laplacian, for the combination `coefs` of `terms`."""
 
     def d(k: int) -> MPFloat:
-        return mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
+        return dk(terms, coefs, k, x)
 
     return d(3) + d(2) / x - (1 + n * n) * d(1) / x**2 + 2 * n * n * d(0) / x**3
 
@@ -110,10 +115,7 @@ def mode(n: int, edge: str, nu: MPFloat, xi: MPFloat, x: MPFloat) -> list[MPFloa
 def deriv_sum(terms: list[Term], coefs: list[MPFloat], x: MPFloat) -> MPFloat:
     """Return u''' + u'' - u' at x (edge reaction of mode zero, n = 0)."""
 
-    def d(k: int) -> MPFloat:
-        return mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
-
-    return d(3) + d(2) - d(1)
+    return dk(terms, coefs, 3, x) + dk(terms, coefs, 2, x) - dk(terms, coefs, 1, x)
 
 
 def series(
