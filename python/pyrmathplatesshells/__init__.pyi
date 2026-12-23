@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
-from typing import Protocol, TypeAlias, overload
+from typing import Any, Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NullPointerError as NullPointerError
@@ -24,21 +24,6 @@ class Measured(Protocol):
 _M: TypeAlias = _F | Measured
 
 class NearLimitWarning(UserWarning): ...
-
-@dataclass(frozen=True)
-class Uncertain5:
-    w: object
-    slope: object
-    mr: object
-    mt: object
-    shear: object
-    unavailable: dict[str, str]
-
-@dataclass(frozen=True)
-class Uncertain2:
-    n_meridian: object
-    n_hoop: object
-    unavailable: dict[str, str]
 
 __version__: str
 
@@ -67,6 +52,21 @@ class Result4:
 class Result2:
     n_meridian: _F
     n_hoop: _F
+
+@dataclass(frozen=True)
+class Uncertain5(Result5):
+    w: Any
+    slope: Any
+    mr: Any
+    mt: Any
+    shear: Any
+    unavailable: dict[str, str]
+
+@dataclass(frozen=True)
+class Uncertain2(Result2):
+    n_meridian: Any
+    n_hoop: Any
+    unavailable: dict[str, str]
 
 @overload
 def circular_uniform(plate: Plate, edge: int, a: _F, q: _F, r: _F) -> Result5: ...

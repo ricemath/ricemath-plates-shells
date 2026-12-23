@@ -99,7 +99,7 @@ def _correlation(objects: list) -> object:
     return (ct.c_double * (count * count))(*(v for row in matrix for v in row))
 
 
-def _error(code: int, detail: object) -> None:
+def _error(code: int, detail: "_native.ErrorDetail") -> None:
     errors = _errors.ERRORS
     cls = errors.get(code & 255) or errors.get(1) or _errors.InvalidInputError
     raise cls(code, detail)
@@ -130,10 +130,9 @@ def call(name: str, out: str, arguments: dict) -> object:
     )
     gradient = (ct.c_double * (size * count))()
     detail = _native.ErrorDetail()
-    function = getattr(_native.LIB, "rm_platesshells_" + name + "_propagate")
     double_p = ct.POINTER(ct.c_double)
-    function.restype = ct.c_int32
-    function.argtypes = [
+    prototype = ct.CFUNCTYPE(
+        ct.c_int32,
         *([ct.c_int32] if "edge" in rest else []),
         *[double_p] * 3,
         double_p,
@@ -141,7 +140,8 @@ def call(name: str, out: str, arguments: dict) -> object:
         ct.POINTER(ct.c_int32),
         double_p,
         ct.POINTER(_native.ErrorDetail),
-    ]
+    )
+    function = prototype(("rm_platesshells_" + name + "_propagate", _native.LIB))
     head = [int(rest["edge"])] if "edge" in rest else []
     corr = _correlation(objects)
     code = function(
