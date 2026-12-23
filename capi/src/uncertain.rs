@@ -362,7 +362,9 @@ unsafe fn propagate_c<const N: usize, const M: usize>(
             None
         } else {
             // SAFETY: not null; the caller guarantees `N * N` readable values, row-major.
-            Some(core::array::from_fn(|i| core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })))
+            Some(core::array::from_fn(|i| {
+                core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+            }))
         };
         let f = run(|| call(v, s, c).map_err(|e| ufault(&e, names)))?;
         for (k, field) in f.fields.iter().enumerate() {
@@ -375,7 +377,12 @@ unsafe fn propagate_c<const N: usize, const M: usize>(
                     }),
                     p.gradient,
                 ),
-                Err(_) => (f64::NAN, f64::NAN, RM_PLATESSHELLS_NOTE_UNAVAILABLE, [f64::NAN; N]),
+                Err(_) => (
+                    f64::NAN,
+                    f64::NAN,
+                    RM_PLATESSHELLS_NOTE_UNAVAILABLE,
+                    [f64::NAN; N],
+                ),
             };
             // SAFETY: the outputs are not null and the caller guarantees `M` writable values.
             unsafe {
@@ -456,22 +463,70 @@ export_p!("Propagation form of `circular_point`.", rm_platesshells_circular_poin
     ["e", "h", "nu", "a", "p", "r"], plate circular_point_propagate);
 export_p!("Propagation form of `circular_patch`.", rm_platesshells_circular_patch_propagate, 7, 5,
     ["e", "h", "nu", "a", "q", "c", "r"], plate circular_patch_propagate);
-export_p!("Propagation form of `spherical_dome_weight`.", rm_platesshells_spherical_dome_weight_propagate, 3, 2,
-    ["g", "radius", "phi"], spherical_dome_weight_propagate);
-export_p!("Propagation form of `spherical_dome_snow`.", rm_platesshells_spherical_dome_snow_propagate, 3, 2,
-    ["s", "radius", "phi"], spherical_dome_snow_propagate);
-export_p!("Propagation form of `conical_roof_weight`.", rm_platesshells_conical_roof_weight_propagate, 3, 2,
-    ["g", "alpha", "s"], conical_roof_weight_propagate);
-export_p!("Propagation form of `sphere_pressure`.", rm_platesshells_sphere_pressure_propagate, 2, 2,
-    ["p", "radius"], sphere_pressure_propagate);
-export_p!("Propagation form of `cylinder_pressure`.", rm_platesshells_cylinder_pressure_propagate, 2, 2,
-    ["p", "radius"], cylinder_pressure_propagate);
-export_p!("Propagation form of `cone_pressure`.", rm_platesshells_cone_pressure_propagate, 3, 2,
-    ["p", "alpha", "r0"], cone_pressure_propagate);
-export_p!("Propagation form of `ellipsoid_pressure`.", rm_platesshells_ellipsoid_pressure_propagate, 4, 2,
-    ["p", "a", "b", "phi"], ellipsoid_pressure_propagate);
-export_p!("Propagation form of `torus_pressure`.", rm_platesshells_torus_pressure_propagate, 4, 2,
-    ["p", "a", "r0", "phi"], torus_pressure_propagate);
+export_p!(
+    "Propagation form of `spherical_dome_weight`.",
+    rm_platesshells_spherical_dome_weight_propagate,
+    3,
+    2,
+    ["g", "radius", "phi"],
+    spherical_dome_weight_propagate
+);
+export_p!(
+    "Propagation form of `spherical_dome_snow`.",
+    rm_platesshells_spherical_dome_snow_propagate,
+    3,
+    2,
+    ["s", "radius", "phi"],
+    spherical_dome_snow_propagate
+);
+export_p!(
+    "Propagation form of `conical_roof_weight`.",
+    rm_platesshells_conical_roof_weight_propagate,
+    3,
+    2,
+    ["g", "alpha", "s"],
+    conical_roof_weight_propagate
+);
+export_p!(
+    "Propagation form of `sphere_pressure`.",
+    rm_platesshells_sphere_pressure_propagate,
+    2,
+    2,
+    ["p", "radius"],
+    sphere_pressure_propagate
+);
+export_p!(
+    "Propagation form of `cylinder_pressure`.",
+    rm_platesshells_cylinder_pressure_propagate,
+    2,
+    2,
+    ["p", "radius"],
+    cylinder_pressure_propagate
+);
+export_p!(
+    "Propagation form of `cone_pressure`.",
+    rm_platesshells_cone_pressure_propagate,
+    3,
+    2,
+    ["p", "alpha", "r0"],
+    cone_pressure_propagate
+);
+export_p!(
+    "Propagation form of `ellipsoid_pressure`.",
+    rm_platesshells_ellipsoid_pressure_propagate,
+    4,
+    2,
+    ["p", "a", "b", "phi"],
+    ellipsoid_pressure_propagate
+);
+export_p!(
+    "Propagation form of `torus_pressure`.",
+    rm_platesshells_torus_pressure_propagate,
+    4,
+    2,
+    ["p", "a", "r0", "phi"],
+    torus_pressure_propagate
+);
 
 /// A static text for a note: 0 nothing to report, kind 1 near_limit, kind 2 unavailable.
 #[unsafe(no_mangle)]
