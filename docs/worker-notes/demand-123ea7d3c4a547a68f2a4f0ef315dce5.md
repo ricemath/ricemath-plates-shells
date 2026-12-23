@@ -10,3 +10,4 @@ Second gate run uses a temporary cache and has passed Rust, C API, WebAssembly a
 Temporary cache resolved the sandbox failure: Go lint reports zero issues, race tests and cross builds pass. ARM64 SIMD, no_std and microcontroller checks also pass; remaining binding checks are running.
 Ada, Java, C smoke and WebAssembly bit replay checks passed. Python binding build and tests are next; no additional changes have been required.
 Python bindings passed: 98 tests, 3 skips. Octave lint, docs, errors, initial API and package tests passed; the rest of the Octave suite is still running.
+Octave completed with zero failures and 11,130 matching replay rows; installed Python wheel passed eight tests. Perl syntax, documentation and critic checks passed; remaining gate checks continue.
