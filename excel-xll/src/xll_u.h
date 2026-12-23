@@ -51,7 +51,6 @@ static XLOPER12 *uncertain_result(int32_t status, size_t m, const double *value,
     for (size_t i = 0; i < m; ++i) {
         XLOPER12 *cell = u_cells + 3U * i;
         const int32_t code = note[i];
-        char token[64] = {0};
         if ((code & 255) == RM_PLATESSHELLS_NOTE_UNAVAILABLE) {
             cell[0].xltype = xltypeErr; cell[0].val.err = xlerrNA; cell[1] = cell[0];
             put_text(i, rm_platesshells_note_text(code), "");
@@ -59,6 +58,7 @@ static XLOPER12 *uncertain_result(int32_t status, size_t m, const double *value,
             cell[0].xltype = xltypeNum; cell[0].val.num = value[i];
             cell[1].xltype = xltypeNum; cell[1].val.num = spread[i];
             if ((code & 255) == RM_PLATESSHELLS_NOTE_NEAR_LIMIT) {
+                char token[64] = {0};
                 (void)input_name(names, (size_t)(code >> 8) - 1U, token, sizeof(token));
                 put_text(i, "near_limit: ", token);
             } else { put_text(i, "", ""); }
