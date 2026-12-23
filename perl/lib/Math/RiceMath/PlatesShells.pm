@@ -60,7 +60,8 @@ for my $row (@functions) {
         *{$public} = sub {
             require Math::RiceMath::PlatesShells::FFI;
             if ( !$single && Math::RiceMath::PlatesShells::FFI::needs_uncertain(@_) ) {
-                return Math::RiceMath::PlatesShells::FFI::uncertain_call( $c_name, $args, $shape, @_ );
+                return Math::RiceMath::PlatesShells::FFI::uncertain_call( $c_name, $args, $shape,
+                    @_ );
             }
             my $call = Math::RiceMath::PlatesShells::FFI::binding( $c_name . $suffix,
                 $args, $shape, $single );
