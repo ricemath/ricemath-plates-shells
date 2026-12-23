@@ -18,3 +18,4 @@ The final gate is rerunning with writable XDG and golangci caches. Task-specific
 The gate rerun continues successfully with writable caches; focused compatibility tests and generated-output checks remain green. No source or baseline changes have been made during this verification run.
 Writable caches resolved the environment failure: staticcheck, golangci-lint and Go race tests passed. The full gate is continuing through the bindings; the implementation remains unchanged.
 Go cross builds and standalone-module checks passed; Ada build, formatting and proof steps completed, and its tests are running. The gate reports the existing optional gnatcheck step as SKIPPED.
+Ada's 13 tests, Java's 53-export replay, C smoke tests and WebAssembly bit replay passed. The gate is checking Python bindings, then the remaining language integrations.
