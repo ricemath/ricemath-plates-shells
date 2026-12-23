@@ -1074,7 +1074,9 @@ Plain calls do not change. A caller who wants an uncertainty can pass numbers th
 ```python
 import pyrmathplatesshells as plates
 
-plain = plates.circular_uniform(plates.Plate(2.1e11, 0.01, 0.3), plates.Edge.Clamped, 1.0, 1000.0, 0.5)
+plain = plates.circular_uniform(
+    plates.Plate(2.1e11, 0.01, 0.3), plates.Edge.Clamped, 1.0, 1000.0, 0.5
+)
 # With measured numbers: replace the numbers by (value, std_dev) objects.
 # measured = plates.circular_uniform(plate, plates.Edge.Clamped, a, q, r)
 ```
