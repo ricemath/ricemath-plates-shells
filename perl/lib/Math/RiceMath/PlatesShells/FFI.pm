@@ -60,7 +60,8 @@ sub binding {
 
 # True when an argument is an Uncertain object or holds a record with a value and std_dev.
 sub needs_uncertain {
-    for my $arg (@_) {
+    my @args = @_;
+    for my $arg (@args) {
         next if !ref $arg;
         return 1 if blessed $arg;
         next     if ref $arg ne 'HASH';
@@ -72,13 +73,11 @@ sub needs_uncertain {
 
 my %outputs = ( 5 => [qw(w slope mr mt shear)], 2 => [qw(n_meridian n_hoop)] );
 
-# Measured inputs: a plain number or { value => ..., std_dev => ... }; the inputs are independent.
-sub uncertain_call {
-    my ( $name, $names, $shape, @args ) = @_;
-    croak 'This function has no uncertain form' if $shape !~ /\A[25]\z/xms || $name =~ /edges|ring/xms;
-    croak 'Wrong argument count' if @args != @{$names};
-    my ( @values, @stds, @inputs, $edge );
-    $edge = 0;
+# Split the arguments into values, standard deviations, input names and the edge choice.
+sub collect_inputs {
+    my ( $names, @args ) = @_;
+    my ( @values, @stds, @inputs );
+    my $edge = 0;
     for my $i ( 0 .. $#args ) {
         my ( $input, $arg ) = ( $names->[$i], $args[$i] );
         my @real = $input eq 'plate' ? qw(e h nu) : ($input);
@@ -109,6 +108,19 @@ sub uncertain_call {
             push @inputs, $k;
         }
     }
+    return ( \@values, \@stds, \@inputs, $edge );
+}
+
+# Measured inputs: a plain number or { value => ..., std_dev => ... }; the inputs are independent.
+sub uncertain_call {
+    my ( $name, $names, $shape, @args ) = @_;
+    croak 'This function has no uncertain form' if $shape !~ /\A[25]\z/xms || $name =~ /edges|ring/xms;
+    croak 'Wrong argument count' if @args != @{$names};
+    my ( $values, $stds, $inputs, $edge ) = collect_inputs( $names, @args );
+    my ( @values, @stds, @inputs ) = ();
+    @values = @{$values};
+    @stds   = @{$stds};
+    @inputs = @{$inputs};
     my ( $n, $m ) = ( scalar @inputs, $shape );
     my $plate = $names->[0] eq 'plate';
     my $ffi   = library();

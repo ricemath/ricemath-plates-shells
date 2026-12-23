@@ -1,3 +1,4 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
@@ -24,3 +25,4 @@ my $cu    = circular_uniform( { e => { value => 12, std_dev => 0.0012 }, h => 1,
 is( $cu->{w}{value}, $c->{w}, 'plate with a measured e: plain bits' );
 ok( $cu->{w}{std_dev} > 0, 'plate with a measured e: std_dev' );
 done_testing;
+1;
