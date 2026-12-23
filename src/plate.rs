@@ -85,37 +85,6 @@ pub enum Edge {
     Clamped,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::Plate;
-    use crate::error::Error;
-
-    #[test]
-    fn rigidity_and_checks() {
-        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
-        assert_eq!(p.d.to_bits(), 1.0_f64.to_bits());
-        let q = Plate::new(16.0_f32, 1.0, 0.5).unwrap();
-        assert!((q.d - 16.0 / 9.0).abs() < 1e-6);
-        assert!(matches!(
-            Plate::new(0.0_f64, 1.0, 0.3),
-            Err(Error::InvalidInput { name: "e", .. })
-        ));
-        assert!(matches!(
-            Plate::new(1.0_f64, f64::NAN, 0.3),
-            Err(Error::InvalidInput { name: "h", .. })
-        ));
-        assert!(matches!(
-            Plate::new(1.0_f32, 1.0, -1.0),
-            Err(Error::InvalidInput { name: "nu", .. })
-        ));
-        assert!(Plate::new(1.0_f64, 1.0, 0.500_001).is_err());
-        assert!(matches!(
-            Plate::new(1e30_f32, 1e4, 0.3),
-            Err(Error::InvalidInput { name: "h", .. })
-        ));
-    }
-}
-
 impl<T: Float> Plate<T> {
     /// Construct measured material inputs, with checked nominal rigidity.
     /// # Usage
@@ -186,5 +155,36 @@ impl<T: Float> Plate<T> {
         )?;
         let [d] = result.fields;
         d.map_err(crate::uncertain::UncertainError::Unavailable)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Plate;
+    use crate::error::Error;
+
+    #[test]
+    fn rigidity_and_checks() {
+        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+        assert_eq!(p.d.to_bits(), 1.0_f64.to_bits());
+        let q = Plate::new(16.0_f32, 1.0, 0.5).unwrap();
+        assert!((q.d - 16.0 / 9.0).abs() < 1e-6);
+        assert!(matches!(
+            Plate::new(0.0_f64, 1.0, 0.3),
+            Err(Error::InvalidInput { name: "e", .. })
+        ));
+        assert!(matches!(
+            Plate::new(1.0_f64, f64::NAN, 0.3),
+            Err(Error::InvalidInput { name: "h", .. })
+        ));
+        assert!(matches!(
+            Plate::new(1.0_f32, 1.0, -1.0),
+            Err(Error::InvalidInput { name: "nu", .. })
+        ));
+        assert!(Plate::new(1.0_f64, 1.0, 0.500_001).is_err());
+        assert!(matches!(
+            Plate::new(1e30_f32, 1e4, 0.3),
+            Err(Error::InvalidInput { name: "h", .. })
+        ));
     }
 }

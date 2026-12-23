@@ -99,51 +99,11 @@ pub fn circular_uniform<T: Float>(
     Ok(out)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::circular_uniform;
-    use crate::error::Error;
-    use crate::plate::{Edge, Plate};
-
-    #[test]
-    fn centre_and_edge_values() {
-        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
-        let c = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 0.0).unwrap();
-        assert_eq!(c[0].to_bits(), 16.0_f64.to_bits());
-        let e = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 2.0).unwrap();
-        assert_eq!((e[0].to_bits(), e[1].abs().to_bits()), (0, 0));
-        let s = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 2.0).unwrap();
-        assert_eq!((s[0].to_bits(), s[2].to_bits()), (0, 0));
-        // Simply supported centre deflection: (5 + nu) / (1 + nu) times the clamped one.
-        let s0 = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 0.0).unwrap();
-        assert_eq!(s0[0].to_bits(), 80.0_f64.to_bits());
-    }
-
-    #[test]
-    fn input_errors() {
-        let p = Plate::new(1.0_f32, 1.0, 0.3).unwrap();
-        assert!(matches!(
-            circular_uniform(&p, Edge::Clamped, 0.0, 1.0, 0.0),
-            Err(Error::InvalidInput { name: "a", .. })
-        ));
-        assert!(matches!(
-            circular_uniform(&p, Edge::Clamped, 1.0, f32::NAN, 0.0),
-            Err(Error::InvalidInput { name: "q", .. })
-        ));
-        assert!(matches!(
-            circular_uniform(&p, Edge::SimplySupported, 1.0, 1.0, 1.5),
-            Err(Error::InvalidInput { name: "r", .. })
-        ));
-    }
-}
-
 /// First-order uncertainty for [`circular_uniform`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -222,4 +182,42 @@ pub fn circular_uniform_propagate<T: Float>(
             circular_uniform(&plate, edge, a, q, r)
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::circular_uniform;
+    use crate::error::Error;
+    use crate::plate::{Edge, Plate};
+
+    #[test]
+    fn centre_and_edge_values() {
+        let p = Plate::new(12.0_f64, 1.0, 0.0).unwrap();
+        let c = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 0.0).unwrap();
+        assert_eq!(c[0].to_bits(), 16.0_f64.to_bits());
+        let e = circular_uniform(&p, Edge::Clamped, 2.0, 64.0, 2.0).unwrap();
+        assert_eq!((e[0].to_bits(), e[1].abs().to_bits()), (0, 0));
+        let s = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 2.0).unwrap();
+        assert_eq!((s[0].to_bits(), s[2].to_bits()), (0, 0));
+        // Simply supported centre deflection: (5 + nu) / (1 + nu) times the clamped one.
+        let s0 = circular_uniform(&p, Edge::SimplySupported, 2.0, 64.0, 0.0).unwrap();
+        assert_eq!(s0[0].to_bits(), 80.0_f64.to_bits());
+    }
+
+    #[test]
+    fn input_errors() {
+        let p = Plate::new(1.0_f32, 1.0, 0.3).unwrap();
+        assert!(matches!(
+            circular_uniform(&p, Edge::Clamped, 0.0, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            circular_uniform(&p, Edge::Clamped, 1.0, f32::NAN, 0.0),
+            Err(Error::InvalidInput { name: "q", .. })
+        ));
+        assert!(matches!(
+            circular_uniform(&p, Edge::SimplySupported, 1.0, 1.0, 1.5),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+    }
 }

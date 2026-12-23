@@ -150,88 +150,7 @@ fn given_invalid_correlations_when_propagated_then_rejected_and_singular_psd_is_
 #[test]
 fn given_each_ranged_input_when_two_sigma_reaches_limit_then_warning_names_input()
 -> Result<(), AnyError> {
-    let cases: &[(&str, &[f64], &[(usize, &str, f64)])] = &[
-        (
-            "plate",
-            &[12.0, 1.0, 0.3],
-            &[
-                (0, "e", 12.0),
-                (1, "h", 1.0),
-                (2, "nu", 0.2),
-                (2, "nu", 1.3),
-            ],
-        ),
-        (
-            "circular_uniform",
-            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
-            &[
-                (0, "e", 12.0),
-                (1, "h", 1.0),
-                (2, "nu", 0.2),
-                (3, "a", 2.0),
-                (5, "r", 0.7),
-                (5, "r", 1.3),
-            ],
-        ),
-        (
-            "circular_point",
-            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
-            &[(5, "r", 0.7), (5, "r", 1.3)],
-        ),
-        (
-            "circular_patch",
-            &[12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.7],
-            &[(5, "c", 0.8), (5, "c", 1.2), (6, "r", 0.7), (6, "r", 1.3)],
-        ),
-        (
-            "annular_uniform",
-            &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
-            &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
-        ),
-        (
-            "annular_inner_load",
-            &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
-            &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
-        ),
-        ("sphere_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
-        ("cylinder_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
-        (
-            "cone_pressure",
-            &[3.0, 0.4, 2.0],
-            &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "r0", 2.0)],
-        ),
-        (
-            "ellipsoid_pressure",
-            &[3.0, 2.0, 1.0, 0.7],
-            &[
-                (1, "a", 2.0),
-                (2, "b", 1.0),
-                (3, "phi", 0.7),
-                (3, "phi", 2.5),
-            ],
-        ),
-        (
-            "torus_pressure",
-            &[3.0, 1.0, 2.0, 0.7],
-            &[(1, "a", 1.0), (2, "r0", 1.0)],
-        ),
-        (
-            "spherical_dome_weight",
-            &[3.0, 2.0, 0.7],
-            &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 2.5)],
-        ),
-        (
-            "spherical_dome_snow",
-            &[3.0, 2.0, 0.7],
-            &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 0.9)],
-        ),
-        (
-            "conical_roof_weight",
-            &[3.0, 0.4, 2.0],
-            &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "s", 2.0)],
-        ),
-    ];
-    for &(name, x, inputs) in cases {
+    for &(name, x, inputs) in LIMIT_CASES {
         for &(i, input, distance) in inputs {
             let mut u = vec![0.0; x.len()];
             *u.get_mut(i).ok_or("input")? = 0.6 * distance;
@@ -333,7 +252,6 @@ fn given_five_functions_when_fixed_seed_sampled_then_deviations_cover_sampling()
 #[test]
 fn given_each_seam_from_both_sides_when_crossed_then_warns_with_full_gradient()
 -> Result<(), AnyError> {
-    use ricemath_plates_shells::circular_load::circular_patch_propagate;
     for edge in [Edge::Clamped, Edge::SimplySupported] {
         for delta in [-0.00001, 0.00001] {
             for (name, x, index) in [
@@ -394,6 +312,104 @@ fn given_each_seam_from_both_sides_when_crossed_then_warns_with_full_gradient()
                     "{name}"
                 );
             }
+        }
+    }
+    Ok(())
+}
+
+type LimitCase = (
+    &'static str,
+    &'static [f64],
+    &'static [(usize, &'static str, f64)],
+);
+const LIMIT_CASES: &[LimitCase] = &[
+    (
+        "plate",
+        &[12.0, 1.0, 0.3],
+        &[
+            (0, "e", 12.0),
+            (1, "h", 1.0),
+            (2, "nu", 0.2),
+            (2, "nu", 1.3),
+        ],
+    ),
+    (
+        "circular_uniform",
+        &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
+        &[
+            (0, "e", 12.0),
+            (1, "h", 1.0),
+            (2, "nu", 0.2),
+            (3, "a", 2.0),
+            (5, "r", 0.7),
+            (5, "r", 1.3),
+        ],
+    ),
+    (
+        "circular_point",
+        &[12.0, 1.0, 0.3, 2.0, 3.0, 0.7],
+        &[(5, "r", 0.7), (5, "r", 1.3)],
+    ),
+    (
+        "circular_patch",
+        &[12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.7],
+        &[(5, "c", 0.8), (5, "c", 1.2), (6, "r", 0.7), (6, "r", 1.3)],
+    ),
+    (
+        "annular_uniform",
+        &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
+        &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
+    ),
+    (
+        "annular_inner_load",
+        &[12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7],
+        &[(4, "b", 0.4), (4, "b", 1.6), (6, "r", 0.3), (6, "r", 1.3)],
+    ),
+    ("sphere_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
+    ("cylinder_pressure", &[3.0, 2.0], &[(1, "radius", 2.0)]),
+    (
+        "cone_pressure",
+        &[3.0, 0.4, 2.0],
+        &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "r0", 2.0)],
+    ),
+    (
+        "ellipsoid_pressure",
+        &[3.0, 2.0, 1.0, 0.7],
+        &[
+            (1, "a", 2.0),
+            (2, "b", 1.0),
+            (3, "phi", 0.7),
+            (3, "phi", 2.5),
+        ],
+    ),
+    (
+        "torus_pressure",
+        &[3.0, 1.0, 2.0, 0.7],
+        &[(1, "a", 1.0), (2, "r0", 1.0)],
+    ),
+    (
+        "spherical_dome_weight",
+        &[3.0, 2.0, 0.7],
+        &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 2.5)],
+    ),
+    (
+        "spherical_dome_snow",
+        &[3.0, 2.0, 0.7],
+        &[(1, "radius", 2.0), (2, "phi", 0.7), (2, "phi", 0.9)],
+    ),
+    (
+        "conical_roof_weight",
+        &[3.0, 0.4, 2.0],
+        &[(1, "alpha", 0.4), (1, "alpha", 1.2), (2, "s", 2.0)],
+    ),
+];
+
+#[test]
+fn given_linked_patch_inputs_when_corner_crossed_then_full_side_covariance_is_preserved()
+-> Result<(), AnyError> {
+    use ricemath_plates_shells::circular_load::circular_patch_propagate;
+    for edge in [Edge::Clamped, Edge::SimplySupported] {
+        for delta in [-0.00001, 0.00001] {
             for rho in [-0.9, 0.0, 0.9] {
                 let x = [12.0, 1.0, 0.3, 2.0, 3.0, 0.8, 0.8 + delta];
                 let mut u = [0.0; 7];

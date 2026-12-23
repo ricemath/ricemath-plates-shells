@@ -258,10 +258,8 @@ fn finite_out<T: Float>(out: [T; 5]) -> Result<[T; 5], Error> {
 /// First-order uncertainty for [`circular_point`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -345,10 +343,8 @@ pub fn circular_point_propagate<T: Float>(
 /// First-order uncertainty for [`circular_patch`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples

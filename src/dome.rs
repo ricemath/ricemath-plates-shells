@@ -177,10 +177,8 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
 /// First-order uncertainty for [`spherical_dome_weight`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -245,10 +243,8 @@ pub fn spherical_dome_weight_propagate<T: Float>(
 /// First-order uncertainty for [`spherical_dome_snow`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -313,10 +309,8 @@ pub fn spherical_dome_snow_propagate<T: Float>(
 /// First-order uncertainty for [`conical_roof_weight`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples

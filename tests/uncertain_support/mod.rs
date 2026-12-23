@@ -1,10 +1,11 @@
 //! Test dispatch only; no formula or reference values.
 use ps::uncertain::{Fields, Measured, Propagated, Uncertain, UncertainError};
 use ricemath_plates_shells::{self as ps, Edge, Float, Plate};
+pub(crate) type Records<T> = Vec<(Uncertain<T>, Vec<T>)>;
 pub(crate) type AnyError = Box<dyn core::error::Error>;
 pub(crate) fn records<T: Float, const N: usize, const M: usize>(
     f: Fields<T, N, M>,
-) -> Result<Vec<(Uncertain<T>, Vec<T>)>, AnyError> {
+) -> Result<Records<T>, AnyError> {
     f.fields
         .into_iter()
         .map(|v| {
@@ -18,7 +19,7 @@ pub(crate) fn propagate<T: Float>(
     edge: Edge,
     x: &[T],
     u: &[T],
-) -> Result<Vec<(Uncertain<T>, Vec<T>)>, AnyError> {
+) -> Result<Records<T>, AnyError> {
     match name {
         "circular_uniform" => records(ps::circular::circular_uniform_propagate(
             edge,

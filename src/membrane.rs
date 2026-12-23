@@ -240,10 +240,8 @@ pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Err
 /// First-order uncertainty for [`sphere_pressure`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -307,10 +305,8 @@ pub fn sphere_pressure_propagate<T: Float>(
 /// First-order uncertainty for [`cylinder_pressure`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -374,10 +370,8 @@ pub fn cylinder_pressure_propagate<T: Float>(
 /// First-order uncertainty for [`cone_pressure`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -442,10 +436,8 @@ pub fn cone_pressure_propagate<T: Float>(
 /// First-order uncertainty for [`ellipsoid_pressure`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
@@ -511,10 +503,8 @@ pub fn ellipsoid_pressure_propagate<T: Float>(
 /// First-order uncertainty for [`torus_pressure`].
 ///
 /// # Usage
-/// Give one measured number per real input, in plain argument order. Standard
-/// deviations use input units. The nominal result has the plain call's bits;
-/// derivatives and deviations use f64 before one final rounding. A two-sigma
-/// interval reaching a domain limit or formula seam gives a named warning.
+/// Measured inputs use plain argument order and units. The nominal bits are
+/// unchanged; deviations use f64 and round once. Two-sigma limits and corners warn.
 /// # Errors
 /// Plain input errors, invalid deviations, or no available output.
 /// # Examples
