@@ -350,9 +350,9 @@ unsafe fn propagate_c<const N: usize, const M: usize>(
             }
         }
         // SAFETY: not null; the caller guarantees `N` readable values.
-        let v: [f64; N] = core::array::from_fn(|i| unsafe { value.add(i).read() });
+        let v: [f64; N] = core::array::from_fn(|i| unsafe { value.wrapping_add(i).read() });
         // SAFETY: not null; the caller guarantees `N` readable values.
-        let s: [f64; N] = core::array::from_fn(|i| unsafe { std_dev.add(i).read() });
+        let s: [f64; N] = core::array::from_fn(|i| unsafe { std_dev.wrapping_add(i).read() });
         for (x, n) in s.iter().zip(names) {
             if !x.is_finite() || *x < 0.0 {
                 return Err(bad_std(names, n.first().copied().unwrap_or("")));
@@ -363,7 +363,10 @@ unsafe fn propagate_c<const N: usize, const M: usize>(
         } else {
             // SAFETY: not null; the caller guarantees `N * N` readable values, row-major.
             Some(core::array::from_fn(|i| {
-                core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+                core::array::from_fn(|j| {
+                    // SAFETY: not null; `i * N + j` is below `N * N`, which the caller guarantees readable.
+                    unsafe { corr.wrapping_add(i * N + j).read() }
+                })
             }))
         };
         let f = run(|| call(v, s, c).map_err(|e| ufault(&e, names)))?;
@@ -385,15 +388,15 @@ unsafe fn propagate_c<const N: usize, const M: usize>(
                 ),
             };
             // SAFETY: the outputs are not null and the caller guarantees `M` writable values.
-            unsafe {
-                out_value.add(k).write(val);
-                out_std_dev.add(k).write(sd);
-                out_note.add(k).write(note);
-            }
+            unsafe { out_value.wrapping_add(k).write(val) };
+            // SAFETY: as above.
+            unsafe { out_std_dev.wrapping_add(k).write(sd) };
+            // SAFETY: as above.
+            unsafe { out_note.wrapping_add(k).write(note) };
             if !out_grad.is_null() {
                 for (j, g) in grad.iter().enumerate() {
                     // SAFETY: not null; the caller guarantees `M * N` writable values.
-                    unsafe { out_grad.add(k * N + j).write(*g) };
+                    unsafe { out_grad.wrapping_add(k * N + j).write(*g) };
                 }
             }
         }
@@ -528,7 +531,7 @@ export_p!(
     torus_pressure_propagate
 );
 
-/// A static text for a note: 0 nothing to report, kind 1 near_limit, kind 2 unavailable.
+/// A static text for a note: 0 nothing to report, kind 1 `near_limit`, kind 2 unavailable.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_note_text(note: i32) -> *const c_char {
     let text: &'static [u8] = match note & 255 {
