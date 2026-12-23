@@ -12,10 +12,10 @@ SOURCE = ROOT / "capi" / "src" / "uncertain.rs"
 HEADER = ROOT / "capi" / "include" / "ricemath_platesshells_uncertain.h"
 CT = {"f64": ("double", ""), "f32": ("float", "_f32")}
 U_RE = re.compile(
-    r'export_u!\("([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^;]*);\s*out:\s*(\w+)\)', re.DOTALL
+    r'export_u!\(\s*"([^"]*)",\s*(\w+),\s*(\w+),\s*\(([^;]*);\s*out:\s*(\w+)\)', re.DOTALL
 )
 P_RE = re.compile(
-    r'export_p!\("([^"]*)",\s*(\w+),\s*(\d+),\s*(\d+),\s*\[([^\]]*)\],\s*(plate )?\w+\)'
+    r'export_p!\(\s*"([^"]*)",\s*(\w+),\s*(\d+),\s*(\d+),\s*\[([^\]]*)\],\s*(plate )?\w+\s*\)'
 )
 
 
