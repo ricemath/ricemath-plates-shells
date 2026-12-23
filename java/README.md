@@ -446,6 +446,37 @@ All functions in the C header are callable. There are no unsupported C exports. 
 
 Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a reader who knows the standard deviation of an input. Each method listed above for circular and annular plates and for shells has an overload with the same name. All its arguments are `Measured(value, stdDev)`, in the order of the plain method; the plate is a `MeasuredPlate`. Use `Measured.exact(x)` for an exact input. The edge stays an enum.
+
+```java
+import com.ricemath.platesshells.*;
+
+public class Example {
+    public static void main(String[] args) {
+        var plain = PlatesShells.circularUniform(
+            new PlatesShells.Plate(210e9, 0.01, 0.3), PlatesShells.Edge.CLAMPED, 0.5, 1e4, 0.0);
+        var plate = new MeasuredPlate(new Measured(210e9, 2e9), Measured.exact(0.01), Measured.exact(0.3));
+        var result = PlatesShells.circularUniform(plate, PlatesShells.Edge.CLAMPED,
+            new Measured(0.5, 0.001), new Measured(1e4, 100), Measured.exact(0.0));
+        System.out.printf(java.util.Locale.ROOT, "plain w=%.10f%n", plain.w());
+        System.out.printf(java.util.Locale.ROOT, "w=%.10f +/- %.10f%n", result.w().value(), result.w().stdDev());
+        System.out.println("warnings=" + result.warnings());
+    }
+}
+```
+
+Output:
+
+```text
+plain w=0.0005078125
+w=0.0005078125 +/- 0.0000081044
+warnings=[]
+```
+
+The value of an uncertain result has the same bits as the plain result. A warning in `warnings()` means an input is near the end of its range; the result is still valid, and the library also writes one `System.Logger` warning. An output across a jump is not available: `isAvailable()` tests it, and reading it throws `PlatesException`. A negative, infinite or NaN `stdDev` throws `PlatesException` of kind `BAD_STD_DEV`. The methods with the ending `Propagate` take arrays and a correlation matrix.
+
 ## Release notes
 
 Version 0.1.2 provides Java 22 FFM methods for the C API, both number precisions, error details and series callbacks.
