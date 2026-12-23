@@ -75,13 +75,16 @@ static int one_row(HMODULE module, char *fields[8]) {
     } else { memcpy(plain, v, nv * sizeof(double)); }
     memcpy(all, plain, (nv + shift) * sizeof(double)); memcpy(all + nv + shift, s, ns * sizeof(double));
     const XLOPER12 *plain_result = call_count(symbol(module, fields[0], 0), nv + shift, plain);
+    /* Both calls answer in the same output operand: keep the plain values first. */
+    double plain_cells[5] = {0};
+    if (plain_result == NULL || plain_result->xltype != xltypeMulti || plain_result->val.array.columns > 5) { return 0; }
+    for (int32_t i = 0; i < plain_result->val.array.columns; ++i) { plain_cells[i] = plain_result->val.array.lparray[i].val.num; }
     const XLOPER12 *got = call_count(symbol(module, fields[0], 1), nv + shift + ns, all);
     const size_t index = (size_t)strtoul(fields[4], NULL, 10);
-    if (plain_result == NULL || got == NULL || got->xltype != xltypeMulti || got->val.array.columns != 3) { return 0; }
-    if (plain_result->xltype != xltypeMulti || (size_t)got->val.array.rows <= index) { return 0; }
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.columns != 3 || index >= 5 || (size_t)got->val.array.rows <= index) { return 0; }
     const XLOPER12 *row = got->val.array.lparray + 3U * index;
     return row[0].xltype == xltypeNum && row[1].xltype == xltypeNum && row[2].xltype == xltypeStr
-        && same_bits(row[0].val.num, plain_result->val.array.lparray[index].val.num)
+        && same_bits(row[0].val.num, plain_cells[index])
         && close_to(row[1].val.num, strtod(fields[7], NULL));
 }
 static int reference(HMODULE module) {
