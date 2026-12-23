@@ -867,7 +867,7 @@ A callback exception is caught inside the callback and rethrown after the C call
 - **Inputs:** `series_sum_st(max_terms, rel_tol, term)`. `max_terms` is an integer from 1 to 4294967295. `rel_tol` is finite and positive. `term` is a code reference that takes the index `k`, counted from zero, and returns a finite term.
 - **Units:** Terms, the sum and `rel_tol` are dimensionless. The caller scales the result. `max_terms` and `terms` are counts.
 - **Result:** A new hash reference with `sum` and `terms`, the sum and number of terms used.
-- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum`. Callback exceptions are rethrown after C returns.
+- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum` (or `extrapolated sum` for Aitken). Callback exceptions are rethrown after C returns.
 - **Method:** Adds terms in order. Stops when the term magnitude is at most `rel_tol` times the sum magnitude. This rule does not prove convergence.
 
 ```perl example
@@ -890,7 +890,7 @@ sum=2 terms=40
 - **Inputs:** `series_sum_aitken(max_terms, rel_tol, term)`. `max_terms` is an integer from 3 to 4294967295. `rel_tol` is finite and positive. `term` is a code reference that takes the index `k`, counted from zero, and returns a finite term.
 - **Units:** Terms, the sum and `rel_tol` are dimensionless. The caller scales the result. `max_terms` and `terms` are counts.
 - **Result:** A new hash reference with `sum` and `terms`, the sum and number of terms used.
-- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum`. Callback exceptions are rethrown after C returns.
+- **Errors:** Throws `Math::RiceMath::PlatesShells::Error::InvalidInput` for invalid inputs, nonfinite terms or sums, or no stop within `max_terms`. The `field` names `rel_tol`, `max_terms`, `term` or `sum` (or `extrapolated sum` for Aitken). Callback exceptions are rethrown after C returns.
 - **Method:** Applies Aitken delta-squared to three partial sums. Stops when two successive estimates agree within `rel_tol` times the newer estimate magnitude.
 
 ```perl example

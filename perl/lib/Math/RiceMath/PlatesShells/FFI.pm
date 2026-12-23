@@ -5,6 +5,7 @@ use warnings;
 use Carp           qw(croak);
 use English        qw(-no_match_vars);
 use POSIX          qw(HUGE_VAL);
+use Scalar::Util   qw(looks_like_number);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
@@ -69,6 +70,23 @@ sub series_binding {
         croak 'Wrong argument count' if @_ != 3;
         my ( $max_terms, $rel_tol, $term ) = @_;
         croak 'term must be a code reference' if ref $term ne 'CODE';
+
+        # Reject values that uint32 conversion would wrap or truncate.
+        if (  !defined $max_terms
+            || ref $max_terms
+            || !looks_like_number($max_terms)
+            || !( $max_terms >= 0 && $max_terms <= 4294967295 )
+            || $max_terms != int $max_terms )
+        {
+            Math::RiceMath::PlatesShells::Error::InvalidInput->throw(
+                status    => 513,
+                kind      => 1,
+                kind_name => 'invalid_input',
+                field     => 'max_terms',
+                position  => 1,
+                reason    => 'must be an integer from 0 to 4294967295'
+            );
+        }
         my ( $failure, $failed );
 
         # This lexical closure remains alive until the synchronous C call returns.

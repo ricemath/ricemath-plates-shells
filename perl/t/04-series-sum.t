@@ -54,6 +54,14 @@ for my $name (qw(series_sum_st series_sum_aitken)) {
             "$name invalid $field"
         );
     }
+    for my $max ( -1, 1.5, 4294967296, HUGE_VAL() ) {
+        my $error = dies( sub { $call->( $max, 1e-6, geometric(0.5) ) } );
+        isa_ok( $error, ['Math::RiceMath::PlatesShells::Error::InvalidInput'] );
+        is( [ $error->kind_name, $error->field ],
+            [ 'invalid_input',   'max_terms' ],
+            "$name rejects uint32 conversion loss"
+        );
+    }
     my $error = dies(
         sub {
             $call->( 10, 1e-6, sub { return HUGE_VAL(); } );
