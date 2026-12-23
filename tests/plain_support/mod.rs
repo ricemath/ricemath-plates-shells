@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-pub const SCALARS: &[&str] = &[
+pub(crate) const SCALARS: &[&str] = &[
     "plate::new",
     "circular::circular_uniform",
     "circular_load::circular_point",
@@ -44,7 +44,7 @@ pub const SCALARS: &[&str] = &[
     "cylinder_edge::cylinder_edge",
 ];
 
-pub fn compact(text: &str) -> String {
+pub(crate) fn compact(text: &str) -> String {
     text.chars().filter(|c| !c.is_whitespace()).collect()
 }
 
@@ -81,7 +81,9 @@ fn uncomment(text: &str) -> String {
     out
 }
 
-pub fn signatures(root: &Path) -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
+pub(crate) fn signatures(
+    root: &Path,
+) -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut result = BTreeMap::new();
     for entry in fs::read_dir(root.join("src"))? {
         let path = entry?.path();
@@ -101,7 +103,11 @@ pub fn signatures(root: &Path) -> Result<BTreeMap<String, String>, Box<dyn core:
         } else {
             &source
         };
-        let marker = if module == "float" { "fn " } else { "pub fn " };
+        let marker = if module == "float" {
+            "fn "
+        } else {
+            "pub(crate) fn "
+        };
         for tail in text.split(marker).skip(1) {
             let end = if module == "float" {
                 tail.find(['{', ';'])
@@ -141,7 +147,7 @@ pub fn signatures(root: &Path) -> Result<BTreeMap<String, String>, Box<dyn core:
     Ok(result)
 }
 
-pub fn call<T: Float>(name: &str, point: u32) -> Result<Vec<T>, Error> {
+pub(crate) fn call<T: Float>(name: &str, point: u32) -> Result<Vec<T>, Error> {
     let t = T::from_f64;
     let k = f64::from(point);
     let plate = Plate::new(t(210e9 + k * 1e9), t(0.01 + k * 0.001), t(0.3))?;
@@ -233,7 +239,7 @@ pub fn call<T: Float>(name: &str, point: u32) -> Result<Vec<T>, Error> {
     Ok(value)
 }
 
-pub fn snapshot() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
+pub(crate) fn snapshot() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = signatures(Path::new(env!("CARGO_MANIFEST_DIR")))?;
     for name in SCALARS {
         for point in 0..3 {
