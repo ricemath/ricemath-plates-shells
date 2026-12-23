@@ -101,22 +101,6 @@ int32_t rm_platesshells_annular_inner_load_propagate(int32_t edge, const double 
 int32_t rm_platesshells_circular_point_propagate(int32_t edge, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
 /* Propagation form of `circular_patch`. 7 inputs, 5 outputs. */
 int32_t rm_platesshells_circular_patch_propagate(int32_t edge, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `spherical_dome_weight`. 3 inputs, 2 outputs. */
-int32_t rm_platesshells_spherical_dome_weight_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `spherical_dome_snow`. 3 inputs, 2 outputs. */
-int32_t rm_platesshells_spherical_dome_snow_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `conical_roof_weight`. 3 inputs, 2 outputs. */
-int32_t rm_platesshells_conical_roof_weight_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `sphere_pressure`. 2 inputs, 2 outputs. */
-int32_t rm_platesshells_sphere_pressure_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `cylinder_pressure`. 2 inputs, 2 outputs. */
-int32_t rm_platesshells_cylinder_pressure_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `cone_pressure`. 3 inputs, 2 outputs. */
-int32_t rm_platesshells_cone_pressure_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `ellipsoid_pressure`. 4 inputs, 2 outputs. */
-int32_t rm_platesshells_ellipsoid_pressure_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
-/* Propagation form of `torus_pressure`. 4 inputs, 2 outputs. */
-int32_t rm_platesshells_torus_pressure_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, RmPlatesshellsErrorDetail *detail);
 /* A static text for a note. */
 const char *rm_platesshells_note_text(int32_t note);
 #ifdef __cplusplus
