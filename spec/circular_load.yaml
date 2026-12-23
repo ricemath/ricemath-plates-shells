@@ -3,8 +3,12 @@ name: circular_load
 module: circular_load
 status: implemented
 row: CIRCULAR-POINT-AND-PATCH
-items: [circular_point, circular_patch]
+items: [circular_patch_u, circular_patch_propagate, circular_point_u, circular_point_propagate, circular_point, circular_patch]
 signatures: |
+  pub fn circular_patch_u<T: Float>(plate: &crate::uncertain::MeasuredPlate<T>, edge: Edge, a: crate::uncertain::Measured<T>, q: crate::uncertain::Measured<T>, c: crate::uncertain::Measured<T>, r: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError>
+  pub fn circular_patch_propagate<T: Float>(edge: Edge, values: [T; 7], std_devs: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<crate::uncertain::Fields<T, 7, 5>, crate::uncertain::UncertainError>
+  pub fn circular_point_u<T: Float>(plate: &crate::uncertain::MeasuredPlate<T>, edge: Edge, a: crate::uncertain::Measured<T>, p: crate::uncertain::Measured<T>, r: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError>
+  pub fn circular_point_propagate<T: Float>(edge: Edge, values: [T; 6], std_devs: [T; 6], correlation: Option<[[T; 6]; 6]>) -> Result<crate::uncertain::Fields<T, 6, 5>, crate::uncertain::UncertainError>
   pub fn circular_point<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, r: T) -> Result<[T; 5], Error>
   pub fn circular_patch<T: Float>(plate: &Plate<T>, edge: Edge, a: T, q: T, c: T, r: T) -> Result<[T; 5], Error>
 summary: "a solid circular plate under a central point load and under a uniform load on a central disk"

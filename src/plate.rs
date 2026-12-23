@@ -115,3 +115,76 @@ mod tests {
         ));
     }
 }
+
+impl<T: Float> Plate<T> {
+    /// Construct measured material inputs, with checked nominal rigidity.
+    /// # Usage
+    /// Pass the result by reference to uncertain plate functions.
+    /// # Errors
+    /// Invalid material or unavailable rigidity uncertainty.
+    /// # Examples
+    /// ```
+    /// use ricemath_plates_shells::{Plate, uncertain::Measured};
+    /// let p = Plate::new_u(Measured::exact(12.0_f64), Measured::exact(1.0), Measured::exact(0.0)).unwrap();
+    /// assert_eq!(p.rigidity.std_dev, 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::new`].
+    pub fn new_u(
+        e: crate::uncertain::Measured<T>,
+        h: crate::uncertain::Measured<T>,
+        nu: crate::uncertain::Measured<T>,
+    ) -> Result<crate::uncertain::MeasuredPlate<T>, crate::uncertain::UncertainError> {
+        let result = crate::uncertain::run(
+            crate::uncertain_math::Kind::Plate,
+            Edge::Clamped,
+            [e.value(), h.value(), nu.value()],
+            [e.std_dev(), h.std_dev(), nu.std_dev()],
+            None,
+            false,
+            || Self::new(e.value(), h.value(), nu.value()).map(|p| [p.d]),
+        )?;
+        let [rigidity] = result.fields;
+        let rigidity = rigidity
+            .map_err(crate::uncertain::UncertainError::Unavailable)?
+            .output;
+        Ok(crate::uncertain::MeasuredPlate {
+            e,
+            h,
+            nu,
+            plain: Self::new(e.value(), h.value(), nu.value())?,
+            rigidity,
+        })
+    }
+    /// Propagate material uncertainty into rigidity with its full gradient.
+    /// # Usage
+    /// Input order is `[e,h,nu]`; the scalar output is flexural rigidity.
+    /// # Errors
+    /// Invalid material, deviations, correlation or unavailable output.
+    /// # Examples
+    /// ```
+    /// use ricemath_plates_shells::Plate;
+    /// let d = Plate::new_propagate([12.0_f64,1.0,0.0], [0.0;3], None).unwrap();
+    /// assert_eq!(d.output.value, 1.0);
+    /// ```
+    /// # See also
+    /// [`Self::new_u`].
+    pub fn new_propagate(
+        values: [T; 3],
+        std_devs: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<crate::uncertain::Propagated<T, 3>, crate::uncertain::UncertainError> {
+        let [e, h, nu] = values;
+        let result = crate::uncertain::run(
+            crate::uncertain_math::Kind::Plate,
+            Edge::Clamped,
+            values,
+            std_devs,
+            correlation,
+            true,
+            || Self::new(e, h, nu).map(|p| [p.d]),
+        )?;
+        let [d] = result.fields;
+        d.map_err(crate::uncertain::UncertainError::Unavailable)
+    }
+}

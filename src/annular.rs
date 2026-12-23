@@ -297,3 +297,201 @@ pub fn annular_inner_load<T: Float>(
     let g = prepare(plate, a, b, p, "p", r)?;
     finite_result(inner_values(edge, p, plate.d, &g))
 }
+
+/// First-order uncertainty for [`annular_uniform`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{annular::annular_uniform_u, uncertain::Measured, Plate, Edge};
+/// let plate = Plate::new_u(Measured::exact(12.0_f64), Measured::exact(1.0), Measured::exact(0.3)).unwrap();
+/// let result = annular_uniform_u(&plate, Edge::Clamped, Measured::exact(2.0), Measured::exact(0.4), Measured::exact(3.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.w.is_ok());
+/// ```
+/// # See also
+/// [`annular_uniform_propagate`] for full gradients and correlations.
+pub fn annular_uniform_u<T: Float>(
+    plate: &crate::uncertain::MeasuredPlate<T>,
+    edge: Edge,
+    a: crate::uncertain::Measured<T>,
+    b: crate::uncertain::Measured<T>,
+    q: crate::uncertain::Measured<T>,
+    r: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Annular,
+        edge,
+        [
+            plate.e.value(),
+            plate.h.value(),
+            plate.nu.value(),
+            a.value(),
+            b.value(),
+            q.value(),
+            r.value(),
+        ],
+        [
+            plate.e.std_dev(),
+            plate.h.std_dev(),
+            plate.nu.std_dev(),
+            a.std_dev(),
+            b.std_dev(),
+            q.std_dev(),
+            r.std_dev(),
+        ],
+        None,
+        false,
+        || {
+            annular_uniform(
+                &plate.plain,
+                edge,
+                a.value(),
+                b.value(),
+                q.value(),
+                r.value(),
+            )
+        },
+    )
+    .map(crate::uncertain::circular)
+}
+
+/// Full exact gradient and correlated uncertainty for [`annular_uniform`].
+/// # Usage
+/// Arrays are ordered `[e, h, nu, a, b, q, r]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{annular::annular_uniform_propagate, Edge};
+/// let result = annular_uniform_propagate(Edge::Clamped, [12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7_f64], [0.0; 7], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`annular_uniform_u`] for measured arguments.
+pub fn annular_uniform_propagate<T: Float>(
+    edge: Edge,
+    values: [T; 7],
+    std_devs: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<crate::uncertain::Fields<T, 7, 5>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Annular,
+        edge,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [e, h, nu, a, b, q, r] = values;
+            let plate = crate::Plate::new(e, h, nu)?;
+            annular_uniform(&plate, edge, a, b, q, r)
+        },
+    )
+}
+
+/// First-order uncertainty for [`annular_inner_load`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{annular::annular_inner_load_u, uncertain::Measured, Plate, Edge};
+/// let plate = Plate::new_u(Measured::exact(12.0_f64), Measured::exact(1.0), Measured::exact(0.3)).unwrap();
+/// let result = annular_inner_load_u(&plate, Edge::Clamped, Measured::exact(2.0), Measured::exact(0.4), Measured::exact(3.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.w.is_ok());
+/// ```
+/// # See also
+/// [`annular_inner_load_propagate`] for full gradients and correlations.
+pub fn annular_inner_load_u<T: Float>(
+    plate: &crate::uncertain::MeasuredPlate<T>,
+    edge: Edge,
+    a: crate::uncertain::Measured<T>,
+    b: crate::uncertain::Measured<T>,
+    p: crate::uncertain::Measured<T>,
+    r: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Inner,
+        edge,
+        [
+            plate.e.value(),
+            plate.h.value(),
+            plate.nu.value(),
+            a.value(),
+            b.value(),
+            p.value(),
+            r.value(),
+        ],
+        [
+            plate.e.std_dev(),
+            plate.h.std_dev(),
+            plate.nu.std_dev(),
+            a.std_dev(),
+            b.std_dev(),
+            p.std_dev(),
+            r.std_dev(),
+        ],
+        None,
+        false,
+        || {
+            annular_inner_load(
+                &plate.plain,
+                edge,
+                a.value(),
+                b.value(),
+                p.value(),
+                r.value(),
+            )
+        },
+    )
+    .map(crate::uncertain::circular)
+}
+
+/// Full exact gradient and correlated uncertainty for [`annular_inner_load`].
+/// # Usage
+/// Arrays are ordered `[e, h, nu, a, b, p, r]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{annular::annular_inner_load_propagate, Edge};
+/// let result = annular_inner_load_propagate(Edge::Clamped, [12.0, 1.0, 0.3, 2.0, 0.4, 3.0, 0.7_f64], [0.0; 7], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`annular_inner_load_u`] for measured arguments.
+pub fn annular_inner_load_propagate<T: Float>(
+    edge: Edge,
+    values: [T; 7],
+    std_devs: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<crate::uncertain::Fields<T, 7, 5>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Inner,
+        edge,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [e, h, nu, a, b, p, r] = values;
+            let plate = crate::Plate::new(e, h, nu)?;
+            annular_inner_load(&plate, edge, a, b, p, r)
+        },
+    )
+}

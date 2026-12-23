@@ -3,8 +3,14 @@ name: dome
 module: dome
 status: implemented
 row: DOME-LOADS
-items: [spherical_dome_weight, spherical_dome_snow, conical_roof_weight]
+items: [conical_roof_weight_u, conical_roof_weight_propagate, spherical_dome_snow_u, spherical_dome_snow_propagate, spherical_dome_weight_u, spherical_dome_weight_propagate, spherical_dome_weight, spherical_dome_snow, conical_roof_weight]
 signatures: |
+  pub fn conical_roof_weight_u<T: Float>(g: crate::uncertain::Measured<T>, alpha: crate::uncertain::Measured<T>, s: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn conical_roof_weight_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError>
+  pub fn spherical_dome_snow_u<T: Float>(s: crate::uncertain::Measured<T>, radius: crate::uncertain::Measured<T>, phi: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn spherical_dome_snow_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError>
+  pub fn spherical_dome_weight_u<T: Float>(g: crate::uncertain::Measured<T>, radius: crate::uncertain::Measured<T>, phi: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError>
+  pub fn spherical_dome_weight_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError>
   pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error>
   pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error>
   pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error>

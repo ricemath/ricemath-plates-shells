@@ -236,3 +236,343 @@ pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Err
     let r = r0 + a * phi.sin();
     finite_result([p * a * (r + r0) / (T::TWO * r), p * a / T::TWO])
 }
+
+/// First-order uncertainty for [`sphere_pressure`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::sphere_pressure_u, uncertain::Measured};
+/// let result = sphere_pressure_u(Measured::exact(3.0), Measured::exact(2.0)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`sphere_pressure_propagate`] for full gradients and correlations.
+pub fn sphere_pressure_u<T: Float>(
+    p: crate::uncertain::Measured<T>,
+    radius: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Sphere,
+        crate::Edge::Clamped,
+        [p.value(), radius.value()],
+        [p.std_dev(), radius.std_dev()],
+        None,
+        false,
+        || sphere_pressure(p.value(), radius.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`sphere_pressure`].
+/// # Usage
+/// Arrays are ordered `[p, radius]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::sphere_pressure_propagate, Edge};
+/// let result = sphere_pressure_propagate([3.0, 2.0_f64], [0.0; 2], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`sphere_pressure_u`] for measured arguments.
+pub fn sphere_pressure_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Fields<T, 2, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Sphere,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [p, radius] = values;
+            sphere_pressure(p, radius)
+        },
+    )
+}
+
+/// First-order uncertainty for [`cylinder_pressure`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::cylinder_pressure_u, uncertain::Measured};
+/// let result = cylinder_pressure_u(Measured::exact(3.0), Measured::exact(2.0)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`cylinder_pressure_propagate`] for full gradients and correlations.
+pub fn cylinder_pressure_u<T: Float>(
+    p: crate::uncertain::Measured<T>,
+    radius: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Cylinder,
+        crate::Edge::Clamped,
+        [p.value(), radius.value()],
+        [p.std_dev(), radius.std_dev()],
+        None,
+        false,
+        || cylinder_pressure(p.value(), radius.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`cylinder_pressure`].
+/// # Usage
+/// Arrays are ordered `[p, radius]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::cylinder_pressure_propagate, Edge};
+/// let result = cylinder_pressure_propagate([3.0, 2.0_f64], [0.0; 2], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`cylinder_pressure_u`] for measured arguments.
+pub fn cylinder_pressure_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Fields<T, 2, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Cylinder,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [p, radius] = values;
+            cylinder_pressure(p, radius)
+        },
+    )
+}
+
+/// First-order uncertainty for [`cone_pressure`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::cone_pressure_u, uncertain::Measured};
+/// let result = cone_pressure_u(Measured::exact(3.0), Measured::exact(0.4), Measured::exact(3.0)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`cone_pressure_propagate`] for full gradients and correlations.
+pub fn cone_pressure_u<T: Float>(
+    p: crate::uncertain::Measured<T>,
+    alpha: crate::uncertain::Measured<T>,
+    r0: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Cone,
+        crate::Edge::Clamped,
+        [p.value(), alpha.value(), r0.value()],
+        [p.std_dev(), alpha.std_dev(), r0.std_dev()],
+        None,
+        false,
+        || cone_pressure(p.value(), alpha.value(), r0.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`cone_pressure`].
+/// # Usage
+/// Arrays are ordered `[p, alpha, r0]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::cone_pressure_propagate, Edge};
+/// let result = cone_pressure_propagate([3.0, 0.4, 3.0_f64], [0.0; 3], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`cone_pressure_u`] for measured arguments.
+pub fn cone_pressure_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Fields<T, 3, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Cone,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [p, alpha, r0] = values;
+            cone_pressure(p, alpha, r0)
+        },
+    )
+}
+
+/// First-order uncertainty for [`ellipsoid_pressure`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::ellipsoid_pressure_u, uncertain::Measured};
+/// let result = ellipsoid_pressure_u(Measured::exact(3.0), Measured::exact(2.0), Measured::exact(0.4), Measured::exact(0.7)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`ellipsoid_pressure_propagate`] for full gradients and correlations.
+pub fn ellipsoid_pressure_u<T: Float>(
+    p: crate::uncertain::Measured<T>,
+    a: crate::uncertain::Measured<T>,
+    b: crate::uncertain::Measured<T>,
+    phi: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Ellipsoid,
+        crate::Edge::Clamped,
+        [p.value(), a.value(), b.value(), phi.value()],
+        [p.std_dev(), a.std_dev(), b.std_dev(), phi.std_dev()],
+        None,
+        false,
+        || ellipsoid_pressure(p.value(), a.value(), b.value(), phi.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`ellipsoid_pressure`].
+/// # Usage
+/// Arrays are ordered `[p, a, b, phi]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::ellipsoid_pressure_propagate, Edge};
+/// let result = ellipsoid_pressure_propagate([3.0, 2.0, 0.4, 0.7_f64], [0.0; 4], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`ellipsoid_pressure_u`] for measured arguments.
+pub fn ellipsoid_pressure_propagate<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<crate::uncertain::Fields<T, 4, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Ellipsoid,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [p, a, b, phi] = values;
+            ellipsoid_pressure(p, a, b, phi)
+        },
+    )
+}
+
+/// First-order uncertainty for [`torus_pressure`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::torus_pressure_u, uncertain::Measured};
+/// let result = torus_pressure_u(Measured::exact(3.0), Measured::exact(2.0), Measured::exact(3.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.n_meridian.is_ok());
+/// ```
+/// # See also
+/// [`torus_pressure_propagate`] for full gradients and correlations.
+pub fn torus_pressure_u<T: Float>(
+    p: crate::uncertain::Measured<T>,
+    a: crate::uncertain::Measured<T>,
+    r0: crate::uncertain::Measured<T>,
+    phi: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Membrane<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Torus,
+        crate::Edge::Clamped,
+        [p.value(), a.value(), r0.value(), phi.value()],
+        [p.std_dev(), a.std_dev(), r0.std_dev(), phi.std_dev()],
+        None,
+        false,
+        || torus_pressure(p.value(), a.value(), r0.value(), phi.value()),
+    )
+    .map(crate::uncertain::membrane)
+}
+
+/// Full exact gradient and correlated uncertainty for [`torus_pressure`].
+/// # Usage
+/// Arrays are ordered `[p, a, r0, phi]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{membrane::torus_pressure_propagate, Edge};
+/// let result = torus_pressure_propagate([3.0, 2.0, 3.0, 0.7_f64], [0.0; 4], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`torus_pressure_u`] for measured arguments.
+pub fn torus_pressure_propagate<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<crate::uncertain::Fields<T, 4, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Torus,
+        crate::Edge::Clamped,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [p, a, r0, phi] = values;
+            torus_pressure(p, a, r0, phi)
+        },
+    )
+}

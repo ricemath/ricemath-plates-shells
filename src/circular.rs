@@ -136,3 +136,90 @@ mod tests {
         ));
     }
 }
+
+/// First-order uncertainty for [`circular_uniform`].
+///
+/// # Usage
+/// Give one measured number per real input, in plain argument order. Standard
+/// deviations use input units. The nominal result has the plain call's bits;
+/// derivatives and deviations use f64 before one final rounding. A two-sigma
+/// interval reaching a domain limit or formula seam gives a named warning.
+/// # Errors
+/// Plain input errors, invalid deviations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{circular::circular_uniform_u, uncertain::Measured, Plate, Edge};
+/// let plate = Plate::new_u(Measured::exact(12.0_f64), Measured::exact(1.0), Measured::exact(0.3)).unwrap();
+/// let result = circular_uniform_u(&plate, Edge::Clamped, Measured::exact(2.0), Measured::exact(3.0), Measured::exact(0.7)).unwrap();
+/// assert!(result.w.is_ok());
+/// ```
+/// # See also
+/// [`circular_uniform_propagate`] for full gradients and correlations.
+pub fn circular_uniform_u<T: Float>(
+    plate: &crate::uncertain::MeasuredPlate<T>,
+    edge: Edge,
+    a: crate::uncertain::Measured<T>,
+    q: crate::uncertain::Measured<T>,
+    r: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Circular<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Uniform,
+        edge,
+        [
+            plate.e.value(),
+            plate.h.value(),
+            plate.nu.value(),
+            a.value(),
+            q.value(),
+            r.value(),
+        ],
+        [
+            plate.e.std_dev(),
+            plate.h.std_dev(),
+            plate.nu.std_dev(),
+            a.std_dev(),
+            q.std_dev(),
+            r.std_dev(),
+        ],
+        None,
+        false,
+        || circular_uniform(&plate.plain, edge, a.value(), q.value(), r.value()),
+    )
+    .map(crate::uncertain::circular)
+}
+
+/// Full exact gradient and correlated uncertainty for [`circular_uniform`].
+/// # Usage
+/// Arrays are ordered `[e, h, nu, a, q, r]`; outputs keep the plain order.
+/// `None` means independent inputs. A matrix must be finite, symmetric,
+/// positive semidefinite and have unit diagonal, including exact inputs.
+/// # Errors
+/// Plain errors, invalid deviations or correlation, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_plates_shells::{circular::circular_uniform_propagate, Edge};
+/// let result = circular_uniform_propagate(Edge::Clamped, [12.0, 1.0, 0.3, 2.0, 3.0, 0.7_f64], [0.0; 6], None).unwrap();
+/// assert!(result.fields.iter().all(Result::is_ok));
+/// ```
+/// # See also
+/// [`circular_uniform_u`] for measured arguments.
+pub fn circular_uniform_propagate<T: Float>(
+    edge: Edge,
+    values: [T; 6],
+    std_devs: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<crate::uncertain::Fields<T, 6, 5>, crate::uncertain::UncertainError> {
+    crate::uncertain::run(
+        crate::uncertain_math::Kind::Uniform,
+        edge,
+        values,
+        std_devs,
+        correlation,
+        true,
+        || {
+            let [e, h, nu, a, q, r] = values;
+            let plate = crate::Plate::new(e, h, nu)?;
+            circular_uniform(&plate, edge, a, q, r)
+        },
+    )
+}
