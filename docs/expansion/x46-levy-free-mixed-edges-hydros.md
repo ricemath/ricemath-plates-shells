@@ -135,3 +135,5 @@ length per length). `terms` is the last harmonic of the Fourier sum; `c = 0` giv
 centre-load function. The moments are infinite at the load, so that point is rejected.
 Independent mpmath mode solves (`tools/oracle/gen_circular_offcentre.py`, `tests/data/circular_offcentre.tsv`)
 supply the references. No other language has the function yet; no binding page lists it.
+
+COBOL has `annular_uniform_edges`, `annular_ring`, `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point` since 2026-12-23: they call the C export, and `cobol/tests/replay_edges.cob` replays the reference files.

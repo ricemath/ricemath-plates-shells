@@ -137,6 +137,86 @@ Each function also has a `_f32` version with `COMP-1` values. The title of each 
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
 
+### `annular_uniform_edges`
+
+**C name:** `rm_platesshells_annular_uniform_edges`
+
+**In plain words:** Tells you how a flat ring bends under an even pressure when each of its two edges can be simply supported, clamped, guided or free. Use it when `annular_uniform` does not fit your edges.
+
+**Inputs:** - `plate`: the plate (`RM-PLATE`). - `edges`: two codes in a table of two `PIC S9(9) COMP-5` items, `[inner, outer]`: 0 simply supported, 1 clamped, 2 guided, 3 free. At least one edge must hold the deflection (simply supported or clamped). - `a`: the outer radius, in a length unit. It must be finite and more than 0. - `b`: the inner radius, in the same length unit. It must be more than 0 and less than `a`. - `q`: the pressure, in force on each area. It must be finite. - `r`: the distance from the centre where you want the result. It must be from `b` to `a`.
+
+**Result:** five numbers in `RM-RESULT5`: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`.
+
+**Example:** For `E = 12`, `h = 1`, `nu = 0`, edges simply supported both, `a = 1`, `b = 0.01`, `q = -2` and `r = 0.01`, the slope in `RM-R5-SLOPE` is -0.013738784266299087 (the reference value of `tests/data/annular_edges.tsv`; the COBOL replay checks it).
+
+**It fails when:** `a`, `b`, `q` or `r` is not finite, the radii do not satisfy `a > b > 0` and `b <= r <= a`, an edge code is not 0 to 3, or no edge holds the deflection. It also fails when a result is not finite. The status gives the number of the faulty argument.
+
+**Method:** It integrates the radial plate equation and solves the four edge conditions.
+
+### `annular_ring`
+
+**C name:** `rm_platesshells_annular_ring`
+
+**In plain words:** Tells you how a flat ring bends when a force is spread along a circle on it, for any pair of edges as in `annular_uniform_edges`.
+
+**Inputs:** as `annular_uniform_edges`, with `p` in place of `q` and `c` before `r`. - `p`: the total force on the whole circle, in a force unit. It must be finite. - `c`: the radius of the loaded circle, from `b` to `a`.
+
+**Result:** five numbers in `RM-RESULT5`, as for `annular_uniform_edges`. At `r = c` the shear is the outer-side limit.
+
+**Example:** The replay of `tests/data/annular_edges.tsv` calls this function in 6480 cases (all supported edge pairs) and compares each value with the reference at 8192 times the machine epsilon times the scale.
+
+**It fails when:** a value is not finite, `a > b > 0`, `b <= c <= a` or `b <= r <= a` does not hold, an edge code is not 0 to 3, or no edge holds the deflection.
+
+**Method:** It integrates the radial plate equation with the jump of the shear force at the ring and solves the four edge conditions.
+
+### `levy_edges_uniform`
+
+**C name:** `rm_platesshells_levy_edges_uniform`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is simply supported, clamped or free. Use it for a panel with one free edge.
+
+**Inputs:** - `plate`: the plate (`RM-PLATE`). - `edges`: two codes in a table of two `PIC S9(9) COMP-5` items, `[y = -b/2, y = b/2]`: 0 simply supported, 1 clamped, 2 free. - `size`: a table of two `COMP-2` items `[a, b]`, in a length unit. Each must be finite and more than 0. - `q`: the pressure, `BY VALUE`, finite. - `at`: a table of two `COMP-2` items `[x, y]`: `x` from 0 to `a`, `y` from `-b/2` to `b/2`. - `terms`: how many terms to add, `PIC 9(9) COMP-5`, 1 or more.
+
+**Result:** four numbers in `RM-MOMENTS`: `[deflection, moment in x, moment in y, twisting moment]` at the point.
+
+**Example:** For `E = 12`, `h = 1`, `nu = 0.3`, both edges simply supported, `size = [2, 3]`, `q = 3`, `at = [1, 0]` and `terms = 1`, the deflection `RM-MO-W` is 0.3395608057007039 (the reference value of `tests/data/levy_edges.tsv`; the COBOL replay checks it to 1e-10 of the scale).
+
+**It fails when:** `size` is not finite and positive, `q` is not finite, `x` or `y` is outside its range, an edge code is not 0 to 2, or `terms` is 0. The status gives the number of the faulty argument.
+
+**Method:** It adds the terms of a single sine series and solves the shape across the plate for each term.
+
+### `levy_edges_hydrostatic`
+
+**C name:** `rm_platesshells_levy_edges_hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one side of the plate to the other, such as a liquid on a wall panel.
+
+**Inputs:** as `levy_edges_uniform`, with `q` as a table of two `COMP-2` items `[pressure at y = -b/2, pressure at y = b/2]` (`BY REFERENCE`). Both must be finite.
+
+**Result:** four numbers in `RM-MOMENTS`, as for `levy_edges_uniform`.
+
+**Example:** The replay of `tests/data/levy_edges.tsv` calls this function in 648 cases and compares each value with the reference at 1e-10 of the scale.
+
+**It fails when:** as `levy_edges_uniform`, and when a pressure is not finite.
+
+**Method:** As `levy_edges_uniform`; the linear load has its own particular solution for each term.
+
+### `levy_edges_point`
+
+**C name:** `rm_platesshells_levy_edges_point`
+
+**In plain words:** Like `levy_edges_uniform`, for one force at one point of the plate.
+
+**Inputs:** as `levy_edges_uniform`, with `p` in place of `q` (the force, finite, `BY VALUE`), and `load_at` (a table `[xi, eta]`) before `at`: `xi` from 0 to `a`, `eta` inside `(-b/2, b/2)`.
+
+**Result:** four numbers in `RM-MOMENTS`, as for `levy_edges_uniform`. The moments are infinite at the load, so that point is rejected.
+
+**Example:** The replay of `tests/data/levy_edges.tsv` calls this function in 1296 cases and compares each value with the reference at 1e-10 of the scale.
+
+**It fails when:** as `levy_edges_uniform`, and when `p` is not finite or `load_at` is outside its range.
+
+**Method:** It adds the terms of a sine series in the load of a line force and solves the edge conditions for each term.
+
 ### `navier_uniform`
 
 **C name:** `rm_platesshells_navier_uniform`
