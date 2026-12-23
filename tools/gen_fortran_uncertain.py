@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write fortran/src/ricemath_platesshells_uncertain.f90 (numbers with an uncertainty, Fortran).
 
 Run: python3 -I tools/gen_fortran_uncertain.py
@@ -58,13 +57,14 @@ module ricemath_platesshells_uncertain
 
   public :: rm_platesshells_note_text
 """)
-for name, plate, ins, m in FUNCS:
+for name, *_rest in FUNCS:
     w(f"  public :: {P}{name}_u")
 w("")
-for name, plate, ins, m in FUNCS:
+for name, plate, ins, _m in FUNCS:
     n = len(ins) + (3 if plate else 0)
     w("  interface")
-    args = (["edge"] if plate else []) + ["value", "std_dev", "corr", "out_value", "out_std_dev", "out_note", "out_grad", "detail"]
+    args = (["edge"] if plate else []) + [
+        "value", "std_dev", "corr", "out_value", "out_std_dev", "out_note", "out_grad", "detail"]
     w(f"    function c_{name}({', '.join(args)}) &")
     w(f"        bind(c, name='{P}{name}_propagate') result(code)")
     w("      import")
@@ -79,7 +79,7 @@ for name, plate, ins, m in FUNCS:
     w("    end function")
     w("  end interface")
 w("")
-for name, plate, ins, m in FUNCS:
+for name, *_rest in FUNCS:
     w(f"  interface {P}{name}")
     w(f"    procedure {P}{name}")
     w(f"    module procedure {P}{name}_u")
@@ -134,7 +134,8 @@ for name, plate, ins, m in FUNCS:
         w(f"    out%input_names({i}) = '{x}'")
     ed = "edge, " if plate else ""
     call = (f"c_{name}({ed}xv_, xs_, {{c}}out_value=out%value, &\n"
-            "        out_std_dev=out%std_dev, out_note=out%note, out_grad=out%gradient, detail=detail)")
+            "        out_std_dev=out%std_dev, out_note=out%note, "
+            "out_grad=out%gradient, detail=detail)")
     w("    if (present(corr)) then")
     w(f"      if (size(corr, 1) /= {n} .or. size(corr, 2) /= {n}) then")
     w("        code = RM_PLATESSHELLS_INVALID_INPUT")
