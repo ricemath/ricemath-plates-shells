@@ -43,16 +43,18 @@ def basis(n: int) -> tuple[list[Term], list[Term]]:
     """Return the inner and outer basis of mode n."""
     inner = [(n, 0), (n + 2, 0)]
     if n == 0:
-        return inner, inner + [(0, 1), (2, 1)]
+        return inner, [*inner, (0, 1), (2, 1)]
     if n == 1:
-        return inner, inner + [(-1, 0), (1, 1)]
-    return inner, inner + [(-n, 0), (2 - n, 0)]
+        return inner, [*inner, (-1, 0), (1, 1)]
+    return inner, [*inner, (-n, 0), (2 - n, 0)]
 
 
 def shear(terms: list[Term], coefs: list[MPFloat], n: int, x: MPFloat) -> MPFloat:
     """Return d/dx of the mode Laplacian, for the combination `coefs` of `terms`."""
+
     def d(k: int) -> MPFloat:
         return mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
+
     return d(3) + d(2) / x - (1 + n * n) * d(1) / x**2 + 2 * n * n * d(0) / x**3
 
 
@@ -101,21 +103,24 @@ def mode(n: int, edge: str, nu: MPFloat, xi: MPFloat, x: MPFloat) -> list[MPFloa
         terms = inner if use_in else outer
         coefs = coefs_in if use_in else coefs_out
         return [
-            mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
-            for k in range(3)
+            mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True)) for k in range(3)
         ]
 
 
 def deriv_sum(terms: list[Term], coefs: list[MPFloat], x: MPFloat) -> MPFloat:
     """Return u''' + u'' - u' at x (edge reaction of mode zero, n = 0)."""
+
     def d(k: int) -> MPFloat:
         return mp.fsum(c * deriv(t, k, x) for c, t in zip(coefs, terms, strict=True))
+
     return d(3) + d(2) - d(1)
 
 
-def series(edge: str, nu: MPFloat, xi: MPFloat, x: MPFloat, theta: list[MPFloat],
-           count: int) -> list[list[MPFloat]]:
+def series(
+    edge: str, nu: MPFloat, geo: tuple[MPFloat, MPFloat], theta: list[MPFloat], count: int
+) -> list[list[MPFloat]]:
     """Return [w, mr, mt, mrt] (unit load factors) for each angle."""
+    xi, x = geo
     states = [mode(n, edge, nu, xi, x) for n in range(count + 1)]
     with mp.workdps(60):
         xx = mp.mpf(x)
@@ -153,7 +158,7 @@ def rows_for(edge: str, nu: float, xi: float, x: float) -> list[str]:
     young, height = 12.0, 1.0
     d = young * height**3 / (12 * (1 - mp.mpf(nu) ** 2))
     with mp.workdps(60):
-        sums = series(edge, mp.mpf(nu), mp.mpf(xi), mp.mpf(x), [mp.mpf(t) for t in thetas], count)
+        sums = series(edge, mp.mpf(nu), (mp.mpf(xi), mp.mpf(x)), [mp.mpf(t) for t in thetas], count)
         out = []
         for th, s in zip(thetas, sums, strict=True):
             w = s[0] / (2 * mp.pi * d)
@@ -163,8 +168,20 @@ def rows_for(edge: str, nu: float, xi: float, x: float) -> list[str]:
             args = ",".join(map(repr, [young, height, nu, 1.0, 1.0, xi, x, th, count]))
             for i, (v, sc) in enumerate(zip([w, mr, mt, mrt], scales, strict=True)):
                 out.append(
-                    "\t".join(["circular_offcentre", edge, f"c{xi}_r{x}", args, str(i), "-",
-                               repr(float(v)), repr(float(sc)), "65536", "-"])
+                    "\t".join(
+                        [
+                            "circular_offcentre",
+                            edge,
+                            f"c{xi}_r{x}",
+                            args,
+                            str(i),
+                            "-",
+                            repr(float(v)),
+                            repr(float(sc)),
+                            "65536",
+                            "-",
+                        ]
+                    )
                 )
     return out
 
@@ -183,7 +200,8 @@ def main() -> None:
     body = "\n".join(rows) + "\n"
     source = pathlib.Path(__file__)
     header = (
-        f"# generator: tools/oracle/gen_circular_offcentre.py version 1; date {date}; precision 60+\n"
+        f"# generator: tools/oracle/gen_circular_offcentre.py version 1; date {date}; "
+        "precision 60+\n"
         f"# Python {platform.python_version()}; mpmath {mp.__version__}\n"
         "# bound: abs(y-o) <= 65536 * eps(type) * scale; partial sums to 1e-28 of the last terms\n"
         f"# source-sha256: {hashlib.sha256(source.read_bytes()).hexdigest()}\n"
