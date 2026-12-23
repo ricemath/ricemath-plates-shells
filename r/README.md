@@ -474,6 +474,21 @@ A wrong `edge` text, a wrong number of values or a `terms` value that is not a w
 - All numbers are R numbers (64-bit).
 - `terms` is a whole number from 1 to 4294967295. The result is a partial sum. Increase `terms` and compare results to check convergence, especially for moments near a point load.
 
+## Uncertainty
+
+Plain calls do not change. A caller who wants an uncertainty can pass numbers of the S3 class `uncertain`. This package does not import the package of that class and has no new entry in Imports. Use one measured number for each input, in the order of the plain function.
+
+```r
+library(ricemathplatesshells)
+
+p <- plate(2.1e11, 0.01, 0.3)
+plain <- circular_uniform(p, "clamped", 1.0, 1000.0, 0.5)
+# With a measured load q (value 1000, std_dev 10): q <- uncertain(1000, 10)
+# measured <- circular_uniform(p, "clamped", 1.0, q, 0.5)
+```
+
+The value of an uncertain result has the same bits as the plain result. Each field of the result is an uncertain number. If an input is within 2 standard deviations of its limit, the call gives the result and a warning of the class `near_limit_warning` that names the input. A field that is not available is `NA`, and the result has `unavailable`, which maps the field name to the reason. Array inputs do not take uncertain numbers.
+
 ## Release notes
 
 Newest first. Only changes that an R user can see are here.
