@@ -32,7 +32,11 @@ export function call<T>(fn: () => T): T {
     if (error instanceof PlatesShellsError) {
       const input = error.input === "" ? "" : ` (${error.input})`;
       const text = `${error.code}${input}: ${error.reason}`;
-      if (error.code === "invalid_input" || error.code === "no_value") throw factory("#NUM!", text);
+      // Kinds 5, 6 and 7 of the uncertain calls: a bad std_dev, a bad correlation, no output left.
+      const uncertain = [5, 6, 7].includes(error.status & 255);
+      if (error.code === "invalid_input" || error.code === "no_value" || uncertain) {
+        throw factory("#NUM!", text);
+      }
       throw factory("#VALUE!", text);
     }
     throw error;
