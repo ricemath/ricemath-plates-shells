@@ -47,6 +47,7 @@ func (a dual) mul(b dual) dual {
 	}
 	return r
 }
+
 func (a dual) div(b dual) dual {
 	v := a.v / b.v
 	r := dual{v: v}
