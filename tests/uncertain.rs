@@ -12,7 +12,7 @@ fn given_bad_standard_deviation_when_constructed_then_error_is_explicit() {
 
 #[test]
 fn existing_plain_reference_routes_remain_valid() {
-    common::replay("cases.tsv", "sphere_pressure", |c| {
+    common::replay::<f64,_>("sphere_pressure", "-", |c| {
         ricemath_plates_shells::sphere_pressure(c.arg(0), c.arg(1)).map(Vec::from)
     });
 }
