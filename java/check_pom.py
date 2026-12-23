@@ -14,9 +14,10 @@ def _fail(message: str) -> NoReturn:
 
 def check(pom: pathlib.Path, cargo: pathlib.Path) -> None:
     """Reject incomplete metadata, dependencies, or a mismatched release version."""
-    parser = ET.XMLParser()
+    parser = ET.XMLPullParser(["end"])
     parser.feed(pom.read_bytes())
-    root = parser.close()
+    parser.close()
+    root = [element for _, element in parser.read_events()][-1]
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
     def text(path: str) -> str:

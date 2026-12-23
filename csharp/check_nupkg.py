@@ -64,9 +64,10 @@ def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
     with zipfile.ZipFile(package) as archive:
         names = archive.namelist()
         nuspec = next(n for n in names if n.endswith(".nuspec"))
-        parser = ET.XMLParser()
+        parser = ET.XMLPullParser(["end"])
         parser.feed(archive.read(nuspec))
-        meta = parser.close().find("{*}metadata")
+        parser.close()
+        meta = [element for _, element in parser.read_events()][-1].find("{*}metadata")
     if meta is None:
         _fail("no metadata in the nuspec")
     _check_meta(meta, version)

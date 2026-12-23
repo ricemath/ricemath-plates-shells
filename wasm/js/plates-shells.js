@@ -136,7 +136,9 @@ export async function load(source) {
   const uncertain = (number, entry, args) => {
     const names = entry[2].split(' ');
     if (args.length !== names.length) return refuse('', 'wrong argument count');
-    /** @type {number[]} */ const values = [], stds = [], inputs = [];
+    /** @type {number[]} */ const values = [];
+    /** @type {number[]} */ const stds = [];
+    /** @type {string[]} */ const inputs = [];
     let edge = 0;
     names.forEach((input, i) => {
       const arg = args[i];
