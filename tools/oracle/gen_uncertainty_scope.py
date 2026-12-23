@@ -163,8 +163,8 @@ def full_log_rows() -> list[str]:
         x = mp.mpf("0.6") if kind == "patch r/c" else mp.mpf("0.5")
         for edge in ("clamped", "ss"):
             fun = partial(logarithm_output, kind=kind, edge=edge)
-            left = [mp.diff(lambda v, i=i: fun(v)[i], x, direction=-1) for i in range(5)]
-            right = [mp.diff(lambda v, i=i: fun(v)[i], x, direction=1) for i in range(5)]
+            left = [mp.diff(lambda v, i=i, fun=fun: fun(v)[i], x, direction=-1) for i in range(5)]
+            right = [mp.diff(lambda v, i=i, fun=fun: fun(v)[i], x, direction=1) for i in range(5)]
             assert max(abs(a - b) for a, b in zip(left, right, strict=True)) < mp.mpf("1e-45")
             dl = ", ".join(fmt(v) for v in left)
             dr = ", ".join(fmt(v) for v in right)
@@ -318,7 +318,7 @@ This generated page is a planning and compatibility reference.
         + ending,
         encoding="utf-8",
     )
-    print(f"uncertainty scope: {len(rows)} functions, 12 seam component rows")
+    print(f"uncertainty scope: {len(rows)} functions, 12 component and 16 full-record seam rows")
 
 
 if __name__ == "__main__":

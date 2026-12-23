@@ -38,6 +38,10 @@ fn given_plain_api_when_checked_then_signatures_and_bits_stay_pinned()
         "changed or missing plain function: {changed:?}"
     );
     for name in plain_support::SCALARS {
+        assert!(
+            pins.contains_key(&format!("rust:{name}")),
+            "missing signature pin for {name}"
+        );
         for kind in ["f32", "f64"] {
             for point in 0..3 {
                 assert!(
@@ -92,9 +96,22 @@ fn given_scope_table_when_inventory_checked_then_every_function_is_classified()
             .collect();
         assert_eq!(rows.len(), 1, "scope row missing or repeated: {name}");
         for row in rows {
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            let decision = cells.get(2).ok_or("scope decision")?;
             assert!(
-                row.contains("| In scope |") || row.contains("| Out:"),
-                "classification missing: {name}"
+                *decision == "In scope"
+                    || decision
+                        .strip_prefix("Out:")
+                        .is_some_and(|reason| !reason.trim().is_empty()),
+                "classification or reason missing: {name}"
+            );
+            assert!(
+                cells.get(3).is_some_and(|cell| !cell.is_empty()),
+                "input limits missing: {name}"
+            );
+            assert!(
+                cells.get(4).is_some_and(|cell| !cell.is_empty()),
+                "seam decision missing: {name}"
             );
         }
     }
