@@ -16,6 +16,42 @@ def cargo_version() -> str:
     return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 
 
+def _field(meta: ET.Element, tag: str) -> str:
+    """Return a required nonempty metadata field."""
+    value = meta.findtext(f"{{*}}{tag}")
+    if not value or not value.strip():
+        raise ValueError(f"missing NuGet metadata: {tag}")
+    return value.strip()
+
+
+def _check_meta(meta: ET.Element, version: str) -> None:
+    """Reject missing or wrong metadata fields and any dependency."""
+    for tag, expected in {
+        "id": "RiceMath.PlatesShells", "version": version, "license": "MIT OR Apache-2.0",
+        "projectUrl": "https://ricemath.com", "readme": "README.md",
+    }.items():
+        if _field(meta, tag).rstrip("/") != expected:
+            raise ValueError(f"NuGet {tag} must be {expected}")
+    _field(meta, "description")
+    repo = meta.find("{*}repository")
+    if repo is None or not repo.get("url"):
+        raise ValueError("missing NuGet metadata: repository url")
+    if meta.findall(".//{*}dependency"):
+        raise ValueError("the package must have no dependency")
+
+
+def _check_files(names: list[str], platforms: tuple[str, ...]) -> None:
+    """Reject a package with a missing library, readme or XML documentation."""
+    for rid in platforms:
+        prefix = f"runtimes/{rid}/native/"
+        if not any(n.startswith(prefix) and not n.endswith("/") for n in names):
+            raise ValueError(f"package has no library for {rid}")
+    if "README.md" not in names:
+        raise ValueError("package has no README.md")
+    if not any(n.startswith("lib/") and n.endswith(".xml") for n in names):
+        raise ValueError("package has no XML documentation")
+
+
 def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
     """Reject a package with missing metadata, a dependency or a missing library."""
     version = cargo_version()
@@ -25,40 +61,14 @@ def check_package(package: pathlib.Path, platforms: tuple[str, ...]) -> None:
         meta = ET.fromstring(archive.read(nuspec)).find("{*}metadata")
     if meta is None:
         raise ValueError("no metadata in the nuspec")
-
-    def text(tag: str) -> str:
-        """Return a required nonempty metadata field."""
-        value = meta.findtext(f"{{*}}{tag}")
-        if not value or not value.strip():
-            raise ValueError(f"missing NuGet metadata: {tag}")
-        return value.strip()
-
-    for tag, expected in {
-        "id": "RiceMath.PlatesShells", "version": version, "license": "MIT OR Apache-2.0",
-        "projectUrl": "https://ricemath.com", "readme": "README.md",
-    }.items():
-        if text(tag).rstrip("/") != expected:
-            raise ValueError(f"NuGet {tag} must be {expected}")
-    text("description")
-    repo = meta.find("{*}repository")
-    if repo is None or not repo.get("url"):
-        raise ValueError("missing NuGet metadata: repository url")
-    if meta.findall(".//{*}dependency"):
-        raise ValueError("the package must have no dependency")
-    for rid in platforms:
-        prefix = f"runtimes/{rid}/native/"
-        if not any(n.startswith(prefix) and not n.endswith("/") for n in names):
-            raise ValueError(f"package has no library for {rid}")
-    if "README.md" not in names:
-        raise ValueError("package has no README.md")
-    if not any(n.startswith("lib/") and n.endswith(".xml") for n in names):
-        raise ValueError("package has no XML documentation")
+    _check_meta(meta, version)
+    _check_files(names, platforms)
     print(f"NuGet package: RiceMath.PlatesShells {version}: pass")
 
 
 def check_workflow(text: str) -> None:
     """Reject a workflow that publishes on a manual start or uses an unpinned or foreign action."""
-    uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.M)
+    uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.MULTILINE)
     if not uses:
         raise ValueError("no uses line")
     for use in uses:
