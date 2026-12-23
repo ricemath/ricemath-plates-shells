@@ -17,17 +17,18 @@ is
 
    function Basis (X, B : LF) return Basis_Set;
    function Check_Edges (Edges : Edge_Pair; A, B : Real) return Error;
-   function Conditions
-     (Kind : Annular_Edge; X, Nu : LF; V : Vec) return Pair;
+   function Conditions (Kind : Annular_Edge; X, Nu : LF; V : Vec) return Pair;
    function Convert (V : Legacy.Annular_Result) return Edge_Result;
    function Evaluate
-     (Plate : Plates.Plate; Edges : Edge_Pair; A, B, R : LF;
-      Ring  : Boolean; C, Scale : LF) return Edge_Result;
+     (Plate    : Plates.Plate;
+      Edges    : Edge_Pair;
+      A, B, R  : LF;
+      Ring     : Boolean;
+      C, Scale : LF) return Edge_Result;
    function Fail (Name, Reason : String) return Edge_Result;
    function Legacy_Support
      (Edges : Edge_Pair; Support : out Edge) return Boolean;
-   function Particular
-     (X, B : LF; Ring : Boolean; C : LF) return Vec;
+   function Particular (X, B : LF; Ring : Boolean; C : LF) return Vec;
    function Pressure_Particular (X, B : LF) return Vec;
    function Range_Error (Name : String; V, Lo, Hi : Real) return Error;
    function Remainders (T : LF) return Vec;
@@ -59,7 +60,13 @@ is
       end if;
       return
         Evaluate
-          (Plate, Edges, Aa, LF (B), LF (R), True, LF (C) / Aa,
+          (Plate,
+           Edges,
+           Aa,
+           LF (B),
+           LF (R),
+           True,
+           LF (C) / Aa,
            LF (P) / (2.0 * Math.Pi * LF (Plate.D)) * Aa * Aa);
    end Annular_Ring;
 
@@ -85,7 +92,13 @@ is
       end if;
       return
         Evaluate
-          (Plate, Edges, Aa, LF (B), LF (R), False, 0.0,
+          (Plate,
+           Edges,
+           Aa,
+           LF (B),
+           LF (R),
+           False,
+           0.0,
            LF (Q) / LF (Plate.D) * Aa * Aa * Aa * Aa);
    end Annular_Uniform_Edges;
 
@@ -112,8 +125,7 @@ is
 
    function Check_Edges (Edges : Edge_Pair; A, B : Real) return Error is
    begin
-      if not (for some E of Edges =>
-                E in Simply_Supported_Edge | Clamped_Edge)
+      if not (for some E of Edges => E in Simply_Supported_Edge | Clamped_Edge)
       then
          return
            Invalid ("edges", "at least one edge must restrain deflection");
@@ -134,8 +146,7 @@ is
       return (Kind => Ok);
    end Check_Edges;
 
-   function Conditions
-     (Kind : Annular_Edge; X, Nu : LF; V : Vec) return Pair
+   function Conditions (Kind : Annular_Edge; X, Nu : LF; V : Vec) return Pair
    is
       Moment : constant LF := V (2) + Nu * V (1) / X;
    begin
@@ -143,24 +154,26 @@ is
          when Simply_Supported_Edge =>
             return [V (0), Moment];
 
-         when Clamped_Edge =>
+         when Clamped_Edge          =>
             return [V (0), V (1)];
 
-         when Guided_Edge =>
+         when Guided_Edge           =>
             return [V (1), V (3)];
 
-         when Free_Edge =>
+         when Free_Edge             =>
             return [Moment, V (3)];
       end case;
    end Conditions;
 
    function Convert (V : Legacy.Annular_Result) return Edge_Result
-   is (if V.Failed then (True, V.Failure)
-       else (False, Edge_Values (V.Value)));
+   is (if V.Failed then (True, V.Failure) else (False, Edge_Values (V.Value)));
 
    function Evaluate
-     (Plate : Plates.Plate; Edges : Edge_Pair; A, B, R : LF;
-      Ring  : Boolean; C, Scale : LF) return Edge_Result
+     (Plate    : Plates.Plate;
+      Edges    : Edge_Pair;
+      A, B, R  : LF;
+      Ring     : Boolean;
+      C, Scale : LF) return Edge_Result
    is
       Nu    : constant LF := LF (Plate.Nu);
       Bn    : constant LF := B / A;
@@ -180,9 +193,10 @@ is
       for K in 0 .. 1 loop
          X := (if K = 0 then Bn else 1.0);
          Bas := Basis (X, Bn);
-         Rhs := Conditions
-           (Edges (K + 1), X, Nu, Particular (X, Bn, Ring, C));
-         if K = 0 and then Ring and then C = X
+         Rhs := Conditions (Edges (K + 1), X, Nu, Particular (X, Bn, Ring, C));
+         if K = 0
+           and then Ring
+           and then C = X
            and then Edges (1) in Free_Edge | Guided_Edge
          then
             Rhs (1) := Rhs (1) - 1.0 / X;
@@ -235,18 +249,16 @@ is
          when Simply_Supported_Edge =>
             return True;
 
-         when Clamped_Edge =>
+         when Clamped_Edge          =>
             Support := Clamped;
             return True;
 
-         when others =>
+         when others                =>
             return False;
       end case;
    end Legacy_Support;
 
-   function Particular
-     (X, B : LF; Ring : Boolean; C : LF) return Vec
-   is
+   function Particular (X, B : LF; Ring : Boolean; C : LF) return Vec is
       Lg     : LF;
       Rem3   : Vec;
       Factor : LF;
@@ -306,7 +318,8 @@ is
    end Pressure_Particular;
 
    function Range_Error (Name : String; V, Lo, Hi : Real) return Error
-   is (if V'Valid and then V >= Lo and then V <= Hi then (Kind => Ok)
+   is (if V'Valid and then V >= Lo and then V <= Hi
+       then (Kind => Ok)
        else Invalid (Name, "must be finite and in its stated range"));
 
    function Remainders (T : LF) return Vec is
@@ -341,9 +354,9 @@ is
    end Remainders;
 
    procedure Solve (M : in out Matrix; Ok : out Boolean; Sol : out Vec) is
-      Pivot : Natural;
-      Value : LF;
-      Tmp   : LF;
+      Pivot  : Natural;
+      Value  : LF;
+      Tmp    : LF;
       Factor : LF;
    begin
       Sol := [others => 0.0];

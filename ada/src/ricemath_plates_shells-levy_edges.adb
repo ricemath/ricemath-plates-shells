@@ -17,8 +17,8 @@ is
    function Basis (U, U0, U1 : Real) return Basis_Set;
    function Check_At (Size, At_Point : Pair; Terms : Natural) return Error;
    function Check_Size (Size : Pair) return Error;
-   function Cond (Kind : Levy_Edge; I : Natural; D : Vec4; Nu : Real)
-      return Real;
+   function Cond
+     (Kind : Levy_Edge; I : Natural; D : Vec4; Nu : Real) return Real;
    procedure Edge_Rows
      (A          : in out Matrix;
       B          : in out Vector;
@@ -34,16 +34,23 @@ is
    procedure Gauss
      (A : in out Matrix; B : in out Vector; X : out Vector; Ok : out Boolean);
    function Linear_Load
-     (Plate : Plates.Plate; Edges : Levy_Edge_Pair; Size, Rho, At_Point : Pair;
-      Terms : Natural) return Levy_Result;
+     (Plate               : Plates.Plate;
+      Edges               : Levy_Edge_Pair;
+      Size, Rho, At_Point : Pair;
+      Terms               : Natural) return Levy_Result;
    function Range_Error (Name : String; V, Lo, Hi : Real) return Error;
    function Singular return Levy_Result;
    procedure Y_Line
-     (Nu, T, Ue, U : Real; Edges : Levy_Edge_Pair;
-      Y : out Vec4; Ok : out Boolean);
+     (Nu, T, Ue, U : Real;
+      Edges        : Levy_Edge_Pair;
+      Y            : out Vec4;
+      Ok           : out Boolean);
    procedure Y_Linear
-     (Nu, T, U : Real; Edges : Levy_Edge_Pair; Rho : Pair;
-      Y : out Vec4; Ok : out Boolean);
+     (Nu, T, U : Real;
+      Edges    : Levy_Edge_Pair;
+      Rho      : Pair;
+      Y        : out Vec4;
+      Ok       : out Boolean);
 
    procedure Accumulate
      (Acc : in out Vec4; Nu : Real; Y : Vec4; Wfac, Mfac, Lx : Real)
@@ -74,8 +81,8 @@ is
       E : Error := Range_Error ("at", At_Point (1), 0.0, Size (1));
    begin
       if E.Kind = Ok then
-         E := Range_Error
-           ("at", At_Point (2), -(Size (2) / 2.0), Size (2) / 2.0);
+         E :=
+           Range_Error ("at", At_Point (2), -(Size (2) / 2.0), Size (2) / 2.0);
       end if;
       if E.Kind = Ok and then Terms = 0 then
          E := Invalid ("terms", "must be at least 1");
@@ -93,8 +100,8 @@ is
       return (Kind => Ok);
    end Check_Size;
 
-   function Cond (Kind : Levy_Edge; I : Natural; D : Vec4; Nu : Real)
-      return Real is
+   function Cond
+     (Kind : Levy_Edge; I : Natural; D : Vec4; Nu : Real) return Real is
    begin
       if I = 0 and then Kind /= Free_Edge then
          return D (0);
@@ -103,10 +110,10 @@ is
          when Simply_Supported_Edge =>
             return D (2);
 
-         when Clamped_Edge =>
+         when Clamped_Edge          =>
             return D (1);
 
-         when Free_Edge =>
+         when Free_Edge             =>
             if I = 0 then
                return D (2) - Nu * D (0);
             end if;
@@ -233,11 +240,11 @@ is
       At_Point : Pair;
       Terms    : Natural) return Levy_Result
    is
-      E   : Error := Check_Size (Size);
-      Acc : Vec4 := [others => 0.0];
+      E                      : Error := Check_Size (Size);
+      Acc                    : Vec4 := [others => 0.0];
       Lam, T, Pm, Mfac, Wfac : Real;
-      Y   : Vec4;
-      Solved : Boolean;
+      Y                      : Vec4;
+      Solved                 : Boolean;
    begin
       if E.Kind = Ok and then not P'Valid then
          E := Invalid ("p", "must be finite");
@@ -246,8 +253,9 @@ is
          E := Range_Error ("load_at", Load_At (1), 0.0, Size (1));
       end if;
       if E.Kind = Ok then
-         E := Range_Error
-           ("load_at", Load_At (2), -(Size (2) / 2.0), Size (2) / 2.0);
+         E :=
+           Range_Error
+             ("load_at", Load_At (2), -(Size (2) / 2.0), Size (2) / 2.0);
       end if;
       if E.Kind = Ok and then abs Load_At (2) >= Size (2) / 2.0 then
          E := Invalid ("load_at", "the load must be inside the plate");
@@ -265,7 +273,12 @@ is
          Mfac := Pm / Lam;
          Wfac := Pm / (Plate.D * (Lam * Lam * Lam));
          Y_Line
-           (Plate.Nu, T, Lam * Load_At (2), Lam * At_Point (2), Edges, Y,
+           (Plate.Nu,
+            T,
+            Lam * Load_At (2),
+            Lam * At_Point (2),
+            Edges,
+            Y,
             Solved);
          if not Solved then
             return Singular;
@@ -298,14 +311,16 @@ is
    end Levy_Edges_Uniform;
 
    function Linear_Load
-     (Plate : Plates.Plate; Edges : Levy_Edge_Pair; Size, Rho, At_Point : Pair;
-      Terms : Natural) return Levy_Result
+     (Plate               : Plates.Plate;
+      Edges               : Levy_Edge_Pair;
+      Size, Rho, At_Point : Pair;
+      Terms               : Natural) return Levy_Result
    is
-      Acc : Vec4 := [others => 0.0];
+      Acc                       : Vec4 := [others => 0.0];
       Mf, Lam, T, C, Mfac, Wfac : Real;
-      Y   : Vec4;
-      Ok  : Boolean;
-      M   : Natural := 1;
+      Y                         : Vec4;
+      Ok                        : Boolean;
+      M                         : Natural := 1;
    begin
       while M <= Terms loop
          Mf := Real (M);
@@ -325,22 +340,25 @@ is
    end Linear_Load;
 
    function Range_Error (Name : String; V, Lo, Hi : Real) return Error
-   is (if V'Valid and then V >= Lo and then V <= Hi then (Kind => Ok)
+   is (if V'Valid and then V >= Lo and then V <= Hi
+       then (Kind => Ok)
        else Invalid (Name, "must be finite and in its stated range"));
 
    function Singular return Levy_Result
    is (True, Invalid ("size", "the edge system is singular for this plate"));
 
    procedure Y_Line
-     (Nu, T, Ue, U : Real; Edges : Levy_Edge_Pair;
-      Y : out Vec4; Ok : out Boolean)
+     (Nu, T, Ue, U : Real;
+      Edges        : Levy_Edge_Pair;
+      Y            : out Vec4;
+      Ok           : out Boolean)
    is
       Zero4 : constant Vec4 := [others => 0.0];
-      A  : Matrix (0 .. 7, 0 .. 7) := [others => [others => 0.0]];
-      B  : Vector (0 .. 7) := [others => 0.0];
-      X  : Vector (0 .. 7);
-      B1 : constant Basis_Set := Basis (Ue, -T, Ue);
-      B2 : constant Basis_Set := Basis (Ue, Ue, T);
+      A     : Matrix (0 .. 7, 0 .. 7) := [others => [others => 0.0]];
+      B     : Vector (0 .. 7) := [others => 0.0];
+      X     : Vector (0 .. 7);
+      B1    : constant Basis_Set := Basis (Ue, -T, Ue);
+      B2    : constant Basis_Set := Basis (Ue, Ue, T);
    begin
       Edge_Rows (A, B, 0, 0, Edges (1), Basis (-T, -T, Ue), Zero4, Nu);
       Edge_Rows (A, B, 2, 4, Edges (2), Basis (T, Ue, T), Zero4, Nu);
@@ -365,15 +383,18 @@ is
    end Y_Line;
 
    procedure Y_Linear
-     (Nu, T, U : Real; Edges : Levy_Edge_Pair; Rho : Pair;
-      Y : out Vec4; Ok : out Boolean)
+     (Nu, T, U : Real;
+      Edges    : Levy_Edge_Pair;
+      Rho      : Pair;
+      Y        : out Vec4;
+      Ok       : out Boolean)
    is
       Slope : constant Real := (Rho (2) - Rho (1)) / (2.0 * T);
       function At_U (S : Real) return Vec4
       is ([Rho (1) + Slope * (S + T), Slope, 0.0, 0.0]);
-      A : Matrix (0 .. 3, 0 .. 3) := [others => [others => 0.0]];
-      B : Vector (0 .. 3) := [others => 0.0];
-      C : Vector (0 .. 3);
+      A     : Matrix (0 .. 3, 0 .. 3) := [others => [others => 0.0]];
+      B     : Vector (0 .. 3) := [others => 0.0];
+      C     : Vector (0 .. 3);
    begin
       Edge_Rows (A, B, 0, 0, Edges (1), Basis (-T, -T, T), At_U (-T), Nu);
       Edge_Rows (A, B, 2, 0, Edges (2), Basis (T, -T, T), At_U (T), Nu);
