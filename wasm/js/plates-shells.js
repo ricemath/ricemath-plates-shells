@@ -17,6 +17,9 @@ export class PlatesShellsError extends Error {
 }
 
 /** @typedef {Readonly<Record<string, number>>} Result */
+/** @typedef {{value: number, stdDev: number}} Measured */
+/** @typedef {{value: number, stdDev: number, gradient: Readonly<Record<string, number>>}} MeasuredOut */
+/** @typedef {Readonly<Record<string, MeasuredOut | null> & {warnings: string[], unavailable: Record<string, string>}>} UncertainResult */
 /** @typedef {(name: string, args: readonly number[]) => Result} Call */
 /** @typedef {((...args: number[]) => Result)} Member */
 /** @typedef {{call: Call} & Record<string, Call | Member>} Functions */
@@ -52,6 +55,9 @@ const members = [
   ['levyEdgesHydrostatic', 'levy_edges_hydrostatic', 'e h nu lower upper a b qLo qHi x y terms', moments],
   ['levyEdgesPoint', 'levy_edges_point', 'e h nu lower upper a b p xi eta x y terms', moments],
 ];
+
+/** True for an argument that is not a number and so needs the uncertain path. @param {unknown} a */
+const isObject = (a) => typeof a === 'object' && a !== null;
 
 /** File name of the module packaged next to this file by wasm/build-npm.sh. */
 const packagedFile = 'plates-shells.wasm';
@@ -120,6 +126,65 @@ export async function load(source) {
     const code = text(invoke('status_name', status) >>> 0);
     throw new PlatesShellsError(status, code, input, reason);
   };
+  /** @param {string} input @param {string} reason @returns {never} */
+  const refuse = (input, reason) => { throw new PlatesShellsError(STATUS.BAD_CALL, 'bad_call', input, reason); };
+  /**
+   * The uncertain call: records {value, stdDev} mixed with plain numbers; the inputs are independent.
+   * @param {number} number @param {readonly [string, string, string, readonly string[]]} entry
+   * @param {readonly unknown[]} args @returns {UncertainResult}
+   */
+  const uncertain = (number, entry, args) => {
+    const names = entry[2].split(' ');
+    if (args.length !== names.length) return refuse('', 'wrong argument count');
+    /** @type {number[]} */ const values = [], stds = [], inputs = [];
+    let edge = 0;
+    names.forEach((input, i) => {
+      const arg = args[i];
+      if (input === 'edge') {
+        if (typeof arg !== 'number') refuse(input, 'a discrete choice is a plain number');
+        edge = /** @type {number} */ (arg);
+        return;
+      }
+      inputs.push(input);
+      if (typeof arg === 'number') { values.push(arg); stds.push(0); return; }
+      const proto = isObject(arg) ? Object.getPrototypeOf(arg) : undefined;
+      if (isObject(arg) && proto !== Object.prototype && proto !== null) {
+        return refuse(input, 'an Uncertain object would lose its correlations; pass {value, stdDev} and use the gradient');
+      }
+      const rec = /** @type {{value?: unknown, stdDev?: unknown}} */ (arg);
+      if (!isObject(arg) || typeof rec.value !== 'number' || typeof rec.stdDev !== 'number') {
+        return refuse(input, 'an uncertain input is a number or {value, stdDev} with numbers');
+      }
+      values.push(rec.value);
+      stds.push(rec.stdDev);
+    });
+    const pointer = invoke('args', 2 * values.length) >>> 0;
+    if (pointer === 0) return failure(STATUS.BAD_CALL);
+    new Float64Array(memory.buffer, pointer, 2 * values.length).set([...values, ...stds]);
+    const status = invoke('call_u', number, edge);
+    if (status !== STATUS.OK) return failure(status);
+    const fields = entry[3], m = fields.length, n = inputs.length;
+    const out = new Float64Array(memory.buffer, invoke('result_ptr') >>> 0, invoke('result_len')).slice();
+    /** @type {Record<string, MeasuredOut | null>} */ const result = {};
+    /** @type {string[]} */ const warnings = [];
+    /** @type {Record<string, string>} */ const unavailable = {};
+    fields.forEach((field, i) => {
+      const note = out[3 * m - m + i] ?? 0;
+      const kind = note & 255, input = inputs[(note >> 8) - 1] ?? '';
+      const text = text(invoke('note_text', note) >>> 0);
+      if (kind === 2) {
+        result[field] = null;
+        unavailable[field] = input ? `${text} (${input})` : text;
+        return;
+      }
+      const gradient = Object.fromEntries(inputs.map((x, j) => [x, out[3 * m + i * n + j] ?? NaN]));
+      result[field] = Object.freeze({value: out[i] ?? NaN, stdDev: out[m + i] ?? NaN, gradient: Object.freeze(gradient)});
+      const warning = `near_limit: ${input}`;
+      if (kind === 1 && !warnings.includes(warning)) warnings.push(warning);
+    });
+    for (const warning of warnings) console.warn(warning);
+    return Object.freeze({...result, warnings, unavailable});
+  };
   /** @param {string} precision @returns {Functions} */
   const functions = (precision) => {
     /** @type {Call} */
@@ -127,6 +192,8 @@ export async function load(source) {
       const number = functionNames.indexOf(name);
       const entry = members.find((row) => row[1] === name);
       if (number < 0 || !entry) return badCall();
+      // The plain path stays as it was; only a record or an object sends the call elsewhere.
+      if (args.some(isObject)) return uncertain(number, entry, args);
       const pointer = invoke('args', args.length) >>> 0;
       if (pointer === 0) return failure(STATUS.BAD_CALL);
       new Float64Array(memory.buffer, pointer, args.length).set(args);
