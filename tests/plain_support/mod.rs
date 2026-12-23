@@ -106,7 +106,7 @@ pub(crate) fn signatures(
         let marker = if module == "float" {
             "fn "
         } else {
-            "pub(crate) fn "
+            "pub fn "
         };
         for tail in text.split(marker).skip(1) {
             let end = if module == "float" {

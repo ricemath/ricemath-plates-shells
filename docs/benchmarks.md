@@ -68,3 +68,34 @@ nice -n 10 cargo test --offline --locked -j 2 --bench batch
 `tools/gate.sh` runs this check. The check requires one row for each function,
 type, and length, with three finite positive times and the repeat commands.
 It does not use a time limit as a speed requirement.
+
+## Plain scalar calls
+
+Measured on 2026-12-23 from the unchanged scalar implementation, version 0.1.2.
+These three common entry points represent the pressure-vessel and circular-plate
+paths. Usage counts are not collected; this selection is not a measured popularity
+ranking. Compiler: rustc 1.100.1, optimized Cargo bench profile, default target
+settings, no extra features or target flags.
+
+| Function | Type | Nanoseconds per call |
+|---|---|---|
+| sphere_pressure | f64 | 6.343 |
+| cylinder_pressure | f64 | 9.141 |
+| circular_uniform | f64 | 27.646 |
+
+Run from the repository root:
+
+```sh
+nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls -- --test --ignored --nocapture
+```
+
+Each number is the median of seven loops, after doubling the call count until
+one loop takes at least 20 ms. `black_box` protects each input and the full result.
+The timer includes argument checks and result production, with no allocation.
+The two pressure calls use pressure 1000 and radius 0.5. The circular call uses
+`E=210e9`, `h=0.01`, `nu=0.3`, a clamped edge, `a=0.5`, `q=1000`, `r=0.2`.
+Construction of the plate is outside the timer. All inputs are valid.
+Timer and loop overhead are included. Load and clock changes affect these short
+times, so they are observations, not performance guarantees or pass thresholds.
+The manual timing test is ignored by normal checks. The bench document test
+checks that each recorded value is finite and positive.
