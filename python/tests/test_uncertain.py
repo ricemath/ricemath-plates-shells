@@ -30,7 +30,9 @@ CALLS = {name: (params, out) for name, params, out in _native.CALLS}
 class Affine:
     """First-order number: nominal plus coefficients on independent unit sources."""
 
-    def __init__(self, nominal: float, std_dev: float = 0.0, terms: dict | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float = 0.0, terms: dict | None = None
+    ) -> None:
         """Make an independent input, or a derived number from terms."""
         self.nominal = nominal
         self.terms = terms if terms is not None else {next(COUNTER): std_dev}
@@ -44,7 +46,7 @@ class Affine:
         """Covariance through shared sources."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
-    def __add__(self, other: object) -> "Affine":
+    def __add__(self, other: "Affine | float") -> "Affine":
         """Sum."""
         o = other if isinstance(other, Affine) else Affine(float(other), terms={})
         keys = self.terms.keys() | o.terms.keys()
@@ -57,13 +59,15 @@ class Affine:
         """Negation."""
         return Affine(-self.nominal, terms={k: -c for k, c in self.terms.items()})
 
-    def __sub__(self, other: object) -> "Affine":
+    def __sub__(self, other: "Affine | float") -> "Affine":
         """Difference."""
         return self + (-other if isinstance(other, Affine) else -float(other))
 
     def __mul__(self, other: float) -> "Affine":
         """Product with a plain number."""
-        return Affine(self.nominal * other, terms={k: c * other for k, c in self.terms.items()})
+        return Affine(
+            self.nominal * other, terms={k: c * other for k, c in self.terms.items()}
+        )
 
     __rmul__ = __mul__
 
@@ -75,7 +79,7 @@ def table() -> list[dict]:
     return [dict(zip(lines[0], row, strict=True)) for row in lines[1:]]
 
 
-def invoke(row: dict, make: Callable[[float, float], Any]) -> object:
+def invoke(row: dict, make: Callable[[float, float], Any]) -> Any:
     """Call the function of a table row with numbers made by `make(value, std_dev)`."""
     args = [float(x) for x in row["args"].split(",")]
     sds = [float(x) for x in row["std_devs"].split(",")]
@@ -87,7 +91,9 @@ def invoke(row: dict, make: Callable[[float, float], Any]) -> object:
         inputs, names = inputs[3:], names[1:]
     if "edge" in names:
         call["edge"] = (
-            plates.Edge.Clamped if row["method"] == "clamped" else plates.Edge.SimplySupported
+            plates.Edge.Clamped
+            if row["method"] == "clamped"
+            else plates.Edge.SimplySupported
         )
         names.remove("edge")
     call.update(zip(names, inputs, strict=True))
@@ -118,7 +124,9 @@ def test_reference_table_std_dev_and_value_bits() -> None:
             ensure(field in measured.unavailable)
             continue
         ensure(value.nominal == getattr(plain, field))
-        ensure(value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12))
+        ensure(
+            value.std_dev == pytest.approx(float(row["std_dev"]), rel=1e-6, abs=1e-12)
+        )
         checked += 1
     ensure(checked > MIN_CHECKED)
 
