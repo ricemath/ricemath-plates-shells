@@ -313,7 +313,7 @@ is
       Acc : Vec4 := [others => 0.0];
       Lam, T, Pm, Mfac, Wfac : Real;
       Y   : Vec4;
-      Ok  : Boolean;
+      Solved : Boolean;
    begin
       if E.Kind = Ok and then not P'Valid then
          E := Invalid ("p", "must be finite");
@@ -341,8 +341,8 @@ is
          Mfac := Pm / Lam;
          Wfac := Pm / (Plate.D * (Lam * Lam * Lam));
          Y_Line
-           (Plate.Nu, T, Lam * Load_At (2), Lam * At_Point (2), Edges, Y, Ok);
-         if not Ok then
+           (Plate.Nu, T, Lam * Load_At (2), Lam * At_Point (2), Edges, Y, Solved);
+         if not Solved then
             return Singular;
          end if;
          Accumulate (Acc, Plate.Nu, Y, Wfac, Mfac, Lam * At_Point (1));
