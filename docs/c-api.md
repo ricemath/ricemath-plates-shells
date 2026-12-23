@@ -1165,6 +1165,28 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - **0.1.1 (2026-12-08):** the library has a C interface. It has 41 exported functions, error details, and an example that you can link in a static or a shared way. It is in this repository and in no package registry.
 
+## Numbers with an uncertainty
+
+This part is optional. A program that does not use it needs only `ricemath_platesshells.h` and sees none of these names. The optional header `ricemath_platesshells_uncertain.h` includes the plain header and adds a `_u` form of each function for the plate and shell loads (circular, annular and membrane functions). The Rust core gives the rules: the value of an uncertain result has the same bits as the plain result, and the standard deviation follows from the partial derivatives of the plain function.
+
+Each real input becomes one `rm_measured` (`value`, `std_dev`), in the order of the plain function. The `std_dev` has the unit of its input; an exact input has `std_dev` 0. Each output is an `rm_measured_out` (`value`, `std_dev`, `note`). A plate is a `RmPlatesshellsMeasuredPlate` with measured `e`, `h` and `nu`.
+
+| Plain call | Uncertain call |
+|---|---|
+| `rm_platesshells_sphere_pressure(3.0, 2.0, &out, &detail)` | `rm_platesshells_sphere_pressure_u(p, radius, &out_u, &detail)` |
+
+The plain call has `double` inputs and a `RmPlatesshellsResult2`. In the uncertain call `p` and `radius` are `rm_measured` values, for example `rm_measured p = {3.0, 0.1};`, and `out_u` is a `RmPlatesshellsUncertain2`. Each `_f32_u` function has `float` types (`rm_measured_f32`, `rm_measured_out_f32`).
+
+### How to read note
+
+Read `note` of every output. A note of 0 means nothing to report. Otherwise the note is `kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: an input, plus or minus 2 standard deviations, leaves its range or reaches a seam; the result is valid. Kind 2 is `unavailable`: `value` and `std_dev` are NaN. A call with a warning, or with some outputs unavailable, returns status 0. `rm_platesshells_note_text(note)` gives a static text.
+
+An error returns a nonzero status and writes nothing to the output. The new kinds are 5 (`RM_PLATESSHELLS_BAD_STD_DEV`: a `std_dev` that is negative, infinite or NaN; the detail names it), 6 (`RM_PLATESSHELLS_BAD_CORRELATION`) and 7 (`RM_PLATESSHELLS_UNAVAILABLE`: no output is available). A nominal value outside its range gives the plain error.
+
+### Linked inputs and other languages
+
+The `_propagate` functions take all real inputs in arrays: `value`, `std_dev`, `corr` (n x n, row-major, `NULL` for independent inputs), and write `out_value`, `out_std_dev`, `out_note` and `out_grad` (outputs x inputs, row-major, may be `NULL`). A plate function takes `edge` first, and a plate gives `e`, `h`, `nu` first in the arrays. `out_grad` holds the full partial derivative of every input, also of an exact input. There is only a `double` form.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-plates-shells/issues).

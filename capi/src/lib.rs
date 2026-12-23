@@ -450,6 +450,8 @@ export!("`levy_edges_point`: edges points to two codes; lower/upper: 0 supported
     rm_platesshells_levy_edges_point, rm_platesshells_levy_edges_point_f32,
     (plate: plate, edges: edges, size: pair, p: scalar, load_at: pair, at: pair, terms: count; out: outm),
     |plate, edges, size, p, load_at, at, terms| levy_edges_point(&plate, levy_pair(edges)?, size, p, load_at, at, terms));
+mod uncertain;
+pub use uncertain::*;
 /// The kind of a code: `code & 255`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_error_kind(code: i32) -> i32 {
