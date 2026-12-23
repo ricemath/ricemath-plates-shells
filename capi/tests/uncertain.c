@@ -102,6 +102,7 @@ static void replay(const char *path) {
         col[k++] = t;
         while (*t && k < 8) { if (*t == '\t') { *t = 0; col[k++] = t + 1; } t++; }
         if (k < 8) continue;
+        if (strcmp(col[0], "plate") == 0) continue;
         for (i = 0; i < sizeof table / sizeof table[0]; i++) if (strcmp(table[i].name, col[0]) == 0) fn = &table[i];
         check("known function", fn != NULL);
         if (!fn) continue;
