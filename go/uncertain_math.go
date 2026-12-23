@@ -160,10 +160,12 @@ func (k kind) limits(x *[7]dual) []limit {
 		return append(mat, limit{d, "a"}, limit{f, "c"}, limit{d.sub(f), "c"},
 			limit{g, "r"}, limit{d.sub(g), "r"}, limit{f.sub(half.mul(d)), "c/a"},
 			limit{g.sub(half.mul(d)), "r/a"}, limit{g.sub(two.mul(f)), "r/c"})
+	case kAnnular, kInner:
+		return append(mat, limit{d, "a"}, limit{e, "b"}, limit{d.sub(e), "b"},
+			limit{g.sub(e), "r"}, limit{d.sub(g), "r"}, limit{e.sub(half.mul(d)), "b/a"},
+			limit{g.sub(half.mul(d)), "r/a"})
 	}
-	return append(mat, limit{d, "a"}, limit{e, "b"}, limit{d.sub(e), "b"},
-		limit{g.sub(e), "r"}, limit{d.sub(g), "r"}, limit{e.sub(half.mul(d)), "b/a"},
-		limit{g.sub(half.mul(d)), "r/a"})
+	return nil
 }
 
 // evaluate gives the five outputs. side is 0 for the nominal branch, 1 for the
