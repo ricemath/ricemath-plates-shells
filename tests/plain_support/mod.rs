@@ -218,6 +218,14 @@ pub(crate) fn call<T: Float>(name: &str, point: u32) -> Result<Vec<T>, Error> {
         "levy_edges::levy_edges_point" => {
             levy_edges_point(&plate, [le; 2], size, load, [t(0.8), t(0.5)], at, 5)?.to_vec()
         }
+        _ => return shell_call(name, load, r, &plate),
+    };
+    Ok(value)
+}
+
+fn shell_call<T: Float>(name: &str, load: T, r: T, plate: &Plate<T>) -> Result<Vec<T>, Error> {
+    let t = T::from_f64;
+    let value = match name {
         "membrane::sphere_pressure" => sphere_pressure(load, r)?.to_vec(),
         "membrane::cylinder_pressure" => cylinder_pressure(load, r)?.to_vec(),
         "membrane::cone_pressure" => cone_pressure(load, r, t(1.0))?.to_vec(),
@@ -227,7 +235,7 @@ pub(crate) fn call<T: Float>(name: &str, point: u32) -> Result<Vec<T>, Error> {
         "dome::spherical_dome_snow" => spherical_dome_snow(load, t(1.0), r)?.to_vec(),
         "dome::conical_roof_weight" => conical_roof_weight(load, r, t(1.0))?.to_vec(),
         "cylinder_edge::cylinder_edge" => {
-            cylinder_edge(&plate, t(1.0), [load, t(500.0)], r)?.to_vec()
+            cylinder_edge(plate, t(1.0), [load, t(500.0)], r)?.to_vec()
         }
         _ => {
             return Err(Error::InvalidInput {

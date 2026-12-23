@@ -1,4 +1,4 @@
-//! Read-only plain API pins. Regenerate: python3 tools/oracle/gen_plain_api.py
+//! Read-only plain API pins. Regenerate: `python3 tools/oracle/gen_plain_api.py`
 //! The generator invokes the ignored dump test; no test writes any file.
 
 mod common;
@@ -75,7 +75,7 @@ fn given_changed_or_missing_pin_when_compared_then_function_is_named() {
     }
     let mut additions = pins.clone();
     additions.insert("rust:new_function".to_owned(), "new".to_owned());
-    assert!(differences(&pins, &additions).is_empty());
+    assert_eq!(differences(&pins, &additions), Vec::<String>::new());
 }
 
 #[test]

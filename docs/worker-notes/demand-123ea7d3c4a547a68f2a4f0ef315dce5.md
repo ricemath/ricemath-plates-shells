@@ -4,3 +4,4 @@ Document uncertainty scope and measured plain-call costs, then run focused tests
 - 2026-12-23T09:50:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-123ea7d3c4a547a68f2a4f0ef315dce5.md.
 Added read-only pin tests, source inventory and generator; the actual C header is ricemath_platesshells.h (the packet spells it differently). Initial focused build is running; next add scope and seams.
 Focused tests now exercise missing baseline data and scope rows; source inventory covers Float methods too. The numerical in-scope branch is circular_patch at r=c; logarithm stability branches also need seam calculations.
+Measured plain f64 calls with the optimized bench harness: sphere 6.343 ns, cylinder 9.141 ns, circular uniform 27.646 ns. Correcting inventory handling before freezing the baseline and completing scope calculations.
