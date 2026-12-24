@@ -1,3 +1,3 @@
-PLATES-UNCERTAIN-10: functions.md uncertainty lines, page check, language links
+PLATES-UNCERTAIN-10: rustfmt fix; gate green
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
