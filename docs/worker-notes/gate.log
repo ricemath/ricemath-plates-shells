@@ -2669,3 +2669,16 @@ WARNING: near_limit: w is near a limit of input r; slope is near a limit of inpu
 UncertainTest ok
 
 == Java: javadoc with no warnings
+
+== C#: restore with no package source, build, format check, replay tests
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/csharp/src/RiceMath.PlatesShells.csproj (in 255 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/csharp/tests/RiceMath.PlatesShells.Tests.csproj (in 282 ms).
+  RiceMath.PlatesShells -> /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/csharp/bin/RiceMath.PlatesShells/Debug/net10.0/RiceMath.PlatesShells.dll
+  RiceMath.PlatesShells.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/csharp/bin/RiceMath.PlatesShells.Tests/Debug/net10.0/RiceMath.PlatesShells.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.39
