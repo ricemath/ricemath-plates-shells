@@ -46,6 +46,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
 
+**With uncertainty:** The uncertain form is `Plate::new_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `e` > 0, `h` > 0 or -1 < `nu` <= 0.5. The result is the rigidity with its `std_dev`. This function has no seam, so no output is unavailable.
+
 ## Round plates
 
 ### `circular_uniform`
@@ -65,6 +67,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
 
+**With uncertainty:** The uncertain form is `circular_uniform_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, the plate inputs, or `r` from 0 to `a`. The edge choice is not a number and has no `std_dev`. This function has no seam, so no output is unavailable.
+
 ### `circular_point`
 
 **In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
@@ -81,6 +85,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 **It fails when:** `a` is not finite or not more than 0. It also fails when `p` is not finite, or `r` is not finite or is outside the range above 0 up to `a`.
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
+
+**With uncertainty:** The uncertain form is `circular_point_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, `r` from 0 (not included) to `a`, or the point `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. The seam at `r` = `a` / 2 is where the form of the logarithm changes. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
 ### `circular_patch`
 
@@ -100,6 +106,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
 
+**With uncertainty:** The uncertain form is `circular_patch_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, 0 < `c` <= `a`, `r` from 0 to `a`, or the seams `r` = `c`, `c` = `a` / 2, `r` = `a` / 2 and `r` = 2 `c`. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
+
 ### `annular_uniform`
 
 **In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
@@ -118,6 +126,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
 
+**With uncertainty:** The uncertain form is `annular_uniform_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves 0 < `b` < `a`, `r` from `b` to `a`, or the seams `b` = `a` / 2 and `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
+
 ### `annular_inner_load`
 
 **In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
@@ -135,6 +145,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 **It fails when:** `a` is not finite or not more than 0. It also fails when `b` is outside the range above 0 and below `a`. It fails when `p` is not finite, or `r` is outside `b` to `a`. The checks run in this order.
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
+
+**With uncertainty:** The uncertain form is `annular_inner_load_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves 0 < `b` < `a`, `r` from `b` to `a`, or the seams `b` = `a` / 2 and `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
 ## Rectangular plates
 
@@ -155,6 +167,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `navier_patch`
 
 **In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
@@ -172,6 +186,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 **It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, the patch is not finite or leaves the plate, `at` is outside the plate, or `terms` is 0. The checks run in this order.
 
 **Method:** It adds the terms of a double sine series with the load of the patch.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ### `navier_point`
 
@@ -191,6 +207,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It adds the terms of a double sine series with the load of one force.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `levy_simply_supported`
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
@@ -208,6 +226,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `levy_clamped`
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
@@ -224,6 +244,8 @@ All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one
 **It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ### `levy_edges_uniform`
 
@@ -248,6 +270,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It adds the terms of a single sine series. For each term it solves the shape across the plate from the plate equation and the two edge conditions. The derivation is in the module doc.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `levy_edges_hydrostatic`
 
 **In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
@@ -262,6 +286,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** As `levy_edges_uniform`; the load that is linear across the plate is its own particular solution for each term.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `levy_edges_point`
 
 **In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
@@ -275,6 +301,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `size` is not finite and positive, `p` is not finite, the load point is outside the plate or on the edges `y = +-b/2`, the result point is outside its range, or `terms` is 0, in this order.
 
 **Method:** It adds all `terms` terms of a single sine series. Each term is solved on the two sides of the load line, with a jump of the shear force across it equal to the load.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ## Shells under inner pressure
 
@@ -292,6 +320,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin ball: `p * radius / 2`.
 
+**With uncertainty:** The uncertain form is `sphere_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0. This function has no seam, so no output is unavailable.
+
 ### `cylinder_pressure`
 
 **In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
@@ -305,6 +335,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `p` is not finite. It also fails when `radius` is not finite or not more than 0.
 
 **Method:** It uses the balance of forces of a thin cylinder with closed ends.
+
+**With uncertainty:** The uncertain form is `cylinder_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0. This function has no seam, so no output is unavailable.
 
 ### `cone_pressure`
 
@@ -320,6 +352,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `p` is not finite. It also fails when `alpha` is not finite or is outside its range, or `r0` is not finite or not more than 0. The checks run in this order.
 
 **Method:** It uses the balance of forces of a thin cone, with the radius divided by the cosine of the half angle.
+
+**With uncertainty:** The uncertain form is `cone_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `r0` > 0 or 0 <= `alpha` < pi/2. This function has no seam, so no output is unavailable.
 
 ### `ellipsoid_pressure`
 
@@ -337,6 +371,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
 
+**With uncertainty:** The uncertain form is `ellipsoid_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, `b` > 0 or 0 <= `phi` <= pi. This function has no seam, so no output is unavailable.
+
 ### `torus_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
@@ -352,6 +388,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `p` is not finite. It also fails when `a` is not finite or not more than 0, `r0` is not more than `a`, or `phi` is not finite. The checks run in this order.
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
+
+**With uncertainty:** The uncertain form is `torus_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0 or `r0` > `a`. This function has no seam, so no output is unavailable.
 
 ## Domes and roofs
 
@@ -370,6 +408,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
 
+**With uncertainty:** The uncertain form is `spherical_dome_weight_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0 or 0 <= `phi` < pi. This function has no seam, so no output is unavailable.
+
 ### `spherical_dome_snow`
 
 **In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
@@ -385,6 +425,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
 
+**With uncertainty:** The uncertain form is `spherical_dome_snow_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0 or 0 <= `phi` <= pi/2. This function has no seam, so no output is unavailable.
+
 ### `conical_roof_weight`
 
 **In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
@@ -399,6 +441,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `g` is not finite. It also fails when `alpha` is not finite or is outside its range, or `s` is not finite or is negative. The checks run in this order.
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
+
+**With uncertainty:** The uncertain form is `conical_roof_weight_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `s` >= 0 or 0 <= `alpha` < pi/2. This function has no seam, so no output is unavailable.
 
 ## Cylinder edge
 
@@ -417,6 +461,8 @@ For the centre, pass `at = [a/2, 0.0]`.
 **It fails when:** `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative.
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ## Series convergence helpers
 
@@ -442,6 +488,8 @@ not hold within `max_terms`. A callback error is raised after the native call re
 
 **Method:** ST adds terms in order and stops when the last term magnitude is at most `rel_tol` times the sum magnitude.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `series_sum_aitken`
 
 **In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
@@ -460,6 +508,8 @@ In Ada, use the same generic instance and call `Series_Sum_Aitken(Max_Terms, Rel
 not hold within `max_terms`. A callback error is raised after the native call returns.
 
 **Method:** A2 uses Aitken delta-squared on the last three partial sums and stops when two successive estimates agree to `rel_tol`. A zero denominator uses the partial sum.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ## Many inputs in one call
 
@@ -480,6 +530,8 @@ These functions are in the Rust library only. The pages of the other languages d
 
 **Method:** It does the same operations as `sphere_pressure`, in chunks of at most 64 lanes.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `cylinder_pressure_batch`
 
 **In plain words:** Runs `cylinder_pressure` for many pairs of inputs in one call. Each result has the same bits as the single call.
@@ -495,6 +547,8 @@ These functions are in the Rust library only. The pages of the other languages d
 
 **Method:** It does the same operations as `cylinder_pressure`, in chunks of at most 64 lanes.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `batch_kernel`
 
 **In plain words:** Tells you which lane code runs. Today it gives `"scalar"`.
@@ -507,6 +561,7 @@ These functions are in the Rust library only. The pages of the other languages d
 
 **Method:** It returns a fixed name.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
 ## Annular edge options (Rust module)
 
@@ -534,6 +589,8 @@ are guided or free, or the numerical system or result is outside the finite rang
 
 **Method:** Integrates the radial plate equation and solves four edge conditions.
 
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 ### `annular_ring`
 
 ```rust
@@ -556,6 +613,9 @@ fails, neither edge restrains deflection, or the numerical solution is not finit
 
 **Method:** Integrates the radial plate equation with the ring's shear jump and solves
 four edge conditions. Simply supported or clamped edges restrain deflection.
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -590,3 +650,6 @@ is the load point (the moments are infinite there), `terms` is 0, or the result 
 
 **Method:** A Fourier series in the angle; each harmonic is solved in closed form with the edge
 conditions (module doc).
+
+**With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
+

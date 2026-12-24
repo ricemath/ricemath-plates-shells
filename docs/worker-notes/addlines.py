@@ -17,8 +17,9 @@ CIRC = "The edge choice is not a number and has no `std_dev`."
 
 def line(form: str, limits: str, seams: str) -> str:
     return (
-        f"**With uncertainty:** The uncertain form is `{form}`, with one measured number "
-        f"(value, `std_dev`) for each number input, in the same order. A warning `near_limit` "
+        f"**With uncertainty:** The uncertain form is `{form}` in Rust. Python, R, Java, JavaScript, "
+        "Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured "
+        "number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` "
         f"names the input when the value plus or minus 2 standard deviations leaves {limits}. {seams}"
     )
 
@@ -79,6 +80,7 @@ for block in re.split(r"(?m)^(?=### |## )", path.read_text(encoding="utf-8")):
     m = re.match(r"### `([^`]*)`", block)
     if m and "**With uncertainty:**" not in block:
         text = TEXT.get(m.group(1), PLAIN_ONLY)
-        block = block.rstrip("\n") + "\n\n" + text + "\n\n"
+        head, sep, tail = block.partition("\n---\n")
+        block = head.rstrip("\n") + "\n\n" + text + "\n\n" + (sep + tail if sep else "")
     out.append(block)
 path.write_text("".join(out), encoding="utf-8")
