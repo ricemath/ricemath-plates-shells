@@ -139,7 +139,7 @@ internal static class UncertainChecks
 
         var plate = new MeasuredPlate(Measured.Exact(210e9), Measured.Exact(0.01), Measured.Exact(0.3));
         Uncertain5 near = PlatesShells.CircularUniform(plate, Edge.Clamped, Measured.Exact(0.5), Measured.Exact(1e4), new Measured(0.0, 0.01));
-        require(near.Warnings.Count == 1 && near.Warnings[0].Contains("input r", StringComparison.Ordinal), "near_limit names r");
+        require(near.Warnings.Count == 1 && near.Warnings[0].Contains("input r", StringComparison.Ordinal), "near_limit names r: " + near);
         require(near.ToString().Contains("warnings=", StringComparison.Ordinal), "ToString shows warnings");
         require(near.W.IsAvailable && near.W.Name == "w", "output available");
         try
