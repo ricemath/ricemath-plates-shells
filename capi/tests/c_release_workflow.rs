@@ -104,3 +104,48 @@ fn page_explains_prebuilt_archives_and_checksum_verification() -> Result<(), std
     }
     Ok(())
 }
+
+#[test]
+fn matrix_has_ten_entries_with_levels_flags_and_count() -> Result<(), std::io::Error> {
+    let text = workflow()?;
+    let (build, release) = text
+        .split_once("\n  release:\n")
+        .ok_or_else(|| std::io::Error::other("no release job"))?;
+    let entries = build.matches("            level: ").count();
+    assert_eq!(entries, 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(build.contains("target: aarch64-pc-windows-msvc"));
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("RICEMATH_PLATES_SHELLS_LIB"));
+    assert!(build.contains("built and not run"));
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+    Ok(())
+}
+
+#[test]
+fn page_lists_archive_table_with_normal_archive_first() -> Result<(), std::io::Error> {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
+    let normal = text
+        .find("| Normal (recommended)")
+        .ok_or_else(|| std::io::Error::other("no normal row"))?;
+    let v3 = text
+        .find("-x86-64-v3")
+        .ok_or_else(|| std::io::Error::other("no v3"))?;
+    assert!(normal < v3);
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
+        assert!(text.contains(required), "missing {required}");
+    }
+    Ok(())
+}
