@@ -511,6 +511,37 @@ Output:
 w=0.0005078125
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signatures, the same result bits and the same errors. This section is for when you know a measured number only to within a standard deviation. Read [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md) first.
+
+Each function of the plate and shell families has an overload with the same name. Give one `Measured(value, stdDev)` for each input, in the order of the plain call, and `MeasuredPlate` for the plate. `Measured.Exact(x)` is an input without uncertainty. The result has, for each output, `Value`, `StdDev` and `Gradient`. The value has the same bits as the plain result.
+
+```csharp
+using RiceMath.PlatesShells;
+
+var plate = new MeasuredPlate(Measured.Exact(210e9), Measured.Exact(0.01), Measured.Exact(0.3));
+Uncertain5 result = PlatesShells.CircularUniform(
+    plate, Edge.Clamped, Measured.Exact(0.5), new Measured(1e4, 500.0), Measured.Exact(0.0));
+Console.WriteLine($"w={result.W.Value:F10} std_dev={result.W.StdDev:F10}");
+```
+
+Output of the uncertain example:
+
+```text
+w=0.0005078125 std_dev=0.0000253906
+```
+
+The plain call of the same step is `PlatesShells.CircularUniform(new Plate(210e9, 0.01, 0.3), Edge.Clamped, 0.5, 1e4, 0.0)`. Both forms compile with `double` and `float` arguments and no overload is ambiguous.
+
+A warning is not an error. When an input plus or minus 2 standard deviations leaves its range, you get the full result, and `Warnings` holds a text that names the input. `ToString()` shows it:
+
+```text
+Uncertain5[w=0.0005078124999999999 +/- 0, ...; warnings=[near_limit: input r is within 2 standard deviations of a limit of its range]]
+```
+
+An output that jumps across a place where the formula changes is not available. `IsAvailable` is false, and reading `Value`, `StdDev` or `Gradient` throws `PlatesException` of kind `Unavailable` with the reason. A negative, infinite or NaN standard deviation throws kind `BadStdDev`; a wrong correlation matrix throws kind `BadCorrelation`. For linked inputs use the method with the ending `Propagate`, for example `PlatesShells.SpherePressurePropagate(values, stdDevs, corr)`. It takes spans and a row-major correlation matrix; an empty span means independent inputs.
+
 ## Release notes
 
 Version 0.1.2 gives the methods of the C API for .NET 10, in both number precisions, with error details and series callbacks.

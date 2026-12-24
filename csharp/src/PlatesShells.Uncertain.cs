@@ -94,7 +94,7 @@ public static unsafe partial class PlatesShells
             int position = (outNote[k] >> 8) - 1;
             string input = position >= 0 && position < n ? inputs[position] : "an input";
             string? reason = kind == 2 ? "unavailable: the output jumps across a seam near input " + input : null;
-            string? warning = kind == 1 ? outputs[k] + " is near a limit of input " + input : null;
+            string? warning = kind == 1 ? "near_limit: input " + input + " is within 2 standard deviations of a limit of its range" : null;
             result[k] = new UncertainOutput(outputs[k], outValue[k], outStd[k], outGrad[(k * n)..((k + 1) * n)], reason, warning);
         }
 
