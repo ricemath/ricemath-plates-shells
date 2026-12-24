@@ -2643,3 +2643,29 @@ Unexpected Errors: 0
     Finished `release` profile [optimized] target(s) in 0.06s
 
 == Java: release 22, all compiler warnings are errors
+
+== Java: Maven metadata and version (offline XML check)
+Maven metadata: com.ricemath:ricemath-plates-shells:0.1.2: pass
+
+== Java: bundled jar replay without a native property or library path
+coverage: 53 C exports
+expanded annular_edges: 8640 rows
+expanded annular_edges_f32: 8640 rows
+expanded levy_edges: 2592 rows
+PLATE CASES GREEN
+replay f64: 5552 rows, 98 errors, 480 route X
+replay f32: 5552 rows, 98 errors, 480 route X
+callbacks and errors: pass
+four threads: pass
+JAVA GREEN
+
+== Java: loader paths and runnable user page
+loader: property, environment, jar, system, failure: pass
+user page examples and error output: pass
+
+== Java: uncertain overloads replay the reference table
+Dec 23, 2026 6:42:02 PM com.ricemath.platesshells.PlatesShells warnings
+WARNING: near_limit: w is near a limit of input r; slope is near a limit of input r; mr is near a limit of input r; mt is near a limit of input r; shear is near a limit of input r
+UncertainTest ok
+
+== Java: javadoc with no warnings
