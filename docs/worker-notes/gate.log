@@ -3303,3 +3303,11 @@ ok 19 - near a limit the note cell holds the warning that names the input
    Compiling libm v0.2.16
    Compiling ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work)
    Compiling ricemath-plates-shells-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.13s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/excel-xll/src/xll.c.
+72832 warnings generated.
+[2/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/excel-xll/tests/harness.c.
