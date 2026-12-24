@@ -42,7 +42,7 @@
            END-IF
       * A radius std_dev of 2: the nominal value minus 2 std_dev is not
       * positive, so the call gives status 0 and a near_limit note.
-           MOVE 1 TO RM-IN-SD-U(2)
+           MOVE 1.5 TO RM-IN-SD-U(2)
            PERFORM CALL-SPHERE-U
            IF STATUS-CODE NOT = 0
                OR RM-OUT-NOTE-N-U(1) = 0

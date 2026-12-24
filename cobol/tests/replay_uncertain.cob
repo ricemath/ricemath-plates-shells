@@ -311,20 +311,3 @@
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
 
-      * The row holds the plate inputs first when the function has an
-      * edge: the plate gives 3 values, so NIN is the full input count.
-       CHECK-ROW.
-           MOVE F-VALUE TO TMP
-           PERFORM CHECK-ONE-VALUE-ROW.
-
-       CHECK-ONE-VALUE-ROW.
-           MOVE SPACES TO TMP
-           STRING F-VALUE DELIMITED BY SPACE X"00" INTO TMP
-           CALL "rm_cobol_strtod" USING TMP O-VAL
-           MOVE RM-OUT-VAL-U(IDX) TO SCALE-VAL
-           PERFORM CHECK-AGAINST
-           MOVE SPACES TO TMP
-           STRING F-STD DELIMITED BY SPACE X"00" INTO TMP
-           CALL "rm_cobol-strtod-std" USING TMP O-VAL
-           MOVE RM-OUT-SD-U(IDX) TO SCALE-VAL
-           PERFORM CHECK-AGAINST.
