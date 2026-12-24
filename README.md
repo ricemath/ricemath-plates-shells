@@ -1272,11 +1272,24 @@ use ricemath_plates_shells::{Edge, Plate, circular_uniform};
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
     let plain = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
-    let mplate = Plate::new_u(Measured::exact(210e9_f64), Measured::exact(0.01), Measured::exact(0.3))?;
+    let mplate = Plate::new_u(
+        Measured::exact(210e9_f64),
+        Measured::exact(0.01),
+        Measured::exact(0.3),
+    )?;
     let q = Measured::new(1e4, 500.0)?;
-    let r = circular_uniform_u(&mplate, Edge::Clamped, Measured::exact(0.5), q, Measured::exact(0.25))?;
+    let r = circular_uniform_u(
+        &mplate,
+        Edge::Clamped,
+        Measured::exact(0.5),
+        q,
+        Measured::exact(0.25),
+    )?;
     let w = r.w.map_err(|e| e.to_string())?;
-    println!("plain {:.6e}, uncertain {:.6e} +/- {:.6e}", plain[0], w.value, w.std_dev);
+    println!(
+        "plain {:.6e}, uncertain {:.6e} +/- {:.6e}",
+        plain[0], w.value, w.std_dev
+    );
     Ok(())
 }
 ```

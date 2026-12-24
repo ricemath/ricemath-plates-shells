@@ -1,0 +1,3 @@
+PLATES-UNCERTAIN-10: uncertainty guide page, README section, example tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
