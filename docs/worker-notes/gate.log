@@ -2613,3 +2613,33 @@ warning: no compiler driver defined for language 'Ada'
 SKIPPED: gnatcheck
 
 == Ada: gnatprove level 2, silver
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK Version
+OK Error text
+OK Plate Float
+OK Plate Long_Float
+OK Fixtures and replay
+OK Circular Float and Long_Float
+OK Annular Float and Long_Float
+OK Circular load and cylinder edge
+OK Dome and Levy
+OK Membrane and Navier
+OK Series sums Float and Long_Float
+OK Docs example equals program
+OK Docs name every function
+
+Total Tests Run:   13
+Successful Tests:  13
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+== Java: release 22, all compiler warnings are errors
