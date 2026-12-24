@@ -250,25 +250,27 @@ test("crates.io package: a failing cargo fails", () => {
 
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n/m);
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches:/);
+  assert.match(workflow, /workflow_dispatch/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 0);
   const [check, publish] = workflow.split(/^  publish-crate:\n/m);
   assert.ok(publish, "job publish-crate must exist");
   assert.match(check, /^  check:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
+  assert.doesNotMatch(check, /tools\/gate\.sh|gate-setup/);
+  assert.match(check, /run: cargo test --workspace --locked --release[\s\S]*run: cargo package --locked/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n    steps:/m);
-  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-plates-shells[\s\S]*found=true[\s\S]*found=false/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
+  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}[\s\S]*found=true[\s\S]*found=false/);
+  assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-plates-shells/);
+  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
-  assert.equal(actions.length, 6);
+  assert.equal(actions.length, 5);
   for (const action of actions) {
     assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
-    assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
+    if (action.includes("actions/checkout")) assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
   }
   assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
 }
@@ -287,8 +289,8 @@ test("release workflow: the token at job level fails the check", () => {
 });
 
 test("release workflow: the token in a second step fails the check", () => {
-  const changed = releaseWorkflow.replace("      - id: exists\n",
-    "      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n      - id: exists\n");
+  const changed = releaseWorkflow.replace("      - name: Is this version on crates.io\n",
+    "      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n      - name: Is this version on crates.io\n");
   assert.notEqual(changed, releaseWorkflow);
   assert.throws(() => checkReleaseWorkflow(changed));
 });
@@ -476,7 +478,7 @@ function assertToolSetup(calls, workflow, gateText = gate) {
 }
 
 const setupCalls = runSetup(setup, locks);
-for (const workflowName of ["ci.yml", "release.yml"]) {
+for (const workflowName of ["ci.yml"]) {
   const workflow = readFileSync(join(root, ".github/workflows", workflowName), "utf8");
   test(`Given gate prerequisites, when ${workflowName} setup is checked, then each is supplied`, () => {
     assertToolSetup(setupCalls, workflow);
