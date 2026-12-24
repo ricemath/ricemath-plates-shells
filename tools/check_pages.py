@@ -95,7 +95,9 @@ PAGE_GLOBS = [
     "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
-NOT_LANG_FILES = ("functions.md", "under-construction.md")
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+GUIDE_SECOND = "Without uncertainty nothing changes"
+NOT_LANG_FILES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 SECTION = re.compile(r"^### ([^\n]*)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
 
 
@@ -217,7 +219,36 @@ def run(root: Path) -> list[str]:
     }
     files = sorted({f for pat in PAGE_GLOBS for f in root.glob(pat)})
     pages = [(str(f.relative_to(root)), f.read_text(encoding="utf-8")) for f in files]
-    return [e for rel, text in pages for e in check_page(rel, text, names, ref)]
+    errs = [e for rel, text in pages for e in check_page(rel, text, names, ref)]
+    guide = root / GUIDE
+    if (root / "docs/guide").is_dir():
+        errs += check_guide(guide, GUIDE)
+    return errs
+
+
+def check_guide(path: Path, rel: str) -> list[str]:
+    """Check the uncertainty guide: common parts, the marker, the links and the section order."""
+    if not path.exists():
+        return [f"{rel}: the file is missing"]
+    text = path.read_text(encoding="utf-8")
+    errs = check_common(text, rel)
+    errs += [f"{rel}: the user-page marker is missing"] * (
+        MARKER not in text.splitlines()
+    )
+    heads = [ln for ln in text.splitlines() if ln.startswith("## ")]
+    errs += [f"{rel}: the second section must be '## {GUIDE_SECOND}'"] * (
+        heads[1:2] != [f"## {GUIDE_SECOND}"]
+    )
+    functions = root_text(path.parents[2] / FUNCTIONS)
+    errs += [f"{rel}: docs/pages/functions.md does not link the guide"] * (
+        "numbers-with-an-uncertainty.md" not in functions
+    )
+    return errs
+
+
+def root_text(path: Path) -> str:
+    """Return the text of a file, or an empty string when it is missing."""
+    return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
 def _functions_text(names: list[str]) -> str:
