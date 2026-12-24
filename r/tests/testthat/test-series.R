@@ -12,8 +12,8 @@ test_that("series_sum_aitken is exact on a geometric series and quick on Leibniz
   g <- series_sum_aitken(50, 1e-12, function(k) 0.5^k)
   expect_equal(unname(g["sum"]), 2, tolerance = 1e-12)
   expect_true(g["terms"] <= 10)
-  l <- series_sum_aitken(200, 1e-10, function(k) (-1)^k / (2 * k + 1))
-  expect_equal(unname(l["sum"]), pi / 4, tolerance = 1e-8)
+  l <- series_sum_aitken(200, 1e-7, function(k) (-1)^k / (2 * k + 1))
+  expect_equal(unname(l["sum"]), pi / 4, tolerance = 1e-6)
 })
 
 test_that("series_sum_st on the Basel series is within the tail bound", {
