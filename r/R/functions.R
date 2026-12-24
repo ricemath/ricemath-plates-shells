@@ -117,3 +117,18 @@ navier_patch <- function(plate, size, q, patch, at, terms) {
 navier_point <- function(plate, size, p, load, at, terms) {
   rm_run(18, "navier_point", c(rm_plate(plate), size, p, load, at, terms))
 }
+
+rm_series <- function(which, name, term, max_terms, rel_tol) {
+  if (!is.function(term)) stop("term must be a function of the index k, counted from 0", call. = FALSE)
+  res <- .Call(C_rm_series, as.integer(which), term, as.double(max_terms), as.double(rel_tol))
+  if (nzchar(res$callback)) stop(sprintf("%s: the term function failed: %s", name, trimws(res$callback)), call. = FALSE)
+  if (res$code != 0L) rm_error(name, res)
+  res$values
+}
+
+#' Sum a series with method ST: stop when a term is at most `rel_tol` times the partial sum.
+#' `term(k)` gives the k-th term, k counted from 0. Returns c(sum, terms).
+series_sum_st <- function(max_terms, rel_tol, term) rm_series(0L, "series_sum_st", term, max_terms, rel_tol)
+
+#' Sum a series with method A2 (Aitken delta-squared). `max_terms` is at least 3. Returns c(sum, terms).
+series_sum_aitken <- function(max_terms, rel_tol, term) rm_series(1L, "series_sum_aitken", term, max_terms, rel_tol)

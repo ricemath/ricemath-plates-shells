@@ -282,6 +282,92 @@ SEXP C_rm_propagate(SEXP sid, SEXP sedge, SEXP svalue, SEXP ssd, SEXP scorr) {
   return res;
 }
 
+/* .Call(C_rm_series, which, term, max_terms, rel_tol): the series sums. which is 0 for ST and 1 for
+ * Aitken. term is an R function of the index k (counted from 0). An R error in the term is caught
+ * here and does not cross the C call: the term then gives NaN, the library stops with an error, and
+ * the message of the R error goes back in `callback` so the R side can raise it.
+ * Returns list(values, code, field, reason, callback). */
+typedef struct {
+  SEXP fn;
+  int failed;
+  char message[512];
+} TermCtx;
+
+static double term_cb(uint32_t k, void *vctx) {
+  TermCtx *c = (TermCtx *)vctx;
+  if (c->failed) return NAN;
+  int err = 0;
+  SEXP call = PROTECT(Rf_lang2(c->fn, Rf_ScalarReal((double)k)));
+  SEXP v = PROTECT(R_tryEvalSilent(call, R_GlobalEnv, &err));
+  double x = NAN;
+  if (err) {
+    c->failed = 1;
+    const char *m = R_curErrorBuf();
+    strncpy(c->message, m ? m : "error in term", sizeof c->message - 1);
+    c->message[sizeof c->message - 1] = 0;
+  } else if (TYPEOF(v) != REALSXP && TYPEOF(v) != INTSXP && TYPEOF(v) != LGLSXP) {
+    c->failed = 1;
+    strncpy(c->message, "term must return one number", sizeof c->message - 1);
+  } else if (Rf_length(v) != 1) {
+    c->failed = 1;
+    strncpy(c->message, "term must return one number", sizeof c->message - 1);
+  } else {
+    x = Rf_asReal(v);
+  }
+  UNPROTECT(2);
+  return x;
+}
+
+SEXP C_rm_series(SEXP swhich, SEXP sterm, SEXP smax, SEXP stol) {
+  if (!Rf_isFunction(sterm) || TYPEOF(smax) != REALSXP || Rf_length(smax) != 1 || TYPEOF(stol) != REALSXP ||
+      Rf_length(stol) != 1) {
+    Rf_error("bad call: term must be a function, max_terms and rel_tol one number each");
+  }
+  int which = Rf_asInteger(swhich);
+  double mx = REAL(smax)[0];
+  const char *names[] = {"values", "code", "field", "reason", "callback", ""};
+  SEXP res = PROTECT(Rf_mkNamed(VECSXP, names));
+  if (!isfinite(mx) || mx != floor(mx) || mx < 0.0 || mx > 4294967295.0) {
+    SET_VECTOR_ELT(res, 1, Rf_ScalarInteger(-1));
+    SET_VECTOR_ELT(res, 2, Rf_mkString("max_terms"));
+    SET_VECTOR_ELT(res, 3, Rf_mkString("must be a whole number from 0 to 4294967295"));
+    SET_VECTOR_ELT(res, 4, Rf_mkString(""));
+    UNPROTECT(1);
+    return res;
+  }
+  TermCtx ctx;
+  ctx.fn = sterm;
+  ctx.failed = 0;
+  ctx.message[0] = 0;
+  double sum = 0.0;
+  uint32_t used = 0;
+  Detail d;
+  memset(&d, 0, sizeof d);
+  int32_t code = which == 0
+                     ? rm_platesshells_series_sum_st(term_cb, &ctx, (uint32_t)mx, REAL(stol)[0], &sum, &used, &d)
+                     : rm_platesshells_series_sum_aitken(term_cb, &ctx, (uint32_t)mx, REAL(stol)[0], &sum, &used, &d);
+  SET_VECTOR_ELT(res, 1, Rf_ScalarInteger(code));
+  SET_VECTOR_ELT(res, 4, Rf_mkString(ctx.message));
+  if (code == 0) {
+    SEXP v = PROTECT(Rf_allocVector(REALSXP, 2));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+    REAL(v)[0] = sum;
+    REAL(v)[1] = (double)used;
+    SET_STRING_ELT(nm, 0, Rf_mkChar("sum"));
+    SET_STRING_ELT(nm, 1, Rf_mkChar("terms"));
+    Rf_setAttrib(v, R_NamesSymbol, nm);
+    SET_VECTOR_ELT(res, 0, v);
+    UNPROTECT(2);
+  } else {
+    d.field[sizeof d.field - 1] = 0;
+    d.reason[sizeof d.reason - 1] = 0;
+    SET_VECTOR_ELT(res, 2, Rf_mkString(d.field));
+    SET_VECTOR_ELT(res, 3, Rf_mkString(d.reason));
+  }
+  UNPROTECT(1);
+  return res;
+}
+
 SEXP C_rm_version(void) { return Rf_mkString(rm_platesshells_version()); }
 
 SEXP C_rm_kind_name(SEXP scode) {
@@ -291,6 +377,7 @@ SEXP C_rm_kind_name(SEXP scode) {
 static const R_CallMethodDef CALLS[] = {
     {"C_rm_call", (DL_FUNC)&C_rm_call, 2},
     {"C_rm_propagate", (DL_FUNC)&C_rm_propagate, 5},
+    {"C_rm_series", (DL_FUNC)&C_rm_series, 4},
     {"C_rm_version", (DL_FUNC)&C_rm_version, 0},
     {"C_rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
     {NULL, NULL, 0},

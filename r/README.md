@@ -442,6 +442,42 @@ Use one consistent unit system. E is force/area, h and coordinates are lengths, 
 
 Example: `levy_edges_point(plate(12, 1, 0.3), c(1,2), c(2,3), 1, c(1,.3), c(1,0), 21)[["w"]]` prints `0.0529118730` with `sprintf("%.10f", ...)`.
 
+## Series convergence helpers
+
+### `series_sum_st`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+**Call:** `series_sum_st(max_terms, rel_tol, term)`. `term(k)` is an R function that gives one finite dimensionless number, with `k` counted from 0. `max_terms` is a whole number from 1 to 2^32-1. `rel_tol` is a finite positive dimensionless number.
+
+**Result:** a named vector `c(sum, terms)`: the dimensionless sum and the number of terms used. It uses double precision.
+
+**It fails when:** an input is invalid, a term or the sum is not finite, or the stop rule does not hold within `max_terms`. The error has class `ricemath_error`. An error in `term` stops the call and is raised as an ordinary R error with its text; it does not cross the C call.
+
+**Example:**
+
+```r
+series_sum_st(100, 1e-6, function(k) 0.5^k)
+#>      sum    terms
+#> 1.999998 20.000000
+```
+
+### `series_sum_aitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+**Call:** `series_sum_aitken(max_terms, rel_tol, term)`, with the same `term` and `rel_tol` as `series_sum_st`. `max_terms` must be at least 3.
+
+**Result and errors:** as `series_sum_st`.
+
+**Example:**
+
+```r
+series_sum_aitken(50, 1e-12, function(k) 0.5^k)
+#>   sum terms
+#>     2     4
+```
+
 ## Errors
 
 A function stops with an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails. The error has the class `ricemath_error`. Your R session goes on. You can catch the error with `tryCatch`.

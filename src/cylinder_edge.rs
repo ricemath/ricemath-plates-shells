@@ -71,6 +71,8 @@ use crate::plate::Plate;
 ///
 /// - [`cylinder_pressure`](crate::cylinder_pressure): membrane forces of a closed cylinder under pressure.
 /// - [`Plate::new`](crate::Plate::new): the wall this function needs.
+///
+/// Background: [thin shell](https://en.wikipedia.org/wiki/Thin-shell_structure).
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,
     radius: T,

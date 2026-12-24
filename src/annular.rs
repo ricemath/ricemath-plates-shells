@@ -227,6 +227,8 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 /// # See also
 ///
 /// - [`annular_inner_load`]: a line load on the inner edge instead of a pressure.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn annular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -286,6 +288,8 @@ pub fn annular_uniform<T: Float>(
 /// # See also
 ///
 /// - [`annular_uniform`]: a pressure on the whole ring instead of an inner line load.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn annular_inner_load<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -374,6 +378,8 @@ pub fn annular_uniform_u<T: Float>(
 /// ```
 /// # See also
 /// [`annular_uniform_u`] for measured arguments.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn annular_uniform_propagate<T: Float>(
     edge: Edge,
     values: [T; 7],
@@ -411,6 +417,8 @@ pub fn annular_uniform_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`annular_inner_load_propagate`] for full gradients and correlations.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn annular_inner_load_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -471,6 +479,8 @@ pub fn annular_inner_load_u<T: Float>(
 /// ```
 /// # See also
 /// [`annular_inner_load_u`] for measured arguments.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn annular_inner_load_propagate<T: Float>(
     edge: Edge,
     values: [T; 7],
