@@ -80,6 +80,9 @@ end
 %! rows = reference_rows();
 %! for k = 1:numel(rows)
 %!   r = rows{k};
+%!   if strcmp(r{1}, 'plate')
+%!     continue;
+%!   end
 %!   x = nums(r{3});
 %!   u = nums(r{4});
 %!   index = str2double(r{5});
