@@ -3347,3 +3347,40 @@ status +0000000513 kind +0000000001 field radius                          
 <command-line>: note: this is the location of the previous definition
 <command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
 <command-line>: note: this is the location of the previous definition
+edges replay rows checked 000011232 failed 000000000 skipped 000000000 invalid-input failures 000000000
+
+== COBOL: the build left no file under cobol/
+
+== Fortran: fpm build and tests over the C library (fortran/)
+ + mkdir -p build/dependencies
+[  0%]      ricemath_platesshells.f90
+[  9%]      ricemath_platesshells.f90  done.
+[  9%] ricemath_platesshells_uncertai
+[ 18%] ricemath_platesshells_uncertai  done.
+[ 18%]               check_errors.f90
+[ 27%]               check_errors.f90  done.
+[ 27%]          check_plate_cases.f90
+[ 36%]          check_plate_cases.f90  done.
+[ 36%]               check_replay.f90
+[ 45%]               check_replay.f90  done.
+[ 45%]     libricemath_platesshells.a
+[ 54%]     libricemath_platesshells.a  done.
+[ 54%]            check_uncertain.f90
+[ 63%]            check_uncertain.f90  done.
+[ 63%]                   check_errors
+[ 72%]                   check_errors  done.
+[ 72%]              check_plate_cases
+[ 81%]              check_plate_cases  done.
+[ 81%]                   check_replay
+[ 90%]                   check_replay  done.
+[ 90%]                check_uncertain
+[100%]                check_uncertain  done.
+[100%] Project compiled successfully.
+error handling checks passed
+plate case reference bounds and page examples passed
+replayed 11130 rows, 0 differences
+check_uncertain: 76 reference rows agree
+
+== Fortran: the build left no file under fortran/
+
+GATE GREEN
