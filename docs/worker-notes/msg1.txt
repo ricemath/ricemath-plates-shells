@@ -1,3 +1,3 @@
-PLATES-UNCERTAIN-10: uncertainty guide page, README section, example tests
+PLATES-UNCERTAIN-10: functions.md uncertainty lines, page check, language links
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
