@@ -419,6 +419,39 @@ Each function also has a `_f32` version with `COMP-1` values. The title of each 
 
 Not in this language: `batch_kernel`, `cylinder_pressure_batch`, `sphere_pressure_batch`
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same names, same arguments, same results. This section is only for a program that wants an uncertainty.
+
+Copy `RMPSUNC.cpy` as well. It has the tables whose names end in `-U`. For each input of the plain function, fill one value and one std_dev, in the order of the plain function (a plate gives e, h, nu first). Then call the C function with the ending `_propagate`: COBOL passes arrays by reference. The call gives the value and the std_dev of each output in `RM-OUT-VAL-U` and `RM-OUT-SD-U`. The value is the same as the value of the plain call.
+
+```cobol
+      * plain call
+           CALL "rm_platesshells_sphere_pressure" USING
+               BY VALUE PRESSURE BY VALUE RADIUS
+               BY REFERENCE RM-RESULT2 RM-DETAIL
+               RETURNING STATUS-CODE
+      * the same call with one (value, std_dev) pair for each input
+           MOVE PRESSURE TO RM-IN-VAL-U(1)
+           MOVE 1000 TO RM-IN-SD-U(1)
+           MOVE RADIUS TO RM-IN-VAL-U(2)
+           MOVE 0.01 TO RM-IN-SD-U(2)
+           CALL "rm_platesshells_sphere_pressure_propagate" USING
+               BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
+               BY VALUE RM-NULL-U
+               BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
+               RM-OUT-NOTE-U
+               BY VALUE RM-NULL-U
+               BY REFERENCE RM-DETAIL
+               RETURNING STATUS-CODE
+```
+
+The two `RM-NULL-U` arguments are the correlation matrix (none: the inputs are independent) and the gradient (none: not wanted). The whole program is `examples/example_u.cob`.
+
+How to read the note: each output has a note in `RM-OUT-NOTE-N-U`. 0 is nothing to report. Otherwise the note is kind + 256 * (position of the input + 1). Kind 1 (`RM-NOTE-NEAR-LIMIT-U`) is near_limit: nominal value plus or minus 2 std_dev of that input leaves its range. The result is valid and the status is 0. Kind 2 is unavailable: the value and the std_dev are not a number. Call `rm_platesshells_note_text` with the note to get its text. A std_dev that is negative, infinite or not a number gives the status kind 5 (`RM-BAD-STD-DEV-U`).
+
+The test `tests/replay_uncertain.cob` replays `tests/data/uncertain_reference.tsv` through these calls and fails when a function that supports an uncertainty has no call.
+
 ## Release notes
 
 - First release of the COBOL binding: all the plate and shell functions of the C library, the copybooks, and a test that replays the reference cases.

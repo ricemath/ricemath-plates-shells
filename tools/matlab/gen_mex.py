@@ -113,7 +113,7 @@ def uncertain_forms() -> dict[str, tuple[int, bool]]:
 def input_names(fn: Func) -> list[str]:
     """Return the names of the real inputs in the plain order; a plate gives e, h, nu."""
     out: list[str] = []
-    for kind, name in zip(fn[2], fn[3]):
+    for kind, name in zip(fn[2], fn[3], strict=True):
         if kind == "P":
             out += ["e", "h", "nu"]
         elif kind == "s":
@@ -121,7 +121,7 @@ def input_names(fn: Func) -> list[str]:
     return out
 
 
-def uadapter(fn: Func, edge: bool) -> str:
+def uadapter(fn: Func, *, edge: bool) -> str:
     """Return the C adapter of the propagation form of one function."""
     name = fn[0]
     first = "edge, " if edge else ""
@@ -238,7 +238,7 @@ def table(funcs: list[Func]) -> str:
         if fn[5]:
             out.append(adapter(fn, "f32"))
         if fn[0] in forms:
-            out.append(uadapter(fn, forms[fn[0]][1]))
+            out.append(uadapter(fn, edge=forms[fn[0]][1]))
     out.append("static const RmEntry rm_table[] = {")
     for name, _doc, kinds, _names, fields, result in funcs:
         single = f"rm_call_{name}_f32" if result else "NULL"
@@ -253,11 +253,11 @@ def table(funcs: list[Func]) -> str:
 
 
 UNCERTAIN_DOC = [
-    '% Uncertainty (optional): pass a scalar struct with the fields value and std_dev for an',
-    '% input; the plate is one struct whose fields hold 1x3 vectors. The result then holds',
-    '% one struct (value, std_dev) per output, a gradient matrix and an unavailable struct.',
-    '% A call without a struct is unchanged.',
-    '%',
+    "% Uncertainty (optional): pass a scalar struct with the fields value and std_dev for an",
+    "% input; the plate is one struct whose fields hold 1x3 vectors. The result then holds",
+    "% one struct (value, std_dev) per output, a gradient matrix and an unavailable struct.",
+    "% A call without a struct is unchanged.",
+    "%",
 ]
 
 
@@ -295,7 +295,7 @@ def wrapper(fn: Func) -> str:
         "",
     ]
     if _r and name in uncertain_forms():
-        pos = lines.index('% Errors:')
+        pos = lines.index("% Errors:")
         lines[pos:pos] = UNCERTAIN_DOC
     if not _r:
         pos = lines.index("% Outputs:") + 2

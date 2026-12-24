@@ -3,6 +3,7 @@
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
 - Add Java overloads with `Measured` arguments and `Propagate` methods for numbers with an uncertainty; plain Java calls do not change.
 - Add MATLAB/Octave calls with struct arguments (`value`, `std_dev`) for numbers with an uncertainty; plain MATLAB calls do not change.
+- Add C# overloads with `Measured` arguments and `Propagate` methods for numbers with an uncertainty; plain C# calls do not change.
 - Add Go functions with the suffix U and Propagate that take and return numbers with an uncertainty.
 
 This file lists what is new for a user of `ricemath-plates-shells` in each release.
@@ -12,6 +13,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 ## Unreleased
 
 C: the optional header `ricemath_platesshells_uncertain.h` adds `_u`, `_f32_u` and `_propagate` functions for numbers with an uncertainty. The plain header and the plain calls do not change.
+COBOL: the copybook `RMPSUNC.cpy` (entries that end in `-U`) and the example `example_u.cob` call the `_propagate` functions for numbers with an uncertainty. A test replays `tests/data/uncertain_reference.tsv`. Plain calls do not change.
+
 
 Rust: `circular_offcentre` is new: a solid circular plate (simply supported or clamped edge) under a point force away from the centre, with deflection and moments.
 
