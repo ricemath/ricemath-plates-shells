@@ -6,3 +6,4 @@ export(levy_simply_supported, levy_clamped, sphere_pressure, cylinder_pressure, 
 export(ellipsoid_pressure, torus_pressure, navier_uniform, navier_patch, navier_point)
 S3method(print, uncertain_result)
 export(annular_uniform_edges,annular_ring, levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point)
+export(series_sum_st, series_sum_aitken)
