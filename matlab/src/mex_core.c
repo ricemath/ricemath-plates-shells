@@ -258,6 +258,156 @@ static void run_entry(const RmEntry *e, const mxArray *const *args, mxArray **re
     *result = s;
 }
 
+#define MAX_IN 8
+
+static int is_record(const mxArray *a)
+{
+    return mxIsStruct(a) && mxGetNumberOfElements(a) == 1 &&
+           mxGetField(a, 0, "value") != NULL && mxGetField(a, 0, "std_dev") != NULL;
+}
+
+/* Read count numbers from a plain real array or from one field of a record. */
+static void read_numbers(const mxArray *a, size_t count, double *dst)
+{
+    if (!(mxIsDouble(a) || mxIsSingle(a)) || mxIsComplex(a) || mxIsSparse(a) ||
+        mxGetNumberOfElements(a) != count) {
+        fail("invalid_input", "an uncertain call takes scalar inputs, no array of structs");
+    }
+    for (size_t j = 0; j < count; j++) {
+        dst[j] = elem(a, j);
+    }
+}
+
+/* Fill the values and standard deviations of one argument; a plain number has std_dev 0. */
+static size_t read_measured(const mxArray *a, size_t count, double *v, double *u)
+{
+    if (mxIsStruct(a)) {
+        if (!is_record(a)) {
+            fail("invalid_input", "a struct input needs the fields value and std_dev");
+        }
+        read_numbers(mxGetField(a, 0, "value"), count, v);
+        read_numbers(mxGetField(a, 0, "std_dev"), count, u);
+    } else {
+        read_numbers(a, count, v);
+        for (size_t j = 0; j < count; j++) {
+            u[j] = 0.0;
+        }
+    }
+    return count;
+}
+
+static const char *nth_word(const char *text, int n, char *buf, size_t size)
+{
+    const char *p = text;
+    for (int k = 0; k < n && *p != '\0'; k++) {
+        while (*p != ' ' && *p != '\0') {
+            p++;
+        }
+        if (*p == ' ') {
+            p++;
+        }
+    }
+    size_t len = 0;
+    while (p[len] != ' ' && p[len] != '\0' && len + 1 < size) {
+        buf[len] = p[len];
+        len++;
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+/* Call the propagation form: any struct argument selects it. */
+static void run_uncertain(const RmEntry *e, const mxArray *const *args, mxArray **result)
+{
+    if (e->uncertain == NULL) {
+        fail("invalid_input", "this function has no uncertain form");
+    }
+    double v[MAX_IN] = {0};
+    double u[MAX_IN] = {0};
+    int32_t edge = 0;
+    size_t at = 0;
+    for (size_t k = 0; e->kinds[k] != '\0'; k++) {
+        const char kind = e->kinds[k];
+        if (kind == 'P') {
+            at += read_measured(args[k], 3, v + at, u + at);
+        } else if (kind == 'E') {
+            check_arg(args[k], kind);
+            edge = (int32_t)elem(args[k], 0);
+        } else if (kind == 's' && at < MAX_IN) {
+            at += read_measured(args[k], 1, v + at, u + at);
+        } else {
+            fail("invalid_input", "this argument has no uncertain form");
+        }
+    }
+    double ov[MAX_FIELDS] = {0};
+    double os[MAX_FIELDS] = {0};
+    int32_t note[MAX_FIELDS] = {0};
+    double grad[MAX_FIELDS * MAX_IN] = {0};
+    RmPlatesshellsErrorDetail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t code = e->uncertain(edge, v, u, ov, os, note, grad, &detail);
+    if (code != 0) {
+        detail.field[sizeof detail.field - 1] = '\0';
+        detail.reason[sizeof detail.reason - 1] = '\0';
+        raise_c_error(code, &detail);
+    }
+    char buf[NAME_SIZE * 2];
+    const char *names[MAX_FIELDS + 2] = {NULL};
+    split_fields(e->fields, buf, sizeof buf, names);
+    const char *sub[2] = {"value", "std_dev"};
+    const char *unavailable_names[MAX_FIELDS] = {NULL};
+    size_t bad = 0;
+    for (int k = 0; k < e->nres; k++) {
+        if ((note[k] & 255) == RM_PLATESSHELLS_NOTE_UNAVAILABLE) {
+            unavailable_names[bad] = names[k];
+            bad++;
+        }
+    }
+    names[e->nres] = "gradient";
+    names[e->nres + 1] = "unavailable";
+    mxArray *s = mxCreateStructMatrix(1, 1, e->nres + 2, names);
+    mxArray *why = mxCreateStructMatrix(1, 1, (int)bad, unavailable_names);
+    size_t w = 0;
+    for (int k = 0; k < e->nres; k++) {
+        mxArray *one = mxCreateStructMatrix(1, 1, 2, sub);
+        mxSetFieldByNumber(one, 0, 0, mxCreateDoubleScalar(ov[k]));
+        mxSetFieldByNumber(one, 0, 1, mxCreateDoubleScalar(os[k]));
+        mxSetFieldByNumber(s, 0, k, one);
+        const int kind = note[k] & 255;
+        if (kind == RM_PLATESSHELLS_NOTE_UNAVAILABLE) {
+            mxSetFieldByNumber(why, 0, (int)w,
+                               mxCreateString(rm_platesshells_note_text(note[k])));
+            w++;
+        } else if (kind == RM_PLATESSHELLS_NOTE_NEAR_LIMIT) {
+            char input[NAME_SIZE];
+            (void)nth_word(e->inputs, (note[k] >> 8) - 1, input, sizeof input);
+            mexWarnMsgIdAndTxt(ID_PREFIX "near_limit",
+                               "near_limit: output %s: input %s is within 2 standard deviations "
+                               "of its limit",
+                               names[k], input);
+        }
+    }
+    mxArray *g = mxCreateDoubleMatrix((mwSize)e->nres, (mwSize)e->nin, mxREAL);
+    for (int k = 0; k < e->nres; k++) {
+        for (int j = 0; j < e->nin; j++) {
+            mxGetPr(g)[(size_t)j * (size_t)e->nres + (size_t)k] = grad[k * e->nin + j];
+        }
+    }
+    mxSetFieldByNumber(s, 0, e->nres, g);
+    mxSetFieldByNumber(s, 0, e->nres + 1, why);
+    *result = s;
+}
+
+static int any_struct(const mxArray *const *args, size_t n)
+{
+    for (size_t k = 0; k < n; k++) {
+        if (mxIsStruct(args[k])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* A context belongs to one invocation, including when term calls this gateway again. */
 typedef struct RmTermContext {
     const mxArray *handle;
@@ -374,6 +524,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             fail("invalid_input", "wrong number of arguments");
         } else if (e->f32 == NULL) {
             run_series(e, &prhs[1], &plhs[0]);
+        } else if (any_struct(&prhs[1], (size_t)(nrhs - 1))) {
+            run_uncertain(e, &prhs[1], &plhs[0]);
         } else {
             run_entry(e, &prhs[1], &plhs[0]);
         }
