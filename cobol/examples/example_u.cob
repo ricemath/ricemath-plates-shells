@@ -40,7 +40,7 @@
                MOVE 1 TO RETURN-CODE
                STOP RUN
            END-IF
-      * A radius std_dev of 2: the nominal value minus 2 std_dev is not
+      * A radius std_dev of 1.5: the nominal value minus 2 std_dev is not
       * positive, so the call gives status 0 and a near_limit note.
            MOVE 1.5 TO RM-IN-SD-U(2)
            PERFORM CALL-SPHERE-U
@@ -63,9 +63,9 @@
        CALL-SPHERE-U.
            CALL "rm_platesshells_sphere_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-DETAIL
                RETURNING STATUS-CODE.

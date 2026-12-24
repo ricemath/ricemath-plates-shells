@@ -30,3 +30,5 @@
            05  RM-OUT-GR-U     COMP-2 OCCURS 40.
       * Pointer to the static note text.
        01  RM-NOTE-PTR-U       USAGE POINTER.
+      * A null pointer for the optional corr and out_grad arguments.
+       01  RM-NULL-U           USAGE POINTER VALUE NULL.

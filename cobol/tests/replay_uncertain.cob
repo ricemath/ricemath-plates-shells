@@ -48,6 +48,8 @@
        01  K-VAL                COMP-2.
        01  EPS                  COMP-2.
        01  WITHIN               PIC S9(9) COMP-5.
+       01  WITHIN-Y             COMP-2.
+       01  ABS-O                COMP-2.
        01  ROWS-CHECKED         PIC 9(9) VALUE 0.
        01  ROWS-FAILED          PIC 9(9) VALUE 0.
        01  ROWS-SKIPPED         PIC 9(9) VALUE 0.
@@ -206,7 +208,7 @@
            CALL "rm_platesshells_annular_inner_load_propagate" USING
                BY VALUE EDGE-CODE
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -215,7 +217,7 @@
            CALL "rm_platesshells_annular_uniform_propagate" USING
                BY VALUE EDGE-CODE
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -224,7 +226,7 @@
            CALL "rm_platesshells_circular_uniform_propagate" USING
                BY VALUE EDGE-CODE
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -233,7 +235,7 @@
            CALL "rm_platesshells_circular_patch_propagate" USING
                BY VALUE EDGE-CODE
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -242,7 +244,7 @@
            CALL "rm_platesshells_circular_point_propagate" USING
                BY VALUE EDGE-CODE
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -250,7 +252,7 @@
        CALL-CONICAL-ROOF.
            CALL "rm_platesshells_conical_roof_weight_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -258,7 +260,7 @@
        CALL-DOME-SNOW.
            CALL "rm_platesshells_spherical_dome_snow_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -266,7 +268,7 @@
        CALL-DOME-WEIGHT.
            CALL "rm_platesshells_spherical_dome_weight_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -274,7 +276,7 @@
        CALL-CONE.
            CALL "rm_platesshells_cone_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -282,7 +284,7 @@
        CALL-CYLINDER.
            CALL "rm_platesshells_cylinder_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -290,7 +292,7 @@
        CALL-ELLIPSOID.
            CALL "rm_platesshells_ellipsoid_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -298,7 +300,7 @@
        CALL-SPHERE.
            CALL "rm_platesshells_sphere_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
@@ -306,8 +308,85 @@
        CALL-TORUS.
            CALL "rm_platesshells_torus_pressure_propagate" USING
                BY REFERENCE RM-IN-VALUE-U RM-IN-STD-DEV-U
-               BY VALUE 0 SIZE 8
+               BY VALUE RM-NULL-U
                BY REFERENCE RM-OUT-VALUE-U RM-OUT-STD-DEV-U
                RM-OUT-NOTE-U RM-OUT-GRAD-U RM-DETAIL
                RETURNING STATUS-CODE.
 
+
+      * Value, std_dev and the gradient of the output IDX against the
+      * row. NIN is the full input count of the row.
+       CHECK-ROW.
+           MOVE 0 TO WITHIN
+           MOVE SPACES TO TMP
+           STRING F-VALUE DELIMITED BY SPACE X"00" INTO TMP
+           CALL "rm_cobol_strtod" USING TMP O-VAL
+           MOVE RM-OUT-VAL-U(IDX) TO SCALE-VAL
+           PERFORM COMPARE
+           MOVE SPACES TO TMP
+           STRING F-STD DELIMITED BY SPACE X"00" INTO TMP
+           CALL "rm_cobol_strtod" USING TMP O-VAL
+           MOVE RM-OUT-SD-U(IDX) TO SCALE-VAL
+           PERFORM COMPARE
+           MOVE SPACES TO TOK(1) TOK(2) TOK(3) TOK(4) TOK(5) TOK(6)
+               TOK(7) TOK(8)
+           UNSTRING F-GRAD DELIMITED BY "," OR SPACE INTO
+               TOK(1) TOK(2) TOK(3) TOK(4) TOK(5) TOK(6) TOK(7) TOK(8)
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > NIN
+               MOVE SPACES TO TMP
+               STRING TOK(I) DELIMITED BY SPACE X"00" INTO TMP
+               CALL "rm_cobol_strtod" USING TMP O-VAL
+               COMPUTE GPOS = (IDX - 1) * NIN + I
+               MOVE RM-OUT-GR-U(GPOS) TO SCALE-VAL
+               PERFORM COMPARE
+           END-PERFORM.
+
+      * SCALE-VAL holds the actual number; O-VAL the expected one.
+      * The bound is 1e6 eps of the expected size (the reference rule).
+       COMPARE.
+           MOVE SCALE-VAL TO WITHIN-Y
+           IF O-VAL < 0
+               COMPUTE ABS-O = 0 - O-VAL
+           ELSE
+               MOVE O-VAL TO ABS-O
+           END-IF
+           CALL "rm_cobol_within" USING WITHIN-Y O-VAL ABS-O K-VAL
+               EPS WITHIN
+           IF WITHIN = 0
+               ADD 1 TO ROWS-FAILED
+               DISPLAY "mismatch " F-FUNC " " F-METHOD " output " IDX
+                   " input " I
+           END-IF.
+
+      * Every function in scope needs at least one called row.
+       CHECK-SCOPE.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 13
+               IF SCOPE-N(I) = 0
+                   ADD 1 TO MISSING
+                   DISPLAY "no uncertain form called for "
+                       SCOPE-NAME(I)
+               END-IF
+           END-PERFORM.
+
+       BAD-STD-DEV.
+           MOVE 3 TO RM-IN-VAL-U(1)
+           MOVE 2 TO RM-IN-VAL-U(2)
+           MOVE 0.1 TO RM-IN-SD-U(1)
+           MOVE -0.1 TO RM-IN-SD-U(2)
+           PERFORM CALL-SPHERE
+           IF FUNCTION MOD(STATUS-CODE, 256) NOT = RM-BAD-STD-DEV-U
+               ADD 1 TO BAD-FLAG
+               DISPLAY "negative std_dev gave status " STATUS-CODE
+           END-IF.
+
+       NEAR-LIMIT.
+           MOVE 0.1 TO RM-IN-SD-U(1)
+           MOVE 1.5 TO RM-IN-SD-U(2)
+           PERFORM CALL-SPHERE
+           IF STATUS-CODE NOT = 0
+               OR FUNCTION MOD(RM-OUT-NOTE-N-U(1), 256)
+                   NOT = RM-NOTE-NEAR-LIMIT-U
+               ADD 1 TO BAD-FLAG
+               DISPLAY "near_limit status " STATUS-CODE " note "
+                   RM-OUT-NOTE-N-U(1)
+           END-IF.
