@@ -2824,3 +2824,10 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work)
    Compiling once_cell v1.21.4
+   Compiling ricemath-plates-shells-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathplatesshells-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 37.39s
+
+== Python: package tests under pytest (ctypes over the C library, and the pyo3 module)
+.............................................................s....
