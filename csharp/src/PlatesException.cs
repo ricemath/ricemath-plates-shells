@@ -17,6 +17,15 @@ public enum ErrorKind
 
     /// <summary>An error that the library does not know.</summary>
     UnknownError = 4,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 5,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 6,
+
+    /// <summary>An output is unavailable, or no output is available.</summary>
+    Unavailable = 7,
 }
 
 /// <summary>The fields of the error detail of the C library.</summary>
@@ -60,10 +69,13 @@ public sealed class PlatesException : Exception
         return Encoding.UTF8.GetString(end < 0 ? bytes : bytes[..end]);
     }
 
+    internal static PlatesException Make(ErrorKind kind, string field, string reason) =>
+        new(kind, new ErrorDetail((int)kind, 0, 0, 0, 0, 0.0, 0.0, field, reason));
+
     internal static PlatesException From(int code, in Detail detail)
     {
         int kind = code & 255;
-        ErrorKind value = kind is >= 1 and <= 3 ? (ErrorKind)kind : ErrorKind.UnknownError;
+        ErrorKind value = kind is (>= 1 and <= 3) or (>= 5 and <= 7) ? (ErrorKind)kind : ErrorKind.UnknownError;
         ReadOnlySpan<byte> field = detail.Field;
         ReadOnlySpan<byte> reason = detail.Reason;
         return new PlatesException(
