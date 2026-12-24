@@ -154,20 +154,20 @@ func TestUncertainErrorsCorrelationAndWarnings(t *testing.T) {
 	}
 	var ce *CorrelationError
 	for _, r := range [][][]float64{{{1, 0.2}, {0.3, 1}}, {{0.9, 0}, {0, 1}}, {{1, 1.01}, {1.01, 1}}, {{1, math.NaN()}, {math.NaN(), 1}}} {
-		if _, err := SpherePressurePropagate([]float64{2, 3}, []float64{0.1, 0.2}, r); !errors.As(err, &ce) {
-			t.Fatalf("matrix %v: %v", r, err)
+		if _, rerr := SpherePressurePropagate([]float64{2, 3}, []float64{0.1, 0.2}, r); !errors.As(rerr, &ce) {
+			t.Fatalf("matrix %v: %v", r, rerr)
 		}
 	}
 	for _, c := range []struct{ rho, want float64 }{{1, 0.35}, {-1, 0.05}, {0, 0.25}} {
-		out, err := SpherePressurePropagate([]float64{2, 3}, []float64{0.1, 0.2}, [][]float64{{1, c.rho}, {c.rho, 1}})
-		if err != nil {
-			t.Fatal(err)
+		cout, cerr := SpherePressurePropagate([]float64{2, 3}, []float64{0.1, 0.2}, [][]float64{{1, c.rho}, {c.rho, 1}})
+		if cerr != nil {
+			t.Fatal(cerr)
 		}
-		closeTo(t, out[0].StdDev, c.want, "correlation")
+		closeTo(t, cout[0].StdDev, c.want, "correlation")
 	}
 	var in *InvalidInputError
-	if _, err := SpherePressurePropagate([]float64{2, -3}, []float64{0, 0}, nil); !errors.As(err, &in) || in.Name != "radius" {
-		t.Fatalf("got %v", err)
+	if _, ierr := SpherePressurePropagate([]float64{2, -3}, []float64{0, 0}, nil); !errors.As(ierr, &in) || in.Name != "radius" {
+		t.Fatalf("got %v", ierr)
 	}
 	out, err := SpherePressurePropagate([]float64{2, 3}, []float64{0, 1.6}, nil)
 	if err != nil || out[0].Warning == nil || out[0].Warning.Input != "radius" ||
