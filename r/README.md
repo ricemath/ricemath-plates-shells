@@ -487,7 +487,7 @@ plain <- circular_uniform(p, "clamped", 1.0, 1000.0, 0.5)
 # measured <- circular_uniform(p, "clamped", 1.0, q, 0.5)
 ```
 
-The value of an uncertain result has the same bits as the plain result. Each field of the result is an uncertain number. If an input is within 2 standard deviations of its limit, the call gives the result and a warning of the class `near_limit_warning` that names the input. A field that is not available is `NA`, and the result has `unavailable`, which maps the field name to the reason. Array inputs do not take uncertain numbers.
+The value of an uncertain result has the same bits as the plain result. Each field of the result is an uncertain number. If an input is within 2 standard deviations of its limit, the call gives the result and a warning of the class `near_limit_warning` that names the input. A field that is not available is `NA`, and the result has `unavailable`, which maps the field name to the reason. Array inputs do not take uncertain numbers. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
 

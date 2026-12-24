@@ -29,6 +29,10 @@ This library does the arithmetic of flat plates and thin shells. A plate is a th
 
 All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one system of units for all inputs, for example newtons and metres. The results are then in the same system.
 
+## Numbers with an uncertainty
+
+The plain calls below do not change. Each function section ends with a line **With uncertainty** for a reader who knows the standard deviation of an input. The [guide](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 ## Plate set-up
 
 ### `Plate::new`

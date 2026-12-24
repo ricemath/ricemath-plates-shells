@@ -149,3 +149,14 @@ Only the functions with real number inputs take uncertain numbers. [The function
 ## Related
 
 [Index of guides](index.md), [circular plate guide](circular-plate-deflection-and-moments.md), [all function signatures](../../README.md#function-index).
+
+## Release notes
+
+Numbers with an uncertainty are new in release 0.1.2. The plain calls do not change.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

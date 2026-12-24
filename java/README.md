@@ -475,7 +475,7 @@ w=0.0005078125 +/- 0.0000081044
 warnings=[]
 ```
 
-The value of an uncertain result has the same bits as the plain result. A warning in `warnings()` means an input is near the end of its range; the result is still valid, and the library also writes one `System.Logger` warning. An output across a jump is not available: `isAvailable()` tests it, and reading it throws `PlatesException`. A negative, infinite or NaN `stdDev` throws `PlatesException` of kind `BAD_STD_DEV`. The methods with the ending `Propagate` take arrays and a correlation matrix.
+The value of an uncertain result has the same bits as the plain result. A warning in `warnings()` means an input is near the end of its range; the result is still valid, and the library also writes one `System.Logger` warning. An output across a jump is not available: `isAvailable()` tests it, and reading it throws `PlatesException`. A negative, infinite or NaN `stdDev` throws `PlatesException` of kind `BAD_STD_DEV`. The methods with the ending `Propagate` take arrays and a correlation matrix. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
 

@@ -97,7 +97,11 @@ PAGE_GLOBS = [
 FUNCTIONS = "docs/pages/functions.md"
 GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
 GUIDE_SECOND = "Without uncertainty nothing changes"
-NOT_LANG_FILES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
+NOT_LANG_FILES = (
+    "functions.md",
+    "under-construction.md",
+    "numbers-with-an-uncertainty.md",
+)
 SECTION = re.compile(r"^### ([^\n]*)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
 
 
