@@ -95,6 +95,8 @@ use crate::plate::{Edge, Plate};
 /// - [`circular_patch`]: a pressure on a central disk, finite at `r = 0`.
 /// - [`circular_uniform`](crate::circular_uniform): a pressure on the whole plate.
 /// - [`Plate::new`](crate::Plate::new): the plate this function needs.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_point<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -186,6 +188,8 @@ pub fn circular_point<T: Float>(
 /// - [`circular_uniform`](crate::circular_uniform): the whole plate loaded (`c = a`).
 /// - [`circular_point`]: a point force at the centre instead of a disk.
 /// - [`Plate::new`](crate::Plate::new): the plate this function needs.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_patch<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -271,6 +275,8 @@ fn finite_out<T: Float>(out: [T; 5]) -> Result<[T; 5], Error> {
 /// ```
 /// # See also
 /// [`circular_point_propagate`] for full gradients and correlations.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_point_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -319,6 +325,8 @@ pub fn circular_point_u<T: Float>(
 /// ```
 /// # See also
 /// [`circular_point_u`] for measured arguments.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_point_propagate<T: Float>(
     edge: Edge,
     values: [T; 6],
@@ -356,6 +364,8 @@ pub fn circular_point_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`circular_patch_propagate`] for full gradients and correlations.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_patch_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -416,6 +426,8 @@ pub fn circular_patch_u<T: Float>(
 /// ```
 /// # See also
 /// [`circular_patch_u`] for measured arguments.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_patch_propagate<T: Float>(
     edge: Edge,
     values: [T; 7],

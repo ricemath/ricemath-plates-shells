@@ -190,6 +190,8 @@ fn high_mode<T: Float>(n: u32, clamped: bool, nu: T, pow: [T; 3], xs: [T; 2]) ->
 /// # See also
 ///
 /// - [`circular_point`]: the force at the centre.
+///
+/// Background: [Fourier series](https://en.wikipedia.org/wiki/Fourier_series).
 pub fn circular_offcentre<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
