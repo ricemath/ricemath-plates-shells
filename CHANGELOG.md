@@ -10,6 +10,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+Ada: the package `Ricemath_Plates_Shells.Uncertain` has functions with the plain names that take `Measured` numbers (value, `Std_Dev`) and give an `Uncertain_Result` with notes and a gradient. Plain Ada calls do not change.
+
 C: the optional header `ricemath_platesshells_uncertain.h` adds `_u`, `_f32_u` and `_propagate` functions for numbers with an uncertainty. The plain header and the plain calls do not change.
 
 Rust: `circular_offcentre` is new: a solid circular plate (simply supported or clamped edge) under a point force away from the centre, with deflection and moments.
