@@ -14,3 +14,9 @@ cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/example" cobol/examples/
 cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay_edges" cobol/tests/replay_edges.cob cobol/tests/shim.c \
   target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
 "$out/replay_edges" "tests/data/annular_edges.tsv tests/data/levy_edges.tsv"
+cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/example_u" cobol/examples/example_u.cob \
+  target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
+"$out/example_u"
+cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay_uncertain" cobol/tests/replay_uncertain.cob cobol/tests/shim.c \
+  target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
+"$out/replay_uncertain" tests/data/uncertain_reference.tsv
