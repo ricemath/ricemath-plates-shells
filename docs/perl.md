@@ -933,7 +933,7 @@ The tests compare every result with reference values that come from a high-preci
 
 Newest first. This list shows only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The Perl module is in the repository. Build it from a checkout, as the Install section shows. It is not on CPAN.
+- **0.1.1 (2026-12-08):** The Perl module is in the repository. Install it with `cpanm Math::RiceMath::PlatesShells`, or build it from a checkout, as the Install section shows. It was not yet on CPAN in 0.1.1.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Perl module wraps its 19 functions through the C library.
 
 ## Help
