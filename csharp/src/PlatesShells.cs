@@ -87,7 +87,7 @@ public static partial class PlatesShells
     public static ErrorKind ErrorKind(int code)
     {
         int kind = Native.error_kind(code);
-        return kind is >= 1 and <= 3 ? (ErrorKind)kind : RiceMath.PlatesShells.ErrorKind.UnknownError;
+        return kind is (>= 1 and <= 3) or (>= 5 and <= 7) ? (ErrorKind)kind : RiceMath.PlatesShells.ErrorKind.UnknownError;
     }
 
     /// <summary>The name of the kind of an encoded error code of the C library.</summary>

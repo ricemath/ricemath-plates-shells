@@ -82,11 +82,12 @@ The same step in each language that has it. The plain call is first; the uncerta
 | R | `circular_uniform(p, "clamped", a, q, r)` | the same call, with `uncertain(value, std_dev)` for the numbers |
 | Go | `CircularUniform(plate, edge, a, q, r)` | `CircularUniformU(mplate, edge, Exact(a), Measured{Value: q, StdDev: s}, Exact(r))` |
 | Java | `PlatesShells.circularUniform(plate, edge, a, q, r)` | the same name, with `Measured` and `MeasuredPlate` |
+| C# | `PlatesShells.CircularUniform(plate, edge, a, q, r)` | the same name, with `Measured` and `MeasuredPlate` |
 | JavaScript | `f.circularUniform(...)` with numbers | the same call, with `{value, stdDev}` objects |
 | C | `rm_platesshells_*` with `double` | the `_u` call with `rm_measured` |
 | Excel | `PLATESSHELLS.CIRCULAR_UNIFORM` | `PLATESSHELLS.CIRCULAR_UNIFORM_U` with value and std_dev cells |
 
-Each language page shows a complete example: [Python](../../python/README.md), [R](../../r/README.md), [Go](../go.md), [Java](../../java/README.md), [C](../c-api.md), [Excel](../excel.md), [Perl](../perl.md), [MATLAB and Octave](../matlab.md), [Ada](../ada.md), [Fortran](../../fortran/README.md), [COBOL](../../cobol/README.md).
+Each language page shows a complete example: [Python](../../python/README.md), [R](../../r/README.md), [Go](../go.md), [Java](../../java/README.md), [C#](../../csharp/README.md), [C](../c-api.md), [Excel](../excel.md), [Perl](../perl.md), [MATLAB and Octave](../matlab.md), [Ada](../ada.md), [Fortran](../../fortran/README.md), [COBOL](../../cobol/README.md).
 
 In JavaScript, Perl and MATLAB the inputs count as independent. These languages take no correlation matrix.
 
@@ -126,7 +127,7 @@ Printed result:
 near_limit: r
 ```
 
-In the other languages the warning is a field or an object of the result that names the input: `NearLimitWarning` in Python, `near_limit_warning` in R, `Warning` in Go, `warnings()` in Java, and a note in C. See the language pages.
+In the other languages the warning is a field or an object of the result that names the input: `NearLimitWarning` in Python, `near_limit_warning` in R, `Warning` in Go, `warnings()` in Java, `Warnings` in C#, and a note in C. See the language pages.
 
 Near a corner, where the formula changes but the result is continuous to within 1 percent of its spread, you get the result with the same warning. The larger of the `std_dev` values of the two sides is given.
 
@@ -136,7 +137,7 @@ Near a jump of the result, the first-order estimate cannot give a correct `std_d
 
 ## Correlated inputs
 
-Without more information the inputs count as independent. If two inputs have linked errors, use the `propagate` form of the function (`_propagate` in Rust and C, `Propagate` in Go and Java). It takes all values, all standard deviations and a correlation matrix. It also gives the slope of each result with respect to each input. The variance of a result is the sum over all pairs i and j of the slope of i, the slope of j, the `std_dev` of i, the `std_dev` of j and the correlation of i and j. A missing matrix is the identity matrix.
+Without more information the inputs count as independent. If two inputs have linked errors, use the `propagate` form of the function (`_propagate` in Rust and C, `Propagate` in Go, Java and C#). It takes all values, all standard deviations and a correlation matrix. It also gives the slope of each result with respect to each input. The variance of a result is the sum over all pairs i and j of the slope of i, the slope of j, the `std_dev` of i, the `std_dev` of j and the correlation of i and j. A missing matrix is the identity matrix.
 
 ## The method is first order
 

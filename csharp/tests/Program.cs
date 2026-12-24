@@ -62,6 +62,12 @@ internal static class Program
             Series();
             Edges();
             Threads();
+            UncertainChecks.PlainCalls(Require);
+            int rows = UncertainChecks.Replay(root, Require);
+            Require(rows >= 60, "uncertain reference rows " + rows);
+            UncertainChecks.Contracts(Require);
+            UncertainChecks.Page(root, Require);
+            Console.WriteLine("uncertain: " + rows + " reference rows");
         }
         catch (Exception error)
         {
