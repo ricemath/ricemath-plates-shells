@@ -1242,3 +1242,26 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 35 tests
 test bindings::failed_child_message_starts_with_its_stderr ... ok
+test bindings::go_probe_runs_without_home_in_the_environment ... ok
+test bindings::live_wasm_status_kinds_and_failures ... ok
+test circular_centre_deflection_support_ratio ... ok
+test circular_overflow_is_an_error_in_f32 ... ok
+test cylinder_edge_periodic_envelope_decay ... ok
+test cylinder_far_field_decays_without_nan ... ok
+test dome_snow_and_roof_distance ... ok
+test dome_weight_sign_change ... ok
+test fresh_points_c_binding_bits_equal_rust ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test fresh_points_go_binding_within_row_bound_of_rust ... ok
+test fresh_points_go_binding_within_scaled_bound_of_rust ... ok
+test bindings::negative_radius_is_rejected_by_all_four_bindings ... ok
+test fresh_points_python_binding_bits_equal_rust ... ok
+test go_environment_preserves_configured_directories ... ok
+test go_environment_reports_directories ... ok
+test go_environment_without_home ... ok
+test independent_annular_routes_and_square_centre_at_sixty_digits ... ok
+test levy_centre_partial_sums_and_support_comparison ... ok
+test levy_exponential_ratios_stay_finite_for_both_types ... ok
+test membrane_ranges ... ok
+test nan_names_each_argument_in_order ... ok
