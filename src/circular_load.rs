@@ -73,6 +73,12 @@ use crate::plate::{Edge, Plate};
 /// `f64` near `r = 0`, where the moments grow. Common mistakes: `r = 0` (the load point),
 /// and `p` as a force per area.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/circular_load.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"p"` when `p` is not finite; `"r"`
@@ -163,6 +169,12 @@ pub fn circular_point<T: Float>(
 /// `q` in force per area (`spec/circular_load.yaml`): `a` > 0, `q` finite, `c` in `(0, a]`,
 /// `r` in `[0, a]`. The spec lists `f32` and `f64`. Common mistakes: `c` as a diameter, and
 /// `c` larger than `a`.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/circular_load.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///

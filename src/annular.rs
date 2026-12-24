@@ -198,6 +198,12 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 /// qr = -(q a / 2) ((r - b) / a * (r + b) / a / rho)
 /// ```
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/annular.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"b"` when `b` is not finite or not
@@ -255,6 +261,12 @@ pub fn annular_uniform<T: Float>(
 /// mt = -m ((1 + nu) lg + nu + (1 + nu) c1 + (1 - nu) c2 / rho^2)
 /// qr = -(p / (2 pi)) / r
 /// ```
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/annular.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///

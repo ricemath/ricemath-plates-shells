@@ -41,6 +41,12 @@ use crate::plate::{Edge, Plate};
 /// `f64` when `q a^4 / D` is large. A common mistake is a mixed unit (`E` in `GPa` with `q`
 /// in Pa), and `r` larger than `a`.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/circular.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"q"` when `q` is not finite; `"r"`

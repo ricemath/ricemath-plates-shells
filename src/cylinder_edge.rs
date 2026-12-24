@@ -52,6 +52,12 @@ use crate::plate::Plate;
 /// edge. The spec lists `f32` and `f64`. Common mistakes: `x` measured from the far end, and
 /// a wall `plate.h` that is not the shell thickness.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/cylinder_edge.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"radius"` when `radius` is not finite and > 0; `"m0"` or `"q0"` when the

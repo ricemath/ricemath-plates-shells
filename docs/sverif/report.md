@@ -388,3 +388,14 @@ Outcome: F1 closed; D5.13 and D5.19 now yes; D5.8, D1.8, D6.1, D6.3, D6.9, D7.4 
 (F4 to F9, grade B each). No wrong value was found.
 
 SVERIF: B 2026-12-08 6c7dc60
+
+## R4-2 note: citations and the computation type in the function docs
+
+The 25 plain public functions of `annular`, `annular_edges`, `circular`, `circular_load`,
+`circular_offcentre`, `cylinder_edge`, `dome`, `levy`, `levy_edges`, `membrane` and `navier` now have
+a "Source and precision" doc section: source (Timoshenko and Woinowsky-Krieger), locator `missing`,
+`read: none`, and the type of the computation. All of them compute in the caller's type `T`, except
+`annular_uniform_edges` and `annular_ring`, which widen to `f64` and round the result to `T`.
+Doc comments only; no source line, spec or PLAN.md text changed. The `_u` and `_propagate` variants
+(uncertainty) and `Plate::new` have no such section yet, so F6 stays open for them.
+`tools/gate.sh`: exit 0, last line `GATE GREEN`.

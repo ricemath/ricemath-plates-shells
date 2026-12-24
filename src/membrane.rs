@@ -58,6 +58,12 @@ use crate::float::Float;
 /// force per length (`spec/membrane.yaml`): `p` finite, `radius` > 0. The spec lists `f32`
 /// and `f64`. Common mistakes: a diameter for `radius`, and a gauge versus absolute `p`.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/membrane.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
@@ -92,6 +98,12 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 /// `f32` and `f64`. Common mistakes: reading the result as `[hoop, axial]` (it is axial
 /// first), and a diameter for `radius`.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/membrane.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `p`, then for nonfinite or nonpositive `radius`.
@@ -125,6 +137,12 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 /// [`conical_roof_weight`](crate::conical_roof_weight). `p` is force per area, `r0` a length
 /// (`spec/membrane.yaml`): `p` finite, `r0` > 0, `alpha` in `[0, pi / 2)` radians. The spec
 /// lists `f32` and `f64`. Common mistakes: `alpha` in degrees, and `r0` as the slant length.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/membrane.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///
@@ -165,6 +183,12 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 /// lengths, `p` is force per area (`spec/membrane.yaml`): `p` finite, `a`, `b` > 0, `phi` in
 /// `[0, pi]` radians. The spec lists `f32` and `f64`. Common mistakes: `a` and `b` swapped,
 /// and `phi` in degrees.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/membrane.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///
@@ -208,6 +232,12 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 /// `p` is force per area (`spec/membrane.yaml`): `p` finite, `a` > 0, `r0 > a`, `phi` in
 /// radians. The spec lists `f32` and `f64`. Common mistakes: `r0` as the outer radius (it is
 /// to the tube centre), and `r0 <= a`.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/membrane.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///

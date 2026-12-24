@@ -169,6 +169,12 @@ fn high_mode<T: Float>(n: u32, clamped: bool, nu: T, pow: [T; 3], xs: [T; 2]) ->
 /// radians. `w` is a length, the moments are force times length per length. Common mistakes:
 /// `r = c` with `theta = 0` (the load point), and too few `terms` when `r` is near `c`.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/circular_offcentre.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"a"` when `a` is not finite and > 0; `"p"` when `p` is not finite; `"c"`

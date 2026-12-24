@@ -69,6 +69,12 @@ use crate::plate::Plate;
 /// `f32` and `f64`. Common mistakes: `at` from the centre (it is from a corner), and too
 /// few `terms` for a point near an edge.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/navier.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `q`, `at` inside the plate,
 /// and positive `terms`. Failures name `"size"`, `"q"`, `"at"`, or `"terms"`.
@@ -112,6 +118,12 @@ pub fn navier_uniform<T: Float>(
 /// `size = [a, b]` (origin at a corner); `q` is force per area (`spec/navier.yaml`);
 /// `terms >= 1`. The spec lists `f32` and `f64`. Common mistakes: `u`, `v` as half sides, and
 /// a patch that crosses an edge (an error).
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/navier.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `q`, finite positive patch
@@ -169,6 +181,12 @@ pub fn navier_patch<T: Float>(
 /// one length unit (origin at a corner), `p` is a force, not a pressure (`spec/navier.yaml`);
 /// `terms >= 1`. The spec lists `f32` and `f64`. Common mistakes: `p` as a pressure, and
 /// too few `terms` near the load, where the moments converge slowly.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/navier.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 /// Checks in order: finite positive `size`, finite `p`, finite `load` inside

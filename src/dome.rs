@@ -57,6 +57,12 @@ use crate::float::Float;
 /// (`spec/dome.yaml`). The spec lists `f32` and `f64`; near `phi = pi` the half-angle form
 /// keeps accuracy. Common mistakes: `phi` in degrees, and `phi = pi`.
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/dome.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `g`, nonfinite or nonpositive `radius`,
@@ -101,6 +107,12 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 /// spec lists `f32` and `f64`. Common mistakes: `phi` in degrees, and `phi` above `pi / 2`
 /// (this function does not accept it).
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/dome.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for nonfinite `s`, nonfinite or nonpositive `radius`,
@@ -142,6 +154,12 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 /// apex along the generator (one length unit), `alpha` the half angle in radians in
 /// `[0, pi / 2)` (`spec/dome.yaml`). The spec lists `f32` and `f64`. Common mistakes:
 /// `alpha` in degrees, `alpha` as the angle to the horizontal, and `alpha = pi / 2`.
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/dome.yaml`).
+///
+/// Precision: the computation runs in the type `T` of the arguments (`f32` or `f64`); no input is widened to another type. The bounds are in the spec.
 ///
 /// # Errors
 ///

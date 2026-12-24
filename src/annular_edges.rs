@@ -63,6 +63,12 @@ pub enum AnnularEdge {
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
 ///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/annular_edges.yaml`).
+///
+/// Precision: the method solves the boundary system in `f64` for both `f32` and `f64` callers: the arguments are widened to `f64` and the result is rounded to `T`. The bounds are in the spec.
+///
 /// # Errors
 /// Returns `InvalidInput` for an unsupported `edges` pair, nonfinite arguments,
 /// invalid radii, a singular numerical system, or a nonfinite result.
@@ -110,6 +116,12 @@ pub fn annular_uniform_edges<T: Float>(
 /// assert!(result[0] > 0.0);
 /// # Ok::<(), ricemath_plates_shells::Error>(())
 /// ```
+///
+/// # Source and precision
+///
+/// Source: Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*; locator: missing; read: none. The book was not read: the method is written from the mathematics (`PROVENANCE.md`), and the values are checked against mpmath (`spec/annular_edges.yaml`).
+///
+/// Precision: the method solves the boundary system in `f64` for both `f32` and `f64` callers: the arguments are widened to `f64` and the result is rounded to `T`. The bounds are in the spec.
 ///
 /// # Errors
 /// Returns `InvalidInput` for an unsupported `edges` pair, nonfinite arguments,
