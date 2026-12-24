@@ -2,7 +2,7 @@
 namespace RiceMath.PlatesShells;
 
 /// <summary>Calculations with numbers that have an uncertainty.</summary>
-public static partial class PlatesShells
+public static unsafe partial class PlatesShells
 {
     private static readonly string[] Out5 = ["w", "slope", "mr", "mt", "shear"];
     private static readonly string[] Out2 = ["n_meridian", "n_hoop"];
