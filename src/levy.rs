@@ -96,6 +96,8 @@ use crate::{Edge, Error, Float, Plate};
 ///
 /// - [`levy_clamped`]: the edges `y = +-b/2` clamped instead of simply supported.
 /// - [`navier_uniform`](crate::navier_uniform): the same plate and load by the double series.
+///
+/// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -147,6 +149,8 @@ pub fn levy_simply_supported<T: Float>(
 ///
 /// - [`levy_simply_supported`]: all four edges simply supported.
 /// - [`navier_uniform`](crate::navier_uniform): simply supported edges by the double series.
+///
+/// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn levy_clamped<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],

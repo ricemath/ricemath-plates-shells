@@ -74,6 +74,8 @@ use crate::float::Float;
 /// - [`cylinder_pressure`]: a closed cylinder; the hoop force is twice the axial force.
 /// - [`ellipsoid_pressure`]: an ellipsoid; equal semi-axes give this result.
 /// - [`spherical_dome_weight`](crate::spherical_dome_weight): a dome under weight, not pressure.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
@@ -108,6 +110,8 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 /// - [`sphere_pressure`]: a sphere; both forces are `p * radius / 2`.
 /// - [`cone_pressure`]: a cone; `alpha = 0` gives this result.
 /// - [`cylinder_edge`](crate::cylinder_edge()): bending of the cylinder wall at an edge.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("radius", radius)?;
@@ -142,6 +146,8 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// - [`cylinder_pressure`]: the case `alpha = 0`, with the same result.
 /// - [`conical_roof_weight`](crate::conical_roof_weight): a cone under weight, not pressure.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_finite("alpha", alpha)?;
@@ -182,6 +188,8 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 ///
 /// - [`sphere_pressure`]: the case `a = b`, with the same result.
 /// - [`torus_pressure`]: a ring shell instead of an ellipsoid.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
@@ -225,6 +233,8 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 ///
 /// - [`sphere_pressure`]: a sphere; both forces are `p * radius / 2`.
 /// - [`ellipsoid_pressure`]: an ellipsoid of revolution.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
@@ -283,6 +293,8 @@ pub fn sphere_pressure_u<T: Float>(
 /// ```
 /// # See also
 /// [`sphere_pressure_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn sphere_pressure_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -317,6 +329,8 @@ pub fn sphere_pressure_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`cylinder_pressure_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cylinder_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     radius: crate::uncertain::Measured<T>,
@@ -348,6 +362,8 @@ pub fn cylinder_pressure_u<T: Float>(
 /// ```
 /// # See also
 /// [`cylinder_pressure_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cylinder_pressure_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -382,6 +398,8 @@ pub fn cylinder_pressure_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`cone_pressure_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cone_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     alpha: crate::uncertain::Measured<T>,
@@ -414,6 +432,8 @@ pub fn cone_pressure_u<T: Float>(
 /// ```
 /// # See also
 /// [`cone_pressure_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn cone_pressure_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -448,6 +468,8 @@ pub fn cone_pressure_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`ellipsoid_pressure_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn ellipsoid_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -481,6 +503,8 @@ pub fn ellipsoid_pressure_u<T: Float>(
 /// ```
 /// # See also
 /// [`ellipsoid_pressure_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn ellipsoid_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -515,6 +539,8 @@ pub fn ellipsoid_pressure_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`torus_pressure_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn torus_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -548,6 +574,8 @@ pub fn torus_pressure_u<T: Float>(
 /// ```
 /// # See also
 /// [`torus_pressure_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn torus_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],

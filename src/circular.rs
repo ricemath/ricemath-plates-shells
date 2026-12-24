@@ -60,6 +60,8 @@ use crate::plate::{Edge, Plate};
 /// - [`circular_point`](crate::circular_point): a central point force instead of a pressure.
 /// - [`circular_patch`](crate::circular_patch): a pressure on a central disk; `c = a` gives this load.
 /// - [`navier_uniform`](crate::navier_uniform): the same load on a rectangular plate.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -115,6 +117,8 @@ pub fn circular_uniform<T: Float>(
 /// ```
 /// # See also
 /// [`circular_uniform_propagate`] for full gradients and correlations.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_uniform_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -163,6 +167,8 @@ pub fn circular_uniform_u<T: Float>(
 /// ```
 /// # See also
 /// [`circular_uniform_u`] for measured arguments.
+///
+/// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 pub fn circular_uniform_propagate<T: Float>(
     edge: Edge,
     values: [T; 6],

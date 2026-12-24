@@ -86,6 +86,8 @@ use crate::plate::Plate;
 /// - [`navier_patch`]: the pressure on a rectangle only.
 /// - [`navier_point`]: a point force.
 /// - [`levy_simply_supported`](crate::levy_simply_supported): the same plate by a single series.
+///
+/// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -130,6 +132,8 @@ pub fn navier_uniform<T: Float>(
 ///
 /// - [`navier_uniform`]: the pressure on the whole plate.
 /// - [`navier_point`]: a point force instead of a patch.
+///
+/// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -188,6 +192,8 @@ pub fn navier_patch<T: Float>(
 /// - [`navier_uniform`]: a pressure on the whole plate.
 /// - [`navier_patch`]: a pressure on a rectangle.
 /// - [`circular_point`](crate::circular_point): a point force on a round plate.
+///
+/// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
