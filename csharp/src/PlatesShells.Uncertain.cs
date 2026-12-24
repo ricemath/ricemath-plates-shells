@@ -62,13 +62,13 @@ public static unsafe partial class PlatesShells
         {
             if (!(s >= 0.0) || double.IsInfinity(s))
             {
-                throw PlatesException.Make(ErrorKind.BadStdDev, "std_dev", "std_dev is negative, infinite or NaN");
+                throw PlatesException.Make(RiceMath.PlatesShells.ErrorKind.BadStdDev, "std_dev", "std_dev is negative, infinite or NaN");
             }
         }
 
         if (corr.Length != 0 && corr.Length != n * n)
         {
-            throw PlatesException.Make(ErrorKind.BadCorrelation, "corr", "the correlation matrix must be n by n, row-major");
+            throw PlatesException.Make(RiceMath.PlatesShells.ErrorKind.BadCorrelation, "corr", "the correlation matrix must be n by n, row-major");
         }
 
         var outValue = new double[m];
