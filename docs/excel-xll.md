@@ -312,3 +312,40 @@ Worksheet numbers use double precision; `_f32` exports have no separate workshee
 Example: `=PLATESSHELLS.LEVY_EDGES_POINT(12,1,0.3,{1,2},{2,3},1,{1,0.3},{1,0},21)` gives first cell
 `0.0529118730` when formatted to ten digits after the decimal point.
 The checked deflection is `levy_edges_point w=0.0529118730`.
+
+## Uncertainty
+
+This section is for a measured input that has a standard deviation. Existing formulas do not change:
+the name, the arguments and the result of each function above stay the same.
+
+A function with the suffix `_U` takes the same inputs in the same order. After them come one standard
+deviation for each input, in the same order. The input `edge` is a choice, not a measurement, so it has
+no standard deviation. An empty standard deviation cell counts as 0, which means an exact input. A
+standard deviation has the unit of its input.
+
+The same name cannot work, because a cell holds one number. This is why the uncertain call has its own
+name. The result is a table with one row for each output and three columns: the value, the standard
+deviation, and a note. The value is the same number as the plain call gives. The note is empty, or it is
+the text `near_limit: ` and the name of the input, when a value plus or minus 2 standard deviations
+leaves the range of that input (the result is still valid). When one output cannot be given with a
+correct standard deviation, its first two cells show `#N/A` and its note cell tells why. A refused call
+(for example a negative standard deviation) shows `#NUM!`; the XLL cannot show the reason text in the
+cell, so check the inputs.
+
+The plain formula and the `_U` formula for a sphere, side by side:
+
+```text
+PLATESSHELLS.SPHERE_PRESSURE(1000,10)
+PLATESSHELLS.SPHERE_PRESSURE_U(1000,10,20,0.1)
+```
+
+The first gives one row of two numbers, 5000 and 5000. The second gives two rows, each with the value
+5000, the standard deviation 111.803398875 and an empty note.
+
+Functions with a `_U` form: `PLATESSHELLS.CIRCULAR_U`, `PLATESSHELLS.ANNULAR_U`,
+`PLATESSHELLS.ANNULAR_INNER_LOAD_U`, `PLATESSHELLS.CIRCULAR_LOAD_U`, `PLATESSHELLS.CIRCULAR_PATCH_U`,
+`PLATESSHELLS.SPHERICAL_DOME_WEIGHT_U`, `PLATESSHELLS.SPHERICAL_DOME_SNOW_U`,
+`PLATESSHELLS.CONICAL_ROOF_WEIGHT_U`, `PLATESSHELLS.SPHERE_PRESSURE_U`,
+`PLATESSHELLS.CYLINDER_PRESSURE_U`, `PLATESSHELLS.CONE_PRESSURE_U`,
+`PLATESSHELLS.ELLIPSOID_PRESSURE_U` and `PLATESSHELLS.TORUS_PRESSURE_U`. The other functions of this
+guide have no `_U` form yet.

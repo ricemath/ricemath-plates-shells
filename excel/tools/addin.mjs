@@ -58,13 +58,15 @@ export function parseSource(text, file) {
     });
     if (docs.size !== parameters.length)
       fail(`function ${id}: @param names differ from the parameters`);
-    const matrix = m[4].trim() === "number[][]";
+    const returns = m[4].trim();
+    const matrix = returns.endsWith("[][]");
+    const mixed = returns === "(number | string)[][]";
     found.push({
       id,
       name: id,
       description: head.join(" "),
       parameters,
-      result: { type: "number", dimensionality: matrix ? "matrix" : "scalar" },
+      result: { type: mixed ? "any" : "number", dimensionality: matrix ? "matrix" : "scalar" },
     });
   }
   return found;

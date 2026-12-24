@@ -251,11 +251,21 @@ static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
 #define NAMES_ANNULAR "e,h,nu,edge,a,b,q,r"
 #define NAMES_ANNULAR_INNER_LOAD "e,h,nu,edge,a,b,p,r"
 #define NAMES_CIRCULAR_LOAD "e,h,nu,edge,a,p,r"
+#define SD_round "sd1,sd2,sd3,sd4,sd5,sd6"
+#define SD_ring "sd1,sd2,sd3,sd4,sd5,sd6,sd7"
+#define SD_tri "sd1,sd2,sd3"
+#define SD_duo "sd1,sd2"
+#define SD_four "sd1,sd2,sd3,sd4"
+#include "xll_u.h"
+_Static_assert(N_round_u == 13 && N_ring_u == 15, "argument counts of the _U functions");
 typedef struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; int count; } RegistrationRow;
 static const RegistrationRow rows[] = {
 #define UDF(c, id, shape, help) {"xll_" #c, TYPE_##shape, "PLATESSHELLS." #id, NAMES_##id, help, N_##shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(c, id, shape, help) {"xll_" #c "_u", TYPE_##shape##_u, "PLATESSHELLS." #id "_U", NAMES_##id "," SD_##shape, help, N_##shape##_u},
+#include "udf_u_list.h"
+#undef UDFU
 };
 static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     size_t n = strlen(source);
@@ -274,7 +284,7 @@ static const char *argument_name(const char *list, size_t position, char *token)
 static int register_row(size_t index, const XLOPER12 *module) {
     if (index >= sizeof(rows) / sizeof(rows[0])) { return 0; }
     const RegistrationRow row = rows[index];
-    XLOPER12 values[19] = {0}; XLOPER12 *args[19] = {0}; XCHAR strings[19][256] = {0};
+    XLOPER12 values[26] = {0}; XLOPER12 *args[26] = {0}; XCHAR strings[26][256] = {0};
     const int ring = row.count == 8;
     const char *load = index < 2 ? "Pressure (force/area)" : "Total force (force)";
     const char *descriptions[] = {"Young modulus (force/area)", "Thickness (length)", "Poisson ratio (dimensionless)", "Edge: 0 simply supported, 1 clamped", "Outer radius (length)", ring ? "Inner radius (length)" : load, ring ? load : "Point radius (length)", "Point radius (length)"};
