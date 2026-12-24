@@ -844,7 +844,11 @@ fn readme_block_25_example() -> Result<(), Box<dyn core::error::Error>> {
         Ok(())
     }
     main()?;
-    assert_eq!(printed().trim_end(), readme_output(25)?.trim_end(), "block 25");
+    assert_eq!(
+        printed().trim_end(),
+        readme_output(25)?.trim_end(),
+        "block 25"
+    );
     Ok(())
 }
 
