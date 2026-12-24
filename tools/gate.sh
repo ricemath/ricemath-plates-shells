@@ -381,7 +381,8 @@ else
 fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
-  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  RICEMATH_CAPI_LIB="$PWD/target/release" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
   "$ada_obj/tests/test_runner"
 else
   echo "SKIPPED: AUnit"
