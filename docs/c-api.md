@@ -45,6 +45,23 @@ The C archive workflow builds these targets:
 | `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | `.zip` |
+
+There are 10 archives in all. The normal archive for each target is built for the baseline
+processor and is the recommended one. The level archives are for a fixed processor level:
+
+| Kind | Name | Targets |
+|---|---|---|
+| Normal (recommended) | `ricemath-plates-shells-capi-<version>-<target>` | all 6 targets above |
+| x86-64-v3 | `ricemath-plates-shells-capi-<version>-<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` |
+| x86-64-v4 | `ricemath-plates-shells-capi-<version>-<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` |
+
+The level builds turn off fused multiply-add, so the results have the same bits as the normal
+archive. A level archive that the build runner could not run says `built and not run` in the
+release text.
+
+On Linux, run `/lib64/ld-linux-x86-64.so.2 --help` to see the levels of your processor
+(lines `x86-64-v3 (supported, searched)`). A program stops on a processor below the level of its archive.
 
 The name is `ricemath-plates-shells-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-plates-shells-capi-<version>-<target>.zip`.
@@ -58,7 +75,7 @@ Linux archives use the system libraries of Ubuntu 24.04.
 The macOS deployment target is 11.0.
 
 Download the archives and `SHA256SUMS.txt` from the same release.
-Put all five archives and `SHA256SUMS.txt` in one folder.
+Put all the archives and `SHA256SUMS.txt` in one folder.
 Run this command in that folder:
 
 ```sh
