@@ -3127,3 +3127,179 @@ t/05-uncertain.t .... ok
 t/10-replay.t ....... skipped: repository checkout or RICEMATH_PLATES_SHELLS_RESULTS required
 t/11-plate-cases.t .. skipped: repository reference tables required
 t/20-docs.t ......... skipped: repository checkout required
+t/21-dist.t ......... skipped: repository checkout required
+t/22-pod.t .......... ok
+All tests successful.
+Files=11, Tests=185,  1 wallclock secs ( 0.03 usr  0.02 sys +  1.18 cusr  0.21 csys =  1.44 CPU)
+Result: PASS
+
+== R: build the package, replay the fixtures and run the testthat tests (r/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemathplatesshells’ ...
+** this is package ‘ricemathplatesshells’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I../../capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c rm_call.c -o rm_call.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathplatesshells.so rm_call.o -L/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/release -lricemath_plates_shells_capi -Wl,-rpath,/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/release -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/r/lib/00LOCK-r/00new/ricemathplatesshells/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathplatesshells)
+errors: .....................
+plate-cases: ...................
+replay: ......
+uncertain: .........
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 37 functions
+ok 1 - functions.json matches the JSDoc and holds 37 functions
+  ---
+  duration_ms: 67.56003
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and name the function
+ok 2 - one changed @param makes --check fail and name the function
+  ---
+  duration_ms: 49.996113
+  type: 'test'
+  ...
+# Subtest: a block without a description, and a @param without text, fail
+ok 3 - a block without a description, and a @param without text, fail
+  ---
+  duration_ms: 134.767196
+  type: 'test'
+  ...
+# Subtest: the manifest passes; a wrong namespace or a missing resource fails
+ok 4 - the manifest passes; a wrong namespace or a missing resource fails
+  ---
+  duration_ms: 230.063541
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 5 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 2.602183
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 5.021378
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper f64 members bit for bit
+ok 7 - functions equal the wrapper f64 members bit for bit
+  ---
+  duration_ms: 26.92424
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 18.178077
+  type: 'test'
+  ...
+# Subtest: error kinds and the custom factory preserve Excel codes and details
+ok 9 - error kinds and the custom factory preserve Excel codes and details
+  ---
+  duration_ms: 0.736264
+  type: 'test'
+  ...
+# Subtest: the example output equals the text block of docs/excel.md
+ok 10 - the example output equals the text block of docs/excel.md
+  ---
+  duration_ms: 177.153789
+  type: 'test'
+  ...
+# Subtest: the ts block equals excel/examples/example.ts
+ok 11 - the ts block equals excel/examples/example.ts
+  ---
+  duration_ms: 7.680187
+  type: 'test'
+  ...
+# Subtest: the document names every id, has its sections and no TODO
+ok 12 - the document names every id, has its sections and no TODO
+  ---
+  duration_ms: 4.719976
+  type: 'test'
+  ...
+# Subtest: each function has its own section with all seven parts
+ok 13 - each function has its own section with all seven parts
+  ---
+  duration_ms: 4.460077
+  type: 'test'
+  ...
+# Subtest: the page has the marker, the order and no internal text
+ok 14 - the page has the marker, the order and no internal text
+  ---
+  duration_ms: 5.037466
+  type: 'test'
+  ...
+# Excel replay: 5565 f64 rows with equal bits; 0 unbound rows
+# Subtest: every f64 member has a custom function and every result row replays
+ok 15 - every f64 member has a custom function and every result row replays
+  ---
+  duration_ms: 462.827675
+  type: 'test'
+  ...
+# Subtest: the _U functions agree with the reference table; the value has the plain bits
+ok 16 - the _U functions agree with the reference table; the value has the plain bits
+  ---
+  duration_ms: 25.414541
+  type: 'test'
+  ...
+# Subtest: an empty std_dev counts as 0, and all exact inputs give std_dev 0
+ok 17 - an empty std_dev counts as 0, and all exact inputs give std_dev 0
+  ---
+  duration_ms: 0.887959
+  type: 'test'
+  ...
+# Subtest: a negative std_dev is refused with an error that names std_dev
+ok 18 - a negative std_dev is refused with an error that names std_dev
+  ---
+  duration_ms: 0.780577
+  type: 'test'
+  ...
+# Subtest: near a limit the note cell holds the warning that names the input
+ok 19 - near a limit the note cell holds the warning that names the input
+  ---
+  duration_ms: 0.445
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2167.786327
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work)
+   Compiling ricemath-plates-shells-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi)
