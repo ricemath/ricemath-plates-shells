@@ -19,7 +19,7 @@ export class PlatesShellsError extends Error {
 /** @typedef {Readonly<Record<string, number>>} Result */
 /** @typedef {{value: number, stdDev: number}} Measured */
 /** @typedef {{value: number, stdDev: number, gradient: Readonly<Record<string, number>>}} MeasuredOut */
-/** @typedef {Readonly<Record<string, MeasuredOut | null> & {warnings: string[], unavailable: Record<string, string>}>} UncertainResult */
+/** @typedef {Readonly<{[field: string]: MeasuredOut | null | string[] | Record<string, string>, warnings: string[], unavailable: Record<string, string>}>} UncertainResult */
 /** @typedef {(name: string, args: readonly number[]) => Result} Call */
 /** @typedef {((...args: number[]) => Result)} Member */
 /** @typedef {{call: Call} & Record<string, Call | Member>} Functions */
