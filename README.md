@@ -1260,6 +1260,35 @@ The references are mpmath at 60 digits, and numpy in `float64` for the Navier se
 The largest difference is less than 8 units in all cases, except `cylinder_edge` (80.2 for `f64`, 59.0 for `f32`).
 The crate makes no other accuracy claim.
 
+## Numbers with an uncertainty
+
+This section is optional. Everything above works without it, and the plain calls do not change. If you know the standard deviation of an input, give it as a measured number and get the result with its standard deviation. Each real input becomes one `Measured`, in the order of the plain function. The plain call and the uncertain call side by side:
+
+```rust
+use ricemath_plates_shells::circular::circular_uniform_u;
+use ricemath_plates_shells::uncertain::Measured;
+use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+
+fn main() -> Result<(), Box<dyn core::error::Error>> {
+    let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+    let plain = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
+    let mplate = Plate::new_u(Measured::exact(210e9_f64), Measured::exact(0.01), Measured::exact(0.3))?;
+    let q = Measured::new(1e4, 500.0)?;
+    let r = circular_uniform_u(&mplate, Edge::Clamped, Measured::exact(0.5), q, Measured::exact(0.25))?;
+    let w = r.w.map_err(|e| e.to_string())?;
+    println!("plain {:.6e}, uncertain {:.6e} +/- {:.6e}", plain[0], w.value, w.std_dev);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+plain 2.856445e-4, uncertain 2.856445e-4 +/- 1.428223e-5
+```
+
+The value is the same in both calls. See the [guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and correlated inputs.
+
 ## Sources
 
 - The methods are those of Timoshenko and Woinowsky-Krieger, *Theory of Plates and Shells*. The book was not read for this crate.

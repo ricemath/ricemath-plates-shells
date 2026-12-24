@@ -14,6 +14,10 @@ Find Rust functions for thin plate deflection in m, bending moments in N m/m, sh
 - [Compute dome and conical roof forces under weight and snow](dome-and-conical-roof-forces-under-weight-and-snow.md): Distinguish dead load per shell area from snow per horizontal projected area.
 - [Compute long-cylinder edge bending](long-cylinder-edge-bending.md): Find radial deflection, slope, axial moment and shear caused by an axisymmetric edge moment and shear.
 
+## Use numbers with an uncertainty
+
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Optional. Give an input with its standard deviation and get the result with its standard deviation. The plain calls do not change.
+
 ## Which function do I need?
 
 | Question or common search words | Public function | Guide |
