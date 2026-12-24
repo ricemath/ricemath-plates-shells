@@ -37,7 +37,9 @@ is
          exit when Chars (I) = Interfaces.C.nul;
          Last := Last + 1;
       end loop;
-      return Interfaces.C.To_Ada (Chars (Chars'First .. Chars'First + Interfaces.C.size_t (Last) - 1), Trim_Nul => False);
+      return Interfaces.C.To_Ada
+        (Chars (Chars'First .. Chars'First + Interfaces.C.size_t (Last) - 1),
+         Trim_Nul => False);
    exception
       when Constraint_Error =>
          return "";
@@ -150,7 +152,9 @@ is
          when None =>
             return "";
          when Near_Limit =>
-            return "near_limit: " & Ada.Strings.Fixed.Trim (R.Data (K).Input_Name, Ada.Strings.Both);
+            return "near_limit: "
+              & Ada.Strings.Fixed.Trim
+                  (R.Data (K).Input_Name, Ada.Strings.Both);
          when Unavailable =>
             return "unavailable";
       end case;
