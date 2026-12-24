@@ -2682,3 +2682,45 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:14.39
+coverage: 53 header functions
+replay f64: 5552 rows, 98 errors, 480 cross-checks
+replay f32: 5552 rows, 98 errors, 480 cross-checks
+errors ok
+series ok
+edge-pair functions ok
+4 threads ok
+csharp tests passed
+
+== C#: pack for this platform, check metadata, replay from the local package only
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.PlatesShells -> /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/csharp/bin/RiceMath.PlatesShells/Release/net10.0/RiceMath.PlatesShells.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/csharp/pkg/RiceMath.PlatesShells.0.1.2.nupkg'.
+NuGet package: RiceMath.PlatesShells 0.1.2: pass
+nuget.yml: pass
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/csharp/package-test/RiceMath.PlatesShells.PackageTests.csproj (in 636 ms).
+  RiceMath.PlatesShells.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/csharp/bin/RiceMath.PlatesShells.PackageTests/Debug/net10.0/RiceMath.PlatesShells.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.69
+coverage: 53 header functions
+replay f64: 5552 rows, 98 errors, 480 cross-checks
+replay f32: 5552 rows, 98 errors, 480 cross-checks
+errors ok
+series ok
+edge-pair functions ok
+4 threads ok
+csharp tests passed
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+702 checks
+
+== C library: uncertain header and C test
