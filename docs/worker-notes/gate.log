@@ -3317,3 +3317,33 @@ ok 19 - near a limit the note cell holds the warning that names the input
 [4/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/excel-xll/tests/docs.c.
 302278 warnings generated.
 [5/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/excel-xll/tests/uncertain.c.
+378527 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+expanded plate reference rows: 11232, differences: 0
+circular: 0.00106640625 -0 812.5 812.5 -0
+navier: 0.000843870482783 326.454045116 202.048855282 -4.42565009287e-31
+dome: -5325.99748366 -3449.82813524
+invalid thickness: #NUM!
+XLL _U: reference table, notes and errors: 0 failures
+replay: 5565 lines replayed, 5565 skipped (f32 or above 2^53), 0 of functions not registered, 0 differences
+XLL: registrations, numeric bits, invalid inputs and replay: 0 failures
+
+== COBOL: build over the C library, replay the fixtures, run the example
+    Finished `release` profile [optimized] target(s) in 0.06s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay rows checked 000005552 failed 000000000 skipped 000000013
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+status +0000000000 hoop  001000000.00
+status +0000000513 kind +0000000001 field radius                          
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
