@@ -535,9 +535,57 @@ Fortran call: `status = rm_platesshells_cylinder_edge(plate, radius, loads, x, o
 
 **It fails when:** `radius` is not finite or not more than 0. It also fails when `m0` or `q0` is not finite, or `x` is not finite or is negative.
 
+### `series_sum_st`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+Fortran call: `status = rm_platesshells_series_sum_st(term, ctx, max_terms, rel_tol, out_sum, out_terms, detail)`. Leave out `detail` if you do not need it. There is no single precision form: the C library has only double callbacks for this function.
+
+**Inputs:**
+- `term`: a function with `bind(c)` that gets `k` (`integer(c_int32_t), value`, counted from 0) and `ctx` (`type(c_ptr), value`) and gives a finite dimensionless `real(c_double)` term. Write it as a module procedure (an internal procedure needs an executable stack). An error must not leave this function.
+- `ctx`: a pointer that is given back to `term` as it is. Use `c_null_ptr` if you need none.
+- `max_terms`: how many terms at most, at least 1.
+- `rel_tol`: a finite positive dimensionless relative tolerance.
+
+**Result:** `out_sum`, the dimensionless sum, and `out_terms`, the number of terms used.
+
+**It fails when:** `max_terms` is less than 1, `rel_tol` is not finite or not more than 0, a term or the sum is not finite, or the stop rule does not hold within `max_terms`. On failure `out_sum` and `out_terms` stay as they were.
+
+**Method:** ST adds terms in order and stops when the last term magnitude is at most `rel_tol` times the sum magnitude.
+
+**Example:** the terms `0.5**k` (call `term` as `geometric`), `max_terms` 500 and `rel_tol` 1e-12 for ST, and `max_terms` 100 for Aitken.
+
+```text
+series_sum_st status=0 sum= 1.999999999998181E+00 terms=40
+```
+
+### `series_sum_aitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+Fortran call: `status = rm_platesshells_series_sum_aitken(term, ctx, max_terms, rel_tol, out_sum, out_terms, detail)`. Leave out `detail` if you do not need it. There is no single precision form: the C library has only double callbacks for this function.
+
+**Inputs:**
+- `term`: a function with `bind(c)` that gets `k` (`integer(c_int32_t), value`, counted from 0) and `ctx` (`type(c_ptr), value`) and gives a finite dimensionless `real(c_double)` term. Write it as a module procedure (an internal procedure needs an executable stack). An error must not leave this function.
+- `ctx`: a pointer that is given back to `term` as it is. Use `c_null_ptr` if you need none.
+- `max_terms`: how many terms at most, at least 3.
+- `rel_tol`: a finite positive dimensionless relative tolerance.
+
+**Result:** `out_sum`, the dimensionless sum, and `out_terms`, the number of terms used.
+
+**It fails when:** `max_terms` is less than 3, `rel_tol` is not finite or not more than 0, a term or the sum is not finite, or the stop rule does not hold within `max_terms`. On failure `out_sum` and `out_terms` stay as they were.
+
+**Method:** Aitken delta-squared on the partial sums; it stops when two successive estimates agree to `rel_tol`.
+
+**Example:** the terms `0.5**k` (call `term` as `geometric`), `max_terms` 500 and `rel_tol` 1e-12 for ST, and `max_terms` 100 for Aitken.
+
+```text
+series_sum_aitken status=0 sum= 2.000000000000000E+00 terms=4
+```
+
 ## Tests
 
-The folder `fortran/test` holds two test programs. One calls each function through the module and compares the result with the result of the C library for the same input. The other checks that a bad input gives a status and does not stop the program. Run them with `fpm test` and the same `--link-flag` as above.
+The folder `fortran/test` holds the test programs; `check_series` runs the two series functions against the closed forms of `tests/convergence.rs` and checks bad input. One calls each function through the module and compares the result with the result of the C library for the same input. The other checks that a bad input gives a status and does not stop the program. Run them with `fpm test` and the same `--link-flag` as above.
 
 Source: https://github.com/ricemath/ricemath-plates-shells/tree/main/fortran
 

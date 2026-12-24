@@ -1,5 +1,6 @@
 # Release notes
 
+- Fortran: add `series_sum_st` and `series_sum_aitken` with a `bind(c)` term function; COBOL names them as not callable.
 - R: add `series_sum_st` and `series_sum_aitken` with an R function as the term; an error in the term is raised after the C call returns. JavaScript and Excel stay deferred (owner rule R5(f)).
 - Add expanded annular and Levy plate loads to C, Java, Python, MATLAB/Octave, WebAssembly/JavaScript and Excel.
 - Add Java overloads with `Measured` arguments and `Propagate` methods for numbers with an uncertainty; plain Java calls do not change.

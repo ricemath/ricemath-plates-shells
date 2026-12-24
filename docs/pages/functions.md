@@ -601,7 +601,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 ## Series convergence helpers
 
-Available in Rust, Go, C, Python, R (see the R page), [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series-convergence-helpers), [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+Available in Rust, Go, C, Python, R (see the R page), Fortran (`rm_platesshells_series_sum_st` and `rm_platesshells_series_sum_aitken` with a `bind(c)` term function), [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series-convergence-helpers), [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md). COBOL cannot offer them: a COBOL program receives arguments by reference and cannot be a C callback that returns a `double`.
 
 ### `series_sum_st`
 
