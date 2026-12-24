@@ -59,6 +59,9 @@ module ricemath_platesshells
 
   public :: rm_platesshells_error_kind, rm_platesshells_error_kind_name, rm_platesshells_version
   public :: rm_platesshells_text
+  public :: rm_platesshells_term_fn
+  public :: rm_platesshells_series_sum_st
+  public :: rm_platesshells_series_sum_aitken
 
   public :: rm_platesshells_annular_uniform_edges
   public :: rm_platesshells_annular_uniform_edges_f32
@@ -70,6 +73,44 @@ module ricemath_platesshells
   public :: rm_platesshells_levy_edges_hydrostatic_f32
   public :: rm_platesshells_levy_edges_point
   public :: rm_platesshells_levy_edges_point_f32
+
+  abstract interface
+    !> The term callback: gets the index k (from 0) and the context pointer, gives the term.
+    !> An error must not leave this function: the C call must not see a Fortran error stop.
+    function rm_platesshells_term_fn(k, ctx) bind(c) result(term)
+      import
+      integer(c_int32_t), value :: k
+      type(c_ptr), value :: ctx
+      real(c_double) :: term
+    end function
+  end interface
+
+  interface
+    function rm_platesshells_series_sum_st(term, ctx, max_terms, rel_tol, out_sum, out_terms, detail) &
+        bind(c, name='rm_platesshells_series_sum_st') result(code)
+      import
+      procedure(rm_platesshells_term_fn) :: term
+      type(c_ptr), value :: ctx
+      integer(c_int32_t), value :: max_terms
+      real(c_double), value :: rel_tol
+      real(c_double), intent(inout) :: out_sum
+      integer(c_int32_t), intent(inout) :: out_terms
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_series_sum_aitken(term, ctx, max_terms, rel_tol, out_sum, out_terms, detail) &
+        bind(c, name='rm_platesshells_series_sum_aitken') result(code)
+      import
+      procedure(rm_platesshells_term_fn) :: term
+      type(c_ptr), value :: ctx
+      integer(c_int32_t), value :: max_terms
+      real(c_double), value :: rel_tol
+      real(c_double), intent(inout) :: out_sum
+      integer(c_int32_t), intent(inout) :: out_terms
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+  end interface
 
   interface
     function rm_platesshells_annular_uniform_edges(plate, edges, a, b, q, r, out, detail) &
