@@ -1026,8 +1026,6 @@ The row of the result (12 significant digits):
 
 **Method:** Calls the Rust expansion formula through WebAssembly.
 
-### Not offered here: `series_sum_aitken` and `series_sum_st`
-
 The functions `series_sum_aitken` and `series_sum_st` are not offered in Excel because a term is a function, and a callback from Excel across the add-in boundary has no standing design.
 
 ## Uncertainty
