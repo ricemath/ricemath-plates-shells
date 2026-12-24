@@ -99,3 +99,7 @@ Bound in MATLAB/Octave: series_sum_st, series_sum_aitken.
 Deferred to Office.js (not bound): series_sum_st, series_sum_aitken.
 
 The guard test `tests/convergence_bindings.rs` checks the MATLAB/Octave bound line and the Office.js deferred line against the function list.
+
+## R (PLATES-LANGUAGES-MISSING-FUNCTIONS)
+
+R: built. `r/src/rm_call.c` (`C_rm_series`) calls the double C exports with a term callback that evaluates an R function under `R_tryEvalSilent`; a term error does not cross the C call and is raised after it returns. Tests: `r/tests/testthat/test-series.R` (closed forms). Page: `r/README.md`.

@@ -848,6 +848,8 @@ console.log(m.f64.levyEdgesPoint(12,1,.3,1,2,2,3,1,1,.3,1,0,21).w.toFixed(10));
 
 **Method:** Calls the Rust expansion formula with the supplied series term limit.
 
+The functions `series_sum_aitken` and `series_sum_st` are not offered in JavaScript because a term is a function, and a callback from JavaScript across the wasm boundary has no standing design.
+
 ## Errors
 
 A call with a bad input throws `PlatesShellsError`. It is a subclass of `Error`. It has these fields:

@@ -272,3 +272,5 @@ error: status=513 code=invalid_input input=radius reason=must be finite and grea
 ```
 
 Expanded plate methods are `annularUniformEdges`, `annularRing`, `levyEdgesUniform`, `levyEdgesHydrostatic` and `levyEdgesPoint`, in both `f64` and `f32`. See the [checked JavaScript calls and outputs](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md#functions).
+
+Not offered in JavaScript: `series_sum_aitken` and `series_sum_st`, because a term is a function, and a JavaScript callback across the wasm boundary has no standing design.

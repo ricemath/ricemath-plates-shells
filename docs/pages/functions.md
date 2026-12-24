@@ -470,7 +470,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 ## Series convergence helpers
 
-Available in Rust, Go, C, Python, [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series-convergence-helpers), [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
+Available in Rust, Go, C, Python, R (see the R page), [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md#series-convergence-helpers), [Ada](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/ada.md), and [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md).
 
 ### `series_sum_st`
 
@@ -481,6 +481,7 @@ Available in Rust, Go, C, Python, [Perl](https://github.com/ricemath/ricemath-pl
 `rel_tol` is a finite positive dimensionless relative tolerance.
 In Perl, call `series_sum_st(max_terms, rel_tol, term)` with a code reference. It returns a hash reference with `sum` and `terms`. It uses double because the C library has only double callbacks and no `_f32` exports for these helpers.
 In MATLAB and Octave, call `series_sum_st(max_terms, rel_tol, term)` with a function handle.
+In R, call `series_sum_st(max_terms, rel_tol, term)` with an R function. It returns a named vector `c(sum, terms)`. Example: `series_sum_st(100, 1e-6, function(k) 0.5^k)` gives `sum` 1.999998 and `terms` 20.
 In Ada, instantiate `Ricemath_Plates_Shells.Convergence` with `Float` or `Long_Float`
 and the generic formal function `Term`, then call `Series_Sum_St(Max_Terms, Rel_Tol)`.
 
@@ -503,6 +504,7 @@ not hold within `max_terms`. A callback error is raised after the native call re
 `rel_tol` is a finite positive dimensionless relative tolerance.
 In Perl, call `series_sum_aitken(max_terms, rel_tol, term)` with a code reference. It returns a hash reference with `sum` and `terms`, in double precision only.
 In MATLAB and Octave, call `series_sum_aitken(max_terms, rel_tol, term)` with a function handle.
+In R, call `series_sum_aitken(max_terms, rel_tol, term)` with an R function. It returns a named vector `c(sum, terms)`. Example: `series_sum_aitken(50, 1e-12, function(k) 0.5^k)` gives `sum` 2 and `terms` 4.
 In Ada, use the same generic instance and call `Series_Sum_Aitken(Max_Terms, Rel_Tol)`.
 
 **Result:** the dimensionless sum and number of terms used. MATLAB and Octave return
