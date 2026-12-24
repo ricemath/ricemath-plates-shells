@@ -4,30 +4,69 @@
 
 ## In plain words
 
-This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
+This library tells you how a flat plate or a thin curved shell bends under a load. It also gives the forces inside the part.
+
+**What you can do with it:**
+- Find how far a round lid bends under water pressure: [circular_uniform](#circular_uniform).
+- Find the bending of a floor panel or a window pane: [navier_uniform](#navier_uniform) and [levy_clamped](#levy_clamped).
+- Find the pull in the wall of a boiler, a gas bottle or a balloon: [cylinder_pressure](#cylinder_pressure) and [sphere_pressure](#sphere_pressure).
+- Find the forces in a dome roof under its own weight or under snow: [spherical_dome_weight](#spherical_dome_weight) and [spherical_dome_snow](#spherical_dome_snow).
+- See how far the bending of a pipe end reaches into the pipe: [cylinder_edge](#cylinder_edge).
+- Run many pressure checks in one call: [sphere_pressure_batch](#sphere_pressure_batch).
+
+**Who uses it:**
+- Structural engineers check a floor slab or a roof dome before they build it.
+- Mechanical engineers check the wall of a pressure vessel or a flange.
+- Students compare a hand calculation with a trusted result.
+- Makers check a 3D-printed lid or a tank before a test.
+
+**Main topics:**
+- [Plate theory](https://en.wikipedia.org/wiki/Bending_of_plates): how a thin flat slab bends under a load.
+- [Thin shells](https://en.wikipedia.org/wiki/Thin-shell_structure): curved skins that carry a load along the skin.
+- [Membrane stress](https://en.wikipedia.org/wiki/Membrane_stress): the pull and push inside a skin that does not bend.
+- [Pressure vessels](https://en.wikipedia.org/wiki/Pressure_vessel): closed tanks and pipes that hold a gas or a liquid under pressure.
+- [Fourier series](https://en.wikipedia.org/wiki/Fourier_series): a sum of sine waves that gives the bending of a rectangular plate.
+- [Boundary value problems](https://en.wikipedia.org/wiki/Boundary_value_problem): the equations of a ring plate, solved with conditions at its two rims.
+
+**Example:** A round steel lid has `a` = 0.5 m, `e` = 200e9 Pa, `h` = 0.02 m and `nu` = 0.3. Water pressure `q` = 10000 Pa pushes on it, and the rim is simply supported. Call `circular_uniform` with `r` = 0, and the first number of the result is the <abbr title="how far the plate moves out of its flat plane">deflection</abbr> at the centre.
 
 ## Words to know
 
-- **Plate:** a thin flat slab. Its thickness is small when you compare it with its width.
-- **Shell:** a thin curved skin, such as a dome, a cone, a pipe or a tank.
-- **Load:** a force that pushes on the part. A pressure is a load that spreads over an area. A point force pushes on one spot.
-- **Pressure:** force on each unit of area, for example newtons on each square metre.
-- **Deflection:** how far a point of the plate moves out of its flat plane.
-- **Slope:** how steeply the plate surface tilts at a point.
-- **Bending moment:** the turning effort inside a plate, for each unit of length. It makes the plate curve.
-- **Shear force:** the effort inside a plate that tries to cut it across, for each unit of length.
-- **Membrane force:** a pull or push that acts along the skin of a thin shell. In this theory the shell does not bend.
-- **Meridian force:** the membrane force along a line from the top of a shell to its base.
-- **Hoop force:** the membrane force around the shell, like the pull in a barrel hoop.
-- **Young's modulus:** a number for the stiffness of a material. A high number means a stiff material.
-- **Poisson's ratio:** a number for how much a material gets thinner when you stretch it.
-- **Flexural rigidity:** a number for how much a plate resists bending. Thicker and stiffer plates have a higher number.
-- **Simply supported edge:** an edge that rests on a support. It cannot move down, but it can turn.
-- **Clamped edge:** an edge that is held fixed. It can neither move nor turn.
-- **Series:** a long sum of simple terms. More terms give a more exact answer. The library lets you choose how many terms.
-- **Radian:** a unit for angles. A half turn is about 3.14159 radians. To change degrees to radians, multiply by 3.14159 and divide by 180.
+- **[Plate](https://en.wikipedia.org/wiki/Bending_of_plates):** a thin flat slab. Its thickness is small when you compare it with its width.
+- **[Shell](https://en.wikipedia.org/wiki/Shell_(structure)):** a thin curved skin, such as a dome, a cone, a pipe or a tank.
+- **[Load](https://en.wikipedia.org/wiki/Structural_load):** a force that pushes on the part. A pressure is a load that spreads over an area. A point force pushes on one spot.
+- **[Pressure](https://en.wikipedia.org/wiki/Pressure):** force on each unit of area, for example newtons on each square metre.
+- **[Deflection](https://en.wikipedia.org/wiki/Deflection_(engineering)):** how far a point of the plate moves out of its flat plane.
+- **[Slope](https://en.wikipedia.org/wiki/Slope):** how steeply the plate surface tilts at a point.
+- **[Bending moment](https://en.wikipedia.org/wiki/Bending_moment):** the turning effort inside a plate, for each unit of length. It makes the plate curve.
+- **[Shear force](https://en.wikipedia.org/wiki/Shear_force):** the effort inside a plate that tries to cut it across, for each unit of length.
+- **[Membrane force](https://en.wikipedia.org/wiki/Membrane_stress):** a pull or push that acts along the skin of a thin shell. In this theory the shell does not bend.
+- **<abbr title="the membrane force along a line from top to base">Meridian force</abbr>:** the membrane force along a line from the top of a shell to its base.
+- **[Hoop force](https://en.wikipedia.org/wiki/Hoop_stress):** the membrane force around the shell, like the pull in a barrel hoop.
+- **[Young's modulus](https://en.wikipedia.org/wiki/Young%27s_modulus):** a number for the stiffness of a material. A high number means a stiff material.
+- **[Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio):** a number for how much a material gets thinner when you stretch it.
+- **[Flexural rigidity](https://en.wikipedia.org/wiki/Flexural_rigidity):** a number for how much a plate resists bending. Thicker and stiffer plates have a higher number.
+- **<abbr title="an edge that rests on a support">Simply supported edge</abbr>:** an edge that rests on a support. It cannot move down, but it can turn.
+- **<abbr title="an edge that is held fixed">Clamped edge</abbr>:** an edge that is held fixed. It can neither move nor turn.
+- **[Series](https://en.wikipedia.org/wiki/Series_(mathematics)):** a long sum of simple terms. More terms give a more exact answer. The library lets you choose how many terms.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit for angles. A half turn is about 3.14159 radians. To change degrees to radians, multiply by 3.14159 and divide by 180.
+- **[Fourier series](https://en.wikipedia.org/wiki/Fourier_series):** a sum of sine waves that adds up to a given shape. The rectangular plate functions use it.
+- **[Thin shell](https://en.wikipedia.org/wiki/Thin-shell_structure):** a curved skin whose thickness is small next to its other sizes.
+- **<abbr title="the angle measured down from the top of a dome or an ellipsoid">Angle phi</abbr>:** the angle from the top of a shell to the ring where you want the result.
 
 All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one system of units for all inputs, for example newtons and metres. The results are then in the same system.
+
+## How the parts fit together
+
+![Map of the function groups: Plate::new feeds the plate functions; the shell functions need no plate; the batch and series helpers sit beside them. Illustration, not to scale.](../images/function-map.svg)
+
+- Plate functions: call [`Plate::new`](#platenew) first, then one of the groups below.
+  - Round plates: [`circular_uniform`](#circular_uniform), [`circular_patch`](#circular_patch) and [`circular_point`](#circular_point). For a force off the centre, use [`circular_offcentre`](#circular_offcentre).
+  - Ring plates: [`annular_uniform`](#annular_uniform) and [`annular_inner_load`](#annular_inner_load). For a choice of edges or a load on a circle, use [`annular_uniform_edges`](#annular_uniform_edges) and [`annular_ring`](#annular_ring).
+  - Rectangular plates: the `navier_` functions are for four supported edges. The `levy_` functions are for two supported edges and a free choice for the other two. [`levy_simply_supported`](#levy_simply_supported) replaces [`navier_uniform`](#navier_uniform) with a shorter series.
+- Shell functions need no plate. Use [`sphere_pressure`](#sphere_pressure), [`cylinder_pressure`](#cylinder_pressure), [`cone_pressure`](#cone_pressure), [`ellipsoid_pressure`](#ellipsoid_pressure) or [`torus_pressure`](#torus_pressure) for inner pressure. Use the dome and roof functions for weight and snow. Use [`cylinder_edge`](#cylinder_edge) for the bending near a pipe end.
+- Helpers: the batch functions run [`sphere_pressure`](#sphere_pressure) or [`cylinder_pressure`](#cylinder_pressure) for many inputs. The series functions [`series_sum_st`](#series_sum_st) and [`series_sum_aitken`](#series_sum_aitken) add terms of your own series.
+- Usual order: build the plate, pick the group that matches the shape and the load, call the function at each point you need, and check the result against your limits.
 
 ## Numbers with an uncertainty
 
@@ -763,7 +802,7 @@ let values = circular_offcentre(&plate, Edge::Clamped, 1.0, 500.0, 0.5, [0.25, 1
 
 **More detail:** The result has four numbers: deflection, radial moment, tangential moment and twisting moment. The load is not at the centre, so the answer changes with the angle. The method is a [Fourier series](https://en.wikipedia.org/wiki/Fourier_series) in the angle, and each harmonic is solved in closed form with the edge condition.
 
-**How it fits:** For a force at the centre, use [`circular_point`](#circular_point), which is simpler and gives the same answer there.
+**How it fits:** For a force at the centre, use [`circular_point`](#circular_point), which is simpler.
 
 **Inputs:** A plate; the edge (simply supported or clamped); radius `a` (length); force `p`; load
 radius `c` from `0` up to but not including `a` (length); the point `[r, theta]` with `r` in
