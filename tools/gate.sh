@@ -697,4 +697,17 @@ cargo run --offline --locked $J --quiet -p ricemath-plates-shells-wasm --example
 step "Fortran: the build left no file under fortran/"
 if git status --porcelain --untracked-files=all -- fortran | grep -E '/build/|\.(mod|o)$'; then fail "build left files under fortran/"; fi
 
+step "Tracked files: no scratch or build output is tracked"
+SCRATCH_PATTERN='(^|/)[^/]*\.(orig|tmp)$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib|^perl/MYMETA\.|^python/build/|(^|/)obj/|\.(o|so|a|dll|exe|class|pyc)$'
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  listed=$(git ls-files)
+else
+  listed=$(find . -type f -not -path './target/*' -not -path './.git/*' | sed 's|^\./||')
+fi
+scratch=$(printf '%s\n' "$listed" | grep -E "$SCRATCH_PATTERN" || true)
+if [ -n "$scratch" ]; then
+  printf '%s\n' "$scratch" >&2
+  fail "tracked scratch or build files are listed above; git rm them and add a pattern to .gitignore"
+fi
+
 printf '\nGATE GREEN\n'
