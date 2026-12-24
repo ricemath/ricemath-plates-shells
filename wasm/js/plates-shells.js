@@ -195,7 +195,7 @@ export async function load(source) {
       const entry = members.find((row) => row[1] === name);
       if (number < 0 || !entry) return badCall();
       // The plain path stays as it was; only a record or an object sends the call elsewhere.
-      if (args.some(isObject)) return uncertain(number, entry, args);
+      if (args.some(isObject)) return /** @type {Result} */ (/** @type {unknown} */ (uncertain(number, entry, args)));
       const pointer = invoke('args', args.length) >>> 0;
       if (pointer === 0) return failure(STATUS.BAD_CALL);
       new Float64Array(memory.buffer, pointer, args.length).set(args);
