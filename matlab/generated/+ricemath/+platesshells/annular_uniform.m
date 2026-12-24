@@ -14,6 +14,11 @@ function result = annular_uniform(plate, edge, a, b, q, r)
 % Outputs:
 %   result: struct with the fields w, slope, mr, mt, shear (the C field names).
 %
+% Uncertainty (optional): pass a scalar struct with the fields value and std_dev for an
+% input; the plate is one struct whose fields hold 1x3 vectors. The result then holds
+% one struct (value, std_dev) per output, a gradient matrix and an unavailable struct.
+% A call without a struct is unchanged.
+%
 % Errors:
 %   ricemath:platesshells:<kind> with the field and reason of the C error detail,
 %   where kind is invalid_input, null_pointer, panic or unknown_error.
