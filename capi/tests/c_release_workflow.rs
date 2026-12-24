@@ -133,10 +133,18 @@ fn matrix_has_ten_entries_with_levels_flags_and_count() -> Result<(), std::io::E
 #[test]
 fn page_lists_archive_table_with_normal_archive_first() -> Result<(), std::io::Error> {
     let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))?;
-    let normal = text.find("| Normal (recommended)").ok_or_else(|| std::io::Error::other("no normal row"))?;
-    let v3 = text.find("-x86-64-v3").ok_or_else(|| std::io::Error::other("no v3"))?;
+    let normal = text
+        .find("| Normal (recommended)")
+        .ok_or_else(|| std::io::Error::other("no normal row"))?;
+    let v3 = text
+        .find("-x86-64-v3")
+        .ok_or_else(|| std::io::Error::other("no v3"))?;
     assert!(normal < v3);
-    for required in ["aarch64-pc-windows-msvc", "x86-64-v4", "/lib64/ld-linux-x86-64.so.2 --help"] {
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
         assert!(text.contains(required), "missing {required}");
     }
     Ok(())
