@@ -85,6 +85,8 @@ fn check_lengths<T>(p: &[T], r: &[T], out: &[Result<[T; 2], Error>]) -> Result<(
 /// # See also
 ///
 /// - [`cylinder_pressure_batch`]: the related function.
+///
+/// Background: [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 pub fn sphere_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
@@ -119,6 +121,8 @@ pub fn sphere_pressure_batch<T: Float>(
 /// # See also
 ///
 /// - [`sphere_pressure_batch`]: the related function.
+///
+/// Background: [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 pub fn cylinder_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],

@@ -72,6 +72,8 @@ fn check_rel_tol<T: Float>(rel_tol: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`series_sum_aitken`]: method A2, Aitken delta-squared extrapolation.
+///
+/// Background: [convergent series](https://en.wikipedia.org/wiki/Convergent_series).
 pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,
@@ -132,6 +134,8 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// # See also
 ///
 /// - [`series_sum_st`]: method ST, small-term stop.
+///
+/// Background: [Aitken's delta-squared process](https://en.wikipedia.org/wiki/Aitken%27s_delta-squared_process).
 pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,

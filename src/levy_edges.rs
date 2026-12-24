@@ -315,6 +315,8 @@ fn linear_load<T: Float>(
 /// # See also
 ///
 /// [`levy_edges_hydrostatic`], [`levy_edges_point`], [`crate::levy_simply_supported`].
+///
+/// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn levy_edges_uniform<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -360,6 +362,8 @@ pub fn levy_edges_uniform<T: Float>(
 /// # See also
 ///
 /// [`levy_edges_uniform`], [`levy_edges_point`].
+///
+/// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn levy_edges_hydrostatic<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -407,6 +411,8 @@ pub fn levy_edges_hydrostatic<T: Float>(
 /// # See also
 ///
 /// [`levy_edges_uniform`], [`levy_edges_hydrostatic`], [`crate::navier_point`].
+///
+/// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 pub fn levy_edges_point<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],

@@ -75,6 +75,8 @@ use crate::float::Float;
 /// - [`spherical_dome_snow`]: a load per horizontal area, `phi` up to `pi / 2`.
 /// - [`conical_roof_weight`]: the weight of a cone instead of a sphere.
 /// - [`sphere_pressure`](crate::sphere_pressure): a sphere under an inner pressure.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     check_positive("radius", radius)?;
@@ -118,6 +120,8 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 ///
 /// - [`spherical_dome_weight`]: a load per shell area, `phi` up to `pi`.
 /// - [`conical_roof_weight`]: a cone instead of a sphere.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("s", s)?;
     check_positive("radius", radius)?;
@@ -161,6 +165,8 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 /// - [`spherical_dome_weight`]: the weight of a sphere instead of a cone.
 /// - [`spherical_dome_snow`]: a load per horizontal area on a sphere.
 /// - [`cone_pressure`](crate::cone_pressure): a cone under an inner pressure.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     let half_pi = T::PI * T::HALF;
@@ -221,6 +227,8 @@ pub fn spherical_dome_weight_u<T: Float>(
 /// ```
 /// # See also
 /// [`spherical_dome_weight_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn spherical_dome_weight_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -255,6 +263,8 @@ pub fn spherical_dome_weight_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`spherical_dome_snow_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn spherical_dome_snow_u<T: Float>(
     s: crate::uncertain::Measured<T>,
     radius: crate::uncertain::Measured<T>,
@@ -287,6 +297,8 @@ pub fn spherical_dome_snow_u<T: Float>(
 /// ```
 /// # See also
 /// [`spherical_dome_snow_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn spherical_dome_snow_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -321,6 +333,8 @@ pub fn spherical_dome_snow_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`conical_roof_weight_propagate`] for full gradients and correlations.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn conical_roof_weight_u<T: Float>(
     g: crate::uncertain::Measured<T>,
     alpha: crate::uncertain::Measured<T>,
@@ -353,6 +367,8 @@ pub fn conical_roof_weight_u<T: Float>(
 /// ```
 /// # See also
 /// [`conical_roof_weight_u`] for measured arguments.
+///
+/// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 pub fn conical_roof_weight_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
