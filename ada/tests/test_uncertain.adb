@@ -3,7 +3,6 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Plates_Shells;          use Ricemath_Plates_Shells;
-with Ricemath_Plates_Shells.Circular;
 with Ricemath_Plates_Shells.Generic_Float;
 with Ricemath_Plates_Shells.Membrane;
 with Ricemath_Plates_Shells.Dome;
@@ -12,13 +11,10 @@ with Ricemath_Plates_Shells.Uncertain; use Ricemath_Plates_Shells.Uncertain;
 package body Test_Uncertain is
    package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
    package Math is new Ricemath_Plates_Shells.Generic_Float (Long_Float);
-   package Plates is new Ricemath_Plates_Shells.Generic_Plate (Long_Float);
    package Plain_Membrane is new Ricemath_Plates_Shells.Membrane
      (Long_Float, Math);
    package Plain_Dome is new Ricemath_Plates_Shells.Dome (Long_Float, Math);
-   package Plain_Circular is new Ricemath_Plates_Shells.Circular
-     (Long_Float, Plates);
-   use Plain_Membrane, Plain_Dome, Plain_Circular;
+   use Plain_Membrane, Plain_Dome;
 
    Tab : constant Character := Character'Val (9);
    subtype Row_Numbers is Long_Float;
