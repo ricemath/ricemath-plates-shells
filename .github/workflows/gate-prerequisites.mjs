@@ -523,7 +523,8 @@ function checkMavenWorkflow(workflow) {
   assert.match(workflow, /-Djava\.library\.path= -cp "\$jar\$\{separator\}target\/java\/test-classes" com\.ricemath\.platesshells\.BindingTest/);
   const cWorkflow = readFileSync(join(root, '.github/workflows/c-release.yml'), 'utf8');
   const platforms = text => Array.from(text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g), match => `${match[1]} ${match[2]}`);
-  const expected = platforms(cWorkflow);
+  // Level builds repeat a runner, and Windows on ARM64 has no Java replay runner: both stay out.
+  const expected = Array.from(new Set(platforms(cWorkflow))).filter(entry => !entry.startsWith('aarch64-pc-windows-msvc '));
   const actual = platforms(workflow);
   assert.deepEqual(actual.slice(0, expected.length), expected, 'native runners must equal C runners');
   assert.deepEqual(actual.slice(expected.length), expected, 'jar replay must run on every C runner');
