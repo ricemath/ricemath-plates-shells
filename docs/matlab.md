@@ -1083,6 +1083,43 @@ status = 513, kind = invalid_input, field = radius
 
 **Method:** Dispatches to the MEX gateway and converts a caught library error into a struct.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same result, same speed. This section is
+for a reader who knows the standard deviation of an input.
+
+For an input, give a scalar struct with the fields `value` and `std_dev` instead of a
+number. A plain number in the same call counts as exact (`std_dev` 0). A plate is one
+struct whose two fields hold 1x3 vectors, in the order [E, h, nu]. The edge code stays a
+plain integer.
+
+```text
+% plain call
+r = ricemath.platesshells.sphere_pressure(2.0, 3.0);
+% uncertain call: one struct for each measured number, in the same order
+m = struct('value', 2.0, 'std_dev', 0.01);
+r = ricemath.platesshells.sphere_pressure(m, 3.0);
+r.n_meridian.value    % 3, the same bits as the plain result
+r.n_meridian.std_dev  % 0.015
+r.gradient            % outputs x inputs, partial derivatives
+```
+
+The inputs count as independent. When they are not, use `gradient` with your own
+correlation matrix: the variance of output i is the sum over j and k of
+`g(i,j) g(i,k) u(j) u(k) r(j,k)`.
+
+The result has one struct (`value`, `std_dev`) for each output, the matrix `gradient`
+and the struct `unavailable`. An output that is unavailable has NaN in both fields, and
+`unavailable` maps its name to the reason. When an input plus or minus 2 standard
+deviations leaves its range, the call returns the full result and calls `warning` with
+the identifier `ricemath:platesshells:near_limit`. A `std_dev` that is negative, infinite
+or NaN gives an error that names `std_dev`. An array of structs is not supported and gives
+an error. Functions that take arrays or a function handle have no uncertain form.
+
+An `Uncertain` value of the RiceMath uncertain library is a handle in a plain double.
+MATLAB cannot recognize it, so its correlations are lost without a message. Pass `value`
+and `std_dev` instead.
+
 ## Errors
 
 Use `try`/`catch` as in Quick start. Read `caught.identifier` to select a response.
