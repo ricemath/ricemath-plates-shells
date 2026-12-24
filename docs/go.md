@@ -228,4 +228,5 @@ res, _ := platesshells.CircularUniformU(mplate, platesshells.EdgeSimplySupported
 Each `U` function has a `Propagate` form that takes slices and a correlation matrix and gives the
 full gradient. A nominal value within 2 standard deviations of a limit gives the result with a
 `Warning` that names the input. An output that first-order uncertainty cannot give has NaN and an
-`Err`. `errors.As` reads `*StdDevError`, `*CorrelationError` and `*UnavailableError`.
+`Err`. `errors.As` reads `*StdDevError`, `*CorrelationError` and `*UnavailableError`. See the
+[guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md).

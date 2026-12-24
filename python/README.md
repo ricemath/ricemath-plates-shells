@@ -1081,7 +1081,7 @@ plain = plates.circular_uniform(
 # measured = plates.circular_uniform(plate, plates.Edge.Clamped, a, q, r)
 ```
 
-The value of an uncertain result has the same bits as the plain result. If an input is within 2 standard deviations of its limit, the call gives the result and a `NearLimitWarning` that names the input. A result field that is not available is `None`, and the result has `unavailable`, which maps the field name to the reason. Array inputs of the batch functions do not take uncertain numbers.
+The value of an uncertain result has the same bits as the plain result. If an input is within 2 standard deviations of its limit, the call gives the result and a `NearLimitWarning` that names the input. A result field that is not available is `None`, and the result has `unavailable`, which maps the field name to the reason. Array inputs of the batch functions do not take uncertain numbers. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Accuracy
 
