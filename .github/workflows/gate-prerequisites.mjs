@@ -264,7 +264,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}[\s\S]*found=true[\s\S]*found=false/);
   assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-plates-shells/);
-  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
+  assert.match(publish, /- run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
   assert.equal(actions.length, 5);
