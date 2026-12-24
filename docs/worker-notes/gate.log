@@ -898,3 +898,31 @@ fn docs: ok, 63 public functions
 [2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi/tests/smoke.c.
 5877 warnings generated.
 [3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi/tests/uncertain.c.
+11192 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi/tests/uncertain_header.c.
+12016 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== Go binding test environment without HOME
+   Compiling ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.67s
+     Running tests/sverif.rs (target/debug/build/ricemath-plates-shells/0ffce1544371e567/out/sverif-0ffce1544371e567)
+
+running 1 test
+test go_environment_without_home ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.05s
+
+
+== cargo test
+   Compiling ricemath-plates-shells-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/capi)
+   Compiling ricemath-plates-shells v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work)
+   Compiling ricemath-plates-shells-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154922-01cfb493b2cc4e698ba6a5a07c7ba9c2/demand-5ba1538d58dd4c4d9a93baf052fbe73f-20261223-182815/work/wasm)
