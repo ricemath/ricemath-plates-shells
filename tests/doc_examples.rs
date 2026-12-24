@@ -812,3 +812,106 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+// The printed result that the uncertainty guide shows after its n-th Rust block (n counts from 1).
+fn uncertainty_guide(n: usize) -> Result<String, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md"))?;
+    let section = page
+        .split("```rust\n")
+        .nth(n)
+        .ok_or("missing guide Rust block")?;
+    let (_, after) = section
+        .split_once("```text\n")
+        .ok_or("missing printed result")?;
+    let text = after.split("```").next().ok_or("missing result end")?;
+    Ok(text.to_string())
+}
+
+// Given the plain example of the uncertainty guide, when it runs, then its output equals the page.
+#[test]
+fn numbers_with_an_uncertainty_block_1_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+        let [w, _slope, _mr, _mt, _qr] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.25)?;
+        println!("deflection {w:.6e}");
+        Ok(())
+    }
+    main()?;
+    assert_eq!(printed().trim_end(), uncertainty_guide(1)?.trim_end());
+    Ok(())
+}
+
+// Given the uncertain example of the guide, when it runs, then its output equals the page.
+#[test]
+fn numbers_with_an_uncertainty_block_2_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::circular::circular_uniform_u;
+    use ricemath_plates_shells::uncertain::Measured;
+    use ricemath_plates_shells::{Edge, Plate};
+
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let plate = Plate::new_u(
+            Measured::exact(210e9_f64),
+            Measured::exact(0.01),
+            Measured::exact(0.3),
+        )?;
+        let q = Measured::new(1e4, 500.0)?;
+        let result = circular_uniform_u(
+            &plate,
+            Edge::Clamped,
+            Measured::exact(0.5),
+            q,
+            Measured::exact(0.25),
+        )?;
+        let w = result.w.map_err(|e| e.to_string())?;
+        println!("deflection {:.6e} +/- {:.6e}", w.value, w.std_dev);
+        Ok(())
+    }
+    main()?;
+    assert_eq!(printed().trim_end(), uncertainty_guide(2)?.trim_end());
+    Ok(())
+}
+
+// Given the warning example of the guide, when it runs, then the warning names the input r.
+#[test]
+fn numbers_with_an_uncertainty_block_3_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::circular::circular_uniform_u;
+    use ricemath_plates_shells::uncertain::Measured;
+    use ricemath_plates_shells::{Edge, Plate};
+
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let plate = Plate::new_u(
+            Measured::exact(210e9_f64),
+            Measured::exact(0.01),
+            Measured::exact(0.3),
+        )?;
+        let result = circular_uniform_u(
+            &plate,
+            Edge::Clamped,
+            Measured::exact(0.5),
+            Measured::exact(1e4),
+            Measured::new(0.0, 0.01)?,
+        )?;
+        let w = result.w.map_err(|e| e.to_string())?;
+        println!("{}", w.warning.map_or(String::new(), |x| x.to_string()));
+        Ok(())
+    }
+    main()?;
+    assert_eq!(printed().trim_end(), uncertainty_guide(3)?.trim_end());
+    Ok(())
+}
+
+// Given the guide, when its headings are read, then the second section is the no-change section.
+#[test]
+fn uncertainty_guide_second_section_says_nothing_changes() -> Result<(), Box<dyn core::error::Error>>
+{
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md"))?;
+    let second = page.lines().filter(|l| l.starts_with("## ")).nth(1);
+    assert_eq!(second, Some("## Without uncertainty nothing changes"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("](numbers-with-an-uncertainty.md)"));
+    Ok(())
+}
