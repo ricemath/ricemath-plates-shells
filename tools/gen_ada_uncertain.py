@@ -1,6 +1,6 @@
 """Write ada/src/ricemath_plates_shells-uncertain.ads and .adb (numbers with an uncertainty, Ada).
 
-Run: python3 -I tools/gen_ada_uncertain.py
+Run: python3 -I tools/gen_ada_uncertain.py, then gnatformat on the two files it writes.
 Each function in scope gets an overload with the plain name. The overload calls the C
 `_propagate` function of the C library (double precision).
 """
