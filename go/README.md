@@ -8,7 +8,7 @@ This package is the Go version of the library. It is pure Go and uses the standa
 
 ## Install
 
-Go 1.24 or later is needed on Linux, macOS and Windows. The package needs no cgo and no other module. The Go package is not released yet, so `go get` does not work yet. Build it from a checkout:
+Go 1.24 or later is needed on Linux, macOS and Windows. The package needs no cgo and no other module. Install it with `go get ricemath.com/plates-shells@v0.1.2`, or build it from a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-plates-shells
@@ -829,7 +829,7 @@ The tests compare every result with reference values that come from a high-preci
 
 Newest first. This list shows only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The Go package is in the repository. Build it from a checkout, as the Install section shows. It is not released yet, so `go get` does not work yet.
+- **0.1.1 (2026-12-08):** The Go package is in the repository. Build it from a checkout, as the Install section shows. It was not yet on the module proxy in 0.1.1; v0.1.2 is.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Go package ports its 19 functions, and the types `Plate` and `Edge`.
 
 ## Help
