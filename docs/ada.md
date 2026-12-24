@@ -863,6 +863,24 @@ Slab deflection at the centre: 0.000329182
 Error: invalid input e: must be finite and greater than 0
 ```
 
+## Numbers with an uncertainty
+
+This section is for a later time. The plain calls above do not change: same names, same types, same results, and a program that does not use uncertainty never uses this package.
+
+The package `Ricemath_Plates_Shells.Uncertain` has a function with the same name for each function that has a number input (`Circular_Uniform`, `Circular_Point`, `Circular_Patch`, `Annular_Uniform`, `Annular_Inner_Load`, the six shell membrane functions and the three dome functions). Give a `Measured` (`Value`, `Std_Dev`) for each number, in the order of the plain function. A plate is a `Measured_Plate`. The package calls the C functions with the ending `_propagate`, so a program that uses it links the C library.
+
+```ada
+Plain : constant Membrane_Result := Sphere_Pressure (3.0, 2.0);
+Unc   : constant Uncertain_Result :=
+  Sphere_Pressure ((Value => 3.0, Std_Dev => 0.1), Exact (2.0));
+--  Value (Unc, 1) has the same bits as Plain.Value (0).
+--  Std_Dev (Unc, 1) is the standard deviation of the first output.
+```
+
+`Corr` is an optional last argument: a square correlation matrix of all inputs (a plate gives `E`, `H`, `Nu` first). Without it the inputs are independent. `Std_Dev` 0 is an exact input. A `Std_Dev` that is negative, infinite or not a number gives a result with `Failed` true; the error names `std_dev`.
+
+How to read the note: `Note (Result, K)` is `None`, `Near_Limit` or `Unavailable`, and `Image (Result, K)` shows it: an empty text, `near_limit: phi` (the input that is near its limit; the value is valid and the call does not fail) or `unavailable`. To read `Value` or `Std_Dev` of an unavailable output raises `Unavailable_Output`. `Result.Gradient (K, I)` is the derivative of output K with respect to input I.
+
 ## Tests
 
 The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.

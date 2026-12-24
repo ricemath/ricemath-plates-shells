@@ -9,6 +9,14 @@ project Ricemath_Plates_Shells_Tests is
    for Exec_Dir use Obj_Dir & "/tests";
    for Main use ("test_runner.adb");
 
+   Capi_Lib := external ("RICEMATH_CAPI_LIB", "../target/release");
+
+   package Linker is
+      for Default_Switches ("Ada") use
+        ("-L" & Capi_Lib, "-lricemath_plates_shells_capi",
+         "-Wl,-rpath," & Capi_Lib);
+   end Linker;
+
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",

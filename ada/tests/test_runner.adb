@@ -1,4 +1,5 @@
 with Test_Docs;
+with Test_Uncertain;
 with Test_Circular;
 with Test_Annular;
 with Test_Load;
@@ -246,6 +247,16 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
    end Test_Convergence;
    procedure Test_Docs_Example (F : in out Fixture) is pragma Unreferenced (F);
    begin Test_Docs.Check_Example; end Test_Docs_Example;
+   procedure Test_Uncertain_Reference (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Test_Uncertain.Check_Reference;
+   end Test_Uncertain_Reference;
+   procedure Test_Uncertain_Behaviour (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Test_Uncertain.Check_Behaviour;
+   end Test_Uncertain_Behaviour;
    procedure Test_Docs_Names (F : in out Fixture) is pragma Unreferenced (F);
    begin Test_Docs.Check_Names; end Test_Docs_Names;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -263,6 +274,8 @@ procedure Test_Runner with SPARK_Mode => Off is -- Test IO and float arithmetic.
       S.Add_Test (Caller.Create ("Dome and Levy", Test_Domes'Access));
       S.Add_Test (Caller.Create ("Membrane and Navier", Test_Membrane'Access));
       S.Add_Test (Caller.Create ("Series sums Float and Long_Float", Test_Convergence'Access));
+      S.Add_Test (Caller.Create ("Uncertain reference rows", Test_Uncertain_Reference'Access));
+      S.Add_Test (Caller.Create ("Uncertain behaviour", Test_Uncertain_Behaviour'Access));
       S.Add_Test (Caller.Create ("Docs example equals program", Test_Docs_Example'Access));
       S.Add_Test (Caller.Create ("Docs name every function", Test_Docs_Names'Access));
       return S;

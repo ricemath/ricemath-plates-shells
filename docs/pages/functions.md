@@ -50,7 +50,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It computes the rigidity as `e * h^3 / (12 * (1 - nu^2))`.
 
-**With uncertainty:** The uncertain form is `Plate::new_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `e` > 0, `h` > 0 or -1 < `nu` <= 0.5. The result is the rigidity with its `std_dev`. This function has no seam, so no output is unavailable.
+**With uncertainty:** The uncertain form is `Plate::new_u` in Rust. Python, R, Java, JavaScript and Fortran use the same name; Ada has no separate call for it and takes a `Measured_Plate` in each plate function; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `e` > 0, `h` > 0 or -1 < `nu` <= 0.5. The result is the rigidity with its `std_dev`. This function has no seam, so no output is unavailable.
 
 ## Round plates
 
