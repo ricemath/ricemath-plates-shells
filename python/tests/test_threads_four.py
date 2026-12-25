@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads equal one thread bit for bit; the import keeps the interpreter lock off."""
 
@@ -40,6 +39,6 @@ def test_import_keeps_the_interpreter_lock_state() -> None:
         "after = check() if check else True\n"
         "raise SystemExit(1 if (not before and after) else 0)\n"
     )
-    done = subprocess.run([sys.executable, "-c", program], check=False)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", program], check=False)
     assert done.returncode == 0
     assert plates.__version__
