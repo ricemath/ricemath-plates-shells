@@ -193,7 +193,8 @@ def rewrite_source(root: Path, mod: str, works: dict, funcs: dict, gaps: dict) -
     """Return the new text of src/<mod>.rs with the References parts."""
     lines = (root / "src" / f"{mod}.rs").read_text(encoding="utf-8").splitlines()
     for name, i in reversed(scan(root, mod)):
-        indent = FN.match(lines[i]).group(1)
+        found = FN.match(lines[i])
+        indent = found.group(1) if found else ""
         j = i
         while j > 0 and lines[j - 1].lstrip().startswith("#["):
             j -= 1
@@ -219,9 +220,13 @@ def bib_text(works: dict) -> str:
     kinds = {"paper": "article", "book": "book", "report": "techreport"}
     out = ["% Made by tools/bibliography.py --write from works.toml."]
     for key, w in works.items():
-        out.append(f"@{kinds.get(w['kind'], 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(w["authors"]) + "},")
-        out.append("  title = {" + w["title"] + "},")
+        out.extend(
+            (
+                f"@{kinds.get(w['kind'], 'misc')}{{{key},",
+                "  author = {" + " and ".join(w["authors"]) + "},",
+                "  title = {" + w["title"] + "},",
+            )
+        )
         out.append(f"  year = {{{w['year']}}},")
         for f in (
             "container",
@@ -233,7 +238,8 @@ def bib_text(works: dict) -> str:
             "doi",
             "url",
         ):
-            out += [f"  {f} = {{{w[f]}}}," for _ in [0] if f in w]
+            if f in w:
+                out.append(f"  {f} = {{{w[f]}}},")
         out.append("}")
     return "\n".join(out) + "\n"
 

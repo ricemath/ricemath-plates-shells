@@ -8,7 +8,9 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
-import bibliography as b
+import importlib
+
+b = importlib.import_module("bibliography")
 
 SRC = """/// Add one.
 pub fn add<T>(x: T) -> T {
