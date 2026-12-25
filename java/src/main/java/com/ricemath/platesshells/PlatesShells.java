@@ -61,6 +61,20 @@ public final class PlatesShells {
      * @param mxy mxy component
      */
     public record ResultMoments(double w, double mx, double my, double mxy) {}
+    /** Calculated components of a circular plate under an off-centre force.
+     * @param w deflection
+     * @param mr radial bending moment
+     * @param mt tangential bending moment
+     * @param mrt twisting moment
+     */
+    public record ResultOffcentre(double w, double mr, double mt, double mrt) {}
+    /** Calculated components of a circular plate under an off-centre force, single precision.
+     * @param w deflection
+     * @param mr radial bending moment
+     * @param mt tangential bending moment
+     * @param mrt twisting moment
+     */
+    public record ResultOffcentreF32(float w, float mr, float mt, float mrt) {}
     /** Calculated components in the input unit system.
      * @param w w component
      * @param slope slope component
@@ -710,6 +724,46 @@ public final class PlatesShells {
             MemorySegment detail = arena.allocate(DETAIL);
             check((int) invoke(FN_LEVY_CLAMPED_F32, plate(arena, plate), array(arena, size, 2), q, array(arena, at, 2), terms, out, detail), detail);
             return new ResultMomentsF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12));
+        }
+    }
+    private static final MethodHandle FN_CIRCULAR_OFFCENTRE = function("circular_offcentre", JAVA_INT, ADDRESS, JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates the circular plate under one off-centre force; at is [r, theta].
+     * @param plate plate input; see the user page for units
+     * @param edge edge condition
+     * @param a plate radius
+     * @param p force
+     * @param c radius of the force
+     * @param at point [r, theta]
+     * @param terms unsigned 32-bit term count (int bits)
+     * @return calculated components w, mr, mt, mrt
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultOffcentre circularOffcentre(Plate plate, Edge edge, double a, double p, double c, double[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(32, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_CIRCULAR_OFFCENTRE, plate(arena, plate), Objects.requireNonNull(edge, "edge").ordinal(), a, p, c, array(arena, at, 2), terms, out, detail), detail);
+            return new ResultOffcentre(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16), out.get(JAVA_DOUBLE, 24));
+        }
+    }
+    private static final MethodHandle FN_CIRCULAR_OFFCENTRE_F32 = function("circular_offcentre_f32", JAVA_INT, ADDRESS, JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+    /** Calculates the circular plate under one off-centre force; at is [r, theta].
+     * @param plate plate input; see the user page for units
+     * @param edge edge condition
+     * @param a plate radius
+     * @param p force
+     * @param c radius of the force
+     * @param at point [r, theta]
+     * @param terms unsigned 32-bit term count (int bits)
+     * @return calculated components w, mr, mt, mrt
+     * @throws PlatesException if the C library rejects an input
+     */
+    public static ResultOffcentreF32 circularOffcentre(PlateF32 plate, Edge edge, float a, float p, float c, float[] at, int terms) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 4);
+            MemorySegment detail = arena.allocate(DETAIL);
+            check((int) invoke(FN_CIRCULAR_OFFCENTRE_F32, plate(arena, plate), Objects.requireNonNull(edge, "edge").ordinal(), a, p, c, array(arena, at, 2), terms, out, detail), detail);
+            return new ResultOffcentreF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8), out.get(JAVA_FLOAT, 12));
         }
     }
     private static final MethodHandle FN_SPHERE_PRESSURE = function("sphere_pressure", JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS);

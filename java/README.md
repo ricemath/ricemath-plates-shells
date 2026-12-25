@@ -251,6 +251,25 @@ All methods are static on `PlatesShells`. Array inputs use `double[]` or `float[
 
 **Method:** It adds the terms of a double sine series with the load of one force.
 
+### `circularOffcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre. Use it for a machine foot on a round cover.
+
+**Inputs:**
+- `plate`: the plate from `new Plate(e, h, nu)`.
+- `edge`: `Edge.SIMPLY_SUPPORTED` or `Edge.CLAMPED`.
+- `a`: the plate radius, in a length unit. It must be finite and more than 0.
+- `p`: the force, in a force unit. It must be finite.
+- `c`: the radius of the force. It must be 0 or more and less than `a`.
+- `at`: the point `[r, theta]` where you want the result. `r` is more than 0 and not more than `a`. `theta` is in radians. The point must not be the load point.
+- `terms`: how many terms of the series to add. It must be 1 or more. Use many terms near the load.
+
+**Result:** four numbers: `[deflection, radial moment, tangential moment, twisting moment]` at the point.
+
+**It fails when:** an input breaks its rule above. The error names the input. The checks run in this order.
+
+**Method:** It adds the terms of a Fourier series in the angle.
+
 ### `levySimplySupported`
 
 **In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.

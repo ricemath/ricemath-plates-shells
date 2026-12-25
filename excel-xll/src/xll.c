@@ -208,6 +208,19 @@ static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
     int32_t status = function(&plate, pair, sizes, p, extra, points, count, &value, NULL);
     return moments(status, &value);
 }
+#define PARAM_ooff double e, double h, double nu, double edge, double a, double p, double c, XLOPER12 *at, double terms
+#define PASS_ooff e, h, nu, edge, a, p, c, at, terms
+typedef int32_t (*ooffFunction)(const RmPlatesshellsPlate *, int32_t, double, double, double, const double *, uint32_t, RmPlatesshellsResultOffcentre *, RmPlatesshellsErrorDetail *);
+static XLOPER12 *invoke_ooff(ooffFunction function, PARAM_ooff) {
+    if (edge != 0 && edge != 1) { return error_result(xlerrNum); }
+    double points[2] = {0}; uint32_t count = 0;
+    if (!read_slice(at, points, 2)) { return error_result(xlerrValue); }
+    if (!checked_count(terms, &count)) { return error_result(xlerrNum); }
+    const RmPlatesshellsPlate plate = {e, h, nu}; RmPlatesshellsResultOffcentre value = {0};
+    int32_t status = function(&plate, (int32_t)edge, a, p, c, points, count, &value, NULL);
+    const double numbers[] = {value.w, value.mr, value.mt, value.mrt};
+    return result_n(status, numbers, 4);
+}
 #define UDF(c, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##c(PARAM_##shape); \
     XLOPER12 *WINAPI xll_##c(PARAM_##shape) { return invoke_##shape(rm_platesshells_##c, PASS_##shape); }
@@ -218,6 +231,8 @@ static XLOPER12 *invoke_pledge(pledgeFunction function, PARAM_pledge) {
 #define N_ledge 8
 #define N_hledge 8
 #define N_pledge 9
+#define N_ooff 9
+#define NAMES_CIRCULAR_OFFCENTRE "e,h,nu,edge,a,p,c,at,terms"
 #define NAMES_ANNULAR_UNIFORM_EDGES "e,h,nu,edges,a,b,q,r"
 #define NAMES_ANNULAR_RING "e,h,nu,edges,a,b,p,c,r"
 #define NAMES_LEVY_EDGES_UNIFORM "e,h,nu,edges,size,q,at,terms"

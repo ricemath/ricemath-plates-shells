@@ -1024,6 +1024,45 @@ print(f"{result.w:.10f}")
 
 **Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
 
+### `circular_offcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+
+**Call:** `def circular_offcentre(plate: Plate, edge: Edge, a: float, p: float, c: float, at: tuple[float, float], terms: int) -> OffcentreResult`. Use `circular_offcentre_f32` for single precision.
+
+**Inputs:** Use consistent units. `edge` is `Edge.SimplySupported` or `Edge.Clamped`. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `(r, theta)`: `r` is more than 0 and at most `a`, `theta` is in radians, and the point must not be the load point. `terms` is 1 or more (use more when `r` is near `c`).
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | Plate | 1 | material (E, h, nu) | E,h positive; -1 < nu <= .5 |
+| `edge` | Edge | 1 | edge support | `Edge.SimplySupported` or `Edge.Clamped` |
+| `a` | float | consistent length | plate radius | finite, a > 0 |
+| `p` | float | force | concentrated force | finite |
+| `c` | float | consistent length | load circle radius | finite, 0 <= c < a |
+| `at` | tuple[float, float] | consistent length, rad | point `(r, theta)` | finite, 0 < r <= a, not load point |
+| `terms` | int | 1 | last harmonic | 1..4294967295 |
+
+**Result:** `OffcentreResult` (`w`, `mr`, `mt`, `mrt`): deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`.
+
+**Errors:** Invalid material, geometry, edge code, load-point coincidence, zero terms or nonfinite inputs/results raise `InvalidInputError` (a `ValueError`). Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
+
+**Example:**
+
+```python
+import pyrmathplatesshells as plates
+
+result = plates.circular_offcentre(
+    plates.Plate(12, 1, 0.3), plates.Edge.Clamped, 1, 1, 0.5, (0.5, 1), 60
+)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.0050336094
+```
+
+**Method:** Calls the Rust Fourier-series formula. The term count specifies the last harmonic of the partial sum. Both ctypes and pyo3 supply this function.
+
 ## Errors
 
 A function raises an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails.

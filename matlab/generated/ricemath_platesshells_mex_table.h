@@ -864,6 +864,38 @@ static int32_t rm_call_levy_edges_point_f32(const RmArgs *a, double *out,
     return code;
 }
 
+static int32_t rm_call_circular_offcentre_f64(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate plate = {(double)a->plate[0], (double)a->plate[1], (double)a->plate[2]};
+    const double v0[2] = {(double)a->vec[0][0], (double)a->vec[0][1]};
+    RmPlatesshellsResultOffcentre r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_circular_offcentre(&plate, a->edge, (double)a->sc[0], (double)a->sc[1], (double)a->sc[2], v0, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mr;
+        out[2] = (double)r.mt;
+        out[3] = (double)r.mrt;
+    }
+    return code;
+}
+
+static int32_t rm_call_circular_offcentre_f32(const RmArgs *a, double *out,
+                                        RmPlatesshellsErrorDetail *d)
+{
+    const RmPlatesshellsPlate_f32 plate = {(float)a->plate[0], (float)a->plate[1], (float)a->plate[2]};
+    const float v0[2] = {(float)a->vec[0][0], (float)a->vec[0][1]};
+    RmPlatesshellsResultOffcentre_f32 r = {0, 0, 0, 0};
+    const int32_t code = rm_platesshells_circular_offcentre_f32(&plate, a->edge, (float)a->sc[0], (float)a->sc[1], (float)a->sc[2], v0, a->terms, &r, d);
+    if (code == 0) {
+        out[0] = (double)r.w;
+        out[1] = (double)r.mr;
+        out[2] = (double)r.mt;
+        out[3] = (double)r.mrt;
+    }
+    return code;
+}
+
 static int32_t rm_call_series_sum_st_f64(const RmArgs *a, double *out,
                                         RmPlatesshellsErrorDetail *d)
 {
@@ -909,6 +941,7 @@ static const RmEntry rm_table[] = {
     {"levy_edges_uniform", "PB2s2T", 4, "w mx my mxy", rm_call_levy_edges_uniform_f64, rm_call_levy_edges_uniform_f32, NULL, 0, "e h nu q"},
     {"levy_edges_hydrostatic", "PB222T", 4, "w mx my mxy", rm_call_levy_edges_hydrostatic_f64, rm_call_levy_edges_hydrostatic_f32, NULL, 0, "e h nu"},
     {"levy_edges_point", "PB2s22T", 4, "w mx my mxy", rm_call_levy_edges_point_f64, rm_call_levy_edges_point_f32, NULL, 0, "e h nu p"},
+    {"circular_offcentre", "PEsss2T", 4, "w mr mt mrt", rm_call_circular_offcentre_f64, rm_call_circular_offcentre_f32, NULL, 0, "e h nu a p c"},
     {"series_sum_st", "TsF", 2, "sum terms", rm_call_series_sum_st_f64, NULL, NULL, 0, "rel_tol"},
     {"series_sum_aitken", "TsF", 2, "sum terms", rm_call_series_sum_aitken_f64, NULL, NULL, 0, "rel_tol"},
 };

@@ -33,6 +33,7 @@ static int reject_registration;
 #define EXPECT_ledge "QBBBQQBQB$"
 #define EXPECT_hledge "QBBBQQQQB$"
 #define EXPECT_pledge "QBBBQQBQQB$"
+#define EXPECT_ooff "QBBBBBBBQB$"
 #define EXPECT_round_u "QBBBBBBBBBBBBB$"
 #define EXPECT_ring_u "QBBBBBBBBBBBBBBB$"
 #define EXPECT_tri_u "QBBBBBB$"
@@ -151,6 +152,13 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     compare_cells(call_udf(SHAPE_npoint, a, s), w, 4); \
     numeric_error(call_udf(SHAPE_npoint, a, (const double[]){-1, 0.02, 0.3, 2, 3, 5, 1, 1.5, 0.6, 1, 5})); \
 } while (0)
+#define TEST_ooff(c, proc) do { \
+    FARPROC a = (proc); const double s[] = {2e11, 0.02, 0.3, 1, 1, 1, 0.5, 0.5, 1, 60}; RmPlatesshellsResultOffcentre r = {0}; \
+    valid(#c, rm_platesshells_##c(&plate, 1, s[4], s[5], s[6], s + 7, 60, &r, NULL)); const double w[] = {r.w, r.mr, r.mt, r.mrt}; \
+    compare_cells(call_udf(SHAPE_ooff, a, s), w, 4); \
+    numeric_error(call_udf(SHAPE_ooff, a, (const double[]){-1, 0.02, 0.3, 1, 1, 1, 0.5, 0.5, 1, 60})); \
+    numeric_error(call_udf(SHAPE_ooff, a, (const double[]){2e11, 0.02, 0.3, 1, 1, 1, 0.5, 0.5, 1, 0})); \
+} while (0)
 #define TEST_aedge(c, proc) check(test_plate_call(SHAPE_aedge, (proc)))
 #define TEST_aring(c, proc) check(test_plate_call(SHAPE_aring, (proc)))
 #define TEST_ledge(c, proc) check(test_plate_call(SHAPE_ledge, (proc)))
@@ -219,6 +227,7 @@ int main(int argc, char **argv) {
     }
     failures += test_replay_parser();
     failures += replay_plate_cases(module);
+    failures += replay_offcentre_cases(module);
     check_exports();
     check(check_docs(module));
     check(check_uncertain(module));

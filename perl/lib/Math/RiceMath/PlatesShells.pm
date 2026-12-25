@@ -48,6 +48,9 @@ my @functions = (
         [qw(plate size q patch at terms)], 'Moments'
     ],
     [ navier_point => 'rm_platesshells_navier_point', [qw(plate size p load at terms)], 'Moments' ],
+    [   circular_offcentre => 'rm_platesshells_circular_offcentre',
+        [qw(plate edge a p c at terms)], 'Offcentre'
+    ],
 );
 
 for my $row (@functions) {
@@ -530,6 +533,22 @@ Use more terms near the load. Returns the rectangular result.
 
 C<float> form of L</navier_point>. Example: C<navier_point_f32( $plate, [ 2, 3 ], 5000, [ 1,
 1.5 ], [ 0.8, 1.2 ], 25 )>.
+
+=head2 circular_offcentre
+
+Solid round plate under one force away from the centre. C<circular_offcentre( plate, edge, a, p, c,
+at, terms )>. C<edge> is 0 for simply supported or 1 for clamped. C<a> is the radius and must be
+more than 0. C<p> is the finite force. C<c> is the radius of the force, from 0 up to but not
+including C<a>. C<at> is C<[r, theta]> with C<r> in (0, a] and C<theta> in radians. The point must
+not be the load point. C<terms> is 1 or more; use more terms near the load. Returns a hash with
+C<w>, C<mr>, C<mt> and C<mrt>.
+
+    print circular_offcentre( $plate, 1, 1, 1, 0.5, [ 0.5, 1 ], 60 )->{w}, "\n";
+
+=head2 circular_offcentre_f32
+
+C<float> form of L</circular_offcentre>. Example: C<circular_offcentre_f32( $plate, 1, 1, 1, 0.5,
+[ 0.5, 1 ], 60 )>.
 
 =head2 annular_uniform_edges, annular_uniform_edges_f32
 

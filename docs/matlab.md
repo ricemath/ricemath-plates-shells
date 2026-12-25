@@ -147,6 +147,7 @@ The computed bending stiffness must be finite and positive in the selected numbe
 | [`levy_edges_uniform`](#levy_edges_uniform) | Expanded plate load with independent edges. |
 | [`levy_edges_hydrostatic`](#levy_edges_hydrostatic) | Expanded plate load with independent edges. |
 | [`levy_edges_point`](#levy_edges_point) | Expanded plate load with independent edges. |
+| [`circular_offcentre`](#circular_offcentre) | Round plate under one force away from the centre. |
 
 ### `circular_uniform`
 
@@ -1361,9 +1362,45 @@ fprintf('%.10f\n', r.w);
 
 **Method:** The C wrapper calls the corresponding Rust expansion function.
 
+### `circular_offcentre`
+
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
+
+**Call:** `result = ricemath.platesshells.circular_offcentre(plate, edge, a, p, c, at, terms)`. Single inputs select float precision; other inputs select double. The edge is 0 (simply supported) or 1 (clamped).
+
+**Inputs:** Use one consistent unit system. The edge is simply supported (0) or clamped (1). `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `plate` | numeric 1×3 | Pa, m, 1 | Material and thickness `[E h nu]` | See material limits above |
+| `edge` | numeric scalar | 1 | Rim support code | Integer 0 or 1 |
+| `a` | numeric S | m | Plate radius | Finite; > 0 |
+| `p` | numeric S | N | Concentrated force | Finite |
+| `c` | numeric S | m | Load circle radius | Finite; 0 ≤ c < a |
+| `at` | numeric 1×2 | m, rad | Evaluation point `[r theta]` | Finite; 0 < r ≤ a; not load point |
+| `terms` | numeric scalar | 1 | Last harmonic | Integer ≥ 1 |
+
+**Result:** A struct with `w`, `mr`, `mt`, `mrt`: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`.
+
+**Errors:** `ricemath:platesshells:invalid_input`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite.
+
+**Example:**
+
+```matlab
+r = ricemath.platesshells.circular_offcentre([12,1,.3], 1, 1, 1, .5, [.5,1], 60);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.0050336094
+```
+
+**Method:** The C wrapper calls the Rust Fourier-series formula.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

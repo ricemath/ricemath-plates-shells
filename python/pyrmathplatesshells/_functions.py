@@ -19,6 +19,7 @@ _names = {
     "out4": "Result4",
     "out2": "Result2",
     "outm": "RectangularResult",
+    "outo": "OffcentreResult",
 }
 for _key, _name in _names.items():
     _fields = [(field, float) for field in _native.FIELDS[_key].split()]

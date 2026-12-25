@@ -232,6 +232,7 @@ invalid thickness: #NUM!
 | `PLATESSHELLS.LEVY_EDGES_UNIFORM` | `E,h,nu,edges,size,q,at,terms` | w, mx, my, mxy |
 | `PLATESSHELLS.LEVY_EDGES_HYDROSTATIC` | `E,h,nu,edges,size,q,at,terms` | w, mx, my, mxy |
 | `PLATESSHELLS.LEVY_EDGES_POINT` | `E,h,nu,edges,size,p,load_at,at,terms` | w, mx, my, mxy |
+| `PLATESSHELLS.CIRCULAR_OFFCENTRE` | `E,h,nu,edge,a,p,c,at,terms` | w, mr, mt, mrt |
 
 ### `annular_uniform_edges`
 
@@ -312,6 +313,17 @@ Worksheet numbers use double precision; `_f32` exports have no separate workshee
 Example: `=PLATESSHELLS.LEVY_EDGES_POINT(12,1,0.3,{1,2},{2,3},1,{1,0.3},{1,0},21)` gives first cell
 `0.0529118730` when formatted to ten digits after the decimal point.
 The checked deflection is `levy_edges_point w=0.0529118730`.
+
+### `circular_offcentre`
+
+Call `=PLATESSHELLS.CIRCULAR_OFFCENTRE(E,h,nu,edge,a,p,c,at,terms)`.
+
+`edge` is 0 (simply supported) or 1 (clamped). The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order. `at` is a range of two cells.
+
+The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. The result spills across one row. Invalid numeric inputs give `#NUM!`; a wrong size of `at` gives `#VALUE!`. Worksheet numbers use double precision.
+
+Example: `=PLATESSHELLS.CIRCULAR_OFFCENTRE(12,1,0.3,1,1,1,0.5,{0.5,1},60)` gives first cell
+`0.0050336094` when formatted to ten digits after the decimal point.
 
 ## Uncertainty
 

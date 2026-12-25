@@ -39,6 +39,10 @@ typedef struct RmPlatesshellsResult5_f32 { float w; float slope; float mr; float
 typedef struct RmPlatesshellsResult4 { double w; double slope; double mx; double qx; } RmPlatesshellsResult4;
 /* Deflection, slope, axial bending moment and shear of a cylindrical shell. */
 typedef struct RmPlatesshellsResult4_f32 { float w; float slope; float mx; float qx; } RmPlatesshellsResult4_f32;
+/* Deflection and the three moments of a round plate under an off-centre force. */
+typedef struct RmPlatesshellsResultOffcentre { double w; double mr; double mt; double mrt; } RmPlatesshellsResultOffcentre;
+/* Deflection and the three moments of a round plate under an off-centre force. */
+typedef struct RmPlatesshellsResultOffcentre_f32 { float w; float mr; float mt; float mrt; } RmPlatesshellsResultOffcentre_f32;
 /* Membrane forces per unit length, with tension positive. */
 typedef struct RmPlatesshellsResult2 { double n_meridian; double n_hoop; } RmPlatesshellsResult2;
 /* Membrane forces per unit length, with tension positive. */
@@ -91,6 +95,10 @@ int32_t rm_platesshells_levy_simply_supported_f32(const RmPlatesshellsPlate_f32 
 int32_t rm_platesshells_levy_clamped(const RmPlatesshellsPlate *plate, const double *size, double q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
 /* Rectangular plate, two opposite edges simply supported and two clamped, uniform pressure. */
 int32_t rm_platesshells_levy_clamped_f32(const RmPlatesshellsPlate_f32 *plate, const float *size, float q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
+int32_t rm_platesshells_circular_offcentre(const RmPlatesshellsPlate *plate, int32_t edge, double a, double p, double c, const double *at, uint32_t terms, RmPlatesshellsResultOffcentre *out, RmPlatesshellsErrorDetail *detail);
+/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
+int32_t rm_platesshells_circular_offcentre_f32(const RmPlatesshellsPlate_f32 *plate, int32_t edge, float a, float p, float c, const float *at, uint32_t terms, RmPlatesshellsResultOffcentre_f32 *out, RmPlatesshellsErrorDetail *detail);
 /* Membrane forces of a sphere under pressure. */
 int32_t rm_platesshells_sphere_pressure(double p, double radius, RmPlatesshellsResult2 *out, RmPlatesshellsErrorDetail *detail);
 /* Membrane forces of a sphere under pressure. */

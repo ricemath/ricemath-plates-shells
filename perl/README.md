@@ -21,6 +21,8 @@ Expanded plate loads: `annular_uniform_edges`, `annular_ring`,
 `levy_edges_uniform`, `levy_edges_hydrostatic` and `levy_edges_point`.
 Each has an `_f32` form. See [calls, units, limits and checked examples](../docs/perl.md#expanded-plate-loads).
 
+Round plate under one force away from the centre: `circular_offcentre($plate, $edge, $a, $p, $c, [$r, $theta], $terms)`, with an `_f32` form. $edge is 0 (simply supported) or 1 (clamped). It returns a hash with `w`, `mr`, `mt` and `mrt`. See [the Perl API document](../docs/perl.md#circular_offcentre).
+
 Series convergence helpers: `series_sum_st(max_terms, rel_tol, term)` and
 `series_sum_aitken(max_terms, rel_tol, term)`. Pass a code reference for `term(k)`.
 Both return a hash reference with `sum` and `terms`. They use double because the C library

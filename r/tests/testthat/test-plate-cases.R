@@ -58,7 +58,7 @@ test_that("Given the R page calls, their printed outputs match the page", {
   page <- paste(readLines(file.path(expansion_root, "r", "README.md")), collapse = "\n")
   lines <- strsplit(page, "\n", fixed = TRUE)[[1]]
   examples <- grep('^Example: `', lines, value = TRUE)
-  expect_length(examples, 5)
+  expect_length(examples, 6)
   for (line in examples) {
     call <- sub('^Example: `([^`]+)`.*$', '\\1', line)
     output <- sub('.* prints `([^`]+)`.*$', '\\1', line)

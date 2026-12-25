@@ -40,6 +40,9 @@ module ricemath_platesshells
   type, bind(c), public :: rm_platesshells_result_moments
     real(c_double) :: w, mx, my, mxy
   end type
+  type, bind(c), public :: rm_platesshells_result_offcentre
+    real(c_double) :: w, mr, mt, mrt
+  end type
 
   type, bind(c), public :: rm_platesshells_plate_f32
     real(c_float) :: e, h, nu
@@ -55,6 +58,9 @@ module ricemath_platesshells
   end type
   type, bind(c), public :: rm_platesshells_result_moments_f32
     real(c_float) :: w, mx, my, mxy
+  end type
+  type, bind(c), public :: rm_platesshells_result_offcentre_f32
+    real(c_float) :: w, mr, mt, mrt
   end type
 
   public :: rm_platesshells_error_kind, rm_platesshells_error_kind_name, rm_platesshells_version
@@ -503,6 +509,34 @@ module ricemath_platesshells
       type(rm_platesshells_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function
+    function rm_platesshells_circular_offcentre(plate, edge, a, p, c, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_circular_offcentre') result(code)
+      import
+      type(rm_platesshells_plate), intent(in) :: plate
+      integer(c_int32_t), value :: edge
+      real(c_double), value :: a
+      real(c_double), value :: p
+      real(c_double), value :: c
+      real(c_double), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_offcentre), intent(out) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function rm_platesshells_circular_offcentre_f32(plate, edge, a, p, c, at, terms, out, detail) &
+        bind(c, name='rm_platesshells_circular_offcentre_f32') result(code)
+      import
+      type(rm_platesshells_plate_f32), intent(in) :: plate
+      integer(c_int32_t), value :: edge
+      real(c_float), value :: a
+      real(c_float), value :: p
+      real(c_float), value :: c
+      real(c_float), intent(in) :: at(2)
+      integer(c_int32_t), value :: terms
+      type(rm_platesshells_result_offcentre_f32), intent(out) :: out
+      type(rm_platesshells_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
     function rm_platesshells_sphere_pressure(p, radius, out, detail) &
         bind(c, name='rm_platesshells_sphere_pressure') result(code)
       import
@@ -718,6 +752,8 @@ module ricemath_platesshells
     rm_platesshells_levy_simply_supported_f32, &
     rm_platesshells_levy_clamped, &
     rm_platesshells_levy_clamped_f32, &
+    rm_platesshells_circular_offcentre, &
+    rm_platesshells_circular_offcentre_f32, &
     rm_platesshells_sphere_pressure, &
     rm_platesshells_sphere_pressure_f32, &
     rm_platesshells_cylinder_pressure, &

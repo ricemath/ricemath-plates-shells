@@ -17,6 +17,7 @@ t/04-series-sum.t
 t/05-uncertain.t
 t/10-replay.t
 t/11-plate-cases.t
+t/12-offcentre.t
 t/20-docs.t
 t/21-dist.t
 t/22-pod.t

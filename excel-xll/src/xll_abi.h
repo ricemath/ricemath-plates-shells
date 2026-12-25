@@ -48,4 +48,5 @@ typedef int (WINAPI *Excel12Callback)(int, int, XLOPER12 **, XLOPER12 *);
 #define TYPE_ledge "QBBBQQBQB$"
 #define TYPE_hledge "QBBBQQQQB$"
 #define TYPE_pledge "QBBBQQBQQB$"
+#define TYPE_ooff "QBBBBBBBQB$"
 #endif

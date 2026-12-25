@@ -20,6 +20,7 @@ typedef struct {
 static const char *const L5[] = {"w", "slope", "mr", "mt", "shear"};
 static const char *const L4[] = {"w", "slope", "mx", "qx"};
 static const char *const L2[] = {"n_meridian", "n_hoop"};
+static const char *const LO[] = {"w", "mr", "mt", "mrt"};
 static const char *const LM[] = {"w", "mx", "my", "mxy"};
 
 /* The order is the order of the function list in R/functions.R. */
@@ -48,6 +49,7 @@ static const Spec SPECS[] = {
     {11, 4, LM}, /* 21 levy_edges_uniform */
     {12, 4, LM}, /* 22 levy_edges_hydrostatic */
     {13, 4, LM}, /* 23 levy_edges_point */
+    {10, 4, LO}, /* 24 circular_offcentre */
 };
 #define NSPECS ((int)(sizeof SPECS / sizeof SPECS[0]))
 
@@ -127,6 +129,23 @@ static int32_t call_rect(int id, const double *a, double *out, Detail *d, int *o
   return code;
 }
 
+static int32_t call_offcentre(const double *a, double *out, Detail *d, int *ok) {
+  Plate p = {a[0], a[1], a[2]};
+  RmPlatesshellsResultOffcentre r = {0};
+  int e = to_int(a[3], ok);
+  double terms = a[9];
+  if (!*ok) return 0;
+  if (!isfinite(terms) || terms != floor(terms) || terms < 0 || terms > 4294967295.0) {
+    *ok = 0;
+    return 0;
+  }
+  int32_t code = rm_platesshells_circular_offcentre(&p, e, a[4], a[5], a[6], a + 7, (uint32_t)terms, &r, d);
+  if (code == 0) {
+    out[0] = r.w; out[1] = r.mr; out[2] = r.mt; out[3] = r.mrt;
+  }
+  return code;
+}
+
 static int32_t call_expanded(int id, const double *a, double *out, Detail *d, int *ok) {
   Plate p = {a[0], a[1], a[2]};
   int32_t edges[2] = {to_int(a[3], ok), to_int(a[4], ok)};
@@ -158,6 +177,7 @@ static int32_t call_expanded(int id, const double *a, double *out, Detail *d, in
 }
 
 static int32_t dispatch(int id, const double *a, double *out, Detail *d, int *ok) {
+  if (id == 24) return call_offcentre(a, out, d, ok);
   if (id >= 19) return call_expanded(id, a, out, d, ok);
   if (id <= 4) return call_round(id, a, out, d, ok);
   if (id == 5) {

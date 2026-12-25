@@ -399,6 +399,16 @@ Fortran call: `status = rm_platesshells_levy_clamped(plate, size, q, at, terms, 
 
 **It fails when:** `size` is not finite and positive. It also fails when `q` is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order.
 
+### `circular_offcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+
+Fortran call: `status = rm_platesshells_circular_offcentre(plate, edge, a, p, c, at, terms, out, detail)`. Leave out `detail` if you do not need it. For single precision use `rm_platesshells_circular_offcentre_f32` with `real(c_float)` values. `out` is `rm_platesshells_result_offcentre` with the fields `w`, `mr`, `mt`, `mrt`.
+
+**Inputs:** `edge` is 0 (simply supported) or 1 (clamped). The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+**Result:** The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite.
+
 ### `sphere_pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.

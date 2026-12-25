@@ -856,6 +856,14 @@ Use one consistent unit system. E is force/area, h and coordinates are lengths, 
 
 Example: `levy_edges_point($plate, [1,2], [2,3], 1, [1,.3], [1,0], 21)->{w}` prints `0.0529118730` with `printf "%.10f", ...`.
 
+### `circular_offcentre`
+
+Call `circular_offcentre($plate, edge, a, p, c, at, terms)`. Use `circular_offcentre_f32` for single precision. The edge is 0 (simply supported) or 1 (clamped). The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. Perl raises the usual `die` with the name of the input.
+
+Example: `circular_offcentre([12,1,.3], 1, 1, 1, .5, [.5,1], 60)->{w}` prints `0.0050336094` with `printf "%.10f", ...`.
+
 ## Series convergence helpers
 
 These helpers use double because the C library has only double callbacks and no `_f32` exports for these helpers.

@@ -48,6 +48,8 @@ public final class BindingTest {
             case "levy_simply_supported_f32" -> levySimplySupported(pf, new float[]{(float)a[3],(float)a[4]}, (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
             case "levy_clamped" -> levyClamped(p, new double[]{a[3],a[4]}, a[5], new double[]{a[6],a[7]}, (int)a[8]);
             case "levy_clamped_f32" -> levyClamped(pf, new float[]{(float)a[3],(float)a[4]}, (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
+            case "circular_offcentre" -> circularOffcentre(p, edge, a[3], a[4], a[5], new double[]{a[6],a[7]}, (int)a[8]);
+            case "circular_offcentre_f32" -> circularOffcentre(pf, edge, (float)a[3], (float)a[4], (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
             case "sphere_pressure" -> spherePressure(a[0], a[1]);
             case "sphere_pressure_f32" -> spherePressure((float)a[0], (float)a[1]);
             case "cylinder_pressure" -> cylinderPressure(a[0], a[1]);
@@ -106,6 +108,27 @@ public final class BindingTest {
         System.out.println("replay " + (f32 ? "f32" : "f64") + ": " + rows + " rows, " + errors + " errors, " + xRows + " route X");
         return rows;
     }
+    // Given the off-centre reference data, when each row is called, then it agrees at the Rust tolerance.
+    private static void offcentre() throws Exception {
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/circular_offcentre.tsv"))) {
+            String[] c = line.split("\t", -1);
+            if (line.startsWith("#") || !c[0].equals("circular_offcentre")) continue;
+            double[] a = Arrays.stream(c[3].split(",")).mapToDouble(BindingTest::number).toArray();
+            Edge edge = c[1].equals("clamped") ? Edge.CLAMPED : Edge.SIMPLY_SUPPORTED;
+            ResultOffcentre r = circularOffcentre(new Plate(a[0], a[1], a[2]), edge, a[3], a[4], a[5], new double[]{a[6], a[7]}, (int) a[8]);
+            double got = new double[]{r.w(), r.mr(), r.mt(), r.mrt()}[Integer.parseInt(c[4])];
+            require(Math.abs(got - number(c[6])) <= number(c[8]) * Math.ulp(1.0) * number(c[7]), "offcentre " + line);
+            rows++;
+        }
+        require(rows == 432, "offcentre rows " + rows);
+        try {
+            circularOffcentre(new Plate(12, 1, 0.3), Edge.CLAMPED, 1, 1, 0.5, new double[]{0.5, 1}, 0);
+            require(false, "offcentre terms 0 accepted");
+        } catch (PlatesException error) {
+            require(error.detail().field().equals("terms"), "offcentre error field");
+        }
+    }
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_platesshells.h"));
         String page = Files.readString(Path.of("java/README.md"));
@@ -125,7 +148,7 @@ public final class BindingTest {
             require(page.contains("`" + method + "`"), "Missing user documentation: " + method);
             count++;
         }
-        require(count == 53, "header export count " + count);
+        require(count == 55, "header export count " + count);
         System.out.println("coverage: " + count + " C exports");
     }
     private static void callbacksAndErrors() {

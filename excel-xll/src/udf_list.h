@@ -23,3 +23,4 @@ UDF(annular_ring, ANNULAR_RING, aring, "Expanded plate load. E,q: force/area; p:
 UDF(levy_edges_uniform, LEVY_EDGES_UNIFORM, ledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
 UDF(levy_edges_hydrostatic, LEVY_EDGES_HYDROSTATIC, hledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
 UDF(levy_edges_point, LEVY_EDGES_POINT, pledge, "Expanded plate load. E,q: force/area; p: force; h,dimensions,coordinates,w: length; moments: moment/length; shear: force/length.")
+UDF(circular_offcentre, CIRCULAR_OFFCENTRE, ooff, "Solid circular plate under a point force off the centre. E: force/area; p: force; h,a,c,at(r,theta): length and rad; terms: count; w: length; mr,mt,mrt: moment/length.")
