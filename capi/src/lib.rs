@@ -7,7 +7,7 @@ use ricemath_plates_shells::levy_edges::{
     LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
 };
 use ricemath_plates_shells::{
-    Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
+    Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_offcentre::circular_offcentre, circular_patch, circular_point,
     circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
     ellipsoid_pressure, levy_clamped, levy_simply_supported, navier_patch, navier_point,
     navier_uniform, sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
@@ -77,6 +77,16 @@ pub struct RmPlatesshellsResult4<T> {
     #[doc = "Axial bending moment."] pub mx: T,
     #[doc = "Axial shear force."] pub qx: T,
 }
+/// Deflection and the three moments of a round plate under an off-centre force.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
+pub struct RmPlatesshellsResultOffcentre<T> {
+    #[doc = "Deflection."] pub w: T,
+    #[doc = "Radial bending moment."] pub mr: T,
+    #[doc = "Tangential bending moment."] pub mt: T,
+    #[doc = "Twisting moment."] pub mrt: T,
+}
 /// Membrane forces per unit length, with tension positive.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -105,6 +115,7 @@ macro_rules! result_from {
 }
 result_from!(RmPlatesshellsResult5, 5, w, slope, mr, mt, shear);
 result_from!(RmPlatesshellsResult4, 4, w, slope, mx, qx);
+result_from!(RmPlatesshellsResultOffcentre, 4, w, mr, mt, mrt);
 result_from!(RmPlatesshellsResult2, 2, n_meridian, n_hoop);
 result_from!(RmPlatesshellsResultMoments, 4, w, mx, my, mxy);
 /// A fault: the code and the texts of the detail.
@@ -296,6 +307,7 @@ macro_rules! abi {
     (count, $t:ty) => { u32 };
     (outm, $t:ty) => { *mut RmPlatesshellsResultMoments<$t> };
     (out4, $t:ty) => { *mut RmPlatesshellsResult4<$t> };
+    (outo, $t:ty) => { *mut RmPlatesshellsResultOffcentre<$t> };
     (out2, $t:ty) => { *mut RmPlatesshellsResult2<$t> };
     (out5, $t:ty) => { *mut RmPlatesshellsResult5<$t> };
 }
@@ -308,6 +320,7 @@ macro_rules! null {
     (quad, $v:expr) => { $v.is_null() };
     (outm, $v:expr) => { $v.is_null() };
     (out4, $v:expr) => { $v.is_null() };
+    (outo, $v:expr) => { $v.is_null() };
     (out2, $v:expr) => { $v.is_null() };
     (out5, $v:expr) => { $v.is_null() };
     ($k:ident, $v:expr) => { false };
@@ -324,6 +337,7 @@ macro_rules! names {
     (count, $p:ident) => { &[stringify!($p)] };
     (outm, $p:ident) => { &[] };
     (out4, $p:ident) => { &[] };
+    (outo, $p:ident) => { &[] };
     (out2, $p:ident) => { &[] };
     (out5, $p:ident) => { &[] };
 }
@@ -406,6 +420,9 @@ export!("Rectangular plate, two opposite edges simply supported, uniform pressur
 export!("Rectangular plate, two opposite edges simply supported and two clamped, uniform pressure.",
     rm_platesshells_levy_clamped, rm_platesshells_levy_clamped_f32,
     (plate: plate, size: pair, q: scalar, at: pair, terms: count; out: outm), |plate, size, q, at, terms| levy_clamped(&plate, size, q, at, terms));
+export!("Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt.",
+    rm_platesshells_circular_offcentre, rm_platesshells_circular_offcentre_f32,
+    (plate: plate, edge: edge, a: scalar, p: scalar, c: scalar, at: pair, terms: count; out: outo), |plate, edge, a, p, c, at, terms| circular_offcentre(&plate, edge, a, p, c, at, terms));
 export!("Membrane forces of a sphere under pressure.",
     rm_platesshells_sphere_pressure, rm_platesshells_sphere_pressure_f32,
     (p: scalar, radius: scalar; out: out2), sphere_pressure);
