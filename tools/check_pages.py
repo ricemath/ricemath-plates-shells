@@ -126,6 +126,11 @@ def crate_functions(root: Path) -> list[str]:
     return sorted(names - {"crate", "self"})
 
 
+def reference_functions(text: str) -> list[str]:
+    """Return the names of the ### `name` headings of functions.md that are plain identifiers."""
+    return re.findall(r"^### `([a-z][a-z0-9_]*)`\s*$", text, re.MULTILINE)
+
+
 def key_for(key: str, names: list[str]) -> str | None:
     """Match a header key to a function name; allow a New prefix."""
     return (
@@ -229,10 +234,11 @@ def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> li
 
 def run(root: Path) -> list[str]:
     """Check all pages under root; return the faults."""
-    names = [norm(n) for n in crate_functions(root)]
     path = root / FUNCTIONS
     if not path.exists():
         return [f"{FUNCTIONS}: the file is missing"]
+    listed = reference_functions(path.read_text(encoding="utf-8"))
+    names = sorted({norm(n) for n in [*crate_functions(root), *listed]})
     ref = {
         k: plain(v) or ""
         for k, v in sections(path.read_text(encoding="utf-8"), names).items()
