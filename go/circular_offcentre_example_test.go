@@ -17,4 +17,5 @@ func ExampleCircularOffcentre() {
 	}
 	fmt.Printf("%.10g\n", v)
 	// Output:
+	// [3.791773646 28.57013402 10.9257358 -1.143862188]
 }
