@@ -1,6 +1,7 @@
 package platesshells
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -12,19 +13,11 @@ import (
 	"ricemath.com/plates-shells/internal/fixture"
 )
 
-// offcentreReplay reads tests/data/circular_offcentre.tsv in place and checks every row
+// offcentreReplay reads testdata/circular_offcentre.tsv (a copy of tests/data/circular_offcentre.tsv) and checks every row
 // whose number of terms is at most maxTerms, at the tolerance of tests/circular_offcentre.rs.
 func offcentreReplay[T Float](t *testing.T, maxTerms int) int {
 	t.Helper()
-	data := repoFile(t, "tests/data/circular_offcentre.tsv")
-	if data == nil {
-		return 0
-	}
-	path := filepath.Join(t.TempDir(), "circular_offcentre.tsv")
-	if err := os.WriteFile(path, data, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	tab, err := fixture.Read(path)
+	tab, err := fixture.Read("testdata/circular_offcentre.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,6 +49,16 @@ func offcentreReplay[T Float](t *testing.T, maxTerms int) int {
 		checked++
 	}
 	return checked
+}
+
+func TestCircularOffcentreCopyEqualsRepositoryTable(t *testing.T) {
+	a, err := os.ReadFile("testdata/circular_offcentre.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := repoFile(t, "tests/data/circular_offcentre.tsv"); b != nil && !bytes.Equal(a, b) {
+		t.Fatal("go/testdata/circular_offcentre.tsv differs from tests/data/circular_offcentre.tsv")
+	}
 }
 
 func TestCircularOffcentreReplayFloat64(t *testing.T) {
