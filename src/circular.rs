@@ -62,6 +62,12 @@ use crate::plate::{Edge, Plate};
 /// - [`navier_uniform`](crate::navier_uniform): the same load on a rectangular plate.
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
+///
+/// # References
+///
+/// - Method: `docs/methods/circular.md#circular_uniform`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -119,6 +125,11 @@ pub fn circular_uniform<T: Float>(
 /// [`circular_uniform_propagate`] for full gradients and correlations.
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
+///
+/// # References
+///
+/// - Same method as `circular_uniform`; see its references.
+/// - Status: open gap: same method as `circular_uniform`, which is an open gap.
 pub fn circular_uniform_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -169,6 +180,11 @@ pub fn circular_uniform_u<T: Float>(
 /// [`circular_uniform_u`] for measured arguments.
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
+///
+/// # References
+///
+/// - Same method as `circular_uniform`; see its references.
+/// - Status: open gap: same method as `circular_uniform`, which is an open gap.
 pub fn circular_uniform_propagate<T: Float>(
     edge: Edge,
     values: [T; 6],

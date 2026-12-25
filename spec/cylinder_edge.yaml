@@ -12,6 +12,7 @@ formula: "beta^4 = 3 (1 - nu^2) / (R^2 h^2); w = e^(-beta x) (beta M0 (sin beta 
 range_note: "radius > 0; m0, q0 finite; x >= 0"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

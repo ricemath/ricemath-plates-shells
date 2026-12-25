@@ -1,0 +1,281 @@
+# One table for each public function. Form: docs/bibliography/README.md
+
+["annular_uniform"]
+kind = "textbook"
+method = "docs/methods/annular.md#annular_uniform"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["annular_inner_load"]
+kind = "textbook"
+method = "docs/methods/annular.md#annular_inner_load"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["annular_uniform_edges"]
+kind = "derived"
+method = "docs/methods/annular_edges.md#annular_uniform_edges"
+refs = []
+
+["annular_ring"]
+kind = "derived"
+method = "docs/methods/annular_edges.md#annular_ring"
+refs = []
+
+["circular_uniform"]
+kind = "textbook"
+method = "docs/methods/circular.md#circular_uniform"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["circular_point"]
+kind = "textbook"
+method = "docs/methods/circular_load.md#circular_point"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["circular_patch"]
+kind = "textbook"
+method = "docs/methods/circular_load.md#circular_patch"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["circular_offcentre"]
+kind = "derived"
+method = "docs/methods/circular_offcentre.md#circular_offcentre"
+refs = []
+
+["cylinder_edge"]
+kind = "textbook"
+method = "docs/methods/cylinder_edge.md#cylinder_edge"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["spherical_dome_weight"]
+kind = "textbook"
+method = "docs/methods/dome.md#spherical_dome_weight"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["spherical_dome_snow"]
+kind = "textbook"
+method = "docs/methods/dome.md#spherical_dome_snow"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["conical_roof_weight"]
+kind = "textbook"
+method = "docs/methods/dome.md#conical_roof_weight"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["levy_simply_supported"]
+kind = "textbook"
+method = "docs/methods/levy.md#levy_simply_supported"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["levy_clamped"]
+kind = "textbook"
+method = "docs/methods/levy.md#levy_clamped"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["levy_edges_uniform"]
+kind = "derived"
+method = "docs/methods/levy_edges.md#levy_edges_uniform"
+refs = []
+
+["levy_edges_hydrostatic"]
+kind = "derived"
+method = "docs/methods/levy_edges.md#levy_edges_hydrostatic"
+refs = []
+
+["levy_edges_point"]
+kind = "derived"
+method = "docs/methods/levy_edges.md#levy_edges_point"
+refs = []
+
+["ellipsoid_pressure"]
+kind = "textbook"
+method = "docs/methods/membrane.md#ellipsoid_pressure"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["torus_pressure"]
+kind = "textbook"
+method = "docs/methods/membrane.md#torus_pressure"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["navier_uniform"]
+kind = "textbook"
+method = "docs/methods/navier.md#navier_uniform"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["navier_patch"]
+kind = "textbook"
+method = "docs/methods/navier.md#navier_patch"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["navier_point"]
+kind = "textbook"
+method = "docs/methods/navier.md#navier_point"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+
+["sphere_pressure"]
+kind = "derived"
+method = "docs/methods/membrane.md#sphere_pressure"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
+
+["cylinder_pressure"]
+kind = "derived"
+method = "docs/methods/membrane.md#cylinder_pressure"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
+
+["cone_pressure"]
+kind = "derived"
+method = "docs/methods/membrane.md#cone_pressure"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
+
+["Plate::new"]
+kind = "definition"
+method = "docs/methods/plate.md#plate-new"
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["series_sum_st"]
+kind = "definition"
+method = "docs/methods/convergence.md#series_sum_st"
+refs = []
+
+["series_sum_aitken"]
+kind = "algorithm"
+method = "docs/methods/convergence.md#series_sum_aitken"
+refs = [{ work = "aitken1926", locator = "missing", read = "none", role = "algorithm" } ]
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+
+["annular_uniform_u"]
+kind = "same-as"
+of = "annular_uniform"
+
+["annular_uniform_propagate"]
+kind = "same-as"
+of = "annular_uniform"
+
+["annular_inner_load_u"]
+kind = "same-as"
+of = "annular_inner_load"
+
+["annular_inner_load_propagate"]
+kind = "same-as"
+of = "annular_inner_load"
+
+["sphere_pressure_batch"]
+kind = "same-as"
+of = "sphere_pressure"
+
+["cylinder_pressure_batch"]
+kind = "same-as"
+of = "cylinder_pressure"
+
+["circular_uniform_u"]
+kind = "same-as"
+of = "circular_uniform"
+
+["circular_uniform_propagate"]
+kind = "same-as"
+of = "circular_uniform"
+
+["circular_point_u"]
+kind = "same-as"
+of = "circular_point"
+
+["circular_point_propagate"]
+kind = "same-as"
+of = "circular_point"
+
+["circular_patch_u"]
+kind = "same-as"
+of = "circular_patch"
+
+["circular_patch_propagate"]
+kind = "same-as"
+of = "circular_patch"
+
+["spherical_dome_weight_u"]
+kind = "same-as"
+of = "spherical_dome_weight"
+
+["spherical_dome_weight_propagate"]
+kind = "same-as"
+of = "spherical_dome_weight"
+
+["spherical_dome_snow_u"]
+kind = "same-as"
+of = "spherical_dome_snow"
+
+["spherical_dome_snow_propagate"]
+kind = "same-as"
+of = "spherical_dome_snow"
+
+["conical_roof_weight_u"]
+kind = "same-as"
+of = "conical_roof_weight"
+
+["conical_roof_weight_propagate"]
+kind = "same-as"
+of = "conical_roof_weight"
+
+["sphere_pressure_u"]
+kind = "same-as"
+of = "sphere_pressure"
+
+["sphere_pressure_propagate"]
+kind = "same-as"
+of = "sphere_pressure"
+
+["cylinder_pressure_u"]
+kind = "same-as"
+of = "cylinder_pressure"
+
+["cylinder_pressure_propagate"]
+kind = "same-as"
+of = "cylinder_pressure"
+
+["cone_pressure_u"]
+kind = "same-as"
+of = "cone_pressure"
+
+["cone_pressure_propagate"]
+kind = "same-as"
+of = "cone_pressure"
+
+["ellipsoid_pressure_u"]
+kind = "same-as"
+of = "ellipsoid_pressure"
+
+["ellipsoid_pressure_propagate"]
+kind = "same-as"
+of = "ellipsoid_pressure"
+
+["torus_pressure_u"]
+kind = "same-as"
+of = "torus_pressure"
+
+["torus_pressure_propagate"]
+kind = "same-as"
+of = "torus_pressure"
+
+["Plate::new_u"]
+kind = "same-as"
+of = "Plate::new"
+
+["Plate::new_propagate"]
+kind = "same-as"
+of = "Plate::new"

@@ -13,6 +13,7 @@ formula: "ST: stop when |t_k| <= rel_tol * |S_k|; A2: S'_k = S_k - (S_k - S_{k-1
 range_note: "rel_tol finite and > 0; every term and the running sum finite; max_terms >= 1 for ST and >= 3 for A2; no stop within max_terms gives an error and no partial sum"
 citations:
   - source: "A. C. Aitken, On Bernoulli's numerical solution of algebraic equations, Proc. Roy. Soc. Edinburgh 46 (1926)"
+    work: aitken1926
     locator: "missing"
     read: none
 validation:

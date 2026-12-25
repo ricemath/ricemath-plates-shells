@@ -26,6 +26,7 @@ formula: "N_phi / r1 + N_theta / r2 = p and the cap equilibrium N_phi = p r2 / 2
 range_note: "p finite; radius, a, b, r0 > 0; cone alpha in [0, pi/2); ellipsoid phi in [0, pi]; torus r0 > a"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

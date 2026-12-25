@@ -74,6 +74,11 @@ fn check_rel_tol<T: Float>(rel_tol: T) -> Result<(), Error> {
 /// - [`series_sum_aitken`]: method A2, Aitken delta-squared extrapolation.
 ///
 /// Background: [convergent series](https://en.wikipedia.org/wiki/Convergent_series).
+///
+/// # References
+///
+/// - Method: `docs/methods/convergence.md#series_sum_st`.
+/// - Status: complete.
 pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,
@@ -136,6 +141,12 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// - [`series_sum_st`]: method ST, small-term stop.
 ///
 /// Background: [Aitken's delta-squared process](https://en.wikipedia.org/wiki/Aitken%27s_delta-squared_process).
+///
+/// # References
+///
+/// - Method: `docs/methods/convergence.md#series_sum_aitken`.
+/// - Aitken, A. C., On Bernoulli's numerical solution of algebraic equations (1926): no locator yet; algorithm; not read; the formula is not yet traced to a text.
+/// - Status: open gap: the source of the method was not read (read: none, no locator).
 pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,

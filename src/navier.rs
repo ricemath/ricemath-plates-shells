@@ -88,6 +88,12 @@ use crate::plate::Plate;
 /// - [`levy_simply_supported`](crate::levy_simply_supported): the same plate by a single series.
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_uniform`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -134,6 +140,12 @@ pub fn navier_uniform<T: Float>(
 /// - [`navier_point`]: a point force instead of a patch.
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_patch`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -194,6 +206,12 @@ pub fn navier_patch<T: Float>(
 /// - [`circular_point`](crate::circular_point): a point force on a round plate.
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_point`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],

@@ -57,6 +57,12 @@ impl<T: Float> Plate<T> {
     /// - [`circular_uniform`](crate::circular_uniform): a use of the plate, a solid round plate.
     /// - [`navier_uniform`](crate::navier_uniform): a use of the plate, a rectangular plate.
     /// - [`cylinder_edge`](crate::cylinder_edge()): a use of the plate as a shell wall.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/plate.md#plate-new`.
+    /// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+    /// - Status: complete.
     pub fn new(e: T, h: T, nu: T) -> Result<Self, Error> {
         check_positive("e", e)?;
         check_positive("h", h)?;
@@ -99,6 +105,11 @@ impl<T: Float> Plate<T> {
     /// ```
     /// # See also
     /// [`Self::new`].
+    ///
+    /// # References
+    ///
+    /// - Same method as `Plate::new`; see its references.
+    /// - Status: complete.
     pub fn new_u(
         e: crate::uncertain::Measured<T>,
         h: crate::uncertain::Measured<T>,
@@ -138,6 +149,11 @@ impl<T: Float> Plate<T> {
     /// ```
     /// # See also
     /// [`Self::new_u`].
+    ///
+    /// # References
+    ///
+    /// - Same method as `Plate::new`; see its references.
+    /// - Status: complete.
     pub fn new_propagate(
         values: [T; 3],
         std_devs: [T; 3],

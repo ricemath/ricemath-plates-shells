@@ -17,6 +17,7 @@ formula: "phi = w' = particular + c1 rho + c2 / rho, Qr from statics; c1, c2 fro
 range_note: "a > 0; b in (0, a); q, P finite; r in [b, a]"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

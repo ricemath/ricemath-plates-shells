@@ -13,6 +13,7 @@ formula: "w = sum over odd m of (4 q / (m pi D lam^4)) (1 + A cosh(lam y) + B la
 range_note: "a, b > 0; q finite; x in [0, a], y in [-b/2, b/2]; terms >= 1"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

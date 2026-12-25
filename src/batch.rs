@@ -47,6 +47,11 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// - [`sphere_pressure_batch`]: the related function.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
+/// - Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -87,6 +92,11 @@ fn check_lengths<T>(p: &[T], r: &[T], out: &[Result<[T; 2], Error>]) -> Result<(
 /// - [`cylinder_pressure_batch`]: the related function.
 ///
 /// Background: [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// - Same method as `sphere_pressure`; see its references.
+/// - Status: complete.
 pub fn sphere_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],
@@ -123,6 +133,11 @@ pub fn sphere_pressure_batch<T: Float>(
 /// - [`sphere_pressure_batch`]: the related function.
 ///
 /// Background: [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// - Same method as `cylinder_pressure`; see its references.
+/// - Status: complete.
 pub fn cylinder_pressure_batch<T: Float>(
     p: &[T],
     radius: &[T],

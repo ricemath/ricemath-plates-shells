@@ -317,6 +317,11 @@ fn linear_load<T: Float>(
 /// [`levy_edges_hydrostatic`], [`levy_edges_point`], [`crate::levy_simply_supported`].
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/levy_edges.md#levy_edges_uniform`.
+/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
 pub fn levy_edges_uniform<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -364,6 +369,11 @@ pub fn levy_edges_uniform<T: Float>(
 /// [`levy_edges_uniform`], [`levy_edges_point`].
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/levy_edges.md#levy_edges_hydrostatic`.
+/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
 pub fn levy_edges_hydrostatic<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -413,6 +423,11 @@ pub fn levy_edges_hydrostatic<T: Float>(
 /// [`levy_edges_uniform`], [`levy_edges_hydrostatic`], [`crate::navier_point`].
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/levy_edges.md#levy_edges_point`.
+/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
 pub fn levy_edges_point<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
