@@ -89,7 +89,7 @@ invalid input h: must be finite and greater than 0
 
 ## Functions
 
-The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make a plate, because the plate functions need it. Every function returns a fixed array and an error.
+The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make a plate, because the plate functions need it. Each function returns a fixed array and an error. The two series functions `SeriesSumST` and `SeriesSumAitken` return the sum, the number of terms and an error.
 
 | Name | Use |
 |---|---|
@@ -110,6 +110,9 @@ The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make
 | [`NavierPoint`](#navierpoint) | Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. |
 | [`LevySimplySupported`](#levysimplysupported) | Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. |
 | [`LevyClamped`](#levyclamped) | Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. |
+| [`LevyEdgesUniform`](#levyedgesuniform) | Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall. |
+| [`LevyEdgesHydrostatic`](#levyedgeshydrostatic) | Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel. |
+| [`LevyEdgesPoint`](#levyedgespoint) | Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported. |
 | [`SpherePressure`](#spherepressure) | Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. |
 | [`CylinderPressure`](#cylinderpressure) | Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. |
 | [`ConePressure`](#conepressure) | Tells you the pull in the wall of a thin cone when the pressure inside pushes out. |
@@ -119,6 +122,10 @@ The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make
 | [`SphericalDomeSnow`](#sphericaldomesnow) | Tells you the forces in the skin of a round dome that carries a load such as snow. |
 | [`ConicalRoofWeight`](#conicalroofweight) | Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. |
 | [`CylinderEdge`](#cylinderedge) | Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. |
+| [`SeriesSumST`](#seriessumst) | Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges. |
+| [`SeriesSumAitken`](#seriessumaitken) | Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio. |
+| [`AnnularUniformEdges`](#annularuniformedges) | Finds how a ring-shaped plate bends under pressure with a choice of support at each edge. |
+| [`AnnularRing`](#annularring) | Finds how a ring-shaped plate bends under a force spread around a circle. |
 
 ### `NewPlate`
 
@@ -525,6 +532,129 @@ fmt.Printf("%.10g\n", plate.D)
   [0.0004550220557 190.7722621 151.8730891 3.898191245e-15]
 ```
 
+### `LevyEdgesUniform`
+
+- **In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+- **Call:** `LevyEdgesUniform[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, q T, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edges` | `[2]LevyEdge` | none | The support of the edges at `y = -b/2` and `y = b/2`: `LevyEdgeSimplySupported`, `LevyEdgeClamped` or `LevyEdgeFree`. The edges at `x = 0` and `x = a` are simply supported. | Finite number. |
+  | `size` | `[2]T` | length | The plate size `[a, b]`, in one length unit. | Both must be finite and more than 0. |
+  | `q` | `T` | force per area | The even pressure. | It must be finite. |
+  | `at` | `[2]T` | length | The place `[x, y]` where you want the result, measured from the middle in `y`. | `x` is from 0 to `a`. `y` is from `-b/2` to `b/2`. |
+  | `terms` | `uint32` | none | How many terms of the series to add. More terms give a better answer. | It must be 1 or more. |
+
+- **Result:** `[4]T`, a fixed array: `[deflection, mx, my, mxy]` at the place `at`. The deflection is a length. The moments are moments for each unit of length. The result is the partial sum of the series.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. The checks run in this order: `size`, `q`, `at`, `terms`. The error can also name `result` when the equations are singular or the sum is not finite. Correct the argument that the field `Name` gives.
+- **Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.LevyEdgesUniform(plate,
+  	[2]platesshells.LevyEdge{platesshells.LevyEdgeClamped, platesshells.LevyEdgeFree},
+  	[2]float64{2, 3}, 1, [2]float64{1, 0}, 21)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.10f\n", v[0])
+```
+
+```text
+  0.1271466928
+```
+
+
+### `LevyEdgesHydrostatic`
+
+- **In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+- **Call:** `LevyEdgesHydrostatic[T Float](plate *Plate[T], edges [2]LevyEdge, size, q, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edges` | `[2]LevyEdge` | none | The support of the edges at `y = -b/2` and `y = b/2`: `LevyEdgeSimplySupported`, `LevyEdgeClamped` or `LevyEdgeFree`. The edges at `x = 0` and `x = a` are simply supported. | Finite number. |
+  | `size` | `[2]T` | length | The plate size `[a, b]`, in one length unit. | Both must be finite and more than 0. |
+  | `q` | `[2]T` | force per area | The pressure `[q_lo, q_hi]` at `y = -b/2` and at `y = b/2`. The pressure changes in a straight line between them. | Both must be finite. |
+  | `at` | `[2]T` | length | The place `[x, y]` where you want the result, measured from the middle in `y`. | `x` is from 0 to `a`. `y` is from `-b/2` to `b/2`. |
+  | `terms` | `uint32` | none | How many terms of the series to add. More terms give a better answer. | It must be 1 or more. |
+
+- **Result:** `[4]T`, a fixed array: `[deflection, mx, my, mxy]` at the place `at`. The deflection is a length. The moments are moments for each unit of length. The result is the partial sum of the series.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. The checks run in this order: `size`, `q` (either value), `at`, `terms`. The error can also name `result` when the equations are singular or the sum is not finite. Correct the argument that the field `Name` gives.
+- **Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.LevyEdgesHydrostatic(plate,
+  	[2]platesshells.LevyEdge{platesshells.LevyEdgeClamped, platesshells.LevyEdgeFree},
+  	[2]float64{2, 3}, [2]float64{1, 2}, [2]float64{1, 0}, 21)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.10f\n", v[0])
+```
+
+```text
+  0.2025362161
+```
+
+
+### `LevyEdgesPoint`
+
+- **In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+- **Call:** `LevyEdgesPoint[T Float](plate *Plate[T], edges [2]LevyEdge, size [2]T, p T, loadAt, at [2]T, terms uint32) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edges` | `[2]LevyEdge` | none | The support of the edges at `y = -b/2` and `y = b/2`: `LevyEdgeSimplySupported`, `LevyEdgeClamped` or `LevyEdgeFree`. The edges at `x = 0` and `x = a` are simply supported. | Finite number. |
+  | `size` | `[2]T` | length | The plate size `[a, b]`, in one length unit. | Both must be finite and more than 0. |
+  | `p` | `T` | force | The force that pushes on one spot. | It must be finite. |
+  | `loadAt` | `[2]T` | length | The place `[xi, eta]` of the force, measured from the middle in `eta`. | `xi` is from 0 to `a`. `eta` is inside `(-b/2, b/2)`. |
+  | `at` | `[2]T` | length | The place `[x, y]` where you want the result, measured from the middle in `y`. | `x` is from 0 to `a`. `y` is from `-b/2` to `b/2`. |
+  | `terms` | `uint32` | none | How many terms of the series to add. More terms give a better answer. | It must be 1 or more. |
+
+- **Result:** `[4]T`, a fixed array: `[deflection, mx, my, mxy]` at the place `at`. The deflection is a length. The moments are moments for each unit of length. The result is the partial sum of the series. The moments are infinite at the place of the force: do not ask for them there.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. The checks run in this order: `size`, `p`, `loadAt`, `at`, `terms`. The error can also name `result` when the equations are singular or the sum is not finite. Correct the argument that the field `Name` gives.
+- **Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.LevyEdgesPoint(plate,
+  	[2]platesshells.LevyEdge{platesshells.LevyEdgeClamped, platesshells.LevyEdgeFree},
+  	[2]float64{2, 3}, 1, [2]float64{1, 0.3}, [2]float64{1, 0}, 21)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.10f\n", v[0])
+```
+
+```text
+  0.0529118730
+```
+
 ### `SpherePressure`
 
 - **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
@@ -809,6 +939,152 @@ fmt.Printf("%.10g\n", plate.D)
   [7.841907449e-07 -2.6080074e-06 12.64002667 -296.0698541]
 ```
 
+### `SeriesSumST`
+
+- **In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+- **Call:** `SeriesSumST[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (sum T, terms uint32, err error)`. Use `float64` for `T`. For single precision, use `float32` and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `maxTerms` | `uint32` | none | The most terms to add. | It must be 1 or more. |
+  | `relTol` | `T` | none | The relative size of the last term against the sum, at which to stop. | It must be finite and more than 0. |
+  | `term` | `func(k uint32) T` | none | The function that gives the term with index `k`, counted from 0. | Each term and the sum must be finite. |
+
+- **Result:** the sum, and `terms`, the number of terms used.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. Cause: `relTol` is not finite or not more than 0, `maxTerms` is 0, a term or the sum is not finite, or the stop rule does not hold within `maxTerms` terms (the name is then `max_terms`). The sum is 0 and `terms` is 0.
+- **Method:** It stops after term `k` when `abs(term) <= relTol * abs(sum)`. This is not a test of convergence: a slow divergent series can stop it. Check convergence yourself.
+
+- **Example:**
+
+```go
+  term := func(k uint32) float64 { return math.Pow(0.5, float64(k)) }
+  sum, terms, err := platesshells.SeriesSumST(200, 1e-4, term)
+  if err != nil {
+	panic(err)
+  }
+  fmt.Println(sum, terms)
+```
+
+```text
+  1.9998779296875 14
+```
+
+### `SeriesSumAitken`
+
+- **In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+- **Call:** `SeriesSumAitken[T Float](maxTerms uint32, relTol T, term func(k uint32) T) (sum T, terms uint32, err error)`. Use `float64` for `T`. For single precision, use `float32` and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `maxTerms` | `uint32` | none | The most terms to add. | It must be 3 or more. |
+  | `relTol` | `T` | none | The relative size of two successive guesses of the sum, at which to stop. | It must be finite and more than 0. |
+  | `term` | `func(k uint32) T` | none | The function that gives the term with index `k`, counted from 0. | Each term and the sum must be finite. |
+
+- **Result:** the extrapolated sum, and `terms`, the number of terms used.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. Cause: `relTol` is not finite or not more than 0, `maxTerms` is less than 3, a term, the sum or the extrapolated sum is not finite, or two guesses do not agree within `maxTerms` terms. The sum is 0 and `terms` is 0.
+- **Method:** The guess from the partial sums `p(n-2)`, `p(n-1)`, `p(n)` is `p(n) - (p(n) - p(n-1))**2 / (p(n) - 2 p(n-1) + p(n-2))`. It stops when two guesses agree to `relTol`.
+
+- **Example:**
+
+```go
+  term := func(k uint32) float64 { return math.Pow(0.5, float64(k)) }
+  sum, terms, err := platesshells.SeriesSumAitken(200, 1e-4, term)
+  if err != nil {
+	panic(err)
+  }
+  fmt.Println(sum, terms)
+```
+
+```text
+  2 4
+```
+
+### `AnnularUniformEdges`
+
+- **In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+- **Call:** `AnnularUniformEdges[T Float](plate *Plate[T], edges [2]AnnularEdge, a, b, q, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edges` | `[2]AnnularEdge` | none | The support of the edges, in the order `[inner, outer]`: `AnnularSimplySupported`, `AnnularClamped`, `AnnularGuided` or `AnnularFree`. | At least one edge must be simply supported or clamped. |
+  | `a` | `T` | length | The outer radius, in a length unit. | It must be finite and more than 0. |
+  | `b` | `T` | length | The inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
+  | `q` | `T` | force per area | The pressure, in force on each area. | It must be finite. |
+  | `r` | `T` | length | The distance from the centre where you want the result. | It must be from `b` to `a`. |
+
+- **Result:** `[5]T`, a fixed array: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. The deflection is a length, the slope is in radians, the moments are moments for each unit of length, and the shear force is a force for each unit of length. At `r` equal to `c` the shear force is the limit from the outer side.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. The checks run in this order: `edges`, `a`, `b`, `q`, `r`. The error can also name `result` when the equations are singular or a number is not finite. Correct the argument that the field `Name` gives.
+- **Method:** It integrates the radial plate equation of the ring and solves four edge conditions, two on each rim.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.AnnularUniformEdges(plate,
+  	[2]platesshells.AnnularEdge{platesshells.AnnularClamped, platesshells.AnnularFree},
+  	1, 0.2, 1, 0.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", v)
+```
+
+```text
+  [0.0132129 0.0658099 -0.106644 -0.163613 0.75]
+```
+
+
+### `AnnularRing`
+
+- **In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+- **Call:** `AnnularRing[T Float](plate *Plate[T], edges [2]AnnularEdge, a, b, p, c, r T) ([5]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edges` | `[2]AnnularEdge` | none | The support of the edges, in the order `[inner, outer]`: `AnnularSimplySupported`, `AnnularClamped`, `AnnularGuided` or `AnnularFree`. | At least one edge must be simply supported or clamped. |
+  | `a` | `T` | length | The outer radius, in a length unit. | It must be finite and more than 0. |
+  | `b` | `T` | length | The inner radius, in the same length unit. | It must be more than 0 and less than `a`. |
+  | `p` | `T` | force | The total force on the ring. | It must be finite. |
+  | `c` | `T` | length | The radius of the ring. | It must be from `b` to `a`. |
+  | `r` | `T` | length | The distance from the centre where you want the result. | It must be from `b` to `a`. |
+
+- **Result:** `[5]T`, a fixed array: `[deflection, slope, radial moment, tangential moment, shear force]` at the distance `r`. The deflection is a length, the slope is in radians, the moments are moments for each unit of length, and the shear force is a force for each unit of length. At `r` equal to `c` the shear force is the limit from the outer side.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. The checks run in this order: `edges`, `a`, `b`, `p`, `c`, `r`. The error can also name `result` when the equations are singular or a number is not finite. Correct the argument that the field `Name` gives.
+- **Method:** It integrates the radial plate equation with the jump of the shear force at the ring and solves four edge conditions.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.AnnularRing(plate,
+  	[2]platesshells.AnnularEdge{platesshells.AnnularClamped, platesshells.AnnularFree},
+  	1, 0.2, 1, 0.6, 0.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", v)
+```
+
+```text
+  [0.00372269 0.0173048 -0.0121308 -0.0382487 0.31831]
+```
+
 ## Errors
 
 There is one sentinel, `ErrInvalidInput`, and one concrete error type, `*InvalidInputError`. An input that is NaN, infinite or outside its domain gives an error. The checks follow the argument order and report the first failure. The result array holds zeros when there is an error.
@@ -844,7 +1120,7 @@ The tests replay the reference rows of the repository. Go tests run the examples
 
 The batch functions are in the Rust library only.
 
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`, `circular_offcentre`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -441,6 +441,121 @@ R : constant Plate_Levy.Levy_Result :=
   Plate_Levy.Levy_Clamped (Steel, [2.0, 1.0], 5_000.0, [1.0, 0.0], 9);
 ```
 
+### `Levy_Edges_Uniform`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**Ada call:**
+
+```ada
+function Levy_Edges_Uniform
+  (Plate : Plates.Plate; Edges : Levy_Edge_Pair; Size : Pair; Q : Real;
+   At_Point : Pair; Terms : Natural) return Levy_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Edges`: the support of the two edges at `y = -b/2` and `y = b/2`, as `Levy_Edge_Pair`: `Simply_Supported_Edge`, `Clamped_Edge` or `Free_Edge`. The edges at `x = 0` and `x = a` are simply supported.
+- `Size`: the two side lengths `[a, b]`, in one length unit. Each must be finite and more than 0.
+- `Q`: the even pressure, in force on each area. It must be finite.
+- `At_Point`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Levy Result `Levy_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0): the deflection (a length) and the moments for each unit of length, as the partial sum of the series. If it is True, `Failure` has the error.
+
+**It fails when:** a value is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order: `size`, `q`, `at`, `terms`. The name `result` is used when the equations are singular or the sum is not finite.
+
+**Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+**Example:**
+
+```ada
+package Levy_Edges is new Ricemath_Plates_Shells.Levy_Edges (Long_Float, Plates);
+use Levy_Edges;
+Plate : constant Plates.Plate := Plates.New_Plate (12.0, 1.0, 0.3).Value;
+Edges : constant Levy_Edge_Pair := [Clamped_Edge, Free_Edge];
+R : constant Levy_Result :=
+  Levy_Edges.Levy_Edges_Uniform (Plate, Edges, [2.0, 3.0], 1.0, [1.0, 0.0], 21);
+--  R.Value (0) is about 0.1271466928 for these inputs.
+```
+
+### `Levy_Edges_Hydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**Ada call:**
+
+```ada
+function Levy_Edges_Hydrostatic
+  (Plate : Plates.Plate; Edges : Levy_Edge_Pair; Size : Pair; Q : Pair;
+   At_Point : Pair; Terms : Natural) return Levy_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Edges`: the support of the two edges at `y = -b/2` and `y = b/2`, as `Levy_Edge_Pair`: `Simply_Supported_Edge`, `Clamped_Edge` or `Free_Edge`. The edges at `x = 0` and `x = a` are simply supported.
+- `Size`: the two side lengths `[a, b]`, in one length unit. Each must be finite and more than 0.
+- `Q`: the pressure `[q_lo, q_hi]` at `y = -b/2` and at `y = b/2`. The pressure changes in a straight line between them. Both must be finite.
+- `At_Point`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Levy Result `Levy_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0): the deflection (a length) and the moments for each unit of length, as the partial sum of the series. If it is True, `Failure` has the error.
+
+**It fails when:** a value is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order: `size`, `q`, `at`, `terms`. The name `result` is used when the equations are singular or the sum is not finite.
+
+**Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+**Example:**
+
+```ada
+package Levy_Edges is new Ricemath_Plates_Shells.Levy_Edges (Long_Float, Plates);
+use Levy_Edges;
+Plate : constant Plates.Plate := Plates.New_Plate (12.0, 1.0, 0.3).Value;
+Edges : constant Levy_Edge_Pair := [Clamped_Edge, Free_Edge];
+R : constant Levy_Result :=
+  Levy_Edges.Levy_Edges_Hydrostatic (Plate, Edges, [2.0, 3.0], [1.0, 2.0], [1.0, 0.0], 21);
+--  R.Value (0) is about 0.2025362161 for these inputs.
+```
+
+### `Levy_Edges_Point`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**Ada call:**
+
+```ada
+function Levy_Edges_Point
+  (Plate : Plates.Plate; Edges : Levy_Edge_Pair; Size : Pair; P : Real;
+   Load_At : Pair; At_Point : Pair; Terms : Natural) return Levy_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Edges`: the support of the two edges at `y = -b/2` and `y = b/2`, as `Levy_Edge_Pair`: `Simply_Supported_Edge`, `Clamped_Edge` or `Free_Edge`. The edges at `x = 0` and `x = a` are simply supported.
+- `Size`: the two side lengths `[a, b]`, in one length unit. Each must be finite and more than 0.
+- `P`: the force that pushes on one spot, in a force unit. It must be finite.
+- `Load_At`: the place `[xi, eta]` of the force. `xi` runs from 0 to `a`. `eta` is inside `(-b/2, b/2)`, measured from the middle.
+- `At_Point`: the point `[x, y]` where you want the result. The `x` value runs from 0 to `a`. The `y` value runs from `-b/2` to `b/2`, measured from the middle of the plate.
+- `Terms`: how many terms of the series to add. It must be 1 or more.
+
+**Result:** Levy Result `Levy_Result`; read `Failed` first. If it is False, `Value` has [w, mx, my, mxy] (index from 0): the deflection (a length) and the moments for each unit of length, as the partial sum of the series. If it is True, `Failure` has the error. The moments are infinite at the place of the force: do not ask for them there.
+
+**It fails when:** a value is not finite, `x` or `y` is outside its range, or `terms` is 0. The checks run in this order: `size`, `p`, `load_at`, `at`, `terms`. The name `result` is used when the equations are singular or the sum is not finite.
+
+**Method:** It adds the terms of a Levy series in `x` and solves the shape across `y` for each term, with the edge conditions that you choose.
+
+**Example:**
+
+```ada
+package Levy_Edges is new Ricemath_Plates_Shells.Levy_Edges (Long_Float, Plates);
+use Levy_Edges;
+Plate : constant Plates.Plate := Plates.New_Plate (12.0, 1.0, 0.3).Value;
+Edges : constant Levy_Edge_Pair := [Clamped_Edge, Free_Edge];
+R : constant Levy_Result :=
+  Levy_Edges.Levy_Edges_Point (Plate, Edges, [2.0, 3.0], 1.0, [1.0, 0.3], [1.0, 0.0], 21);
+--  R.Value (0) is about 0.0529118730 for these inputs.
+```
+
 ### `Sphere_Pressure`
 
 **In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
@@ -733,7 +848,7 @@ R : constant Pipe.Edge_Result :=
 
 ### `Series_Sum_St`
 
-**In plain words:** Adds the terms of a series one by one and stops when the last term is very small next to the sum so far. Use it for a series whose terms shrink fast.
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
 
 **Ada call:**
 
@@ -769,7 +884,7 @@ R : constant Geometric.Sum_Result := Geometric.Series_Sum_St (200, 1.0E-4);
 
 ### `Series_Sum_Aitken`
 
-**In plain words:** Adds the terms of a series and guesses the final sum from the last three partial sums. Use it for a series with alternating signs, or one that converges like a geometric series.
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
 
 **Ada call:**
 
@@ -795,6 +910,83 @@ function Series_Sum_Aitken
 ```ada
 R : constant Geometric.Sum_Result := Geometric.Series_Sum_Aitken (200, 1.0E-4);
 --  R.Failed is False, R.Sum is 2.0 and R.Terms is 4 for the terms 0.5**K.
+```
+
+### `Annular_Uniform_Edges`
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**Ada call:**
+
+```ada
+function Annular_Uniform_Edges
+  (Plate : Plates.Plate; Edges : Edge_Pair; A, B, Q, R : Real)
+  return Edge_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Edges`: the support of the edges, as `Edge_Pair` in the order `[inner, outer]`: `Simply_Supported_Edge`, `Clamped_Edge`, `Guided_Edge` or `Free_Edge`. At least one edge must be simply supported or clamped.
+- `A`: the outer radius, in a length unit. It must be finite and more than 0.
+- `B`: the inner radius, in the same length unit. It must be more than 0 and less than `a`.
+- `Q`: the pressure, in force on each area. It must be finite.
+- `R`: the distance from the centre where you want the result. It must be from `b` to `a`.
+
+**Result:** Edge Result `Edge_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0): the deflection (a length), the slope (radians), the radial and tangential moments for each unit of length, and the shear force for each unit of length. If it is True, `Failure` has the error.
+
+**It fails when:** a value is not finite, no edge is simply supported or clamped, `b` is not less than `a`, or `r` is outside `b` to `a`. The checks run in this order: `edges`, `a`, `b`, `q`, `r`. The name `result` is used when the equations are singular or a number is not finite.
+
+**Method:** It integrates the radial plate equation of the ring and solves four edge conditions, two on each rim.
+
+**Example:**
+
+```ada
+package Annular_Edges is new Ricemath_Plates_Shells.Annular_Edges (Long_Float, Plates);
+use Annular_Edges;
+Plate : constant Plates.Plate := Plates.New_Plate (12.0, 1.0, 0.3).Value;
+Edges : constant Edge_Pair := [Clamped_Edge, Free_Edge];
+R : constant Edge_Result :=
+  Annular_Edges.Annular_Uniform_Edges (Plate, Edges, 1.0, 0.2, 1.0, 0.5);
+--  R.Value (0) is about 0.0132129412 for these inputs.
+```
+
+### `Annular_Ring`
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**Ada call:**
+
+```ada
+function Annular_Ring
+  (Plate : Plates.Plate; Edges : Edge_Pair; A, B, P, C, R : Real)
+  return Edge_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Edges`: the support of the edges, as `Edge_Pair` in the order `[inner, outer]`: `Simply_Supported_Edge`, `Clamped_Edge`, `Guided_Edge` or `Free_Edge`. At least one edge must be simply supported or clamped.
+- `A`: the outer radius, in a length unit. It must be finite and more than 0.
+- `B`: the inner radius, in the same length unit. It must be more than 0 and less than `a`.
+- `P`: the total force on the ring, in a force unit. It must be finite.
+- `C`: the radius of the ring. It must be from `b` to `a`.
+- `R`: the distance from the centre where you want the result. It must be from `b` to `a`.
+
+**Result:** Edge Result `Edge_Result`; read `Failed` first. If it is False, `Value` has [w, slope, mr, mt, qr] (index from 0): the deflection (a length), the slope (radians), the radial and tangential moments for each unit of length, and the shear force for each unit of length. If it is True, `Failure` has the error. At `r` equal to `c` the shear force is the limit from the outer side.
+
+**It fails when:** a value is not finite, no edge is simply supported or clamped, `b` is not less than `a`, or `c` or `r` is outside `b` to `a`. The checks run in this order: `edges`, `a`, `b`, `p`, `c`, `r`. The name `result` is used when the equations are singular or a number is not finite.
+
+**Method:** It integrates the radial plate equation with the jump of the shear force at the ring and solves four edge conditions.
+
+**Example:**
+
+```ada
+package Annular_Edges is new Ricemath_Plates_Shells.Annular_Edges (Long_Float, Plates);
+use Annular_Edges;
+Plate : constant Plates.Plate := Plates.New_Plate (12.0, 1.0, 0.3).Value;
+Edges : constant Edge_Pair := [Clamped_Edge, Free_Edge];
+R : constant Edge_Result :=
+  Annular_Edges.Annular_Ring (Plate, Edges, 1.0, 0.2, 1.0, 0.6, 0.5);
+--  R.Value (0) is about 0.0037226879 for these inputs.
 ```
 
 ## Example program
@@ -883,7 +1075,7 @@ The tests use AUnit. They replay the generated test rows for `Float` and `Long_F
 
 The series helpers `Series_Sum_St` and `Series_Sum_Aitken` are in the generic package `Ricemath_Plates_Shells.Convergence`; the `Term` function is a generic formal.
 
-Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, circular_offcentre
 
 ## Release notes
 
