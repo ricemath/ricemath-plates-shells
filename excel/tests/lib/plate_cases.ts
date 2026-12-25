@@ -66,7 +66,34 @@ export function replayPlateCases(custom: Custom, seen: Set<string>): void {
       if (!samples.has(name)) samples.set(name, args);
     }
   }
+  replayOffcentre(custom, seen);
   checkPlateExamples(custom, samples);
+}
+
+/** The off-centre reference data, read in place, at the tolerance of tests/circular_offcentre.rs. */
+function replayOffcentre(custom: Custom, seen: Set<string>): void {
+  const data = readFileSync(
+    new URL("../../../tests/data/circular_offcentre.tsv", import.meta.url),
+    "utf8",
+  );
+  const fn = custom.get("circular_offcentre");
+  assert.ok(fn);
+  let rows = 0;
+  for (const line of data.trimEnd().split("\n")) {
+    if (line.startsWith("#") || line.startsWith("function")) continue;
+    const f = line.split("\t");
+    const a = (f[3] ?? "").split(",").map(Number);
+    const edge = f[1] === "clamped" ? 1 : 0;
+    const got = fn(...[...a.slice(0, 3), edge, ...a.slice(3)]).flat()[Number(f[4])];
+    const bound = Number(f[8]) * 2 ** -52 * Number(f[7]);
+    assert.ok(got !== undefined && Math.abs(got - Number(f[6])) <= bound, line);
+    rows += 1;
+  }
+  assert.equal(rows, 432);
+  // Given an invalid input, when the function is called, then the caller gets #NUM! with its name.
+  assert.throws(() => fn(12, 1, 0.3, 1, -1, 1, 0.5, 0.25, 1, 20), /#NUM!.*\(a\)/);
+  assert.throws(() => fn(12, 1, 0.3, 1, 1, 1, 0.5, 0.25, 1, 0), /#NUM!.*\(terms\)/);
+  seen.add("circularOffcentre");
 }
 
 function checkPlateExamples(custom: Custom, samples: Map<string, number[]>): void {
