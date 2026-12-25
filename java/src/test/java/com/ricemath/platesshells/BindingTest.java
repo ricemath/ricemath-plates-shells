@@ -48,6 +48,8 @@ public final class BindingTest {
             case "levy_simply_supported_f32" -> levySimplySupported(pf, new float[]{(float)a[3],(float)a[4]}, (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
             case "levy_clamped" -> levyClamped(p, new double[]{a[3],a[4]}, a[5], new double[]{a[6],a[7]}, (int)a[8]);
             case "levy_clamped_f32" -> levyClamped(pf, new float[]{(float)a[3],(float)a[4]}, (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
+            case "circular_offcentre" -> circularOffcentre(p, edge, a[3], a[4], a[5], new double[]{a[6],a[7]}, (int)a[8]);
+            case "circular_offcentre_f32" -> circularOffcentre(pf, edge, (float)a[3], (float)a[4], (float)a[5], new float[]{(float)a[6],(float)a[7]}, (int)a[8]);
             case "sphere_pressure" -> spherePressure(a[0], a[1]);
             case "sphere_pressure_f32" -> spherePressure((float)a[0], (float)a[1]);
             case "cylinder_pressure" -> cylinderPressure(a[0], a[1]);

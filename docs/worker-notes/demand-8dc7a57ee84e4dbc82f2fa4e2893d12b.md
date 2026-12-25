@@ -3,3 +3,4 @@ capi lib.rs export added (outo kind); next: header gen, capi test, then language
 C export + capi/tests/circular_offcentre.rs pass; committed. next: languages (check navier_point as model)
 matlab+keep generated, committed. next csharp, python, java...
 python ctypes done+tested (pyo3 module open). next csharp
+csharp done (tests pass). next java, perl, r, fortran, cobol, xll, docs
