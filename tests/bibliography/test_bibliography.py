@@ -63,27 +63,52 @@ class Check(unittest.TestCase):
 
     def test_incomplete_function_must_be_in_gap_list(self):
         funcs = FUNCS.replace('kind = "definition"', 'kind = "textbook"').replace(
-            "refs = []", 'refs = [{ work = "brent1973", locator = "missing", read = "none", role = "formula" }]', 1)
+            "refs = []",
+            'refs = [{ work = "brent1973", locator = "missing", read = "none", role = "formula" }]',
+            1,
+        )
         root = sample(**{"docs/bibliography/functions.toml": funcs})
         self.assertIn("add: is not complete", self.errs(root))
         self.assertIn("add_u: is not complete", self.errs(root))
 
     def test_gap_name_not_in_first_gaps_fails(self):
         funcs = FUNCS.replace('kind = "definition"', 'kind = "textbook"').replace(
-            "refs = []", 'refs = [{ work = "brent1973", locator = "missing", read = "none", role = "formula" }]', 1)
-        root = sample(**{"docs/bibliography/functions.toml": funcs, "docs/missing-citations.txt": "add\tno text\nadd_u\tsame\n"})
+            "refs = []",
+            'refs = [{ work = "brent1973", locator = "missing", read = "none", role = "formula" }]',
+            1,
+        )
+        root = sample(
+            **{
+                "docs/bibliography/functions.toml": funcs,
+                "docs/missing-citations.txt": "add\tno text\nadd_u\tsame\n",
+            }
+        )
         self.assertIn("add: not in docs/bibliography/first-gaps.txt", self.errs(root))
 
     def test_complete_function_in_gap_list_fails(self):
-        root = sample(**{"docs/missing-citations.txt": "add\twrong\n", "docs/bibliography/first-gaps.txt": "add\n"})
+        root = sample(
+            **{
+                "docs/missing-citations.txt": "add\twrong\n",
+                "docs/bibliography/first-gaps.txt": "add\n",
+            }
+        )
         self.assertIn("add: is complete", self.errs(root))
 
     def test_name_not_in_src_fails(self):
-        root = sample(**{"docs/missing-citations.txt": "ghost\twhy\n", "docs/bibliography/first-gaps.txt": "ghost\n"})
+        root = sample(
+            **{
+                "docs/missing-citations.txt": "ghost\twhy\n",
+                "docs/bibliography/first-gaps.txt": "ghost\n",
+            }
+        )
         self.assertIn("ghost: gap name does not exist", self.errs(root))
 
     def test_ref_to_unknown_work_fails(self):
-        funcs = FUNCS.replace("refs = []", 'refs = [{ work = "nobody", locator = "p 1", read = "direct", role = "formula" }]', 1)
+        funcs = FUNCS.replace(
+            "refs = []",
+            'refs = [{ work = "nobody", locator = "p 1", read = "direct", role = "formula" }]',
+            1,
+        )
         root = sample(**{"docs/bibliography/functions.toml": funcs})
         self.assertIn("work nobody", self.errs(root))
 
@@ -93,7 +118,9 @@ class Check(unittest.TestCase):
 
     def test_via_without_work_and_direct_without_locator_fail(self):
         ref = '{ work = "brent1973", locator = "missing", read = "via", role = "formula" }'
-        funcs = FUNCS.replace('kind = "definition"', 'kind = "textbook"').replace("refs = []", f"refs = [{ref}]", 1)
+        funcs = FUNCS.replace('kind = "definition"', 'kind = "textbook"').replace(
+            "refs = []", f"refs = [{ref}]", 1
+        )
         text = self.errs(sample(**{"docs/bibliography/functions.toml": funcs}))
         self.assertIn("has read via but no via work key", text)
         self.assertIn("needs a locator", text)
