@@ -56,8 +56,6 @@ FORTRAN_LINK = f"[Fortran]({U}fortran/README.md)"
 LANGUAGES = LANGUAGES.replace(
     f"[Fortran (under construction)]({UC}fortran)", FORTRAN_LINK
 )
-EXCEL_LINK = f"[Excel]({U}docs/excel.md)"
-EXCEL_OLD = f"[Excel (under construction)]({UC}excel)"
 MARKER = "<!-- user-page -->"
 FOOTER = (
     "---\n"
