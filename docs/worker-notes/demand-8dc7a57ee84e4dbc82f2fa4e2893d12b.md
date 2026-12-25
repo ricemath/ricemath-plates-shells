@@ -5,3 +5,5 @@ matlab+keep generated, committed. next csharp, python, java...
 python ctypes done+tested (pyo3 module open). next csharp
 csharp done (tests pass). next java, perl, r, fortran, cobol, xll, docs
 java done; remaining perl r fortran cobol xll docs
+perl written, not run (no FFI::Platypus). next r fortran cobol xll docs
+final: C, C#, Java, Python(ctypes), MATLAB gen, Perl done; R, Fortran, COBOL, XLL, pyo3, docs pages open. Tests run: capi circular_offcentre, python test_offcentre, C# tests, Java BindingTest
