@@ -43,7 +43,10 @@ _items += [
 ]
 _items += [f"[COBOL]({U}cobol/README.md)"]
 _items = [
-    i.replace(f"[MATLAB and Octave (under construction)]({UC}matlab)", f"[MATLAB and Octave]({U}docs/matlab.md)")
+    i.replace(
+        f"[MATLAB and Octave (under construction)]({UC}matlab)",
+        f"[MATLAB and Octave]({U}docs/matlab.md)",
+    )
     .replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
     for i in _items
 ]
