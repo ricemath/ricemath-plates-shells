@@ -7,3 +7,4 @@ export(ellipsoid_pressure, torus_pressure, navier_uniform, navier_patch, navier_
 S3method(print, uncertain_result)
 export(annular_uniform_edges,annular_ring, levy_edges_uniform, levy_edges_hydrostatic, levy_edges_point)
 export(series_sum_st, series_sum_aitken)
+export(circular_offcentre)

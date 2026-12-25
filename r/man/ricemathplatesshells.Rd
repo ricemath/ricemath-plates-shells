@@ -27,6 +27,7 @@
 \alias{levy_edges_uniform}
 \alias{levy_edges_hydrostatic}
 \alias{levy_edges_point}
+\alias{circular_offcentre}
 \title{Plate and shell formulas}
 \description{
 Closed-form results for round plates, rectangular plates, cylinder edges and
@@ -57,6 +58,7 @@ torus_pressure(p, a, r0, phi)
 navier_uniform(plate, size, q, at, terms)
 navier_patch(plate, size, q, patch, at, terms)
 navier_point(plate, size, p, load, at, terms)
+circular_offcentre(plate, edge, a, p, c, at, terms)
 }
 \arguments{
 \item{e, h, nu}{Young's modulus, the thickness and Poisson's ratio of the plate.}

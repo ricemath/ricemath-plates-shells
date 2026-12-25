@@ -117,6 +117,9 @@ navier_patch <- function(plate, size, q, patch, at, terms) {
 navier_point <- function(plate, size, p, load, at, terms) {
   rm_run(18, "navier_point", c(rm_plate(plate), size, p, load, at, terms))
 }
+circular_offcentre <- function(plate, edge, a, p, c, at, terms) {
+  rm_run(24, "circular_offcentre", c(rm_plate(plate), rm_edge(edge), a, p, c, at, terms))
+}
 
 rm_series <- function(which, name, term, max_terms, rel_tol) {
   if (!is.function(term)) stop("term must be a function of the index k, counted from 0", call. = FALSE)
