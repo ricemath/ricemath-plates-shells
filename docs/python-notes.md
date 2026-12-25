@@ -98,6 +98,12 @@ print(plates.InvalidInputError.__module__)
 print(plates.sphere_pressure.__module__)
 ```
 
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built library, and it needs Rust to install.
+The module file keeps every exported C function, so the ctypes layer loads the module file when it finds no other library.
+The free-threaded wheel for Python 3.14t is built with the feature `free-threaded`, which declares that the module does not need the GIL.
+
 ## Differences from the Rust API
 
 - A Rust function returns a `Result`, but a Python function raises an exception.
