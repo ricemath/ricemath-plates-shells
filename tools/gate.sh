@@ -551,7 +551,7 @@ python3 -I tools/gen_keep.py --check
 
 step "Python: source package holds the Rust sources and no built file; install with no C library, replay"
 rm -rf target/sdist
-(cd python && maturin sdist --quiet --out ../target/sdist)
+(cd python && maturin sdist --out ../target/sdist)
 python3 -I - target/sdist <<'PY'
 import pathlib
 import sys
