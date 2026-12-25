@@ -8,7 +8,7 @@ These sections describe language packages in preparation. A section with an avai
 
 ## Kotlin
 
-Under construction. The Kotlin package will give you a Kotlin library for plates and shells that you can call from Kotlin and Android code. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
+Under construction. The Kotlin package will give you a Kotlin library for plates and shells that you can call from Kotlin programs on a desktop or a server with Java 22 or later. It will not run on Android. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md).
 
 <a id="matlab"></a>
 

@@ -198,11 +198,25 @@ def check_language(
     return errs
 
 
+ANDROID = re.compile(r"\bAndroid\b")
+NEGATION = re.compile(r"\b(not|no)\b", re.IGNORECASE)
+
+
+def check_android(text: str, rel: str) -> list[str]:
+    """Fail a sentence that names Android and does not say 'not' or 'no'."""
+    sentences = re.split(r"(?<=[.!?])\s+|\n\s*\n", text)
+    return [
+        f"{rel}: Android is promised in a sentence without 'not' or 'no': {s.strip()[:60]}"
+        for s in sentences
+        if ANDROID.search(s) and not NEGATION.search(s)
+    ]
+
+
 def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> list[str]:
     """Return the faults of one page."""
     if not rel.endswith(FUNCTIONS) and MARKER not in text.splitlines():
         return []
-    errs = check_common(text, rel)
+    errs = check_common(text, rel) + check_android(text, rel)
     secs = sections(text, names)
     if rel.endswith("under-construction.md"):
         return errs
@@ -267,9 +281,15 @@ def _page(body: str, extra: str = "", notes: str = "## Release notes\n\n") -> st
     return f"# T\n\n{LANGUAGES}\n\n{body}\n{notes}{extra}\n{FOOTER}\n"
 
 
+def both_text() -> str:
+    """Return the two function sections used by the self-test pages."""
+    one = "### RafterLength\n\n**In plain words:** Tells you a thing.\n\n"
+    return one + "### beamLoad\n\n**In plain words:** Tells you a thing.\n\n"
+
+
 def _cases() -> list[tuple[str, str, str | None]]:
     one = "### RafterLength\n\n**In plain words:** Tells you a thing.\n\n"
-    both = one + "### beamLoad\n\n**In plain words:** Tells you a thing.\n\n"
+    both = both_text()
     return [
         ("clean page", _page(both), None),
         ("MATLAB direct link", _page(both).replace(MATLAB_OLD, MATLAB_LINK), None),
@@ -329,6 +349,20 @@ def self_test() -> int:
                 else any(want in e and e[:9] == "README.md" for e in errs)
             )
             if not ok:
+                print(f"self-test FAILED: {desc}: {errs}")
+                return 1
+        for desc, text in (
+            ("Android promise", "Use it for Android apps.\n"),
+            ("Android negated", "It will not run on Android.\n"),
+        ):
+            (root / FUNCTIONS).write_text(
+                _functions_text(["rafter_length", "beam_load"]), "utf-8"
+            )
+            (root / "README.md").write_text(
+                _page(both_text(), extra=text) + "\n" + MARKER + "\n", encoding="utf-8"
+            )
+            errs = [e for e in run(root) if e.startswith("README.md") and "Android" in e]
+            if (desc == "Android promise") != bool(errs):
                 print(f"self-test FAILED: {desc}: {errs}")
                 return 1
         bad = _functions_text(["rafter_length"]).replace(LANGUAGES, "x")

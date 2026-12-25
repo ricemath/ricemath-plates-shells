@@ -17,6 +17,7 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+- Kotlin (under construction): the page now says the package runs on Java 22 or later on a desktop or server, and not on Android. `tools/check_pages.py` fails a user page that promises Android.
 Ada: the package `Ricemath_Plates_Shells.Uncertain` has functions with the plain names that take `Measured` numbers (value, `Std_Dev`) and give an `Uncertain_Result` with notes and a gradient. Plain Ada calls do not change.
 
 C: the optional header `ricemath_platesshells_uncertain.h` adds `_u`, `_f32_u` and `_propagate` functions for numbers with an uncertainty. The plain header and the plain calls do not change.
