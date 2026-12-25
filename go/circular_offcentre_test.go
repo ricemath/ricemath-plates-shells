@@ -3,6 +3,7 @@ package platesshells
 import (
 	"errors"
 	"math"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -15,12 +16,15 @@ import (
 // whose number of terms is at most maxTerms, at the tolerance of tests/circular_offcentre.rs.
 func offcentreReplay[T Float](t *testing.T, maxTerms int) int {
 	t.Helper()
-	root := repoRoot()
-	if root == "" {
-		repoMissing(t, "tests/data/circular_offcentre.tsv")
+	data := repoFile(t, "tests/data/circular_offcentre.tsv")
+	if data == nil {
 		return 0
 	}
-	tab, err := fixture.Read(filepath.Join(root, "tests/data/circular_offcentre.tsv"))
+	path := filepath.Join(t.TempDir(), "circular_offcentre.tsv")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tab, err := fixture.Read(path)
 	if err != nil {
 		t.Fatal(err)
 	}
