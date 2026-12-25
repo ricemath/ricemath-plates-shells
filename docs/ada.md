@@ -848,7 +848,7 @@ R : constant Pipe.Edge_Result :=
 
 ### `Series_Sum_St`
 
-**In plain words:** Adds the terms of a series one by one and stops when the last term is very small next to the sum so far. Use it for a series whose terms shrink fast.
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
 
 **Ada call:**
 
@@ -884,7 +884,7 @@ R : constant Geometric.Sum_Result := Geometric.Series_Sum_St (200, 1.0E-4);
 
 ### `Series_Sum_Aitken`
 
-**In plain words:** Adds the terms of a series and guesses the final sum from the last three partial sums. Use it for a series with alternating signs, or one that converges like a geometric series.
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
 
 **Ada call:**
 
@@ -1075,7 +1075,7 @@ The tests use AUnit. They replay the generated test rows for `Float` and `Long_F
 
 The series helpers `Series_Sum_St` and `Series_Sum_Aitken` are in the generic package `Ricemath_Plates_Shells.Convergence`; the `Term` function is a generic formal.
 
-Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, circular_offcentre
 
 ## Release notes
 
