@@ -31,7 +31,7 @@ def test_four_threads_equal_one_thread() -> None:
     serial = [outcome(case) for case in cases]
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         parallel = list(pool.map(outcome, cases))
-    assert parallel == serial
+    require(parallel == serial, "a threaded outcome differs from the serial outcome")
 
 
 def test_import_keeps_the_interpreter_lock_state() -> None:
@@ -39,4 +39,4 @@ def test_import_keeps_the_interpreter_lock_state() -> None:
     check = getattr(sys, "_is_gil_enabled", None)
     if check is None or GIL_BEFORE_IMPORT is not False:
         pytest.skip("this Python has no free-threaded build or runs with the lock on")
-    assert check() is False
+    require(check() is False, "the import turned the interpreter lock on")
