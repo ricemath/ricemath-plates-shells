@@ -1,0 +1,28 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: convergence
+module: convergence
+status: implemented
+row: PLATES-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+items: [series_sum_st, series_sum_aitken]
+signatures: |
+  pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(max_terms: u32, rel_tol: T, term: F) -> Result<(T, u32), Error>
+  pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(max_terms: u32, rel_tol: T, term: F) -> Result<(T, u32), Error>
+summary: "sum of a term sequence with a stop rule: small-term stop (ST) and Aitken delta-squared (A2); each gives the sum and the number of terms used"
+fixture: none "no reference rows: closed-form series are checked in tests/convergence.rs"
+formula: "ST: stop when |t_k| <= rel_tol * |S_k|; A2: S'_k = S_k - (S_k - S_{k-1})^2 / (S_k - 2 S_{k-1} + S_{k-2}), stop when two successive S' agree to rel_tol"
+range_note: "rel_tol finite and > 0; every term and the running sum finite; max_terms >= 1 for ST and >= 3 for A2; no stop within max_terms gives an error and no partial sum"
+citations:
+  - source: "A. C. Aitken, On Bernoulli's numerical solution of algebraic equations, Proc. Roy. Soc. Edinburgh 46 (1926)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "none: no oracle file; closed forms are known sums (geometric series 2, Basel pi^2/6, Leibniz pi/4) checked in the test"
+    test: tests/convergence.rs
+  - route: X
+    what: "none; no independent package has the same stop rules"
+    test: tests/convergence.rs
+  - route: P
+    what: "geometric series exact after four terms (A2); tail bound for Basel and Leibniz; zero terms; invalid rel_tol and max_terms; non-finite terms; no convergence within max_terms"
+    test: tests/convergence.rs
+types: [f32, f64]
