@@ -148,7 +148,7 @@ public final class BindingTest {
             require(page.contains("`" + method + "`"), "Missing user documentation: " + method);
             count++;
         }
-        require(count == 53, "header export count " + count);
+        require(count == 55, "header export count " + count);
         System.out.println("coverage: " + count + " C exports");
     }
     private static void callbacksAndErrors() {
