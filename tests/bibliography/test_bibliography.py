@@ -131,7 +131,10 @@ def test_edited_generated_file_fails() -> None:
 
 def test_spec_read_above_register_fails() -> None:
     """Given a spec read value above the register, when the check runs, then it fails."""
-    spec = 'citations:\n  - source: "B"\n    work: brent1973\n    locator: "p 1"\n    read: direct\n'
+    spec = (
+        'citations:\n  - source: "B"\n    work: brent1973\n'
+        '    locator: "p 1"\n    read: direct\n'
+    )
     assert "says more than the register" in errs(sample({"spec/m.yaml": spec}))
 
 
