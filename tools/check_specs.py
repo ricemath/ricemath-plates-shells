@@ -2,9 +2,10 @@
 
 Each spec names a module of src/lib.rs, has the keys below, a `read:` value for each citation,
 the routes O, X and P each with a test file, and a fixture `<file> <function> [<method>]` that
-has rows in that file (or `none <reason>` for a helper with no reference rows). Each public item (`pub fn`, `pub const fn`, `pub const`, `pub struct`)
-at the start of a line of a spec module is in the `items` list of that spec, and each function
-of the fixture file is the fixture key or an item of a spec. A spec has status `implemented`
+has rows in that file (or `none <reason>` for a helper with no reference rows). Each public
+item (`pub fn`, `pub const fn`, `pub const`, `pub struct`) at the start of a line of a
+spec module is in the `items` list of that spec, and each function of the fixture file
+is the fixture key or an item of a spec. A spec has status `implemented`
 exactly when all its items exist (a part is an error), and then its test files exist.
 """
 
