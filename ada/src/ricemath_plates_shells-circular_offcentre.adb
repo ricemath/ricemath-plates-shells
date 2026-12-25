@@ -23,8 +23,6 @@ is
       E, F : Real;
    end record;
 
-   function Fail (Name, Reason : String) return Offcentre_Result
-   is (True, Invalid (Name, Reason));
 
    procedure Add3 (M : in out Radial; U, D1, D2 : Real) is
    begin
@@ -94,7 +92,8 @@ is
       return M;
    end Low_Mode;
 
-   --  The mode N >= 2. Pow = [xi^n, x^n, q^n], q = xi/x for x >= xi, else x/xi.
+   --  The mode N >= 2. Pow = [xi^n, x^n, q^n]; q = xi/x if x >= xi,
+   --  else x/xi.
    function High_Mode
      (N : Natural; Clamped : Boolean; Nu : Real; Pow : Triple;
       Xi, X : Real) return Radial
@@ -164,7 +163,7 @@ is
       Terms    : Natural) return Offcentre_Result
    is
       Checked : constant Offcentre_Result := Check (A, P, C, At_Point, Terms);
-      Clamped : constant Boolean := Support = Clamped;
+      Is_Clamped : constant Boolean := Support = Clamped;
       Nu      : constant Real := Plate.Nu;
       X       : constant Real := At_Point (0) / A;
       Xi      : constant Real := C / A;
@@ -201,8 +200,8 @@ is
          declare
             Nf  : constant Real := Real (N);
             M   : constant Radial :=
-              (if N < 2 then Low_Mode (N, Clamped, Nu, Xi, X)
-               else High_Mode (N, Clamped, Nu, [S, Xn, Rn], Xi, X));
+              (if N < 2 then Low_Mode (N, Is_Clamped, Nu, Xi, X)
+               else High_Mode (N, Is_Clamped, Nu, [S, Xn, Rn], Xi, X));
             E   : constant Real := (if N = 0 then One else Two);
             Tan : constant Real := M.D1 / X - Nf * Nf * M.U / (X * X);
             Next_C : constant Real := Cn * Ct - Sn * St;
