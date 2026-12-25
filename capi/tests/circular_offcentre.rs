@@ -3,6 +3,7 @@
 use ricemath_plates_shells_capi::*;
 
 // SAFETY: the detail struct is plain data; all-zero bytes are a valid value.
+// SAFETY: the detail struct holds plain numbers and byte arrays; all-zero is valid.
 const ZERO: RmPlatesshellsErrorDetail = unsafe { core::mem::zeroed() };
 
 macro_rules! replay {

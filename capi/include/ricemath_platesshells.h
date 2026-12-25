@@ -95,10 +95,6 @@ int32_t rm_platesshells_levy_simply_supported_f32(const RmPlatesshellsPlate_f32 
 int32_t rm_platesshells_levy_clamped(const RmPlatesshellsPlate *plate, const double *size, double q, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
 /* Rectangular plate, two opposite edges simply supported and two clamped, uniform pressure. */
 int32_t rm_platesshells_levy_clamped_f32(const RmPlatesshellsPlate_f32 *plate, const float *size, float q, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
-/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
-int32_t rm_platesshells_circular_offcentre(const RmPlatesshellsPlate *plate, int32_t edge, double a, double p, double c, const double *at, uint32_t terms, RmPlatesshellsResultOffcentre *out, RmPlatesshellsErrorDetail *detail);
-/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
-int32_t rm_platesshells_circular_offcentre_f32(const RmPlatesshellsPlate_f32 *plate, int32_t edge, float a, float p, float c, const float *at, uint32_t terms, RmPlatesshellsResultOffcentre_f32 *out, RmPlatesshellsErrorDetail *detail);
 /* Membrane forces of a sphere under pressure. */
 int32_t rm_platesshells_sphere_pressure(double p, double radius, RmPlatesshellsResult2 *out, RmPlatesshellsErrorDetail *detail);
 /* Membrane forces of a sphere under pressure. */
@@ -151,6 +147,10 @@ int32_t rm_platesshells_levy_edges_hydrostatic_f32(const RmPlatesshellsPlate_f32
 int32_t rm_platesshells_levy_edges_point(const RmPlatesshellsPlate *plate, const int32_t *edges, const double *size, double p, const double *load_at, const double *at, uint32_t terms, RmPlatesshellsResultMoments *out, RmPlatesshellsErrorDetail *detail);
 /* `levy_edges_point`: edges points to two codes; lower/upper: 0 supported, 1 clamped, 2 free. */
 int32_t rm_platesshells_levy_edges_point_f32(const RmPlatesshellsPlate_f32 *plate, const int32_t *edges, const float *size, float p, const float *load_at, const float *at, uint32_t terms, RmPlatesshellsResultMoments_f32 *out, RmPlatesshellsErrorDetail *detail);
+/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
+int32_t rm_platesshells_circular_offcentre(const RmPlatesshellsPlate *plate, int32_t edge, double a, double p, double c, const double *at, uint32_t terms, RmPlatesshellsResultOffcentre *out, RmPlatesshellsErrorDetail *detail);
+/* Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt. */
+int32_t rm_platesshells_circular_offcentre_f32(const RmPlatesshellsPlate_f32 *plate, int32_t edge, float a, float p, float c, const float *at, uint32_t terms, RmPlatesshellsResultOffcentre_f32 *out, RmPlatesshellsErrorDetail *detail);
 /* The kind of a code: `code & 255`. */
 int32_t rm_platesshells_error_kind(int32_t code);
 /* The name of a kind as a static 0 terminated text; `unknown` for another value. */
