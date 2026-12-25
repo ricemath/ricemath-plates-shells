@@ -46,8 +46,7 @@ _items = [
     i.replace(
         f"[MATLAB and Octave (under construction)]({UC}matlab)",
         f"[MATLAB and Octave]({U}docs/matlab.md)",
-    )
-    .replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
+    ).replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
     for i in _items
 ]
 LANGUAGES = "**Languages:** " + " | ".join(_items)
@@ -313,7 +312,11 @@ def _cases() -> list[tuple[str, str, str | None]]:
     both = both_text()
     return [
         ("clean page", _page(both), None),
-        ("MATLAB under construction", _page(both).replace(MATLAB_LINK, MATLAB_OLD), "Languages"),
+        (
+            "MATLAB under construction",
+            _page(both).replace(MATLAB_LINK, MATLAB_OLD),
+            "Languages",
+        ),
         ("Go New prefix", _page(both.replace("RafterLength", "NewRafterLength")), None),
         (
             "Not in this language",
@@ -382,7 +385,9 @@ def self_test() -> int:
             (root / "README.md").write_text(
                 _page(both_text(), extra=text) + "\n" + MARKER + "\n", encoding="utf-8"
             )
-            errs = [e for e in run(root) if e.startswith("README.md") and "Android" in e]
+            errs = [
+                e for e in run(root) if e.startswith("README.md") and "Android" in e
+            ]
             if (desc == "Android promise") != bool(errs):
                 print(f"self-test FAILED: {desc}: {errs}")
                 return 1
