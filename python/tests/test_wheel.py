@@ -49,11 +49,11 @@ def test_maturin_build_settings() -> None:
     maturin = project["tool"]["maturin"]
     expect(maturin["bindings"] == "pyo3")
     expect(maturin["module-name"] == "pyrmathplatesshells._native_pyo3")
-    expect(any(f.startswith("pyo3/abi3") for f in maturin["features"]), "abi3 feature missing")
     manifest = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
     pyo3 = manifest["dependencies"]["pyo3"]
     expect(pyo3["version"] == "=0.30.1")
-    expect("abi3-py311" in pyo3["features"])
+    expect(manifest["features"]["abi3"] == ["pyo3/abi3-py311"])
+    expect("abi3" in manifest["features"]["default"])
 
 
 def test_workflow_builds_without_publish() -> None:
