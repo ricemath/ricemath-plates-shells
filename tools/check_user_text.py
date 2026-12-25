@@ -70,24 +70,32 @@ def pick_doc(raw):
 
 def targets(root):
     """Return (path, rel, kind) for each checked file."""
-    out = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            out.append((root / name, name, "md"))
-    for p in sorted(root.glob("*/README.md")):
-        out.append((p, p.relative_to(root).as_posix(), "md"))
-    for p in sorted(root.glob("docs/*.md")):
-        rel = p.relative_to(root).as_posix()
-        if rel not in WORK_NOTES:
-            out.append((p, rel, "md"))
-    for d in ("docs/pages", "docs/guide", "docs/validation"):
-        for p in sorted((root / d).rglob("*.md")) if (root / d).is_dir() else []:
-            out.append((p, p.relative_to(root).as_posix(), "md"))
-    for p in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
-        out.append((p, p.relative_to(root).as_posix(), "cite"))
-    for p in sorted((root / "src").rglob("*.rs")) if (root / "src").is_dir() else []:
-        out.append((p, p.relative_to(root).as_posix(), "doc"))
-    return out
+    def globbed(pattern, kind, skip=()):
+        return [
+            (p, p.relative_to(root).as_posix(), kind)
+            for p in sorted(root.glob(pattern))
+            if p.relative_to(root).as_posix() not in skip
+        ]
+
+    top = [
+        (root / name, name, "md")
+        for name in ("README.md", "CHANGELOG.md")
+        if (root / name).is_file()
+    ]
+    pages = [
+        item
+        for d in ("docs/pages", "docs/guide", "docs/validation")
+        if (root / d).is_dir()
+        for item in globbed(f"{d}/**/*.md", "md")
+    ]
+    return (
+        top
+        + globbed("*/README.md", "md")
+        + globbed("docs/*.md", "md", skip=WORK_NOTES)
+        + pages
+        + globbed("spec/*.yaml", "cite")
+        + globbed("src/**/*.rs", "doc")
+    )
 
 
 def check(root):
