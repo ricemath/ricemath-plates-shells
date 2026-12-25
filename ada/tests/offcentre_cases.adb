@@ -1,4 +1,5 @@
 with Ada.Unchecked_Conversion;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Interfaces;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
@@ -20,7 +21,6 @@ package body Offcentre_Cases is
    procedure Run (Path : String; Max_Terms : Natural; Count : Natural) is
       Stats : Replay.Report;
       procedure Visit (R : Fixtures.Row) is
-         use Ada.Strings.Unbounded;
          function Arg (I : Positive) return Real is (Real (R.Args (I).Value));
          Terms   : constant Natural := Natural (R.Args (9).Value);
          Support : constant Edge :=
