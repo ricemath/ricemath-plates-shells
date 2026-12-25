@@ -173,7 +173,7 @@ def refs_block(
         )
         return out
     if e["kind"] == "same-as":
-        out.append(f"{p} - Same method as [`{e['of']}`]; see its references.")
+        out.append(f"{p} - Same method as `{e['of']}`; see its references.")
     else:
         out.append(f"{p} - Method: `{e['method']}`.")
     for r in e.get("refs", []):

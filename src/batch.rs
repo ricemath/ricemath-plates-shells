@@ -95,7 +95,7 @@ fn check_lengths<T>(p: &[T], r: &[T], out: &[Result<[T; 2], Error>]) -> Result<(
 ///
 /// # References
 ///
-/// - Same method as [`sphere_pressure`]; see its references.
+/// - Same method as `sphere_pressure`; see its references.
 /// - Status: complete.
 pub fn sphere_pressure_batch<T: Float>(
     p: &[T],
@@ -136,7 +136,7 @@ pub fn sphere_pressure_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cylinder_pressure`]; see its references.
+/// - Same method as `cylinder_pressure`; see its references.
 /// - Status: complete.
 pub fn cylinder_pressure_batch<T: Float>(
     p: &[T],

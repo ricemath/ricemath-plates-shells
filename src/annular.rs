@@ -333,7 +333,7 @@ pub fn annular_inner_load<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`annular_uniform`]; see its references.
+/// - Same method as `annular_uniform`; see its references.
 /// - Status: open gap: same method as `annular_uniform`, which is an open gap.
 pub fn annular_uniform_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
@@ -400,7 +400,7 @@ pub fn annular_uniform_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`annular_uniform`]; see its references.
+/// - Same method as `annular_uniform`; see its references.
 /// - Status: open gap: same method as `annular_uniform`, which is an open gap.
 pub fn annular_uniform_propagate<T: Float>(
     edge: Edge,
@@ -444,7 +444,7 @@ pub fn annular_uniform_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`annular_inner_load`]; see its references.
+/// - Same method as `annular_inner_load`; see its references.
 /// - Status: open gap: same method as `annular_inner_load`, which is an open gap.
 pub fn annular_inner_load_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
@@ -511,7 +511,7 @@ pub fn annular_inner_load_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`annular_inner_load`]; see its references.
+/// - Same method as `annular_inner_load`; see its references.
 /// - Status: open gap: same method as `annular_inner_load`, which is an open gap.
 pub fn annular_inner_load_propagate<T: Float>(
     edge: Edge,

@@ -128,7 +128,7 @@ pub fn circular_uniform<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`circular_uniform`]; see its references.
+/// - Same method as `circular_uniform`; see its references.
 /// - Status: open gap: same method as `circular_uniform`, which is an open gap.
 pub fn circular_uniform_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
@@ -183,7 +183,7 @@ pub fn circular_uniform_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`circular_uniform`]; see its references.
+/// - Same method as `circular_uniform`; see its references.
 /// - Status: open gap: same method as `circular_uniform`, which is an open gap.
 pub fn circular_uniform_propagate<T: Float>(
     edge: Edge,

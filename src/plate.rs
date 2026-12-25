@@ -108,7 +108,7 @@ impl<T: Float> Plate<T> {
     ///
     /// # References
     ///
-    /// - Same method as [`Plate::new`]; see its references.
+    /// - Same method as `Plate::new`; see its references.
     /// - Status: complete.
     pub fn new_u(
         e: crate::uncertain::Measured<T>,
@@ -152,7 +152,7 @@ impl<T: Float> Plate<T> {
     ///
     /// # References
     ///
-    /// - Same method as [`Plate::new`]; see its references.
+    /// - Same method as `Plate::new`; see its references.
     /// - Status: complete.
     pub fn new_propagate(
         values: [T; 3],

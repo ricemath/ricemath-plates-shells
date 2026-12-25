@@ -295,7 +295,7 @@ pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Err
 ///
 /// # References
 ///
-/// - Same method as [`sphere_pressure`]; see its references.
+/// - Same method as `sphere_pressure`; see its references.
 /// - Status: complete.
 pub fn sphere_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
@@ -333,7 +333,7 @@ pub fn sphere_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`sphere_pressure`]; see its references.
+/// - Same method as `sphere_pressure`; see its references.
 /// - Status: complete.
 pub fn sphere_pressure_propagate<T: Float>(
     values: [T; 2],
@@ -374,7 +374,7 @@ pub fn sphere_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cylinder_pressure`]; see its references.
+/// - Same method as `cylinder_pressure`; see its references.
 /// - Status: complete.
 pub fn cylinder_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
@@ -412,7 +412,7 @@ pub fn cylinder_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cylinder_pressure`]; see its references.
+/// - Same method as `cylinder_pressure`; see its references.
 /// - Status: complete.
 pub fn cylinder_pressure_propagate<T: Float>(
     values: [T; 2],
@@ -453,7 +453,7 @@ pub fn cylinder_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cone_pressure`]; see its references.
+/// - Same method as `cone_pressure`; see its references.
 /// - Status: complete.
 pub fn cone_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
@@ -492,7 +492,7 @@ pub fn cone_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cone_pressure`]; see its references.
+/// - Same method as `cone_pressure`; see its references.
 /// - Status: complete.
 pub fn cone_pressure_propagate<T: Float>(
     values: [T; 3],
@@ -533,7 +533,7 @@ pub fn cone_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`ellipsoid_pressure`]; see its references.
+/// - Same method as `ellipsoid_pressure`; see its references.
 /// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
 pub fn ellipsoid_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
@@ -573,7 +573,7 @@ pub fn ellipsoid_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`ellipsoid_pressure`]; see its references.
+/// - Same method as `ellipsoid_pressure`; see its references.
 /// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
 pub fn ellipsoid_pressure_propagate<T: Float>(
     values: [T; 4],
@@ -614,7 +614,7 @@ pub fn ellipsoid_pressure_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`torus_pressure`]; see its references.
+/// - Same method as `torus_pressure`; see its references.
 /// - Status: open gap: same method as `torus_pressure`, which is an open gap.
 pub fn torus_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
@@ -654,7 +654,7 @@ pub fn torus_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`torus_pressure`]; see its references.
+/// - Same method as `torus_pressure`; see its references.
 /// - Status: open gap: same method as `torus_pressure`, which is an open gap.
 pub fn torus_pressure_propagate<T: Float>(
     values: [T; 4],

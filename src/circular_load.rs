@@ -292,7 +292,7 @@ fn finite_out<T: Float>(out: [T; 5]) -> Result<[T; 5], Error> {
 ///
 /// # References
 ///
-/// - Same method as [`circular_point`]; see its references.
+/// - Same method as `circular_point`; see its references.
 /// - Status: open gap: same method as `circular_point`, which is an open gap.
 pub fn circular_point_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
@@ -347,7 +347,7 @@ pub fn circular_point_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`circular_point`]; see its references.
+/// - Same method as `circular_point`; see its references.
 /// - Status: open gap: same method as `circular_point`, which is an open gap.
 pub fn circular_point_propagate<T: Float>(
     edge: Edge,
@@ -391,7 +391,7 @@ pub fn circular_point_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`circular_patch`]; see its references.
+/// - Same method as `circular_patch`; see its references.
 /// - Status: open gap: same method as `circular_patch`, which is an open gap.
 pub fn circular_patch_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
@@ -458,7 +458,7 @@ pub fn circular_patch_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`circular_patch`]; see its references.
+/// - Same method as `circular_patch`; see its references.
 /// - Status: open gap: same method as `circular_patch`, which is an open gap.
 pub fn circular_patch_propagate<T: Float>(
     edge: Edge,

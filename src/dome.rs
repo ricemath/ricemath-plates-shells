@@ -216,7 +216,7 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
 ///
 /// # References
 ///
-/// - Same method as [`spherical_dome_weight`]; see its references.
+/// - Same method as `spherical_dome_weight`; see its references.
 /// - Status: open gap: same method as `spherical_dome_weight`, which is an open gap.
 pub fn spherical_dome_weight_u<T: Float>(
     g: crate::uncertain::Measured<T>,
@@ -255,7 +255,7 @@ pub fn spherical_dome_weight_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`spherical_dome_weight`]; see its references.
+/// - Same method as `spherical_dome_weight`; see its references.
 /// - Status: open gap: same method as `spherical_dome_weight`, which is an open gap.
 pub fn spherical_dome_weight_propagate<T: Float>(
     values: [T; 3],
@@ -296,7 +296,7 @@ pub fn spherical_dome_weight_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`spherical_dome_snow`]; see its references.
+/// - Same method as `spherical_dome_snow`; see its references.
 /// - Status: open gap: same method as `spherical_dome_snow`, which is an open gap.
 pub fn spherical_dome_snow_u<T: Float>(
     s: crate::uncertain::Measured<T>,
@@ -335,7 +335,7 @@ pub fn spherical_dome_snow_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`spherical_dome_snow`]; see its references.
+/// - Same method as `spherical_dome_snow`; see its references.
 /// - Status: open gap: same method as `spherical_dome_snow`, which is an open gap.
 pub fn spherical_dome_snow_propagate<T: Float>(
     values: [T; 3],
@@ -376,7 +376,7 @@ pub fn spherical_dome_snow_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`conical_roof_weight`]; see its references.
+/// - Same method as `conical_roof_weight`; see its references.
 /// - Status: open gap: same method as `conical_roof_weight`, which is an open gap.
 pub fn conical_roof_weight_u<T: Float>(
     g: crate::uncertain::Measured<T>,
@@ -415,7 +415,7 @@ pub fn conical_roof_weight_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`conical_roof_weight`]; see its references.
+/// - Same method as `conical_roof_weight`; see its references.
 /// - Status: open gap: same method as `conical_roof_weight`, which is an open gap.
 pub fn conical_roof_weight_propagate<T: Float>(
     values: [T; 3],
