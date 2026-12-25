@@ -89,7 +89,7 @@ invalid input h: must be finite and greater than 0
 
 ## Functions
 
-The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make a plate, because the plate functions need it. Every function returns a fixed array and an error.
+The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make a plate, because the plate functions need it. Each function returns a fixed array and an error. The two series functions `SeriesSumST` and `SeriesSumAitken` return the sum, the number of terms and an error.
 
 | Name | Use |
 |---|---|
