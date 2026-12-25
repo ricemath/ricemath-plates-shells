@@ -1315,6 +1315,77 @@
       }
     },
     {
+      "id": "CIRCULAR_OFFCENTRE",
+      "name": "CIRCULAR_OFFCENTRE",
+      "description": "Solid circular plate under one point force that is not at the centre.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Young's modulus in force per area (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Plate thickness in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson's ratio (dimensionless, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "Edge number: 0 simply supported, 1 clamped.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Radius in length (finite, > 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Point force in force (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Radius of the force in length, in [0, a).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius of the result point in length, in (0, a].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Angle of the result point from the line of the force, in radians (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms",
+          "description": "Last harmonic of the series, integer from 1 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CIRCULAR_U",
       "name": "CIRCULAR_U",
       "description": "Solid circular plate under a uniform pressure. With a standard deviation for each input.",

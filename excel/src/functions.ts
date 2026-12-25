@@ -551,3 +551,32 @@ export function levy_edges_point(
     call(() => engine().f64.levyEdgesPoint(e, h, nu, lower, upper, a, b, p, xi, eta, x, y, terms)),
   );
 }
+/**
+ * Solid circular plate under one point force that is not at the centre.
+ * @customfunction CIRCULAR_OFFCENTRE
+ * @param e Young's modulus in force per area (finite, > 0).
+ * @param h Plate thickness in length (finite, > 0).
+ * @param nu Poisson's ratio (dimensionless, finite).
+ * @param edge Edge number: 0 simply supported, 1 clamped.
+ * @param a Radius in length (finite, > 0).
+ * @param p Point force in force (finite).
+ * @param c Radius of the force in length, in [0, a).
+ * @param r Radius of the result point in length, in (0, a].
+ * @param theta Angle of the result point from the line of the force, in radians (finite).
+ * @param terms Last harmonic of the series, integer from 1 to 4294967295.
+ * @returns One row: w (length), mr, mt and mrt (moment per length).
+ */
+export function circular_offcentre(
+  e: number,
+  h: number,
+  nu: number,
+  edge: number,
+  a: number,
+  p: number,
+  c: number,
+  r: number,
+  theta: number,
+  terms: number,
+): number[][] {
+  return row(call(() => engine().f64.circularOffcentre(e, h, nu, edge, a, p, c, r, theta, terms)));
+}

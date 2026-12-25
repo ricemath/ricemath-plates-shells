@@ -82,6 +82,33 @@ for (const [file, precision, annular] of [['annular_edges.tsv','f64',true], ['an
     if (!samples.has(id)) samples.set(id,args);
   }
 }
+// Off-centre load: replay the reference data in place at the tolerance of tests/circular_offcentre.rs.
+{
+  const table = readFileSync(new URL('../../tests/data/circular_offcentre.tsv', import.meta.url), 'utf8');
+  const counts = {f64: 0, f32: 0};
+  for (const line of table.trimEnd().split('\n')) {
+    if (line.startsWith('#') || line.startsWith('function')) continue;
+    const f = line.split('\t'), a = f[3].split(',').map(Number);
+    const args = [...a.slice(0, 3), f[1] === 'clamped' ? 1 : 0, ...a.slice(3)];
+    for (const precision of ['f64', 'f32']) {
+      if (precision === 'f32' && a[8] > 200) continue;
+      const got = Object.values(m[precision].call('circular_offcentre', args))[Number(f[4])];
+      const bound = Number(f[8]) * (precision === 'f32' ? 2 ** -23 : 2 ** -52) * Number(f[7]);
+      assert.ok(Math.abs(got - Number(f[6])) <= bound, `${precision} ${line}: got ${got}`);
+      counts[precision]++;
+    }
+  }
+  assert.equal(counts.f64, 432);
+  assert.ok(counts.f32 > 200);
+  const id = m.functionNames.indexOf('circular_offcentre');
+  for (const precision of ['f64', 'f32']) {
+    seen[precision].add(id);
+    // Given an invalid input, when the function is called, then the caller gets a PlatesShellsError.
+    assert.throws(() => m[precision].circularOffcentre(12, 1, 0.3, 1, -1, 1, 0.5, 0.25, 1, 20), PlatesShellsError);
+    assert.throws(() => m[precision].circularOffcentre(12, 1, 0.3, 1, 1, 1, 0.5, 0.25, 1, 0), PlatesShellsError);
+    assert.throws(() => m[precision].circularOffcentre(12, 1, 0.3, 1, 1, 1, 0.5, 0.5, 0, 20), PlatesShellsError);
+  }
+}
 for (const name of ['levy_edges_uniform','levy_edges_hydrostatic','levy_edges_point']) {
   const id = m.functionNames.indexOf(name), args = samples.get(id);
   const d = Object.values(m.f64.call(name,args));

@@ -1026,6 +1026,43 @@ The row of the result (12 significant digits):
 
 **Method:** Calls the Rust expansion formula through WebAssembly.
 
+### `circular_offcentre` (`PLATESSHELLS.CIRCULAR_OFFCENTRE`)
+
+**In plain words:** Tells you how a round plate bends under one force that is not at its centre.
+
+**Call:** `=PLATESSHELLS.CIRCULAR_OFFCENTRE(e, h, nu, edge, a, p, c, r, theta, terms)`.
+
+**Inputs:** Use consistent units. The result is [w, mr, mt, mrt]. The force acts at the radius `c` on the line where `theta` is 0. The point of the result is `r` and `theta`. Use more `terms` when `r` is close to `c`. This function has no uncertain form.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | number | force per area | Young's modulus | finite, greater than 0 |
+| `h` | number | length | thickness | finite, greater than 0 |
+| `nu` | number | none | Poisson's ratio | finite, in the range of a plate |
+| `edge` | number | none | edge number | 0 simply supported, 1 clamped |
+| `a` | number | length | radius | finite, greater than 0 |
+| `p` | number | force | point force | finite |
+| `c` | number | length | radius of the force | from 0 up to but not including `a` |
+| `r` | number | length | radius of the result point | greater than 0, up to `a` |
+| `theta` | number | radians | angle from the line of the force | finite |
+| `terms` | number | none | last harmonic of the series | integer, at least 1 |
+
+**Result:** A spilling row: w, mr, mt, mrt. Deflection has length units. The moments are moment per length. With `c` equal to 0 the values are those of `CIRCULAR_LOAD`, and mrt is 0. Excel uses double precision.
+
+**Errors:** Invalid material, geometry, `c`, `r`, `theta` or `terms` produce `#NUM!` with the input name. The load point (`r` equal to `c` and `theta` equal to 0) is refused with the name `at`.
+
+**Example:** This call gives the following first cell of the result row:
+
+```text
+=PLATESSHELLS.CIRCULAR_OFFCENTRE(12, 1, 0.3, 1, 1, 500, 0.5, 0.25, 1, 60)
+```
+
+```text
+3.7917736463
+```
+
+**Method:** Calls the Rust Fourier series in the angle through WebAssembly.
+
 The functions `series_sum_aitken` and `series_sum_st` are not offered in Excel because a term is a function, and a callback from Excel across the add-in boundary has no standing design.
 
 ## Uncertainty

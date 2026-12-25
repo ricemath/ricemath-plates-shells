@@ -4,6 +4,10 @@ All notable changes to this module are in this file. The form follows [Keep a Ch
 
 Each release is the git tag `go/v<version>`.
 
+## Unreleased
+
+- Plates: add `CircularOffcentre`, a round plate under one force away from the centre.
+
 ## [0.1.2]
 
 First Go release.

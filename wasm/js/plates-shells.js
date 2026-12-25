@@ -27,6 +27,7 @@ const round = ['w', 'slope', 'mr', 'mt', 'shear'];
 const cylinder = ['w', 'slope', 'mx', 'qx'];
 const membrane = ['n_meridian', 'n_hoop'];
 const moments = ['w', 'mx', 'my', 'mxy'];
+const offcentre = ['w', 'mr', 'mt', 'mrt'];
 // Member, module name, flattened argument names, result field names. No function numbers.
 /** @type {readonly [string, string, string, readonly string[]][]} */
 const members = [
@@ -54,6 +55,7 @@ const members = [
   ['levyEdgesUniform', 'levy_edges_uniform', 'e h nu lower upper a b q x y terms', moments],
   ['levyEdgesHydrostatic', 'levy_edges_hydrostatic', 'e h nu lower upper a b qLo qHi x y terms', moments],
   ['levyEdgesPoint', 'levy_edges_point', 'e h nu lower upper a b p xi eta x y terms', moments],
+  ['circularOffcentre', 'circular_offcentre', 'e h nu edge a p c r theta terms', offcentre],
 ];
 
 /** True for an argument that is not a number and so needs the uncertain path. @param {unknown} a */

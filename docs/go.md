@@ -55,6 +55,7 @@ plate before passing it to a function, and check the error before using it.
 | `circular_uniform` | `CircularUniform` |
 | `circular_point` | `CircularPoint` |
 | `circular_patch` | `CircularPatch` |
+| `circular_offcentre` | `CircularOffcentre` |
 | `annular_uniform` | `AnnularUniform` |
 | `annular_inner_load` | `AnnularInnerLoad` |
 | `navier_uniform` | `NavierUniform` |
@@ -81,7 +82,8 @@ is force per horizontal area.
 
 Circular and annular results are `[w, slope, mr, mt, qr]`; rectangular results
 are `[w, mx, my, mxy]`; membrane and dome results are `[meridian, hoop]` (axial,
-hoop for the cylinder); cylinder edge results are `[w, slope, mx, qx]`.
+hoop for the cylinder); cylinder edge results are `[w, slope, mx, qx]`; the off-centre circular result is
+`[w, mr, mt, mrt]`.
 Deflection is positive in the direction of positive load, and membrane tension
 is positive. Series take `terms uint32` from the caller and return that partial
 sum; they do not choose a convergence tolerance. See the Go function comments
