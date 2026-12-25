@@ -1024,6 +1024,27 @@ print(f"{result.w:.10f}")
 
 **Method:** Calls the Rust expansion formula. The term count specifies the partial sum. Both ctypes and pyo3 supply this function.
 
+### `circular_offcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+
+**Call:** `circular_offcentre(plate, edge, a, p, c, at, terms)`. Add `_f32` for single precision. `edge` is `Edge.SimplySupported` or `Edge.Clamped`.
+
+**Inputs:** `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians, and the point must not be the load point. `terms` is 1 or more (use more when `r` is near `c`).
+
+**Result:** The result is four numbers: deflection `w`, radial moment `mr`, tangential moment `mt` and twisting moment `mrt`. With `c = 0` the values are those of the centre load. An invalid input gives the usual error of the language, and the message names the input. It returns an object with the fields `w`, `mr`, `mt` and `mrt`. Python raises `ValueError`.
+
+**Example:**
+
+```python
+result = plates.circular_offcentre(plates.Plate(12, 1, 0.3), plates.Edge.Clamped, 1, 1, 0.5, (0.5, 1), 60)
+print(f"{result.w:.10f}")
+```
+
+```text
+0.0050336094
+```
+
 ## Errors
 
 A function raises an error when an input is NaN, infinite or outside its limits. It checks the inputs in the order of its arguments and names the first input that fails.

@@ -475,6 +475,12 @@ Call `LevyEdgesPoint(plate, edges, size, p, loadAt, at, terms)`. Both `Plate` wi
 Returns `ResultMoments` (or `ResultMomentsF32`) in the consistent units described above. Invalid inputs throw `PlatesException`; the edge span must have exactly two entries. 
 
 
+### `CircularOffcentre`
+
+Call `CircularOffcentre(plate, edge, a, p, c, at, terms)`. Both `Plate` with `double` and `PlateF32` with `float` overloads are available. `edge` is `Edge.SimplySupported` or `Edge.Clamped`. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians, and the point must not be the load point. `terms` is 1 or more (use more when `r` is near `c`).
+
+Returns `ResultOffcentre` (or `ResultOffcentreF32`) with `W`, `Mr`, `Mt` and `Mrt`. The result is four numbers: deflection `w`, radial moment `mr`, tangential moment `mt` and twisting moment `mrt`. With `c = 0` the values are those of the centre load. An invalid input gives the usual error of the language, and the message names the input. Invalid inputs throw `PlatesException`.
+
 ## Example in F#
 
 ```fsharp
