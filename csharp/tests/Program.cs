@@ -58,6 +58,7 @@ internal static class Program
             Coverage(root);
             Replay(root, false);
             Replay(root, true);
+            Offcentre(root);
             Errors();
             Series();
             Edges();
@@ -110,6 +111,34 @@ internal static class Program
 
         Require(count >= 50, "header function count " + count);
         Console.WriteLine("coverage: " + count + " header functions");
+    }
+
+    // Given the off-centre reference data, when each row is called, then it agrees at the Rust tolerance.
+    private static void Offcentre(string root)
+    {
+        int rows = 0;
+        foreach (string line in File.ReadLines(Path.Combine(root, "tests", "data", "circular_offcentre.tsv")))
+        {
+            string[] c = line.Split('\t');
+            if (line.StartsWith('#') || c[0] != "circular_offcentre")
+            {
+                continue;
+            }
+
+            double[] a = c[3].Split(',').Select(Number).ToArray();
+            var edge = c[1] == "clamped" ? Edge.Clamped : Edge.SimplySupported;
+            var r = PlatesShells.CircularOffcentre(new Plate(a[0], a[1], a[2]), edge, a[3], a[4], a[5], new[] { a[6], a[7] }, (uint)a[8]);
+            double got = new[] { r.W, r.Mr, r.Mt, r.Mrt }[int.Parse(c[4], CultureInfo.InvariantCulture)];
+            Require(Math.Abs(got - Number(c[6])) <= Number(c[8]) * (Math.BitIncrement(1.0) - 1.0) * Number(c[7]), "offcentre " + line);
+            rows++;
+        }
+
+        Require(rows == 432, "offcentre rows " + rows);
+        var plate = new PlateF32(12f, 1f, 0.3f);
+        var f = PlatesShells.CircularOffcentre(plate, Edge.Clamped, 1f, 1f, 0.5f, new[] { 0.5f, 1f }, 60);
+        Require(f.W > 0f, "offcentre f32");
+        var error = Assert<PlatesException>(() => PlatesShells.CircularOffcentre(new Plate(12, 1, 0.3), Edge.Clamped, 1, 1, 0.5, new[] { 0.5, 1.0 }, 0));
+        Require(error is not null && error.Kind == ErrorKind.InvalidInput && error.Field == "terms", "offcentre terms error");
     }
 
     private static void Replay(string root, bool f32)

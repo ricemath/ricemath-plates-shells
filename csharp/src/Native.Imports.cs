@@ -113,6 +113,12 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_platesshells_navier_patch_f32")]
     internal static partial int navier_patch_f32(in PlateF32 plate, in float size, float q, in float patch, in float at, uint terms, out ResultMomentsF32 result, ref Detail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_platesshells_circular_offcentre")]
+    internal static partial int circular_offcentre(in Plate plate, int edge, double a, double p, double c, in double at, uint terms, out ResultOffcentre result, ref Detail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_platesshells_circular_offcentre_f32")]
+    internal static partial int circular_offcentre_f32(in PlateF32 plate, int edge, float a, float p, float c, in float at, uint terms, out ResultOffcentreF32 result, ref Detail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_platesshells_navier_point")]
     internal static partial int navier_point(in Plate plate, in double size, double p, in double load, in double at, uint terms, out ResultMoments result, ref Detail detail);
 

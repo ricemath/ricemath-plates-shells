@@ -330,6 +330,24 @@ public static partial class PlatesShells
         return result;
     }
 
+    /// <summary>Calls <c>rm_platesshells_circular_offcentre</c>; <c>at</c> is [r, theta].</summary>
+    public static ResultOffcentre CircularOffcentre(Plate plate, Edge edge, double a, double p, double c, ReadOnlySpan<double> at, uint terms)
+    {
+        Detail detail = default;
+        int code = Native.circular_offcentre(in plate, (int)edge, a, p, c, in Slice(at, 2, nameof(at)), terms, out ResultOffcentre result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_platesshells_circular_offcentre_f32</c>; <c>at</c> is [r, theta].</summary>
+    public static ResultOffcentreF32 CircularOffcentre(PlateF32 plate, Edge edge, float a, float p, float c, ReadOnlySpan<float> at, uint terms)
+    {
+        Detail detail = default;
+        int code = Native.circular_offcentre_f32(in plate, (int)edge, a, p, c, in Slice(at, 2, nameof(at)), terms, out ResultOffcentreF32 result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
     /// <summary>Calls <c>rm_platesshells_navier_point</c>.</summary>
     public static ResultMoments NavierPoint(Plate plate, ReadOnlySpan<double> size, double p, ReadOnlySpan<double> load, ReadOnlySpan<double> at, uint terms)
     {

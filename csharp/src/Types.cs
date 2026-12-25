@@ -30,3 +30,9 @@ public readonly record struct ResultMoments(double W, double Mx, double My, doub
 
 /// <summary>Result ResultMoments in single precision.</summary>
 public readonly record struct ResultMomentsF32(float W, float Mx, float My, float Mxy);
+
+/// <summary>Result of a circular plate under an off-centre force: deflection, radial, tangential and twisting moment.</summary>
+public readonly record struct ResultOffcentre(double W, double Mr, double Mt, double Mrt);
+
+/// <summary>Result ResultOffcentre in single precision.</summary>
+public readonly record struct ResultOffcentreF32(float W, float Mr, float Mt, float Mrt);
