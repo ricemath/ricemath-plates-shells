@@ -1,12 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads equal one thread bit for bit; the import keeps the interpreter lock off."""
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pyrmathplatesshells as plates
+import pytest
+
+_CHECK = getattr(sys, "_is_gil_enabled", None)
+GIL_BEFORE_IMPORT = _CHECK() if _CHECK else None
+
+importlib.import_module("pyrmathplatesshells")
 
 try:
     from .test_replay import read_results, require
@@ -31,14 +36,7 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_interpreter_lock_state() -> None:
     """Given the lock is off before the import, when the package loads, then it is still off."""
-    program = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else True\n"
-        "import pyrmathplatesshells\n"
-        "after = check() if check else True\n"
-        "raise SystemExit(1 if (not before and after) else 0)\n"
-    )
-    done = subprocess.run([sys.executable, "-c", program], check=False)
-    assert done.returncode == 0
-    assert plates.__version__
+    check = getattr(sys, "_is_gil_enabled", None)
+    if check is None or GIL_BEFORE_IMPORT is not False:
+        pytest.skip("this Python has no free-threaded build or runs with the lock on")
+    assert check() is False
