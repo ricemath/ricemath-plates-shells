@@ -546,6 +546,36 @@ repo=$PWD
     "$repo/python/tests/test_replay.py" "$repo/python/tests/test_wheel.py"
 )
 
+step "Python: keep.rs lists each exported C function (generated from the headers)"
+python3 -I tools/gen_keep.py --check
+
+step "Python: source package holds the Rust sources and no built file; install with no C library, replay"
+rm -rf target/sdist
+(cd python && maturin sdist --out ../target/sdist)
+python3 -I - target/sdist <<'PY'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathplatesshells-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = archive.getnames()
+top = names[0].split("/", 1)[0]
+need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+        "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE")
+missing = [item for item in need if f"{top}/{item}" not in names]
+built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or built:
+    sys.exit(f"source package: missing {missing}, built files {built}")
+PY
+bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+
+step "Python: the free-threaded feature checks with the normal Python"
+(cd python/pyo3 && cargo check --offline --locked --quiet --no-default-features --features free-threaded)
+
 mapfile -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"

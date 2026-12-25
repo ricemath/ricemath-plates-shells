@@ -82,7 +82,10 @@ def test_pyo3_manifest_is_pinned_and_abi3() -> None:
     manifest = tomllib.loads(MANIFEST.read_text())
     pyo3 = manifest["dependencies"]["pyo3"]
     expect(pyo3["version"].startswith("="))
-    expect(set(pyo3["features"]) == {"abi3-py311", "extension-module"})
+    expect(set(pyo3["features"]) == {"extension-module"})
+    expect(manifest["features"]["default"] == ["abi3"])
+    expect(manifest["features"]["abi3"] == ["pyo3/abi3-py311"])
+    expect(manifest["features"]["free-threaded"] == [])
     expect(manifest["lib"]["crate-type"] == ["cdylib"])
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
     expect(manifest["lints"] == {"workspace": True})

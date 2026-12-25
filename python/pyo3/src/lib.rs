@@ -14,6 +14,7 @@ use ricemath_plates_shells::Error;
 use ricemath_plates_shells_capi::error_code;
 
 mod functions;
+mod keep;
 mod series;
 
 /// The class source. `_kind` and `_kind_name` are set on this module from Rust before use.
@@ -161,8 +162,11 @@ fn raise_invalid_input(
 }
 
 /// The module `pyrmathplatesshells._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let classes = PyModule::from_code(
