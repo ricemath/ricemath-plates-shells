@@ -5,11 +5,17 @@
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pyrmathplatesshells as plates
 
-from .test_replay import read_results, require
-from .test_threads import outcome
+try:
+    from .test_replay import read_results, require
+    from .test_threads import outcome
+except ImportError:  # run with --import-mode=importlib from an installed wheel
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from test_replay import read_results, require  # type: ignore[no-redef]
+    from test_threads import outcome  # type: ignore[no-redef]
 
 WORKERS = 4
 
