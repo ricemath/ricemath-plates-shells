@@ -534,7 +534,7 @@ pub fn cone_pressure_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`ellipsoid_pressure`]; see its references.
-/// - Status: open gap: same method as ellipsoid_pressure, which is an open gap.
+/// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
 pub fn ellipsoid_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -574,7 +574,7 @@ pub fn ellipsoid_pressure_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`ellipsoid_pressure`]; see its references.
-/// - Status: open gap: same method as ellipsoid_pressure, which is an open gap.
+/// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
 pub fn ellipsoid_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -615,7 +615,7 @@ pub fn ellipsoid_pressure_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`torus_pressure`]; see its references.
-/// - Status: open gap: same method as torus_pressure, which is an open gap.
+/// - Status: open gap: same method as `torus_pressure`, which is an open gap.
 pub fn torus_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -655,7 +655,7 @@ pub fn torus_pressure_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`torus_pressure`]; see its references.
-/// - Status: open gap: same method as torus_pressure, which is an open gap.
+/// - Status: open gap: same method as `torus_pressure`, which is an open gap.
 pub fn torus_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
