@@ -13,22 +13,22 @@ macro_rules! replay {
             for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
                 let f: Vec<_> = line.split('\t').collect();
                 let edge = i32::from(f[1] == "clamped");
-                let a: Vec<f64> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
-                let terms = a[8] as u32;
+                let a: Vec<$t> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
+                let terms: u32 = f[3].rsplit(',').next().unwrap().parse().unwrap();
                 if terms > $max_terms {
                     continue;
                 }
-                let v = |i: usize| a[i] as $t;
+                let v = |i: usize| a[i];
                 let plate = RmPlatesshellsPlate { e: v(0), h: v(1), nu: v(2) };
                 let at = [v(6), v(7)];
                 let mut out = RmPlatesshellsResultOffcentre { w: 0.0, mr: 0.0, mt: 0.0, mrt: 0.0 };
                 let mut detail = ZERO;
                 // SAFETY: all pointers are valid for their use.
                 let code = unsafe {
-                    $ffi(&raw const plate, edge, v(3), v(4), v(5), at.as_ptr(), terms, &raw mut out, &raw mut detail)
+                    $ffi(&raw const plate, edge, v(3), v(4), v(5), &raw const at, terms, &raw mut out, &raw mut detail)
                 };
                 assert_eq!(code, 0, "{line}");
-                let got = [out.w, out.mr, out.mt, out.mrt][f[4].parse::<usize>().unwrap()] as f64;
+                let got = f64::from([out.w, out.mr, out.mt, out.mrt][f[4].parse::<usize>().unwrap()]);
                 let (oracle, scale, k): (f64, f64, f64) =
                     (f[6].parse().unwrap(), f[7].parse().unwrap(), f[8].parse().unwrap());
                 assert!((got - oracle).abs() <= k * f64::from(<$t>::EPSILON) * scale, "{line}: {got}");
@@ -50,7 +50,7 @@ fn offcentre_invalid_terms_is_reported() {
     let mut detail = ZERO;
     // SAFETY: all pointers are valid for their use.
     let code = unsafe {
-        rm_platesshells_circular_offcentre(&raw const plate, 1, 1.0, 1.0, 0.5, at.as_ptr(), 0, &raw mut out, &raw mut detail)
+        rm_platesshells_circular_offcentre(&raw const plate, 1, 1.0, 1.0, 0.5, &raw const at, 0, &raw mut out, &raw mut detail)
     };
     assert_eq!(code, 1 + 256 * 7);
     assert_eq!(out.w, 9.0);

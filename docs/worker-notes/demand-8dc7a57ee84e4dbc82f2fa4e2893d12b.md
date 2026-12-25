@@ -1,2 +1,3 @@
 Plan: check header for circular_offcentre; add capi export, then languages. Start 14:02:43
 capi lib.rs export added (outo kind); next: header gen, capi test, then languages
+C export + capi/tests/circular_offcentre.rs pass; committed. next: languages (check navier_point as model)
