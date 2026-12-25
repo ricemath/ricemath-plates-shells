@@ -201,7 +201,7 @@ R : constant Loads.Load_Result :=
 
 ### `Circular_Offcentre`
 
-**In plain words:** Tells you how a solid round plate bends when one force pushes on it away from the centre. Use it when the force is not at the middle of the plate.
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
 
 **Ada call:**
 

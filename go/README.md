@@ -272,7 +272,7 @@ fmt.Printf("%.10g\n", plate.D)
 
 ### `CircularOffcentre`
 
-- **In plain words:** Tells you how a solid round plate bends when one force pushes on it away from the centre. Use it when the force is not at the middle of the plate.
+- **In plain words:** Finds how a round plate bends under one force that is not at its centre.
 
 - **Call:** `CircularOffcentre[T Float](plate *Plate[T], edge Edge, a, p, c T, at [2]T, terms int) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
 - **Inputs:**
