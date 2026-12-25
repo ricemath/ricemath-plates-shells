@@ -10,8 +10,8 @@ docs/expansion/ and docs/sources/.
 import re
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -44,7 +44,7 @@ def scan_lines(
     path: Path,
     rel: str,
     lines: list[str],
-    pick: Optional[Callable[[str], Optional[str]]] = None,
+    pick: Callable[[str], str | None] | None = None,
 ) -> list[tuple[str, int, str]]:
     """Return (file, line number, reason) for each bad line; pick filters lines to check."""
     bad: list[tuple[str, int, str]] = []
@@ -56,7 +56,7 @@ def scan_lines(
                 continue
             if in_fence:
                 continue
-        text: Optional[str] = raw
+        text: str | None = raw
         if pick is not None:
             text = pick(raw)
             if text is None:
@@ -65,13 +65,13 @@ def scan_lines(
     return bad
 
 
-def pick_cite(raw: str) -> Optional[str]:
+def pick_cite(raw: str) -> str | None:
     """Return the value of a citation field line, or None for other lines."""
     m = CITE_FIELD.match(raw)
     return m.group(2) if m else None
 
 
-def pick_doc(raw: str) -> Optional[str]:
+def pick_doc(raw: str) -> str | None:
     """Return a doc comment line, or None for other lines."""
     return raw if DOC_COMMENT.match(raw) else None
 
