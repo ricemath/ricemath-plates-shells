@@ -23,6 +23,33 @@ is
       E, F : Real;
    end record;
 
+   function Fail (Name, Reason : String) return Offcentre_Result
+   is (True, Invalid (Name, Reason));
+
+   procedure Add3 (M : in out Radial; U, D1, D2 : Real);
+
+   function Check
+     (A, P, C : Real; At_Point : Point; Terms : Natural)
+      return Offcentre_Result;
+
+   --  The coefficients of x^n and x^(n+2) that cancel the edge state K.
+   function Edge_Pair
+     (Clamped : Boolean; Nu, N : Real; K : Triple) return Pair;
+
+   --  The jump part of the modes 0 and 1, with its first two derivatives.
+   function H_Low (N : Natural; Y : Real) return Triple;
+
+   --  The mode N >= 2. Pow = [xi^n, x^n, q^n]; q = xi/x if x >= xi,
+   --  else x/xi.
+   function High_Mode
+     (N : Natural; Clamped : Boolean; Nu : Real; Pow : Triple;
+      Xi, X : Real) return Radial;
+
+   function Low_Mode
+     (N : Natural; Clamped : Boolean; Nu, Xi, X : Real) return Radial;
+
+   --  Add V, a term proportional to X ** Pw.
+   procedure Power (M : in out Radial; V, Pw, X : Real);
 
    procedure Add3 (M : in out Radial; U, D1, D2 : Real) is
    begin
@@ -30,105 +57,6 @@ is
       M.D1 := M.D1 + D1;
       M.D2 := M.D2 + D2;
    end Add3;
-
-   --  Add V, a term proportional to X ** Pw.
-   procedure Power (M : in out Radial; V, Pw, X : Real) is
-   begin
-      Add3 (M, V, V * Pw / X, V * Pw * (Pw - One) / (X * X));
-   end Power;
-
-   --  The coefficients of x^n and x^(n+2) that cancel the edge state K.
-   function Edge_Pair
-     (Clamped : Boolean; Nu, N : Real; K : Triple) return Pair
-   is
-      F, M1, M2 : Real;
-   begin
-      if Clamped then
-         F := (N * K (1) - K (2)) / Two;
-      else
-         M1 := N * (N - One + Nu);
-         M2 := (N + Two) * (N + One + Nu);
-         F := (M1 * K (1) - K (3) - Nu * K (2)) / (M2 - M1);
-      end if;
-      return (-K (1) - F, F);
-   end Edge_Pair;
-
-   --  The jump part of the modes 0 and 1, with its first two derivatives.
-   function H_Low (N : Natural; Y : Real) return Triple is
-      L : constant Real := Math.Ln (Y);
-   begin
-      if N = 0 then
-         return
-           [(One + L + (L - One) * Y * Y) / Four,
-            (One / Y + Y * (Two * L - One)) / Four,
-            (Two * L + One - One / (Y * Y)) / Four];
-      end if;
-      return
-        [(Y * Y * Y - One / Y - Four * Y * L) / Sixteen,
-         (Three * Y * Y + One / (Y * Y) - Four * L - Four) / Sixteen,
-         (Six * Y - Two / (Y * Y * Y) - Four / Y) / Sixteen];
-   end H_Low;
-
-   function Low_Mode
-     (N : Natural; Clamped : Boolean; Nu, Xi, X : Real) return Radial
-   is
-      Nf   : constant Real := Real (N);
-      Edge : constant Triple := H_Low (N, One / Xi);
-      Ab   : constant Pair :=
-        Edge_Pair
-          (Clamped, Nu, Nf, [Xi * Xi * Edge (1), Xi * Edge (2), Edge (3)]);
-      Xn   : constant Real := (if N = 0 then One else X);
-      M    : Radial;
-   begin
-      Power (M, Ab.E * Xn, Nf, X);
-      Power (M, Ab.F * Xn * X * X, Nf + Two, X);
-      if X > Xi then
-         declare
-            H : constant Triple := H_Low (N, X / Xi);
-         begin
-            Add3 (M, Xi * Xi * H (1), Xi * H (2), H (3));
-         end;
-      end if;
-      return M;
-   end Low_Mode;
-
-   --  The mode N >= 2. Pow = [xi^n, x^n, q^n]; q = xi/x if x >= xi,
-   --  else x/xi.
-   function High_Mode
-     (N : Natural; Clamped : Boolean; Nu : Real; Pow : Triple;
-      Xi, X : Real) return Radial
-   is
-      Nf     : constant Real := Real (N);
-      C1     : constant Real := -(One / (Eight * Nf * (Nf - One)));
-      C2     : constant Real := One / (Eight * Nf * (Nf + One));
-      Ch     : constant Real := -(C2 * Xi * Xi);
-      Dh     : constant Real := -C1;
-      Ab     : constant Pair :=
-        Edge_Pair
-          (Clamped, Nu, Nf,
-           [Ch + Dh,
-            -(Nf * Ch) + (Two - Nf) * Dh,
-            Nf * (Nf + One) * Ch + (Nf - One) * (Nf - Two) * Dh]);
-      S      : constant Real := Pow (1);
-      Xn     : constant Real := Pow (2);
-      Rn     : constant Real := Pow (3);
-      M      : Radial;
-   begin
-      Power (M, Ab.E * S * Xn, Nf, X);
-      Power (M, Ab.F * S * Xn * X * X, Nf + Two, X);
-      if X >= Xi then
-         Power (M, Ch * Rn, -Nf, X);
-         Power (M, Dh * X * X * Rn, Two - Nf, X);
-      else
-         declare
-            Z : constant Real := X / Xi;
-         begin
-            Power (M, -(C1 * Xi * Xi * Rn), Nf, X);
-            Power (M, -(C2 * Xi * Xi * Rn * Z * Z), Nf + Two, X);
-         end;
-      end if;
-      return M;
-   end High_Mode;
 
    function Check
      (A, P, C : Real; At_Point : Point; Terms : Natural)
@@ -226,4 +154,98 @@ is
       end if;
       return Fail ("result", "the result is outside the finite range");
    end Circular_Offcentre;
+
+   function Edge_Pair
+     (Clamped : Boolean; Nu, N : Real; K : Triple) return Pair
+   is
+      F, M1, M2 : Real;
+   begin
+      if Clamped then
+         F := (N * K (1) - K (2)) / Two;
+      else
+         M1 := N * (N - One + Nu);
+         M2 := (N + Two) * (N + One + Nu);
+         F := (M1 * K (1) - K (3) - Nu * K (2)) / (M2 - M1);
+      end if;
+      return (-K (1) - F, F);
+   end Edge_Pair;
+
+   function H_Low (N : Natural; Y : Real) return Triple is
+      L : constant Real := Math.Ln (Y);
+   begin
+      if N = 0 then
+         return
+           [(One + L + (L - One) * Y * Y) / Four,
+            (One / Y + Y * (Two * L - One)) / Four,
+            (Two * L + One - One / (Y * Y)) / Four];
+      end if;
+      return
+        [(Y * Y * Y - One / Y - Four * Y * L) / Sixteen,
+         (Three * Y * Y + One / (Y * Y) - Four * L - Four) / Sixteen,
+         (Six * Y - Two / (Y * Y * Y) - Four / Y) / Sixteen];
+   end H_Low;
+
+   function High_Mode
+     (N : Natural; Clamped : Boolean; Nu : Real; Pow : Triple;
+      Xi, X : Real) return Radial
+   is
+      Nf     : constant Real := Real (N);
+      C1     : constant Real := -(One / (Eight * Nf * (Nf - One)));
+      C2     : constant Real := One / (Eight * Nf * (Nf + One));
+      Ch     : constant Real := -(C2 * Xi * Xi);
+      Dh     : constant Real := -C1;
+      Ab     : constant Pair :=
+        Edge_Pair
+          (Clamped, Nu, Nf,
+           [Ch + Dh,
+            -(Nf * Ch) + (Two - Nf) * Dh,
+            Nf * (Nf + One) * Ch + (Nf - One) * (Nf - Two) * Dh]);
+      S      : constant Real := Pow (1);
+      Xn     : constant Real := Pow (2);
+      Rn     : constant Real := Pow (3);
+      M      : Radial;
+   begin
+      Power (M, Ab.E * S * Xn, Nf, X);
+      Power (M, Ab.F * S * Xn * X * X, Nf + Two, X);
+      if X >= Xi then
+         Power (M, Ch * Rn, -Nf, X);
+         Power (M, Dh * X * X * Rn, Two - Nf, X);
+      else
+         declare
+            Z : constant Real := X / Xi;
+         begin
+            Power (M, -(C1 * Xi * Xi * Rn), Nf, X);
+            Power (M, -(C2 * Xi * Xi * Rn * Z * Z), Nf + Two, X);
+         end;
+      end if;
+      return M;
+   end High_Mode;
+
+   function Low_Mode
+     (N : Natural; Clamped : Boolean; Nu, Xi, X : Real) return Radial
+   is
+      Nf   : constant Real := Real (N);
+      Edge : constant Triple := H_Low (N, One / Xi);
+      Ab   : constant Pair :=
+        Edge_Pair
+          (Clamped, Nu, Nf, [Xi * Xi * Edge (1), Xi * Edge (2), Edge (3)]);
+      Xn   : constant Real := (if N = 0 then One else X);
+      M    : Radial;
+   begin
+      Power (M, Ab.E * Xn, Nf, X);
+      Power (M, Ab.F * Xn * X * X, Nf + Two, X);
+      if X > Xi then
+         declare
+            H : constant Triple := H_Low (N, X / Xi);
+         begin
+            Add3 (M, Xi * Xi * H (1), Xi * H (2), H (3));
+         end;
+      end if;
+      return M;
+   end Low_Mode;
+
+   procedure Power (M : in out Radial; V, Pw, X : Real) is
+   begin
+      Add3 (M, V, V * Pw / X, V * Pw * (Pw - One) / (X * X));
+   end Power;
 end Ricemath_Plates_Shells.Circular_Offcentre;
