@@ -29,6 +29,7 @@ typedef XLOPER12 *(WINAPI *Faedge)(double, double, double, XLOPER12 *, double, d
 typedef XLOPER12 *(WINAPI *Faring)(double, double, double, XLOPER12 *, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Fledge)(double, double, double, XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Fhledge)(double, double, double, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Fooff)(double, double, double, double, double, double, double, XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *Fpledge)(double, double, double, XLOPER12 *, XLOPER12 *, double, XLOPER12 *, XLOPER12 *, double);
 /* One typed call per shape: the Windows x64 ABI needs the exact signature. */
 #define CALL(type, ...) (((type)(void (*)(void))address)(__VA_ARGS__))
@@ -50,6 +51,9 @@ XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
     case SHAPE_pledge:
         fill_slice(&first, v + 3, 2); fill_slice(&second, v + 5, 2); fill_slice(&third, v + 8, 2); fill_slice(&fourth, v + 10, 2);
         return CALL(Fpledge, v[0], v[1], v[2], &first.operand, &second.operand, v[7], &third.operand, &fourth.operand, v[12]);
+    case SHAPE_ooff:
+        fill_slice(&first, v + 7, 2);
+        return CALL(Fooff, v[0], v[1], v[2], v[3], v[4], v[5], v[6], &first.operand, v[9]);
     case SHAPE_round: return CALL(F7, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
     case SHAPE_ring: return CALL(F8, v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
     case SHAPE_tri: return CALL(F3, v[0], v[1], v[2]);
@@ -67,7 +71,7 @@ XLOPER12 *call_udf(int shape, FARPROC address, const double *v) {
         return CALL(Fnav, v[0], v[1], v[2], &first.operand, v[5], &second.operand, &third.operand, v[10]);
     }
 }
-static const int shape_values[] = {7, 8, 3, 2, 4, 7, 9, 13, 11, 9, 10, 11, 12, 13};
+static const int shape_values[] = {7, 8, 3, 2, 4, 7, 9, 13, 11, 9, 10, 11, 12, 13, 10};
 static const struct { const char *name; int shape; } replay_names[] = {
 #define UDF(c, id, shape, help) {#c, SHAPE_##shape},
 #include "udf_list.h"
@@ -301,4 +305,30 @@ int replay_plate_cases(HMODULE module) {
     }
     (void)printf("expanded plate reference rows: %d, differences: %d\n", rows, bad);
     return bad + (rows < 1000);
+}
+/* Given the off-centre reference table, the worksheet function satisfies the Rust bound for each row. */
+int replay_offcentre_cases(HMODULE module) {
+    FILE *file = fopen("tests/data/circular_offcentre.tsv", "r");
+    FARPROC address = GetProcAddress(module, "xll_circular_offcentre");
+    if (file == NULL || address == NULL) { return 1; }
+    int bad = 0; int rows = 0; char line[4096] = {0};
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "circular_offcentre", 18) != 0) { continue; }
+        char *f[10] = {0}; size_t n = 0;
+        for (char *p = line; n < 10;) { f[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
+        if (n < 9) { ++bad; continue; }
+        double a[9] = {0}; const char *p = f[3];
+        for (size_t i = 0; i < 9; ++i) { char *end = NULL; a[i] = strtod(p, &end); if (*end != ',') { break; } p = end + 1; }
+        const double v[10] = {a[0], a[1], a[2], strcmp(f[1], "clamped") == 0 ? 1 : 0, a[3], a[4], a[5], a[6], a[7], a[8]};
+        const XLOPER12 *got = call_udf(SHAPE_ooff, address, v);
+        const int index = (int)strtol(f[4], NULL, 10);
+        if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL || index < 0 || index >= got->val.array.columns) { ++bad; ++rows; continue; }
+        const double value = got->val.array.lparray[index].val.num;
+        const double bound = strtod(f[8], NULL) * DBL_EPSILON * strtod(f[7], NULL);
+        bad += !(fabs(value - strtod(f[6], NULL)) <= bound); ++rows;
+    }
+    if (ferror(file)) { ++bad; }
+    (void)fclose(file);
+    (void)printf("off-centre reference rows: %d, differences: %d\n", rows, bad);
+    return bad + (rows != 432);
 }
