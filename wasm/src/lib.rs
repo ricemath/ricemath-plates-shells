@@ -1,7 +1,7 @@
 //! Numbered WebAssembly calls, with results widened to f64.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_plates_shells::circular_offcentre::circular_offcentre;
 use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
+use ricemath_plates_shells::circular_offcentre::circular_offcentre;
 use ricemath_plates_shells::levy_edges::{
     LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
 };
