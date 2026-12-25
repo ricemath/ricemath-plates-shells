@@ -108,7 +108,7 @@ def self_test():
         ("see the plan row for this", ["plan row"]),
         ("from plan rows 3 and 4", ["plan row"]),
         ("task PLATES-LEVY-EDGES-LOADS-RS", ["task name", "Row/task before a task name"]),
-        ("the name PLATES-PAGES-SAY-WHAT", []),
+        ("the name PLATES-PAGES only", []),
         ("Row `PLATES-LEVY-EDGES-LOADS-RS` writes", ["task name", "Row/task before a task name"]),
         ("RM-ADD-OK is a COBOL name", []),
         ("Timoshenko (book; not on this machine)", []),
