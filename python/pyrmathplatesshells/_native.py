@@ -2,6 +2,7 @@
 """C layouts and prototypes in the export order of capi/src/lib.rs."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -9,6 +10,15 @@ from pathlib import Path
 
 class LibraryNotFoundError(OSError):
     """The explicit or repository native library could not be found."""
+
+
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
 
 
 def load() -> ct.CDLL:
@@ -20,17 +30,21 @@ def load() -> ct.CDLL:
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parent.parent / "target/release" / filename
+    module = module_file()
     explicit = os.environ.get("RICEMATH_PLATES_SHELLS_LIB")
     if explicit:
         path = Path(explicit)
     elif bundled.is_file():
         path = bundled
-    else:
+    elif default.is_file() or module is None:
         path = default
+    else:
+        # A source-package install: the module file keeps the exports of the C library.
+        path = module
     if not path.is_file():
         message = (
             f"Library not found: RICEMATH_PLATES_SHELLS_LIB={explicit!r}; "
-            f"wheel={bundled}; default={default}"
+            f"wheel={bundled}; default={default}; module={module}"
         )
         raise LibraryNotFoundError(message)
     return ct.CDLL(str(path.resolve()))
