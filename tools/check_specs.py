@@ -2,7 +2,7 @@
 
 Each spec names a module of src/lib.rs, has the keys below, a `read:` value for each citation,
 the routes O, X and P each with a test file, and a fixture `<file> <function> [<method>]` that
-has rows in that file. Each public item (`pub fn`, `pub const fn`, `pub const`, `pub struct`)
+has rows in that file (or `none <reason>` for a helper with no reference rows). Each public item (`pub fn`, `pub const fn`, `pub const`, `pub struct`)
 at the start of a line of a spec module is in the `items` list of that spec, and each function
 of the fixture file is the fixture key or an item of a spec. A spec has status `implemented`
 exactly when all its items exist (a part is an error), and then its test files exist.
@@ -62,7 +62,9 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
             errors.append(f"{where}: signatures do not name {f}")
     parts = top["fixture"].split()
     keys = fixture_keys(parts[0]) if parts else None
-    if keys is None or len(parts) not in (2, 3):
+    if parts and parts[0] == "none":
+        pass  # a helper with no reference rows; the validation routes say how it is checked
+    elif keys is None or len(parts) not in (2, 3):
         errors.append(f"{where}: fixture must be '<file> <function> [<method>]' of a present file")
     else:
         want = (parts[1], parts[2] if len(parts) == 3 else "-")
