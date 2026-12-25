@@ -53,6 +53,7 @@ sub binding {
             = $shape eq '5'       ? qw(w slope mr mt shear)
             : $shape eq '4'       ? qw(w slope mx qx)
             : $shape eq 'Moments' ? qw(w mx my mxy)
+            : $shape eq 'Offcentre' ? qw(w mr mt mrt)
             :                       qw(n_meridian n_hoop);
         return { map { $_ => $out->$_() } @fields };
     };
@@ -258,6 +259,14 @@ record_layout_1(qw(double w double mx double my double mxy));
 package Math::RiceMath::PlatesShells::FFI::ResultMomentsf32;
 use FFI::Platypus::Record;
 record_layout_1(qw(float w float mx float my float mxy));
+
+package Math::RiceMath::PlatesShells::FFI::ResultOffcentref64;
+use FFI::Platypus::Record;
+record_layout_1(qw(double w double mr double mt double mrt));
+
+package Math::RiceMath::PlatesShells::FFI::ResultOffcentref32;
+use FFI::Platypus::Record;
+record_layout_1(qw(float w float mr float mt float mrt));
 
 package Math::RiceMath::PlatesShells::FFI::Result2f64;
 use FFI::Platypus::Record;
