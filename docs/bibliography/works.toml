@@ -1,0 +1,19 @@
+# One table for each work. Form: docs/bibliography/README.md
+
+[timoshenko1959]
+kind = "book"
+authors = ["Timoshenko, S. P.", "Woinowsky-Krieger, S."]
+title = "Theory of Plates and Shells"
+year = 1959
+publisher = "McGraw-Hill"
+edition = "2"
+checked = "no"
+
+[aitken1926]
+kind = "paper"
+authors = ["Aitken, A. C."]
+title = "On Bernoulli's numerical solution of algebraic equations"
+year = 1926
+container = "Proceedings of the Royal Society of Edinburgh"
+volume = "46"
+checked = "no"

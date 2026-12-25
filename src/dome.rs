@@ -77,6 +77,12 @@ use crate::float::Float;
 /// - [`sphere_pressure`](crate::sphere_pressure): a sphere under an inner pressure.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Method: `docs/methods/dome.md#spherical_dome_weight`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     check_positive("radius", radius)?;
@@ -122,6 +128,12 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 /// - [`conical_roof_weight`]: a cone instead of a sphere.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Method: `docs/methods/dome.md#spherical_dome_snow`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("s", s)?;
     check_positive("radius", radius)?;
@@ -167,6 +179,12 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 /// - [`cone_pressure`](crate::cone_pressure): a cone under an inner pressure.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Method: `docs/methods/dome.md#conical_roof_weight`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
     let half_pi = T::PI * T::HALF;
@@ -195,6 +213,11 @@ pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Err
 /// ```
 /// # See also
 /// [`spherical_dome_weight_propagate`] for full gradients and correlations.
+///
+/// # References
+///
+/// - Same method as [`spherical_dome_weight`]; see its references.
+/// - Status: open gap: same method as spherical_dome_weight, which is an open gap.
 pub fn spherical_dome_weight_u<T: Float>(
     g: crate::uncertain::Measured<T>,
     radius: crate::uncertain::Measured<T>,
@@ -229,6 +252,11 @@ pub fn spherical_dome_weight_u<T: Float>(
 /// [`spherical_dome_weight_u`] for measured arguments.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Same method as [`spherical_dome_weight`]; see its references.
+/// - Status: open gap: same method as spherical_dome_weight, which is an open gap.
 pub fn spherical_dome_weight_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -265,6 +293,11 @@ pub fn spherical_dome_weight_propagate<T: Float>(
 /// [`spherical_dome_snow_propagate`] for full gradients and correlations.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Same method as [`spherical_dome_snow`]; see its references.
+/// - Status: open gap: same method as spherical_dome_snow, which is an open gap.
 pub fn spherical_dome_snow_u<T: Float>(
     s: crate::uncertain::Measured<T>,
     radius: crate::uncertain::Measured<T>,
@@ -299,6 +332,11 @@ pub fn spherical_dome_snow_u<T: Float>(
 /// [`spherical_dome_snow_u`] for measured arguments.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Same method as [`spherical_dome_snow`]; see its references.
+/// - Status: open gap: same method as spherical_dome_snow, which is an open gap.
 pub fn spherical_dome_snow_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -335,6 +373,11 @@ pub fn spherical_dome_snow_propagate<T: Float>(
 /// [`conical_roof_weight_propagate`] for full gradients and correlations.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Same method as [`conical_roof_weight`]; see its references.
+/// - Status: open gap: same method as conical_roof_weight, which is an open gap.
 pub fn conical_roof_weight_u<T: Float>(
     g: crate::uncertain::Measured<T>,
     alpha: crate::uncertain::Measured<T>,
@@ -369,6 +412,11 @@ pub fn conical_roof_weight_u<T: Float>(
 /// [`conical_roof_weight_u`] for measured arguments.
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
+///
+/// # References
+///
+/// - Same method as [`conical_roof_weight`]; see its references.
+/// - Status: open gap: same method as conical_roof_weight, which is an open gap.
 pub fn conical_roof_weight_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

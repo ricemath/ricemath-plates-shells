@@ -71,6 +71,11 @@ pub enum AnnularEdge {
 /// [`annular_ring`], [`crate::annular_uniform`].
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
+///
+/// # References
+///
+/// - Method: `docs/methods/annular_edges.md#annular_uniform_edges`.
+/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
 pub fn annular_uniform_edges<T: Float>(
     plate: &Plate<T>,
     edges: [AnnularEdge; 2],
@@ -121,6 +126,11 @@ pub fn annular_uniform_edges<T: Float>(
 /// [`annular_uniform_edges`], [`crate::annular_inner_load`].
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
+///
+/// # References
+///
+/// - Method: `docs/methods/annular_edges.md#annular_ring`.
+/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
 pub fn annular_ring<T: Float>(
     plate: &Plate<T>,
     edges: [AnnularEdge; 2],

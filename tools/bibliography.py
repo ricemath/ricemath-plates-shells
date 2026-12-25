@@ -106,7 +106,7 @@ def short(works: dict, key: str) -> str:
     """Return a short citation of a work."""
     w = works[key]
     a = w["authors"]
-    who = a[0] + (" and others" if len(a) > 1 else "")
+    who = a[0] if len(a) == 1 else " and ".join(a) if len(a) == 2 else a[0] + " and others"
     return f"{who}, {w['title']} ({w['year']})"
 
 
@@ -117,6 +117,8 @@ def read_words(works: dict, ref: dict) -> str:
         return "read directly"
     if r == "via":
         return f"known through {works[ref['via']]['title']}"
+    if ref.get("role") == "see-also":
+        return "not read; background only"
     return "not read; the formula is not yet traced to a text"
 
 
@@ -230,6 +232,8 @@ def generate(root: Path):
         res, cur = [], None
         for line in lines:
             if line.startswith("**Sources:**"):
+                if res and not res[-1]:
+                    res.pop()
                 continue
             res.append(line)
             h = re.match(r"^### `(.+)`$", line)
@@ -249,7 +253,12 @@ def generate(root: Path):
         row = (f"**Sources:** {len(names)} public functions are registered with their sources: "
                f"{done} complete, {len(names) - done} open gaps. See the "
                f"[bibliography]({SITE}docs/pages/bibliography.md).")
-        lines = [x for x in rp.read_text(encoding="utf-8").splitlines() if not x.startswith("**Sources:**")]
+        lines = []
+        for x in rp.read_text(encoding="utf-8").splitlines():
+            if x.startswith("**Sources:**"):
+                lines = lines[:-1] if lines and not lines[-1] else lines
+            else:
+                lines.append(x)
         k = lines.index("## Install") if "## Install" in lines else len(lines)
         lines[k:k] = [row, ""]
         out["README.md"] = "\n".join(lines) + "\n"

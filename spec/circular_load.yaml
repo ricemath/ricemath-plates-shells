@@ -17,6 +17,7 @@ formula: "point: clamped w = P a^2 (2 rho^2 ln rho + 1 - rho^2) / (16 pi D), sim
 range_note: "a > 0; P, q finite; c in (0, a]; point: r in (0, a]; patch: r in [0, a]"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

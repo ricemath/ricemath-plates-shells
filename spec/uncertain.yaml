@@ -22,6 +22,7 @@ formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j corre
 range_note: "p finite; radius, a, b, r0 > 0; cone alpha in [0, pi/2); ellipsoid phi in [0, pi]; torus r0 > a"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

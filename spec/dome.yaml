@@ -20,6 +20,7 @@ formula: "weight: N_phi = -g R / (1 + cos phi), N_theta = g R (1 / (1 + cos phi)
 range_note: "load finite; radius > 0; weight phi in [0, pi), snow phi in [0, pi/2]; cone alpha in [0, pi/2), s >= 0"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko1959
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

@@ -98,6 +98,12 @@ use crate::{Edge, Error, Float, Plate};
 /// - [`navier_uniform`](crate::navier_uniform): the same plate and load by the double series.
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/levy.md#levy_simply_supported`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -151,6 +157,12 @@ pub fn levy_simply_supported<T: Float>(
 /// - [`navier_uniform`](crate::navier_uniform): simply supported edges by the double series.
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
+///
+/// # References
+///
+/// - Method: `docs/methods/levy.md#levy_clamped`.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
 pub fn levy_clamped<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
