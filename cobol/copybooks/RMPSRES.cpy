@@ -37,3 +37,13 @@
            05  RM-MOF-MX  COMP-1.
            05  RM-MOF-MY  COMP-1.
            05  RM-MOF-MXY COMP-1.
+       01  RM-OFFCENTRE.
+           05  RM-OC-W   COMP-2.
+           05  RM-OC-MR  COMP-2.
+           05  RM-OC-MT  COMP-2.
+           05  RM-OC-MRT COMP-2.
+       01  RM-OFFCENTRE-F32.
+           05  RM-OCF-W   COMP-1.
+           05  RM-OCF-MR  COMP-1.
+           05  RM-OCF-MT  COMP-1.
+           05  RM-OCF-MRT COMP-1.

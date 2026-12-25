@@ -20,3 +20,6 @@ cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/example_u" cobol/example
 cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay_uncertain" cobol/tests/replay_uncertain.cob cobol/tests/shim.c \
   target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
 "$out/replay_uncertain" tests/data/uncertain_reference.tsv
+cobc -x -Wall -fstatic-call -I cobol/copybooks -o "$out/replay_offcentre" cobol/tests/replay_offcentre.cob cobol/tests/shim.c \
+  target/release/libricemath_plates_shells_capi.a -lm -ldl -lpthread
+"$out/replay_offcentre" tests/data/circular_offcentre.tsv
