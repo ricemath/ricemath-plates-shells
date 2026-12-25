@@ -35,7 +35,7 @@ def slug(heading: str) -> str:
     return re.sub(r"[^a-z0-9_-]", "", text)
 
 
-def load(root: Path):
+def load(root: Path) -> tuple[list[str], dict, dict, dict, set]:
     """Return (modules, works, functions, gaps, first_gaps)."""
     reg = root / "docs" / "bibliography"
     mods = [m for m in (reg / "modules.txt").read_text(encoding="utf-8").split() if m]
@@ -54,7 +54,7 @@ def load(root: Path):
     return mods, works, funcs, gaps, first
 
 
-def scan(root: Path, mod: str):
+def scan(root: Path, mod: str) -> list[tuple[str, int]]:
     """Return [(name, line index)] for each public function of src/<mod>.rs."""
     out, cur = [], None
     lines = (root / "src" / f"{mod}.rs").read_text(encoding="utf-8").splitlines()
@@ -74,14 +74,14 @@ def scan(root: Path, mod: str):
     return out
 
 
-def lookup(funcs: dict, name: str):
+def lookup(funcs: dict, name: str) -> dict | None:
     """Return the entry of a name, or of its `Type::*` form."""
     if name in funcs:
         return funcs[name]
-    return funcs.get(name.split("::")[0] + "::*") if "::" in name else None
+    return funcs.get(name.partition("::")[0] + "::*") if "::" in name else None
 
 
-def complete(funcs: dict, name: str, root: Path, seen=()) -> bool:
+def complete(funcs: dict, name: str, root: Path, seen: tuple = ()) -> bool:
     """Return true when the function is complete by the rule of the README."""
     e = lookup(funcs, name)
     if e is None or name in seen:
@@ -100,7 +100,7 @@ def complete(funcs: dict, name: str, root: Path, seen=()) -> bool:
     )
 
 
-def section(root: Path, method: str):
+def section(root: Path, method: str) -> str | None:
     """Return the text of the method section, or None."""
     path, _, anchor = method.partition("#")
     file = root / path
@@ -160,7 +160,9 @@ def work_read(funcs: dict, key: str) -> str:
     return best
 
 
-def refs_block(works, funcs, gaps, name, indent):
+def refs_block(
+    works: dict, funcs: dict, gaps: dict, name: str, indent: str
+) -> list[str]:
     """Return the rustdoc lines of `# References` for one function."""
     e = lookup(funcs, name)
     p = f"{indent}///"
@@ -187,7 +189,7 @@ def refs_block(works, funcs, gaps, name, indent):
     return out
 
 
-def rewrite_source(root, mod, works, funcs, gaps):
+def rewrite_source(root: Path, mod: str, works: dict, funcs: dict, gaps: dict) -> str:
     """Return the new text of src/<mod>.rs with the References parts."""
     lines = (root / "src" / f"{mod}.rs").read_text(encoding="utf-8").splitlines()
     for name, i in reversed(scan(root, mod)):
@@ -212,7 +214,7 @@ def rewrite_source(root, mod, works, funcs, gaps):
     return "\n".join(lines) + "\n"
 
 
-def bib_text(works):
+def bib_text(works: dict) -> str:
     """Return works.bib."""
     kinds = {"paper": "article", "book": "book", "report": "techreport"}
     out = ["% Made by tools/bibliography.py --write from works.toml."]
@@ -231,27 +233,28 @@ def bib_text(works):
             "doi",
             "url",
         ):
-            if f in w:
-                out.append(f"  {f} = {{{w[f]}}},")
+            out += [f"  {f} = {{{w[f]}}}," for _ in [0] if f in w]
         out.append("}")
     return "\n".join(out) + "\n"
 
 
-def counts(root, mods, funcs, gaps):
+def counts(root: Path, mods: list[str], funcs: dict) -> tuple[list[str], int]:
     """Return (names, number complete)."""
     names = [n for m in mods for n, _ in scan(root, m)]
     return names, sum(1 for n in names if complete(funcs, n, root))
 
 
-def page_text(root, mods, works, funcs, gaps):
+def page_text(root: Path, mods: list[str], works: dict, funcs: dict, gaps: dict) -> str:
     """Return docs/pages/bibliography.md."""
-    names, done = counts(root, mods, funcs, gaps)
+    names, done = counts(root, mods, funcs)
     out = [
         "# Sources and methods",
         "",
-        f"{len(names)} public functions are registered; {done} are complete and "
-        f"{len(names) - done} are open gaps. A gap stays listed until a source that was read "
-        "or a full derivation closes it.",
+        (
+            f"{len(names)} public functions are registered; {done} are complete and "
+            f"{len(names) - done} are open gaps. A gap stays listed until a source that "
+            "was read or a full derivation closes it."
+        ),
         "",
         "## Works",
         "",
@@ -283,7 +286,51 @@ def page_text(root, mods, works, funcs, gaps):
     return "\n".join(out) + "\n"
 
 
-def generate(root: Path):
+def page_functions(root: Path, funcs: dict, gaps: dict) -> str:
+    """Return docs/pages/functions.md with a Sources line in each function section."""
+    res: list[str] = []
+    cur = None
+    for line in (
+        (root / "docs/pages/functions.md").read_text(encoding="utf-8").splitlines()
+    ):
+        if line.startswith("**Sources:**"):
+            if res and not res[-1]:
+                res.pop()
+            continue
+        res.append(line)
+        h = re.match(r"^### `(.+)`$", line)
+        cur = h.group(1) if h else cur
+        if line.startswith("**Method:**") and cur:
+            e = lookup(funcs, cur)
+            link = f"[bibliography]({SITE}docs/pages/bibliography.md)"
+            if e is None:
+                res += ["", f"**Sources:** open gap; {gaps.get(cur, 'no entry yet')}."]
+                continue
+            state = "complete" if complete(funcs, cur, root) else "open gap"
+            where = e.get("method") or f"same as `{e.get('of')}`"
+            res += ["", f"**Sources:** {state}; see {where} and the {link}."]
+    return "\n".join(res) + "\n"
+
+
+def readme_text(root: Path, names: list[str], done: int) -> str:
+    """Return README.md with the one Sources line."""
+    row = (
+        f"**Sources:** {len(names)} public functions are registered with their sources: "
+        f"{done} complete, {len(names) - done} open gaps. See the "
+        f"[bibliography]({SITE}docs/pages/bibliography.md)."
+    )
+    lines: list[str] = []
+    for x in (root / "README.md").read_text(encoding="utf-8").splitlines():
+        if x.startswith("**Sources:**"):
+            lines = lines[:-1] if lines and not lines[-1] else lines
+        else:
+            lines.append(x)
+    k = lines.index("## Install") if "## Install" in lines else len(lines)
+    lines[k:k] = [row, ""]
+    return "\n".join(lines) + "\n"
+
+
+def generate(root: Path) -> dict:
     """Return {relative path: text} of every written file."""
     mods, works, funcs, gaps, _ = load(root)
     out = {
@@ -292,54 +339,15 @@ def generate(root: Path):
     }
     for m in mods:
         out[f"src/{m}.rs"] = rewrite_source(root, m, works, funcs, gaps)
-    fp = root / "docs/pages/functions.md"
-    if fp.is_file():
-        lines = fp.read_text(encoding="utf-8").splitlines()
-        res, cur = [], None
-        for line in lines:
-            if line.startswith("**Sources:**"):
-                if res and not res[-1]:
-                    res.pop()
-                continue
-            res.append(line)
-            h = re.match(r"^### `(.+)`$", line)
-            cur = h.group(1) if h else cur
-            if line.startswith("**Method:**") and cur:
-                e = lookup(funcs, cur)
-                if e is not None:
-                    state = "complete" if complete(funcs, cur, root) else "open gap"
-                    where = e.get("method") or f"same as `{e.get('of')}`"
-                    res += [
-                        "",
-                        f"**Sources:** {state}; see {where} and the [bibliography]({SITE}docs/pages/bibliography.md).",
-                    ]
-                else:
-                    res += [
-                        "",
-                        f"**Sources:** open gap; {gaps.get(cur, 'no entry yet')}.",
-                    ]
-        out["docs/pages/functions.md"] = "\n".join(res) + "\n"
-    rp = root / "README.md"
-    if rp.is_file():
-        names, done = counts(root, mods, funcs, gaps)
-        row = (
-            f"**Sources:** {len(names)} public functions are registered with their sources: "
-            f"{done} complete, {len(names) - done} open gaps. See the "
-            f"[bibliography]({SITE}docs/pages/bibliography.md)."
-        )
-        lines = []
-        for x in rp.read_text(encoding="utf-8").splitlines():
-            if x.startswith("**Sources:**"):
-                lines = lines[:-1] if lines and not lines[-1] else lines
-            else:
-                lines.append(x)
-        k = lines.index("## Install") if "## Install" in lines else len(lines)
-        lines[k:k] = [row, ""]
-        out["README.md"] = "\n".join(lines) + "\n"
+    if (root / "docs/pages/functions.md").is_file():
+        out["docs/pages/functions.md"] = page_functions(root, funcs, gaps)
+    if (root / "README.md").is_file():
+        names, done = counts(root, mods, funcs)
+        out["README.md"] = readme_text(root, names, done)
     return out
 
 
-def check_specs(root, works, funcs, mods):
+def check_specs(root: Path, works: dict, funcs: dict, mods: list[str]) -> list[str]:
     """Return faults of spec citations that name a work."""
     errs = []
     for m in mods:
@@ -364,16 +372,9 @@ def check_specs(root, works, funcs, mods):
     return errs
 
 
-def check(root: Path):
-    """Return the list of faults."""
-    mods, works, funcs, gaps, first = load(root)
+def check_refs(root: Path, works: dict, funcs: dict, found: set) -> list[str]:
+    """Return faults of the entries of functions.toml."""
     errs = []
-    found = {n for m in mods for n, _ in scan(root, m)}
-    for n in sorted(found):
-        if lookup(funcs, n) is None and n not in gaps:
-            errs.append(
-                f'{n}: no entry; add ["{n}"] to docs/bibliography/functions.toml or a line to docs/missing-citations.txt'
-            )
     for key, e in funcs.items():
         if key.endswith("::*"):
             if not any(n.startswith(key[:-1]) for n in found):
@@ -386,59 +387,79 @@ def check(root: Path):
             if e.get("of") not in funcs and e.get("of") not in found:
                 errs.append(f"{key}: of = {e.get('of')} is not a function")
             continue
-        sec = section(root, e.get("method", ""))
-        if sec is None:
+        if section(root, e.get("method", "")) is None:
             errs.append(
-                f"{key}: method heading missing; write the section {e.get('method', 'method = "docs/methods/<module>.md#<heading>"')}"
+                f"{key}: method heading missing; write the section in docs/methods/"
             )
         for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                errs.append(f"{key}: ref names work {w}, which is not in works.toml")
-                continue
-            if r.get("read") not in READ_RANK or r.get("role") not in ROLES:
-                errs.append(
-                    f"{key}: ref to {w} needs read (direct, via, none) and a role"
-                )
-            if r.get("read") == "via" and r.get("via") not in works:
-                errs.append(f"{key}: ref to {w} has read via but no via work key")
-            if r.get("read") in ("direct", "via") and r.get("locator", "missing") in (
-                "",
-                "missing",
-            ):
-                errs.append(
-                    f"{key}: ref to {w} is read {r['read']} and needs a locator"
-                )
-    for n, _ in sorted(gaps.items()):
+            errs += check_one_ref(key, r, works)
+    return errs
+
+
+def check_one_ref(key: str, r: dict, works: dict) -> list[str]:
+    """Return faults of one ref."""
+    w = r.get("work")
+    if w not in works:
+        return [f"{key}: ref names work {w}, which is not in works.toml"]
+    errs = []
+    if r.get("read") not in READ_RANK or r.get("role") not in ROLES:
+        errs.append(f"{key}: ref to {w} needs read (direct, via, none) and a role")
+    if r.get("read") == "via" and r.get("via") not in works:
+        errs.append(f"{key}: ref to {w} has read via but no via work key")
+    if r.get("read") in ("direct", "via") and r.get("locator", "missing") in (
+        "",
+        "missing",
+    ):
+        errs.append(f"{key}: ref to {w} is read {r['read']} and needs a locator")
+    return errs
+
+
+def check_gaps(
+    root: Path, funcs: dict, gaps: dict, first: set, found: set
+) -> list[str]:
+    """Return faults of the gap list."""
+    errs = [
+        f'{n}: no entry; add ["{n}"] to functions.toml or a line to docs/missing-citations.txt'
+        for n in sorted(found)
+        if lookup(funcs, n) is None and n not in gaps
+    ]
+    for n in sorted(gaps):
         if n not in found:
             errs.append(f"{n}: gap name does not exist in src/; remove the line")
         if n not in first:
             errs.append(
-                f"{n}: not in docs/bibliography/first-gaps.txt; the gap list may only get shorter"
+                f"{n}: not in docs/bibliography/first-gaps.txt; the list only gets shorter"
             )
         if complete(funcs, n, root):
             errs.append(f"{n}: is complete; remove it from docs/missing-citations.txt")
-    for n in sorted(found):
-        if (
-            n not in gaps
-            and lookup(funcs, n) is not None
-            and not complete(funcs, n, root)
-        ):
-            errs.append(
-                f'{n}: is not complete; add "{n}<TAB>reason" to docs/missing-citations.txt'
-            )
+    errs += [
+        f'{n}: is not complete; add "{n}<TAB>reason" to docs/missing-citations.txt'
+        for n in sorted(found)
+        if n not in gaps
+        and lookup(funcs, n) is not None
+        and not complete(funcs, n, root)
+    ]
+    return errs
+
+
+def check(root: Path) -> list[str]:
+    """Return the list of faults."""
+    mods, works, funcs, gaps, first = load(root)
+    found = {n for m in mods for n, _ in scan(root, m)}
+    errs = check_gaps(root, funcs, gaps, first, found)
+    errs += check_refs(root, works, funcs, found)
     errs += check_specs(root, works, funcs, mods)
     if not errs:
         for rel, text in generate(root).items():
             path = root / rel
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
                 errs.append(
-                    f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                    f"{rel}: differs from the generated text; run tools/bibliography.py --write"
                 )
     return errs
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run --check or --write."""
     root = Path(__file__).resolve().parent.parent
     if "--root" in argv:
