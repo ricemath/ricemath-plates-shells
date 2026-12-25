@@ -175,7 +175,7 @@ error: code=513 kind=1 name=invalid_input position=1 field=radius reason=must be
 
 ## Expanded plate loads
 
-Expanded API names (both Python backends): `AnnularEdge`, `LevyEdge`.
+Expanded API names (both Python backends): `AnnularEdge`, `LevyEdge`, `OffcentreResult`.
 
 | Double | Float |
 |---|---|

@@ -1042,7 +1042,7 @@ print(f"{result.w:.10f}")
 | `at` | tuple[float, float] | consistent length, rad | point `(r, theta)` | finite, 0 < r <= a, not load point |
 | `terms` | int | 1 | last harmonic | 1..4294967295 |
 
-**Result:** `OffcentreResult(w, mr, mt, mrt)`: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`.
+**Result:** `OffcentreResult` (`w`, `mr`, `mt`, `mrt`): deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`.
 
 **Errors:** Invalid material, geometry, edge code, load-point coincidence, zero terms or nonfinite inputs/results raise `InvalidInputError` (a `ValueError`). Wrong array lengths raise `ValueError`; wrong argument types raise `TypeError`.
 
