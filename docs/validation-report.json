@@ -48,3 +48,12 @@
 {"function":"conical_roof_weight","method":"-","type":"f32","rows":52,"error_rows":4,"x_rows":0,"worst":1.523e0}
 {"function":"cylinder_edge","method":"-","type":"f64","rows":436,"error_rows":4,"x_rows":0,"worst":8.020e1}
 {"function":"cylinder_edge","method":"-","type":"f32","rows":436,"error_rows":4,"x_rows":0,"worst":5.897e1}
+{"function":"annular_ring","method":"-","type":"f64","rows":6480,"error_rows":0,"x_rows":0,"worst":1.795e2}
+{"function":"annular_ring","method":"-","type":"f32","rows":6480,"error_rows":0,"x_rows":0,"worst":4.954e0}
+{"function":"annular_uniform_edges","method":"-","type":"f64","rows":2160,"error_rows":0,"x_rows":0,"worst":2.400e1}
+{"function":"annular_uniform_edges","method":"-","type":"f32","rows":2160,"error_rows":0,"x_rows":0,"worst":1.152e0}
+{"function":"circular_offcentre","method":"-","type":"f64","rows":432,"error_rows":0,"x_rows":0,"worst":9.228e0}
+{"function":"circular_offcentre","method":"-","type":"f32","rows":288,"error_rows":0,"x_rows":0,"worst":1.437e1}
+{"function":"levy_edges_hydrostatic","method":"-","type":"f64","rows":648,"error_rows":0,"x_rows":0,"worst":2.000e-1}
+{"function":"levy_edges_point","method":"-","type":"f64","rows":1296,"error_rows":0,"x_rows":0,"worst":7.812e-1}
+{"function":"levy_edges_uniform","method":"-","type":"f64","rows":648,"error_rows":0,"x_rows":0,"worst":1.667e-1}
