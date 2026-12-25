@@ -81,9 +81,10 @@ package body Test_Docs is
       Same (Shown, Got, First, "example output");
    end Check_Example;
 
-   Packages : constant array (1 .. 8) of access constant String :=
+   Packages : constant array (1 .. 9) of access constant String :=
      [new String'("annular"), new String'("circular"),
-      new String'("circular_load"), new String'("cylinder_edge"),
+      new String'("circular_load"), new String'("circular_offcentre"),
+      new String'("cylinder_edge"),
       new String'("dome"), new String'("levy"), new String'("membrane"),
       new String'("navier")];
 
