@@ -306,6 +306,20 @@ int replay_plate_cases(HMODULE module) {
     (void)printf("expanded plate reference rows: %d, differences: %d\n", rows, bad);
     return bad + (rows < 1000);
 }
+static int check_offcentre_row(FARPROC address, char *line) {
+    char *f[10] = {0}; size_t n = 0;
+    for (char *p = line; n < 10;) { f[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
+    if (n < 9) { return 0; }
+    double a[9] = {0}; const char *p = f[3];
+    for (size_t i = 0; i < 9; ++i) { char *end = NULL; a[i] = strtod(p, &end); if (*end != ',') { break; } p = end + 1; }
+    const double v[10] = {a[0], a[1], a[2], strcmp(f[1], "clamped") == 0 ? 1 : 0, a[3], a[4], a[5], a[6], a[7], a[8]};
+    const XLOPER12 *got = call_udf(SHAPE_ooff, address, v);
+    const int index = (int)strtol(f[4], NULL, 10);
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL || index < 0 || index >= got->val.array.columns) { return 0; }
+    const double value = got->val.array.lparray[index].val.num;
+    const double bound = strtod(f[8], NULL) * DBL_EPSILON * strtod(f[7], NULL);
+    return fabs(value - strtod(f[6], NULL)) <= bound;
+}
 /* Given the off-centre reference table, the worksheet function satisfies the Rust bound for each row. */
 int replay_offcentre_cases(HMODULE module) {
     FILE *file = fopen("tests/data/circular_offcentre.tsv", "r");
@@ -315,18 +329,7 @@ int replay_offcentre_cases(HMODULE module) {
     int bad = 0; int rows = 0; char line[4096] = {0};
     while (fgets(line, sizeof(line), file) != NULL) {
         if (line[0] == '#' || strncmp(line, "circular_offcentre", 18) != 0) { continue; }
-        char *f[10] = {0}; size_t n = 0;
-        for (char *p = line; n < 10;) { f[n++] = p; p = strchr(p, '\t'); if (p == NULL) { break; } *p++ = '\0'; }
-        if (n < 9) { ++bad; continue; }
-        double a[9] = {0}; const char *p = f[3];
-        for (size_t i = 0; i < 9; ++i) { char *end = NULL; a[i] = strtod(p, &end); if (*end != ',') { break; } p = end + 1; }
-        const double v[10] = {a[0], a[1], a[2], strcmp(f[1], "clamped") == 0 ? 1 : 0, a[3], a[4], a[5], a[6], a[7], a[8]};
-        const XLOPER12 *got = call_udf(SHAPE_ooff, address, v);
-        const int index = (int)strtol(f[4], NULL, 10);
-        if (got == NULL || got->xltype != xltypeMulti || got->val.array.lparray == NULL || index < 0 || index >= got->val.array.columns) { ++bad; ++rows; continue; }
-        const double value = got->val.array.lparray[index].val.num;
-        const double bound = strtod(f[8], NULL) * DBL_EPSILON * strtod(f[7], NULL);
-        bad += !(fabs(value - strtod(f[6], NULL)) <= bound); ++rows;
+        bad += !check_offcentre_row(address, line); ++rows;
     }
     if (ferror(file)) { ++bad; }
     (void)fclose(file);
