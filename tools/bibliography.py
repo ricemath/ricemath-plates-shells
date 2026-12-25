@@ -348,6 +348,7 @@ def main(argv):
         root = Path(argv[argv.index("--root") + 1])
     if "--write" in argv:
         for rel, text in generate(root).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         return 0
     errs = check(root)
