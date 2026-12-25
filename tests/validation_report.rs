@@ -7,8 +7,13 @@ use std::fs;
 use std::path::Path;
 
 use common::{Case, Report};
+use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
+use ricemath_plates_shells::circular_offcentre::circular_offcentre;
+use ricemath_plates_shells::levy_edges::{
+    LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
+};
 use ricemath_plates_shells::{
-    Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
+    Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_patch, circular_point,
     circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
     ellipsoid_pressure, levy_clamped, levy_simply_supported, navier_patch, navier_point,
     navier_uniform, sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
@@ -194,10 +199,146 @@ fn append_report(output: &mut String, function: &str, method: &str, kind: &str, 
     .expect("write report line");
 }
 
+fn annular_edge(value: &str) -> AnnularEdge {
+    match value {
+        "ss" => AnnularEdge::SimplySupported,
+        "clamped" => AnnularEdge::Clamped,
+        "guided" => AnnularEdge::Guided,
+        "free" => AnnularEdge::Free,
+        _ => panic!("unknown edge {value}"),
+    }
+}
+
+/// Rows of a data file with one tab-separated field list each (comments and header skipped).
+fn data_rows(data: &str, header: bool) -> impl Iterator<Item = Vec<&str>> {
+    data.lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(usize::from(header))
+        .map(|l| l.split('\t').collect())
+}
+
+/// Replays the rows of `function` in `data` with the bound `k * eps * scale` of the row.
+fn replay_edges_file<T: Float>(function: &str, data: &str) -> Report {
+    let mut report = Report::default();
+    let eps = T::EPSILON.to_f64();
+    for f in data_rows(data, true).filter(|f| f[0] == function) {
+        report.rows += 1;
+        if f[5] != "-" {
+            report.error_rows += 1;
+            continue;
+        }
+        let edges: Vec<AnnularEdge> = f[1].split(',').map(annular_edge).collect();
+        let edges = [edges[0], edges[1]];
+        let a: Vec<T> = f[3]
+            .split(',')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
+        let plate = Plate::new(a[0], a[1], a[2]).unwrap();
+        let got = if function == "annular_ring" {
+            annular_ring(&plate, edges, a[3], a[4], a[5], a[6], a[7])
+        } else {
+            annular_uniform_edges(&plate, edges, a[3], a[4], a[5], a[7])
+        }
+        .unwrap();
+        let index: usize = f[4].parse().unwrap();
+        let (o, scale, k): (f64, f64, f64) = (
+            f[6].parse().unwrap(),
+            f[7].parse().unwrap(),
+            f[8].parse().unwrap(),
+        );
+        let err = (got[index].to_f64() - o).abs();
+        assert!(
+            err <= k * eps * scale,
+            "{function}: {f:?}: got {}",
+            got[index]
+        );
+        report.worst = report.worst.max(err / (eps * scale));
+    }
+    report
+}
+
+fn replay_offcentre_file<T: Float>(data: &str, max_terms: u32) -> Report {
+    let mut report = Report::default();
+    let eps = T::EPSILON.to_f64();
+    for f in data_rows(data, true) {
+        let a: Vec<f64> = f[3].split(',').map(|s| s.parse().unwrap()).collect();
+        let terms: u32 = f[3].rsplit(',').next().unwrap().parse().unwrap();
+        if terms > max_terms {
+            continue;
+        }
+        report.rows += 1;
+        if f[5] != "-" {
+            report.error_rows += 1;
+            continue;
+        }
+        let edge = if f[1] == "clamped" {
+            Edge::Clamped
+        } else {
+            Edge::SimplySupported
+        };
+        let plate = Plate::new(T::from_f64(a[0]), T::from_f64(a[1]), T::from_f64(a[2])).unwrap();
+        let got = circular_offcentre(
+            &plate,
+            edge,
+            T::from_f64(a[3]),
+            T::from_f64(a[4]),
+            T::from_f64(a[5]),
+            [T::from_f64(a[6]), T::from_f64(a[7])],
+            terms,
+        )
+        .unwrap();
+        let index: usize = f[4].parse().unwrap();
+        let (o, scale, k): (f64, f64, f64) = (
+            f[6].parse().unwrap(),
+            f[7].parse().unwrap(),
+            f[8].parse().unwrap(),
+        );
+        let err = (got[index].to_f64() - o).abs();
+        assert!(err <= k * eps * scale, "circular_offcentre: {f:?}");
+        report.worst = report.worst.max(err / (eps * scale));
+    }
+    report
+}
+
+fn levy_edge(s: &str) -> LevyEdge {
+    match s {
+        "ss" => LevyEdge::SimplySupported,
+        "clamped" => LevyEdge::Clamped,
+        _ => LevyEdge::Free,
+    }
+}
+
+/// Replays the f64 rows of `levy_edges_<kind>` with the bound `1e-10 * scale` of the test.
+fn replay_levy_edges_file(kind: &str) -> Report {
+    let mut report = Report::default();
+    let eps = f64::EPSILON;
+    for f in data_rows(include_str!("data/levy_edges.tsv"), false).filter(|f| f[0] == kind) {
+        report.rows += 1;
+        let edges = [levy_edge(f[1]), levy_edge(f[2])];
+        let a: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let at = [f[4].parse().unwrap(), f[5].parse().unwrap()];
+        let terms: u32 = f[6].parse().unwrap();
+        let index: usize = f[7].parse().unwrap();
+        let (o, scale): (f64, f64) = (f[8].parse().unwrap(), f[9].parse().unwrap());
+        let plate = Plate::new(a[0], a[1], a[2]).unwrap();
+        let size = [a[3], a[4]];
+        let got = match kind {
+            "uniform" => levy_edges_uniform(&plate, edges, size, a[5], at, terms),
+            "hydrostatic" => levy_edges_hydrostatic(&plate, edges, size, [a[5], a[6]], at, terms),
+            _ => levy_edges_point(&plate, edges, size, a[5], [a[6], a[7]], at, terms),
+        }
+        .unwrap();
+        let err = (got[index] - o).abs();
+        assert!(err <= 1e-10 * scale, "levy_edges_{kind}: {f:?}");
+        report.worst = report.worst.max(err / (eps * scale));
+    }
+    report
+}
+
 #[test]
 fn validation_report_matches_committed_output() {
     // Given all planned pairs, when both types replay, then every row passes and
-    // the 50 report lines equal the committed, deterministically formatted output.
+    // the 59 report lines equal the committed, deterministically formatted output.
     let mut output = String::new();
     for (function, method) in common::PLAN {
         append_report(
@@ -215,7 +356,33 @@ fn validation_report_matches_committed_output() {
             replay::<f32>(function, method),
         );
     }
-    assert_eq!(output.lines().count(), 50);
+    let f64_edges = include_str!("data/annular_edges.tsv");
+    let f32_edges = include_str!("data/annular_edges_f32.tsv");
+    for function in ["annular_ring", "annular_uniform_edges"] {
+        let r64 = replay_edges_file::<f64>(function, f64_edges);
+        append_report(&mut output, function, "-", "f64", r64);
+        let r32 = replay_edges_file::<f32>(function, f32_edges);
+        append_report(&mut output, function, "-", "f32", r32);
+    }
+    let off = include_str!("data/circular_offcentre.tsv");
+    let r64 = replay_offcentre_file::<f64>(off, u32::MAX);
+    append_report(&mut output, "circular_offcentre", "-", "f64", r64);
+    let r32 = replay_offcentre_file::<f32>(off, 200);
+    append_report(&mut output, "circular_offcentre", "-", "f32", r32);
+    for (function, kind) in [
+        ("levy_edges_hydrostatic", "hydrostatic"),
+        ("levy_edges_point", "point"),
+        ("levy_edges_uniform", "uniform"),
+    ] {
+        append_report(
+            &mut output,
+            function,
+            "-",
+            "f64",
+            replay_levy_edges_file(kind),
+        );
+    }
+    assert_eq!(output.lines().count(), 59);
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/validation-report.json");
     if std::env::var("PLATES_WRITE_REPORT").as_deref() == Ok("1") {
         fs::write(&path, &output).expect("write validation report");

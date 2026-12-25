@@ -1134,11 +1134,11 @@ The project compares closed formulas and the same partial series sums with mpmat
 
 The error measure divides the absolute difference by `epsilon * scale`. Here, epsilon is the spacing above 1 for the number type. The scale is the sum of the absolute formula terms. For a series, the scale uses 1 for each sine and cosine. This measure also works when terms cancel and the result is near zero.
 
-- The largest difference is less than 8 in this measure in all compared cases.
-- The exception is `cylinder_edge`: 80.2 for the default 64-bit form and at most 59.0 for the `_f32` twin.
+- The largest difference of each function is in the validation report, for the functions that have reference rows. It is below 25 in this measure, except for `cylinder_edge` (80.2 for the default 64-bit form and at most 59.0 for the `_f32` twin) and `annular_ring` (179.5 for the default 64-bit form).
+- The series helpers `series_sum_st` and `series_sum_aitken` have no reference rows and are not in the report.
 - The package returns the same bits as its Rust core.
 
-The [validation report](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/validation-report.json) has all values. These checks measure rounding for the chosen sums. They do not measure the difference between a partial sum and the full series, or the fit of thin-plate and thin-shell theory to a real part.
+The [validation report](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/validation-report.json) has the values of the functions that have reference rows. These checks measure rounding for the chosen sums. They do not measure the difference between a partial sum and the full series, or the fit of thin-plate and thin-shell theory to a real part.
 
 ## Release notes
 

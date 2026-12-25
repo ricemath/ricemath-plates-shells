@@ -1,6 +1,7 @@
 //! SVERIF 2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and the checks of
 //! `docs/sverif/dod.md` that had no test. Route O bound: `k * eps * scale`, the columns of the row.
 mod common;
+mod tool_present;
 
 use ricemath_plates_shells::*;
 
@@ -882,21 +883,9 @@ print('\t'.join(['f64', 'navier_uniform', '-', '12,1,0.3,1,1,3,0.5,0.5,2001', '0
                  str(reference), str(abs(reference)), '1002001', '-']))
 ";
 
-/// True when `python3` starts; a test that needs it prints a SKIP reason and returns otherwise.
-fn python3_starts() -> bool {
-    let started = std::process::Command::new("python3")
-        .args(["-I", "-c", ""])
-        .output()
-        .is_ok();
-    if !started {
-        eprintln!("SKIP: python3 cannot start");
-    }
-    started
-}
-
 #[test]
 fn independent_annular_routes_and_square_centre_at_sixty_digits() {
-    if !python3_starts() {
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     // D2.5, D2.21: independent biharmonic solve; O/S agree to 1e-25 at fresh points.
@@ -1143,7 +1132,11 @@ int main(int argc, char **argv) {
 "#;
 
 #[test]
+#[cfg(unix)]
 fn fresh_points_c_binding_bits_equal_rust() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let (dir, root) = (binding_dir("c"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&["-p", "ricemath-plates-shells-capi"]);
     std::fs::write(dir.join("runner.c"), c_runner()).unwrap();
@@ -1183,7 +1176,7 @@ for line in open(sys.argv[1]):
 
 #[test]
 fn fresh_points_python_binding_bits_equal_rust() {
-    if !python3_starts() {
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let (dir, root) = (binding_dir("python"), env!("CARGO_MANIFEST_DIR"));
@@ -1217,6 +1210,9 @@ console.log(readFileSync(calls, 'utf8').trimEnd().split('\n').map(line => {
 
 #[test]
 fn fresh_points_wasm_binding_bits_equal_rust() {
+    if !tool_present::tool_present("node", "--version") {
+        return;
+    }
     let (dir, root) = (binding_dir("wasm"), env!("CARGO_MANIFEST_DIR"));
     cargo_build(&[
         "--target",
@@ -1341,6 +1337,9 @@ fn go_envs_for(set: impl Fn(&str) -> bool) -> Vec<(String, String)> {
 
 #[test]
 fn go_environment_reports_directories() {
+    if !tool_present::tool_present("go", "version") {
+        return;
+    }
     let mut go = std::process::Command::new("go");
     let output = run(go.envs(go_envs()).args(["env", "GOCACHE", "GOPATH"]));
     let paths: Vec<_> = output.lines().collect();
@@ -1356,6 +1355,9 @@ fn go_environment_reports_directories() {
 /// Remove variables only from the Go child so parallel tests keep their environment.
 #[test]
 fn go_environment_without_home() {
+    if !tool_present::tool_present("go", "version") {
+        return;
+    }
     let mut child = std::process::Command::new("go");
     child.args(["env", "GOCACHE", "GOPATH"]);
     let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
@@ -1397,6 +1399,9 @@ fn go_environment_preserves_configured_directories() {
 
 #[test]
 fn fresh_points_go_binding_within_scaled_bound_of_rust() {
+    if !tool_present::tool_present("go", "version") {
+        return;
+    }
     go_setup("go");
     let envs = go_envs();
     let envs: Vec<(&str, &str)> = envs.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
@@ -1406,6 +1411,9 @@ fn fresh_points_go_binding_within_scaled_bound_of_rust() {
 /// D5.13 as written: every fresh row of Go is within the row bound `k * eps * scale` of Rust.
 #[test]
 fn fresh_points_go_binding_within_row_bound_of_rust() {
+    if !tool_present::tool_present("go", "version") {
+        return;
+    }
     let dir = go_setup("go-row-bound");
     let mut go = std::process::Command::new("go");
     go.current_dir(&dir)
@@ -1486,7 +1494,7 @@ mod bindings {
 
     #[test]
     fn failed_child_message_starts_with_its_stderr() {
-        if !super::python3_starts() {
+        if !super::tool_present::tool_present("python3", "--version") {
             return;
         }
         let failure = std::panic::catch_unwind(|| {
@@ -1575,6 +1583,9 @@ for (const f of [m.f64, m.f32]) {
 
     #[test]
     fn live_wasm_status_kinds_and_failures() {
+        if !super::tool_present::tool_present("node", "--version") {
+            return;
+        }
         let text = node(WASM_KINDS);
         for expected in [
             "2=null_pointer",
@@ -1655,6 +1666,9 @@ func main() {
         // C: header and static library, as the gate smoke test builds them.
         let c_file = dir.join("neg_radius.c");
         std::fs::write(&c_file, C_SOURCE).unwrap();
+        if !super::tool_present::tool_present("cc", "--version") {
+            return;
+        }
         let mut cc = Command::new("cc");
         cc.args(["-std=c99", "-I"])
             .arg(Path::new(ROOT).join("capi/include"))
@@ -1665,7 +1679,7 @@ func main() {
         run(cc);
         assert_eq!(run(Command::new(dir.join("neg_radius"))), REJECTED, "C");
         // Python over the same C library.
-        if !super::python3_starts() {
+        if !super::tool_present::tool_present("python3", "--version") {
             return;
         }
         let mut python = Command::new("python3");
@@ -1727,6 +1741,9 @@ func main() {
 
     #[test]
     fn go_probe_runs_without_home_in_the_environment() {
+        if !super::tool_present::tool_present("go", "version") {
+            return;
+        }
         let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
         assert_eq!(go_probe(&removed), GO_REJECTED, "Go without HOME");
     }

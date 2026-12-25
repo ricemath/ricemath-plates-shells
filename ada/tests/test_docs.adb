@@ -81,11 +81,12 @@ package body Test_Docs is
       Same (Shown, Got, First, "example output");
    end Check_Example;
 
-   Packages : constant array (1 .. 9) of access constant String :=
-     [new String'("annular"), new String'("circular"),
-      new String'("circular_load"), new String'("circular_offcentre"),
-      new String'("cylinder_edge"),
-      new String'("dome"), new String'("levy"), new String'("membrane"),
+   Packages : constant array (1 .. 11) of access constant String :=
+     [new String'("annular"), new String'("annular_edges"),
+      new String'("circular"), new String'("circular_load"),
+      new String'("circular_offcentre"),
+      new String'("cylinder_edge"), new String'("dome"), new String'("levy"),
+      new String'("levy_edges"), new String'("membrane"),
       new String'("navier")];
 
    --  Check that the section of one function holds the parts of the page.

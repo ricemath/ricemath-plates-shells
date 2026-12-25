@@ -46,8 +46,7 @@ _items = [
     i.replace(
         f"[MATLAB and Octave (under construction)]({UC}matlab)",
         f"[MATLAB and Octave]({U}docs/matlab.md)",
-    )
-    .replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
+    ).replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
     for i in _items
 ]
 LANGUAGES = "**Languages:** " + " | ".join(_items)
@@ -101,6 +100,9 @@ PAGE_GLOBS = [
     "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
+# Pages that must name every function of functions.md, also the ones that
+# src/lib.rs does not re-export: a section, or the "Not in this language" line.
+STRICT_PAGES = ("go/README.md", "docs/ada.md")
 GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
 GUIDE_SECOND = "Without uncertainty nothing changes"
 NOT_LANG_FILES = (
@@ -124,6 +126,11 @@ def crate_functions(root: Path) -> list[str]:
         n for u in uses for n in re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*$)", u)
     }
     return sorted(names - {"crate", "self"})
+
+
+def reference_functions(text: str) -> list[str]:
+    """Return the names of the ### `name` headings of functions.md that are plain identifiers."""
+    return re.findall(r"^### `([a-z][a-z0-9_]*)`\s*$", text, re.MULTILINE)
 
 
 def key_for(key: str, names: list[str]) -> str | None:
@@ -229,17 +236,28 @@ def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> li
 
 def run(root: Path) -> list[str]:
     """Check all pages under root; return the faults."""
-    names = [norm(n) for n in crate_functions(root)]
     path = root / FUNCTIONS
     if not path.exists():
         return [f"{FUNCTIONS}: the file is missing"]
+    listed = reference_functions(path.read_text(encoding="utf-8"))
+    base = sorted({norm(n) for n in crate_functions(root)})
+    names = sorted({*base, *(norm(n) for n in listed)})
     ref = {
         k: plain(v) or ""
         for k, v in sections(path.read_text(encoding="utf-8"), names).items()
     }
     files = sorted({f for pat in PAGE_GLOBS for f in root.glob(pat)})
     pages = [(str(f.relative_to(root)), f.read_text(encoding="utf-8")) for f in files]
-    errs = [e for rel, text in pages for e in check_page(rel, text, names, ref)]
+    base_ref = {k: v for k, v in ref.items() if k in base}
+    errs = [
+        e
+        for rel, text in pages
+        for e in (
+            check_page(rel, text, names, ref)
+            if rel in STRICT_PAGES
+            else check_page(rel, text, base, base_ref)
+        )
+    ]
     guide = root / GUIDE
     if (root / "docs/guide").is_dir():
         errs += check_guide(guide, GUIDE)
@@ -294,7 +312,11 @@ def _cases() -> list[tuple[str, str, str | None]]:
     both = both_text()
     return [
         ("clean page", _page(both), None),
-        ("MATLAB under construction", _page(both).replace(MATLAB_LINK, MATLAB_OLD), "Languages"),
+        (
+            "MATLAB under construction",
+            _page(both).replace(MATLAB_LINK, MATLAB_OLD),
+            "Languages",
+        ),
         ("Go New prefix", _page(both.replace("RafterLength", "NewRafterLength")), None),
         (
             "Not in this language",
@@ -363,10 +385,33 @@ def self_test() -> int:
             (root / "README.md").write_text(
                 _page(both_text(), extra=text) + "\n" + MARKER + "\n", encoding="utf-8"
             )
-            errs = [e for e in run(root) if e.startswith("README.md") and "Android" in e]
+            errs = [
+                e for e in run(root) if e.startswith("README.md") and "Android" in e
+            ]
             if (desc == "Android promise") != bool(errs):
                 print(f"self-test FAILED: {desc}: {errs}")
                 return 1
+        # A function that lib.rs does not re-export: only a strict page must name it.
+        (root / FUNCTIONS).write_text(
+            _functions_text(["rafter_length", "beam_load", "wall_load"]), "utf-8"
+        )
+        (root / "README.md").write_text(
+            _page(both_text()) + "\n" + MARKER + "\n", encoding="utf-8"
+        )
+        (root / "go").mkdir()
+        for desc, extra, want in (
+            ("strict page misses a function", "", True),
+            ("strict page names it", "\nNot in this language: `wall_load`\n", False),
+        ):
+            (root / "go/README.md").write_text(
+                _page(both_text() + extra) + "\n" + MARKER + "\n", encoding="utf-8"
+            )
+            errs = run(root)
+            found = any("wallload is not documented" in e for e in errs)
+            if found != want or any(e.startswith("README.md") for e in errs):
+                print(f"self-test FAILED: {desc}: {errs}")
+                return 1
+        (root / "go/README.md").unlink()
         bad = _functions_text(["rafter_length"]).replace(LANGUAGES, "x")
         (root / FUNCTIONS).write_text(bad, encoding="utf-8")
         errs = run(root)
