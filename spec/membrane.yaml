@@ -25,7 +25,7 @@ fixture: cases.tsv sphere_pressure
 formula: "N_phi / r1 + N_theta / r2 = p and the cap equilibrium N_phi = p r2 / 2 (closed crown); sphere p R / 2; cylinder p R / 2, p R; cone p r0 / (2 cos alpha), p r0 / cos alpha; ellipsoid r2 = a^2 / sqrt(a^2 sin^2 phi + b^2 cos^2 phi); torus p a (r + r0) / (2 r), p a / 2"
 range_note: "p finite; radius, a, b, r0 > 0; cone alpha in [0, pi/2); ellipsoid phi in [0, pi]; torus r0 > a"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

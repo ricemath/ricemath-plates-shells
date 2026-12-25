@@ -1,6 +1,6 @@
 # C# and .NET plates and shells
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET](https://github.com/ricemath/ricemath-plates-shells/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-plates-shells/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
 
 This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
 
@@ -8,18 +8,23 @@ This library does the arithmetic of flat plates and thin shells. A plate is a th
 
 Use .NET 10 or later. The assembly is `RiceMath.PlatesShells`. It calls the C library `ricemath_plates_shells_capi` through source-generated P/Invoke and needs no other package.
 
+Until then, build it from the source. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-plates-shells-capi
+dotnet build csharp/src/RiceMath.PlatesShells.csproj
+dotnet add <your project> reference csharp/src/RiceMath.PlatesShells.csproj
+```
+
+Set the environment variable `RICEMATH_PLATES_SHELLS_LIB` to the full path of the C library file. On Linux the file is `target/release/libricemath_plates_shells_capi.so`. On macOS it is `target/release/libricemath_plates_shells_capi.dylib`. On Windows it is `target/release/ricemath_plates_shells_capi.dll`.
+
+When the package is on NuGet, this command installs it:
+
 ```sh
 dotnet add package RiceMath.PlatesShells --version 0.1.2
 ```
 
-The package carries the C library for each platform under `runtimes/<rid>/native/`. The platforms are linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, because no workflow of this repository builds the C library for it; on win-arm64 set `RICEMATH_PLATES_SHELLS_LIB` to your own build. To use your own build of the C library, set the environment variable `RICEMATH_PLATES_SHELLS_LIB` to the full path of the file. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`.
-
-From a source checkout, build the C library and the assembly:
-
-```sh
-cargo build --offline --locked --release -p ricemath-plates-shells-capi
-dotnet build csharp/src/RiceMath.PlatesShells.csproj
-```
+The package then carries the C library for each platform under `runtimes/<rid>/native/`. The platforms are linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built; on win-arm64 set `RICEMATH_PLATES_SHELLS_LIB` to your own build.
 
 The loader uses the file named by `RICEMATH_PLATES_SHELLS_LIB`, then the library of the package, then the system search. When none works, the error message names the variable and the file name that it expected.
 

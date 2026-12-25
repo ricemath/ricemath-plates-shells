@@ -16,7 +16,7 @@ fixture: cases.tsv circular_point ss
 formula: "point: clamped w = P a^2 (2 rho^2 ln rho + 1 - rho^2) / (16 pi D), simply supported w = P a^2 ((3 + nu)/(1 + nu) (1 - rho^2) + 2 rho^2 ln rho) / (16 pi D); patch: slope phi = (q a^3 / 16 D)(rho^3 + k1 rho) inside, (q a^3 / 16 D)(g^4 / rho + 4 g^2 rho ln(rho / g) + k1 rho) outside (module doc of src/circular_load.rs)"
 range_note: "a > 0; P, q finite; c in (0, a]; point: r in (0, a]; patch: r in [0, a]"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
