@@ -6,8 +6,10 @@ use std::process::Command;
 
 #[test]
 fn under_construction_kotlin_does_not_promise_android() {
-    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/under-construction.md"))
-        .expect("read under-construction.md");
+    let text = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/under-construction.md"),
+    )
+    .expect("read under-construction.md");
     let kotlin = text
         .split("## Kotlin")
         .nth(1)
