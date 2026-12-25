@@ -11,7 +11,8 @@ export type RoundResult = Readonly<{w: number; slope: number; mr: number; mt: nu
 export type CylinderResult = Readonly<{w: number; slope: number; mx: number; qx: number}>;
 export type MembraneResult = Readonly<{n_meridian: number; n_hoop: number}>;
 export type MomentsResult = Readonly<{w: number; mx: number; my: number; mxy: number}>;
-export type Result = RoundResult | CylinderResult | MembraneResult | MomentsResult;
+export type OffcentreResult = Readonly<{w: number; mr: number; mt: number; mrt: number}>;
+export type Result = RoundResult | CylinderResult | MembraneResult | MomentsResult | OffcentreResult;
 /** A measured number: the nominal value and its standard deviation (same unit). */
 export type Measured = {value: number; stdDev: number};
 /** An input of an uncertain call: a plain number or a measured number. */
@@ -31,6 +32,7 @@ export interface Functions {
   levyEdgesHydrostatic(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, qLo: number, qHi: number, x: number, y: number, terms: number): MomentsResult;
   levyEdgesPoint(e: number, h: number, nu: number, lower: number, upper: number, a: number, b: number, p: number, xi: number, eta: number, x: number, y: number, terms: number): MomentsResult;
 
+  circularOffcentre(e: number, h: number, nu: number, edge: number, a: number, p: number, c: number, r: number, theta: number, terms: number): OffcentreResult;
   circularUniform(e: number, h: number, nu: number, edge: number, a: number, q: number, r: number): RoundResult;
   circularUniform(e: Input, h: Input, nu: Input, edge: number, a: Input, q: Input, r: Input): UncertainRound;
   annularUniform(e: number, h: number, nu: number, edge: number, a: number, b: number, q: number, r: number): RoundResult;
