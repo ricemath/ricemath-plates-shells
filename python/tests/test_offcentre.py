@@ -3,8 +3,8 @@
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmathplatesshells as plates
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "circular_offcentre.tsv"
 EPSILON = {"": sys.float_info.epsilon, "_f32": 2.0**-23}
@@ -13,6 +13,7 @@ FIELDS = ("w", "mr", "mt", "mrt")
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_given_reference_data_when_called_then_agrees_at_the_rust_tolerance(suffix: str) -> None:
+    """Replay every reference row of one precision."""
     function = getattr(plates, "circular_offcentre" + suffix)
     checked = 0
     for line in DATA.read_text(encoding="utf-8").splitlines():
@@ -34,6 +35,7 @@ def test_given_reference_data_when_called_then_agrees_at_the_rust_tolerance(suff
 
 
 def test_given_zero_terms_when_called_then_the_usual_error_is_raised() -> None:
+    """Terms 0 raises ValueError that names terms."""
     with pytest.raises(ValueError, match="terms"):
         plates.circular_offcentre(
             plates.Plate(12.0, 1.0, 0.3), plates.Edge.Clamped, 1.0, 1.0, 0.5, (0.5, 1.0), 0
