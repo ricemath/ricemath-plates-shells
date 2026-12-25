@@ -228,7 +228,7 @@ def bib_text(works: dict) -> str:
             )
         )
         out.append(f"  year = {{{w['year']}}},")
-        for f in (
+        optional = (
             "container",
             "volume",
             "issue",
@@ -237,9 +237,8 @@ def bib_text(works: dict) -> str:
             "edition",
             "doi",
             "url",
-        ):
-            if f in w:
-                out.append(f"  {f} = {{{w[f]}}},")
+        )
+        out.extend(f"  {f} = {{{w[f]}}}," for f in optional if f in w)
         out.append("}")
     return "\n".join(out) + "\n"
 
