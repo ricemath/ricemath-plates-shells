@@ -7,10 +7,11 @@ use ricemath_plates_shells::levy_edges::{
     LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
 };
 use ricemath_plates_shells::{
-    Edge, Error, Float, Plate, annular_inner_load, annular_uniform, circular_offcentre::circular_offcentre, circular_patch, circular_point,
-    circular_uniform, cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure,
-    ellipsoid_pressure, levy_clamped, levy_simply_supported, navier_patch, navier_point,
-    navier_uniform, sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
+    Edge, Error, Float, Plate, annular_inner_load, annular_uniform,
+    circular_offcentre::circular_offcentre, circular_patch, circular_point, circular_uniform,
+    cone_pressure, conical_roof_weight, cylinder_edge, cylinder_pressure, ellipsoid_pressure,
+    levy_clamped, levy_simply_supported, navier_patch, navier_point, navier_uniform,
+    sphere_pressure, spherical_dome_snow, spherical_dome_weight, torus_pressure,
 };
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
