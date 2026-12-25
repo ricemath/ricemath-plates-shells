@@ -3,7 +3,7 @@
 from collections.abc import Buffer, Callable
 from typing import TypeAlias
 
-from . import Plate, RectangularResult, Result2, Result4, Result5
+from . import OffcentreResult, Plate, RectangularResult, Result2, Result4, Result5
 
 _F: TypeAlias = float
 _V2: TypeAlias = tuple[float, float] | list[float] | Buffer
@@ -115,6 +115,24 @@ def annular_ring_f32(
     c: _F,
     r: _F,
 ) -> Result5: ...
+def circular_offcentre(
+    plate: Plate,
+    edge: int,
+    a: _F,
+    p: _F,
+    c: _F,
+    at: _V2,
+    terms: int,
+) -> OffcentreResult: ...
+def circular_offcentre_f32(
+    plate: Plate,
+    edge: int,
+    a: _F,
+    p: _F,
+    c: _F,
+    at: _V2,
+    terms: int,
+) -> OffcentreResult: ...
 def levy_edges_uniform(
     plate: Plate,
     edges: tuple[int, int] | list[int],

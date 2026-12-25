@@ -226,11 +226,12 @@ Call `levy_edges_point(plate, edges, size, p, load_at, at, terms)`. Add `_f32` f
 Use one consistent unit system. E is force/area, h and coordinates are lengths, nu is dimensionless. q is force/area and p is force. Results are deflection (length), moments (moment per length), and for annular loads slope (dimensionless) and shear (force per length). Returns `RectangularResult(w, mx, my, mxy)`. Invalid material, geometry, edge codes, nonfinite loads or results raise an input error. Both array arguments and edge pairs require their stated lengths. Errors are `InvalidInputError`; malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
 
 Example: `levy_edges_point(p, [1,2], [2,3], 1, [1,.3], [1,0], 21).w` prints `0.0529118730` with `:.10f`.
+
 ### `circular_offcentre`
 
 Call `circular_offcentre(plate, edge, a, p, c, at, terms)`. Add `_f32` for single precision. `edge` is `Edge.SimplySupported` or `Edge.Clamped`. The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
 
-The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. The Python error is `ValueError`.
+Returns `OffcentreResult(w, mr, mt, mrt)`: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. The Python error is `InvalidInputError` (a `ValueError`); malformed arrays raise `ValueError` or `TypeError`. Both ctypes and pyo3 provide the same names.
 
 Example: `circular_offcentre(Plate(12, 1, .3), Edge.Clamped, 1, 1, .5, (.5, 1), 60).w` prints `0.0050336094` with `:.10f`.
 

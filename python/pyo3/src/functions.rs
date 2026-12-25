@@ -163,6 +163,7 @@ macro_rules! compute {
     (levy_edges_uniform, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_uniform($($arg),*) };
     (levy_edges_hydrostatic, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_hydrostatic($($arg),*) };
     (levy_edges_point, $($arg:expr),*) => { ricemath_plates_shells::levy_edges::levy_edges_point($($arg),*) };
+    (circular_offcentre, $($arg:expr),*) => { ricemath_plates_shells::circular_offcentre::circular_offcentre($($arg),*) };
     ($name:ident, $($arg:expr),*) => { ricemath_plates_shells::$name($($arg),*) };
 }
 
@@ -210,6 +211,7 @@ macro_rules! functions {
 functions! {
     annular_uniform_edges, annular_uniform_edges_f32, "out5", (plate: plate, edges: annular, a, b, q, r);
     annular_ring, annular_ring_f32, "out5", (plate: plate, edges: annular, a, b, p, c, r);
+    circular_offcentre, circular_offcentre_f32, "outo", (plate: plate, edge: edge, a, p, c, at: pair, terms: count);
     levy_edges_uniform, levy_edges_uniform_f32, "outm", (plate: plate, edges: levy, size: pair, q, at: pair, terms: count);
     levy_edges_hydrostatic, levy_edges_hydrostatic_f32, "outm", (plate: plate, edges: levy, size: pair, q: pair, at: pair, terms: count);
     levy_edges_point, levy_edges_point_f32, "outm", (plate: plate, edges: levy, size: pair, p, load_at: pair, at: pair, terms: count);
