@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from typing import Callable, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +28,8 @@ DOC_COMMENT = re.compile(r"^\s*(//!|///)")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
+    """Return the reasons why one line of user text is not allowed."""
     found = []
     if PLAN_ROW.search(line):
         found.append("plan row")
@@ -38,9 +40,14 @@ def problems(line):
     return found
 
 
-def scan_lines(path, rel, lines, pick=None):
-    """Yield (file, line number, reason) for each bad line; pick filters lines to check."""
-    bad = []
+def scan_lines(
+    path: Path,
+    rel: str,
+    lines: list[str],
+    pick: Optional[Callable[[str], Optional[str]]] = None,
+) -> list[tuple[str, int, str]]:
+    """Return (file, line number, reason) for each bad line; pick filters lines to check."""
+    bad: list[tuple[str, int, str]] = []
     in_fence = False
     for no, raw in enumerate(lines, 1):
         if path.suffix == ".md":
@@ -49,28 +56,30 @@ def scan_lines(path, rel, lines, pick=None):
                 continue
             if in_fence:
                 continue
-        text = raw
+        text: Optional[str] = raw
         if pick is not None:
             text = pick(raw)
             if text is None:
                 continue
-        for reason in problems(text):
-            bad.append((rel, no, reason))
+        bad.extend((rel, no, reason) for reason in problems(text))
     return bad
 
 
-def pick_cite(raw):
+def pick_cite(raw: str) -> Optional[str]:
+    """Return the value of a citation field line, or None for other lines."""
     m = CITE_FIELD.match(raw)
     return m.group(2) if m else None
 
 
-def pick_doc(raw):
+def pick_doc(raw: str) -> Optional[str]:
+    """Return a doc comment line, or None for other lines."""
     return raw if DOC_COMMENT.match(raw) else None
 
 
-def targets(root):
+def targets(root: Path) -> list[tuple[Path, str, str]]:
     """Return (path, rel, kind) for each checked file."""
-    def globbed(pattern, kind, skip=()):
+
+    def globbed(pattern: str, kind: str, skip: tuple[str, ...] = ()) -> list[tuple[Path, str, str]]:
         return [
             (p, p.relative_to(root).as_posix(), kind)
             for p in sorted(root.glob(pattern))
@@ -91,15 +100,16 @@ def targets(root):
     return (
         top
         + globbed("*/README.md", "md")
-        + globbed("docs/*.md", "md", skip=WORK_NOTES)
+        + globbed("docs/*.md", "md", skip=tuple(WORK_NOTES))
         + pages
         + globbed("spec/*.yaml", "cite")
         + globbed("src/**/*.rs", "doc")
     )
 
 
-def check(root):
-    bad = []
+def check(root: Path) -> list[tuple[str, int, str]]:
+    """Return every bad line under root, as (file, line number, reason)."""
+    bad: list[tuple[str, int, str]] = []
     for path, rel, kind in targets(root):
         lines = path.read_text(encoding="utf-8").splitlines()
         if kind == "md":
@@ -111,7 +121,8 @@ def check(root):
     return bad
 
 
-def self_test():
+def self_test() -> int:
+    """Check the rules on fixed cases and on a small fixture tree."""
     cases = [
         ("see the plan row for this", ["plan row"]),
         ("from plan rows 3 and 4", ["plan row"]),
@@ -141,7 +152,8 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
+    """Run the self-test when asked, else check the repository."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
     bad = check(ROOT)
