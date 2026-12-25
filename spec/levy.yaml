@@ -12,7 +12,7 @@ fixture: cases.tsv levy_simply_supported
 formula: "w = sum over odd m of (4 q / (m pi D lam^4)) (1 + A cosh(lam y) + B lam y sinh(lam y)) sin(lam x), lam = m pi / a, t = lam b / 2; simply supported: B = 1 / (2 cosh t), A = -(2 + t tanh t) / (2 cosh t); clamped: B = sinh t / (t + sinh t cosh t), A = -(sinh t + t cosh t) / (t + sinh t cosh t)"
 range_note: "a, b > 0; q finite; x in [0, a], y in [-b/2, b/2]; terms >= 1"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

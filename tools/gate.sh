@@ -237,6 +237,10 @@ step "user pages: functions.md and pages with the user-page line (standard-libra
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text has no plan row, task name or Row/task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
