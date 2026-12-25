@@ -1364,7 +1364,7 @@ fprintf('%.10f\n', r.w);
 
 ### `circular_offcentre`
 
-**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
 
 **Call:** `result = ricemath.platesshells.circular_offcentre(plate, edge, a, p, c, at, terms)`. Single inputs select float precision; other inputs select double. The edge is 0 (simply supported) or 1 (clamped).
 
