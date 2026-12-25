@@ -19,8 +19,10 @@ for my $line (@lines) {
     next if $line =~ /\A\#/xms || $c[0] ne 'circular_offcentre';
     my @a = split /,/xms, $c[3];
     my $r = circular_offcentre(
-        [ @a[ 0 .. 2 ] ], $c[1] eq 'clamped' ? 1 : 0,
-        @a[ 3 .. 5 ],     [ @a[ 6, 7 ] ], $a[8]
+        [ @a[ 0 .. 2 ] ],
+        $c[1] eq 'clamped' ? 1 : 0,
+        @a[ 3 .. 5 ],
+        [ @a[ 6, 7 ] ], $a[8]
     );
     my $got = $r->{ $fields[ $c[4] ] };
     my $eps = 2.220446049250313e-16;

@@ -50,11 +50,11 @@ sub binding {
         my $status = $function->call( @args, $out, $detail );
         croak( Math::RiceMath::PlatesShells::Error->from_detail($detail) ) if $status;
         my @fields
-            = $shape eq '5'       ? qw(w slope mr mt shear)
-            : $shape eq '4'       ? qw(w slope mx qx)
-            : $shape eq 'Moments' ? qw(w mx my mxy)
+            = $shape eq '5'         ? qw(w slope mr mt shear)
+            : $shape eq '4'         ? qw(w slope mx qx)
+            : $shape eq 'Moments'   ? qw(w mx my mxy)
             : $shape eq 'Offcentre' ? qw(w mr mt mrt)
-            :                       qw(n_meridian n_hoop);
+            :                         qw(n_meridian n_hoop);
         return { map { $_ => $out->$_() } @fields };
     };
 }

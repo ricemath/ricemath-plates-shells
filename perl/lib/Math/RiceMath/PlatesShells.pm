@@ -48,7 +48,9 @@ my @functions = (
         [qw(plate size q patch at terms)], 'Moments'
     ],
     [ navier_point => 'rm_platesshells_navier_point', [qw(plate size p load at terms)], 'Moments' ],
-    [ circular_offcentre => 'rm_platesshells_circular_offcentre', [qw(plate edge a p c at terms)], 'Offcentre' ],
+    [   circular_offcentre => 'rm_platesshells_circular_offcentre',
+        [qw(plate edge a p c at terms)], 'Offcentre'
+    ],
 );
 
 for my $row (@functions) {
