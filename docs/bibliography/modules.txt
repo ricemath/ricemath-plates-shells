@@ -1,0 +1,15 @@
+annular
+annular_edges
+batch
+circular
+circular_load
+circular_offcentre
+convergence
+cylinder_edge
+dome
+levy
+levy_edges
+membrane
+navier
+plate
+uncertain
