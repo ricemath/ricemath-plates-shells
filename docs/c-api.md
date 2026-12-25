@@ -1164,6 +1164,34 @@ printf("%.10f\n", result.w);
 0.0529118730
 ```
 
+### `circular_offcentre`
+
+Call `rm_platesshells_circular_offcentre(plate, edge, a, p, c, at, terms, out, detail)`.
+
+The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. A null pointer or an invalid input gives an error code and detail. The function takes arrays of numbers and a count of terms, so it has no uncertain form.
+
+```c
+int32_t rm_platesshells_circular_offcentre(const RmPlatesshellsPlate *plate, int32_t edge, double a, double p, double c, const double *at, uint32_t terms, RmPlatesshellsResultOffcentre *out, RmPlatesshellsErrorDetail *detail);
+int32_t rm_platesshells_circular_offcentre_f32(const RmPlatesshellsPlate_f32 *plate, int32_t edge, float a, float p, float c, const float *at, uint32_t terms, RmPlatesshellsResultOffcentre_f32 *out, RmPlatesshellsErrorDetail *detail);
+```
+
+Example:
+
+```c
+RmPlatesshellsPlate plate = {12, 1, .3};
+double at[2] = {.5, 1};
+RmPlatesshellsResultOffcentre result;
+int32_t code = rm_platesshells_circular_offcentre(&plate, 1, 1, 1, .5, at, 60, &result, NULL);
+if (code != 0) return 1;
+printf("%.10f\n", result.w);
+```
+
+```text
+0.0050336094
+```
+
 ## Number types
 
 The `double` functions use 64-bit floats and the `_f32` functions use 32-bit floats. The library does no unit conversion. Angles are in radians. Counts are `uint32_t` and the edge code is `int32_t`.

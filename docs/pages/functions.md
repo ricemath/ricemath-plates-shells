@@ -792,7 +792,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Off-centre point load on a circular plate (Rust module)
 
-This function is in `ricemath_plates_shells::circular_offcentre`. Other language bindings do not have it yet.
+This function is in `ricemath_plates_shells::circular_offcentre`. The C library, C#, Java, Python, MATLAB and Octave, Perl, R, Fortran, COBOL and the Excel XLL have it. Go, JavaScript and TypeScript, Ada and the Excel add-in in `excel/` do not have it: their bindings are outside this change.
 
 ### `circular_offcentre`
 

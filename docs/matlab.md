@@ -147,6 +147,7 @@ The computed bending stiffness must be finite and positive in the selected numbe
 | [`levy_edges_uniform`](#levy_edges_uniform) | Expanded plate load with independent edges. |
 | [`levy_edges_hydrostatic`](#levy_edges_hydrostatic) | Expanded plate load with independent edges. |
 | [`levy_edges_point`](#levy_edges_point) | Expanded plate load with independent edges. |
+| [`circular_offcentre`](#circular_offcentre) | Round plate under one force away from the centre. |
 
 ### `circular_uniform`
 
@@ -1367,3 +1368,26 @@ fprintf('%.10f\n', r.w);
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+### `circular_offcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+
+**Call:** `result = ricemath.platesshells.circular_offcentre(plate, edge, a, p, c, at, terms)`. Single inputs select float precision; other inputs select double. The edge is 0 (simply supported) or 1 (clamped).
+
+**Inputs:** The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+**Result:** A struct with w, mr, mt, mrt. The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite.
+
+**Errors:** An invalid input raises an input error that names it.
+
+**Example:**
+
+```matlab
+r = ricemath.platesshells.circular_offcentre([12,1,.3], 1, 1, 1, .5, [.5,1], 60);
+fprintf('%.10f\n', r.w);
+```
+
+```text
+0.0050336094
+```
+

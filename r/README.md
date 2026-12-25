@@ -442,6 +442,14 @@ Use one consistent unit system. E is force/area, h and coordinates are lengths, 
 
 Example: `levy_edges_point(plate(12, 1, 0.3), c(1,2), c(2,3), 1, c(1,.3), c(1,0), 21)[["w"]]` prints `0.0529118730` with `sprintf("%.10f", ...)`.
 
+### `circular_offcentre`
+
+Call `circular_offcentre(plate, edge, a, p, c, at, terms)`. R numeric values use double precision. There is no `_f32` entry point. `edge` is `"simply_supported"` or `"clamped"`. The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. An invalid input stops the call with an error of class `ricemath_error`.
+
+Example: `circular_offcentre(plate(12, 1, 0.3), "clamped", 1, 1, 0.5, c(0.5, 1), 60)[["w"]]` prints `0.0050336094` with `sprintf("%.10f", ...)`.
+
 ## Series convergence helpers
 
 ### `series_sum_st`

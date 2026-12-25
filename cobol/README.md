@@ -287,6 +287,16 @@ Each function also has a `_f32` version with `COMP-1` values. The title of each 
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
 
+### `circular_offcentre`
+
+**C name:** `rm_platesshells_circular_offcentre`
+
+**In plain words:** Tells you how a round plate bends when one force pushes on it away from the centre.
+
+**Inputs:** `RM-PLATE` from the copybook `RMPSPLAT`, the edge (`PIC S9(9) COMP-5`: 0 simply supported, 1 clamped, by value), `a`, `p` and `c` (`COMP-2`, by value), `at` (a table of two `COMP-2`, by reference), `terms` (`PIC 9(9) COMP-5`, by value). The edge is simply supported or clamped. `a` is the plate radius (length, finite, more than 0). `p` is the force (finite). `c` is the radius of the force circle: 0 or more and less than `a`. `at` is `[r, theta]`: `r` is more than 0 and at most `a`, `theta` is in radians from the load line, and the point must not be the load point. `terms` is the last harmonic of the sum: 1 or more (use more when `r` is near `c`). The checks run in this order.
+
+**Result:** `RM-OFFCENTRE` (copybook `RMPSRES`) with `RM-OC-W`, `RM-OC-MR`, `RM-OC-MT`, `RM-OC-MRT`. The result is four numbers: deflection `w` (length), radial moment `mr`, tangential moment `mt` and twisting moment `mrt` (moment per length). With `c = 0` the values are those of `circular_point`. It fails when a value is not finite, `c` or `r` is out of range, the point is the load point, `terms` is 0, or the result is not finite. The test is `cobol/tests/replay_offcentre.cob`.
+
 ### `sphere_pressure`
 
 **C name:** `rm_platesshells_sphere_pressure`
