@@ -421,9 +421,6 @@ export!("Rectangular plate, two opposite edges simply supported, uniform pressur
 export!("Rectangular plate, two opposite edges simply supported and two clamped, uniform pressure.",
     rm_platesshells_levy_clamped, rm_platesshells_levy_clamped_f32,
     (plate: plate, size: pair, q: scalar, at: pair, terms: count; out: outm), |plate, size, q, at, terms| levy_clamped(&plate, size, q, at, terms));
-export!("Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt.",
-    rm_platesshells_circular_offcentre, rm_platesshells_circular_offcentre_f32,
-    (plate: plate, edge: edge, a: scalar, p: scalar, c: scalar, at: pair, terms: count; out: outo), |plate, edge, a, p, c, at, terms| circular_offcentre(&plate, edge, a, p, c, at, terms));
 export!("Membrane forces of a sphere under pressure.",
     rm_platesshells_sphere_pressure, rm_platesshells_sphere_pressure_f32,
     (p: scalar, radius: scalar; out: out2), sphere_pressure);
@@ -468,6 +465,9 @@ export!("`levy_edges_point`: edges points to two codes; lower/upper: 0 supported
     rm_platesshells_levy_edges_point, rm_platesshells_levy_edges_point_f32,
     (plate: plate, edges: edges, size: pair, p: scalar, load_at: pair, at: pair, terms: count; out: outm),
     |plate, edges, size, p, load_at, at, terms| levy_edges_point(&plate, levy_pair(edges)?, size, p, load_at, at, terms));
+export!("Circular plate under one off-centre force; at is [r, theta]; returns w, mr, mt, mrt.",
+    rm_platesshells_circular_offcentre, rm_platesshells_circular_offcentre_f32,
+    (plate: plate, edge: edge, a: scalar, p: scalar, c: scalar, at: pair, terms: count; out: outo), |plate, edge, a, p, c, at, terms| circular_offcentre(&plate, edge, a, p, c, at, terms));
 mod uncertain;
 pub use uncertain::*;
 /// The kind of a code: `code & 255`.
