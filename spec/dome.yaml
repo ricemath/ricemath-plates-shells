@@ -19,7 +19,7 @@ fixture: cases.tsv spherical_dome_weight
 formula: "weight: N_phi = -g R / (1 + cos phi), N_theta = g R (1 / (1 + cos phi) - cos phi); snow: N_phi = -s R / 2, N_theta = -(s R / 2) cos 2 phi; cone: N_s = -g s / (2 cos alpha), N_theta = -g s sin^2 alpha / cos alpha"
 range_note: "load finite; radius > 0; weight phi in [0, pi), snow phi in [0, pi/2]; cone alpha in [0, pi/2), s >= 0"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

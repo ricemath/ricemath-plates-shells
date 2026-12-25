@@ -15,7 +15,7 @@ fixture: cases.tsv plate
 formula: "D = E h^3 / (12 (1 - nu^2)), as ((E h) h) h / (12 ((1 - nu)(1 + nu)))"
 range_note: "E, h finite and > 0; nu finite and in (-1, 0.5]; D finite and > 0 in the type"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

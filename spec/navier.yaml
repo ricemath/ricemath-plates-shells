@@ -13,7 +13,7 @@ fixture: cases.tsv navier_uniform
 formula: "w = sum_m sum_n q_mn sin(m pi x / a) sin(n pi y / b) / (pi^4 D (m^2 / a^2 + n^2 / b^2)^2), m, n = 1..terms; q_mn = 16 q / (pi^2 m n) (odd m, n), the patch and point load coefficients of the module doc"
 range_note: "a, b > 0; q, P finite; the patch and the load point inside the plate; at in [0, a] x [0, b]; terms >= 1"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

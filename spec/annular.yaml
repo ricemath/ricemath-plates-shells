@@ -16,7 +16,7 @@ fixture: cases.tsv annular_uniform ss
 formula: "phi = w' = particular + c1 rho + c2 / rho, Qr from statics; c1, c2 from Mr(b) = 0 and the outer condition; w = -int_r^a phi (module doc of src/annular.rs)"
 range_note: "a > 0; b in (0, a); q, P finite; r in [b, a]"
 citations:
-  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; the plan row STRUCT-5 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

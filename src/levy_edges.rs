@@ -2,7 +2,7 @@
 //! simply supported, clamped or free in any pair, under a uniform load, a linearly varying
 //! (hydrostatic) load or a point load.
 //!
-//! Row `PLATES-LEVY-EDGES-LOADS-RS`. Replay and property tests are in `tests/levy_edges.rs`.
+//! The tests are in `tests/levy_edges.rs`.
 //! Existing functions ([`levy_simply_supported`](crate::levy_simply_supported),
 //! [`levy_clamped`](crate::levy_clamped)) are unchanged.
 //!
