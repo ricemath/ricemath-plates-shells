@@ -207,7 +207,9 @@ R : constant Loads.Load_Result :=
 
 **In plain words:** Tells you how a solid round plate bends when one force pushes on it away from the centre. Use it when the force is not at the middle of the plate.
 
-**Ada call:** The function is in the package `Ricemath_Plates_Shells.Circular_Offcentre`. Make the package with the same three arguments as `Circular_Load`.
+**Ada call:**
+
+The function is in the package `Ricemath_Plates_Shells.Circular_Offcentre`. Make the package with the same three arguments as `Circular_Load`.
 
 ```ada
 function Circular_Offcentre
