@@ -1,6 +1,8 @@
 //! Page test: every C example of docs/c-api.md is compiled and run, and its output is compared with the page.
 #![cfg(test)]
 
+mod tool_present;
+
 use core::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -63,7 +65,11 @@ fn examples(page: &str) -> Vec<(String, String)> {
 }
 
 #[test]
+#[cfg(unix)]
 fn c_examples_of_the_page_print_the_text_of_the_page() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let root = root();
     let page = fs::read_to_string(root.join("docs/c-api.md")).unwrap();
     let functions = page.split("\n## Functions\n").nth(1).unwrap();

@@ -1494,7 +1494,7 @@ mod bindings {
 
     #[test]
     fn failed_child_message_starts_with_its_stderr() {
-        if !super::python3_starts() {
+        if !super::tool_present::tool_present("python3", "--version") {
             return;
         }
         let failure = std::panic::catch_unwind(|| {
@@ -1657,12 +1657,6 @@ func main() {
 
     #[test]
     fn negative_radius_is_rejected_by_all_four_bindings() {
-        if !super::tool_present::tool_present("cc", "--version")
-            || !super::tool_present::tool_present("python3", "--version")
-            || !super::tool_present::tool_present("go", "version")
-        {
-            return;
-        }
         // Rust core: the reference outcome.
         let core = ricemath_plates_shells::sphere_pressure(1.0_f64, -1.0).unwrap_err();
         assert_eq!(super::name_of(core), "radius");
@@ -1672,6 +1666,9 @@ func main() {
         // C: header and static library, as the gate smoke test builds them.
         let c_file = dir.join("neg_radius.c");
         std::fs::write(&c_file, C_SOURCE).unwrap();
+        if !super::tool_present::tool_present("cc", "--version") {
+            return;
+        }
         let mut cc = Command::new("cc");
         cc.args(["-std=c99", "-I"])
             .arg(Path::new(ROOT).join("capi/include"))
@@ -1682,7 +1679,7 @@ func main() {
         run(cc);
         assert_eq!(run(Command::new(dir.join("neg_radius"))), REJECTED, "C");
         // Python over the same C library.
-        if !super::python3_starts() {
+        if !super::tool_present::tool_present("python3", "--version") {
             return;
         }
         let mut python = Command::new("python3");
@@ -1744,6 +1741,9 @@ func main() {
 
     #[test]
     fn go_probe_runs_without_home_in_the_environment() {
+        if !super::tool_present::tool_present("go", "version") {
+            return;
+        }
         let removed = ["HOME", "XDG_CACHE_HOME", "GOCACHE", "GOPATH", "GOMODCACHE"];
         assert_eq!(go_probe(&removed), GO_REJECTED, "Go without HOME");
     }
