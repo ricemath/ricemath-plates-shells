@@ -310,7 +310,8 @@ int replay_plate_cases(HMODULE module) {
 int replay_offcentre_cases(HMODULE module) {
     FILE *file = fopen("tests/data/circular_offcentre.tsv", "r");
     FARPROC address = GetProcAddress(module, "xll_circular_offcentre");
-    if (file == NULL || address == NULL) { return 1; }
+    if (file == NULL) { return 1; }
+    if (address == NULL) { (void)fclose(file); return 1; }
     int bad = 0; int rows = 0; char line[4096] = {0};
     while (fgets(line, sizeof(line), file) != NULL) {
         if (line[0] == '#' || strncmp(line, "circular_offcentre", 18) != 0) { continue; }
