@@ -10,8 +10,7 @@ description = "Calculate how flat plates and curved shells bend and what forces 
 keywords = ["plate", "shell", "deflection", "bending moment", "membrane force", "Kirchhoff", "structural mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-# The pyo3 module is abi3 for Python 3.11 and later (feature abi3-py311 of pyo3/Cargo.toml).
+# The pyo3 module is abi3 for Python 3.11 and later (default feature abi3 of pyo3/Cargo.toml).
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -49,7 +48,6 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathplatesshells._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathplatesshells"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
 # The ctypes layer loads the C library of capi/ from pyrmathplatesshells/_lib/. The build copies
 # it there first (tools/gate.sh and .github/workflows/wheels.yml); python/.gitignore ignores it.
