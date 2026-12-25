@@ -427,9 +427,11 @@ mod tests {
         assert_eq!(rm_platesshells_wasm_function_count(), 25);
         assert_eq!(rm_platesshells_wasm_function_name(25), 0);
     }
+    /// C exports that the wasm module does not offer yet: it has no JS wrapper for them.
+    const NOT_IN_WASM: [&str; 1] = ["circular_offcentre"];
     #[test] fn names_follow_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let exports: Vec<_> = source.split("\nexport!(").skip(1).map(|s| s.split("rm_platesshells_").nth(1).unwrap().split(',').next().unwrap().trim()).collect();
+        let exports: Vec<_> = source.split("\nexport!(").skip(1).map(|s| s.split("rm_platesshells_").nth(1).unwrap().split(',').next().unwrap().trim()).filter(|n| !NOT_IN_WASM.contains(n)).collect();
         assert_eq!(exports.len(), FUNCTION_NAMES.len());
         for (name, actual) in exports.iter().zip(FUNCTION_NAMES) { assert_eq!(*name, actual.to_str().unwrap()); }
     }
