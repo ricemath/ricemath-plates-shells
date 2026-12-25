@@ -44,7 +44,7 @@ def render(functions: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [f"    AtomicPtr::new(capi::{name} as usize as *mut ())," for name in functions]
+    lines += [f"    AtomicPtr::new(capi::{name} as *mut ())," for name in functions]
     lines += ["];", ""]
     return "\n".join(lines)
 
