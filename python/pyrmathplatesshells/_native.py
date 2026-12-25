@@ -65,6 +65,7 @@ FIELDS = {
     "out4": "w slope mx qx",
     "out2": "n_meridian n_hoop",
     "outm": "w mx my mxy",
+    "outo": "w mr mt mrt",
 }
 RESULTS = {
     key: tuple(
@@ -95,6 +96,7 @@ CALLS = (
     ("navier_point", "plate size p load at terms", "outm"),
     ("annular_uniform_edges", "plate edges a b q r", "out5"),
     ("annular_ring", "plate edges a b p c r", "out5"),
+    ("circular_offcentre", "plate edge a p c at terms", "outo"),
     ("levy_edges_uniform", "plate edges size q at terms", "outm"),
     ("levy_edges_hydrostatic", "plate edges size q at terms", "outm"),
     ("levy_edges_point", "plate edges size p load_at at terms", "outm"),
