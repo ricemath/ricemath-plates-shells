@@ -8,7 +8,19 @@ This library does the arithmetic of flat plates and thin shells. A plate is a th
 
 Use JDK 22 or later and enable native access when running Java:
 `java --enable-native-access=ALL-UNNAMED ...`.
-The jar bundles the C library; no separate native installation or Java dependency is needed.
+
+Until then, build it from the source. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-plates-shells-capi
+mkdir java-classes
+javac --release 22 -d java-classes java/src/main/java/com/ricemath/platesshells/*.java
+jar --create --file ricemath-plates-shells.jar -C java-classes .
+```
+
+Put the jar on your class path. Set the system property `ricemath.plates-shells.lib` to the full path of the C library file, for example `java -Dricemath.plates-shells.lib=target/release/libricemath_plates_shells_capi.so --enable-native-access=ALL-UNNAMED ...`. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`. The environment variable `RICEMATH_PLATES_SHELLS_LIB` also works.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -26,19 +38,10 @@ Gradle:
 implementation 'com.ricemath:ricemath-plates-shells:0.1.2'
 ```
 
-Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+The jar from the registry bundles the C library; no separate native installation or Java dependency is needed. Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64. Windows aarch64 is not bundled.
 The native file is extracted to a private temporary directory, unloaded and removed at process exit.
 An unavailable platform error names the platform and `ricemath.plates-shells.lib` override.
-
-From a source checkout, build the native library and compile the Java package:
-
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-plates-shells-capi
-javac --release 22 -d java-classes java/src/main/java/com/ricemath/platesshells/*.java
-```
-
-On Linux the native file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`.
 
 The loader tries the file in `ricemath.plates-shells.lib`, then `RICEMATH_PLATES_SHELLS_LIB`, then a native file inside the jar, then `java.library.path`. The jar carries files under `native/<os>-<arch>/<file>`, where `os` is `linux`, `macos` or `windows`, and `arch` is `x86_64` or `aarch64`. Java's `amd64` and `arm64` names are normalized. A root-level native resource remains supported for existing custom jars. All failures name the platform and the override property.
 
