@@ -1,5 +1,6 @@
 # Release notes
 
+- Gate: when the Ada gnatcheck step fails, it prints each finding (file, line, column and rule) from `gnatcheck.out`, or its output and the path it looked for, and it no longer prints findings of an earlier run.
 - Add `circular_offcentre` to Go (`CircularOffcentre`), Ada (`Circular_Offcentre`), WebAssembly/JavaScript (`circularOffcentre`) and the Excel add-in (`PLATESSHELLS.CIRCULAR_OFFCENTRE`).
 - Add `circular_offcentre` (a round plate under one force away from the centre) to the C library, C#, Java, Python, MATLAB/Octave, Perl, R, Fortran, COBOL and the Excel XLL.
 - Python: add a source package that builds with no built C library, and wheels for free-threaded Python 3.14t; both are built by `wheels.yml` as `extra-` artifacts and are not on PyPI.
