@@ -8,7 +8,7 @@ use ricemath_plates_shells_capi as capi;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 93] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 95] = [
     AtomicPtr::new(capi::rm_platesshells_annular_inner_load as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_annular_inner_load_f32 as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_annular_inner_load_f32_u as *mut ()),
@@ -23,6 +23,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 93] = [
     AtomicPtr::new(capi::rm_platesshells_annular_uniform_f32_u as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_annular_uniform_propagate as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_annular_uniform_u as *mut ()),
+    AtomicPtr::new(capi::rm_platesshells_circular_offcentre as *mut ()),
+    AtomicPtr::new(capi::rm_platesshells_circular_offcentre_f32 as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_circular_patch as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_circular_patch_f32 as *mut ()),
     AtomicPtr::new(capi::rm_platesshells_circular_patch_f32_u as *mut ()),
