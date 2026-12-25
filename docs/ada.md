@@ -199,6 +199,45 @@ R : constant Loads.Load_Result :=
   Loads.Circular_Patch (Steel, Clamped, 1.5, 10_000.0, 0.5, 0.25);
 ```
 
+### `Circular_Offcentre`
+
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
+
+**Ada call:**
+
+The function is in the package `Ricemath_Plates_Shells.Circular_Offcentre`. Make the package with the same three arguments as `Circular_Load`.
+
+```ada
+function Circular_Offcentre
+  (Plate    : Plates.Plate;
+   Support  : Edge;
+   A, P, C  : Real;
+   At_Point : Point;
+   Terms    : Natural) return Offcentre_Result;
+```
+
+**Inputs:**
+- `Plate`: the plate from `New_Plate`.
+- `Support`: how the rim is held: simply supported or clamped.
+- `A`: the radius of the plate, in a length unit. It must be finite and more than 0.
+- `P`: the force, in force units. It must be finite.
+- `C`: the distance of the force from the centre, in the same length unit. It must be from 0 up to but not including `A`.
+- `At_Point`: the point of the result, `[R, Theta]`. `R` is the distance from the centre. It must be more than 0 and not more than `A`. `Theta` is the angle from the line of the force, in radians. It must be finite. The point must not be the point of the force.
+- `Terms`: the last harmonic of the series. It must be at least 1. Use more terms when `R` is close to `C`.
+
+**Result:** Offcentre Result `Offcentre_Result`; read `Failed` first. If it is False, `Value` has [w, mr, mt, mrt] (index from 0). If it is True, `Failure` has the error. With `C` equal to 0, the values are those of `Circular_Point`, and mrt is 0.
+
+**It fails when:** `a` is not finite or not more than 0. It also fails when `p` is not finite, `c` is outside 0 up to `a`, `at` is outside its limits or is the point of the force, or `terms` is 0.
+
+**Method:** It uses a Fourier series in the angle. Each harmonic has a closed form that fits the edge condition.
+
+**Example:**
+
+```ada
+R : constant Offcentre.Offcentre_Result :=
+  Offcentre.Circular_Offcentre (Steel, Clamped, 1.5, 10_000.0, 0.6, [0.3, 1.0], 60);
+```
+
 ### `Annular_Uniform`
 
 **In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.

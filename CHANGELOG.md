@@ -1,5 +1,6 @@
 # Release notes
 
+- Add `circular_offcentre` to Go (`CircularOffcentre`), Ada (`Circular_Offcentre`), WebAssembly/JavaScript (`circularOffcentre`) and the Excel add-in (`PLATESSHELLS.CIRCULAR_OFFCENTRE`).
 - Add `circular_offcentre` (a round plate under one force away from the centre) to the C library, C#, Java, Python, MATLAB/Octave, Perl, R, Fortran, COBOL and the Excel XLL.
 - Python: add a source package that builds with no built C library, and wheels for free-threaded Python 3.14t; both are built by `wheels.yml` as `extra-` artifacts and are not on PyPI.
 - C release: add the archive for Windows on ARM64 and level archives for x86-64-v3 and x86-64-v4 (Linux and Windows); each level build is replayed against the baseline results.

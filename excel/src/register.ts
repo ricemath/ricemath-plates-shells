@@ -42,6 +42,7 @@ const functions: Readonly<Record<string, (...args: never[]) => (number | string)
   LEVY_EDGES_UNIFORM: f.levy_edges_uniform,
   LEVY_EDGES_HYDROSTATIC: f.levy_edges_hydrostatic,
   LEVY_EDGES_POINT: f.levy_edges_point,
+  CIRCULAR_OFFCENTRE: f.circular_offcentre,
   CIRCULAR_U: u.circular_u,
   ANNULAR_U: u.annular_u,
   ANNULAR_INNER_LOAD_U: u.annular_inner_load_u,

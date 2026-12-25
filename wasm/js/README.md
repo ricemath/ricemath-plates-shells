@@ -848,6 +848,30 @@ console.log(m.f64.levyEdgesPoint(12,1,.3,1,2,2,3,1,1,.3,1,0,21).w.toFixed(10));
 
 **Method:** Calls the Rust expansion formula with the supplied series term limit.
 
+### `circularOffcentre`
+
+**In plain words:** Tells you how a round plate bends under one force that is not at its centre.
+
+**Call:** `m.f64.circularOffcentre(e,h,nu,edge,a,p,c,r,theta,terms)`. Use `m.f32` for float calculations.
+
+**Inputs:** Use consistent units. `edge` is 0 for simply supported and 1 for clamped. `a` is the plate radius and `p` is the force. `c` is the radius of the force, from 0 up to but not including `a`. The point is `r` (from 0 up to `a`, not 0) and `theta`, in radians from the line of the force. `terms` is the last harmonic of the series (at least 1). Use more terms when `r` is close to `c`. This function takes plain numbers only and has no uncertain form.
+
+**Result:** An immutable record with w, mr, mt, mrt. Deflection has length units. The radial, tangential and twisting moments are moment per length. With `c` equal to 0 the values are those of `circularPoint`.
+
+**Errors:** Invalid inputs throw `PlatesShellsError` with the core input name and reason. The point `r` equal to `c` with `theta` equal to 0 is the load point and is refused.
+
+**Example:**
+
+```js
+console.log(m.f64.circularOffcentre(12,1,.3,1,1,500,.5,.25,1,60).w.toFixed(10));
+```
+
+```text
+3.7917736463
+```
+
+**Method:** Calls the Rust Fourier series in the angle, with each harmonic solved in closed form.
+
 The functions `series_sum_aitken` and `series_sum_st` are not offered in JavaScript because a term is a function, and a callback from JavaScript across the wasm boundary has no standing design.
 
 ## Errors

@@ -1,6 +1,7 @@
 //! Numbered WebAssembly calls, with results widened to f64.
 use core::{cell::RefCell, ffi::CStr};
 use ricemath_plates_shells::annular_edges::{AnnularEdge, annular_ring, annular_uniform_edges};
+use ricemath_plates_shells::circular_offcentre::circular_offcentre;
 use ricemath_plates_shells::levy_edges::{
     LevyEdge, levy_edges_hydrostatic, levy_edges_point, levy_edges_uniform,
 };
@@ -101,7 +102,7 @@ macro_rules! pass {
 macro_rules! dispatch {
     ($($id:literal: $name:ident ($($p:ident: $k:ident),*)),* $(,)?) => {
         /// Function numbers in C export declaration order; names are zero terminated.
-        pub const FUNCTION_NAMES: [&CStr; 24] = [$(const { match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(s) => s, Err(_) => c"" } }),*];
+        pub const FUNCTION_NAMES: [&CStr; 25] = [$(const { match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(s) => s, Err(_) => c"" } }),*];
         /// Calls the Rust core, replacing `out` with fields in core result order.
         ///
         /// # Errors
@@ -148,6 +149,7 @@ dispatch! {
     21: levy_edges_uniform(plate: plate, edges: levy, size: pair, q: scalar, at: pair, terms: count),
     22: levy_edges_hydrostatic(plate: plate, edges: levy, size: pair, q: pair, at: pair, terms: count),
     23: levy_edges_point(plate: plate, edges: levy, size: pair, p: scalar, load_at: pair, at: pair, terms: count),
+    24: circular_offcentre(plate: plate, edge: edge, a: scalar, p: scalar, c: scalar, at: pair, terms: count),
 }
 #[rustfmt::skip]
 struct State { args: Vec<f64>, out: Vec<f64>, detail: RmPlatesshellsErrorDetail }
@@ -206,7 +208,7 @@ pub extern "C" fn rm_platesshells_wasm_error_ptr() -> u32 {
 /// Number of supported functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_platesshells_wasm_function_count() -> u32 {
-    24
+    25
 }
 /// Address of a static zero terminated name; zero for unknown numbers.
 #[unsafe(no_mangle)]
@@ -389,6 +391,7 @@ mod tests {
         check!(16, [2.1e11,0.013,0.31,2.3,3.2,7.1,0.8,0.3,5.0], navier_uniform(&p,[n(2.3),n(3.2)],n(7.1),[n(0.8),n(0.3)],5));
         check!(17, [2.1e11,0.013,0.31,2.3,3.2,7.1,1.1,1.2,0.4,0.6,0.8,0.3,5.0], navier_patch(&p,[n(2.3),n(3.2)],n(7.1),[n(1.1),n(1.2),n(0.4),n(0.6)],[n(0.8),n(0.3)],5));
         check!(18, [2.1e11,0.013,0.31,2.3,3.2,7.1,1.1,1.2,0.8,0.3,5.0], navier_point(&p,[n(2.3),n(3.2)],n(7.1),[n(1.1),n(1.2)],[n(0.8),n(0.3)],5));
+        check!(24, [2.1e11,0.013,0.31,0.0,2.3,7.1,0.8,0.3,0.5,5.0], circular_offcentre(&p,edge,n(2.3),n(7.1),n(0.8),[n(0.3),n(0.5)],5));
     }
     #[test] fn core_bits_f64() { bits::<f64>(); }
     #[test] fn core_bits_f32() { bits::<f32>(); }
@@ -423,14 +426,12 @@ mod tests {
         assert_eq!(size_of::<RmPlatesshellsErrorDetail>(), 208);
         assert_eq!(offset_of!(RmPlatesshellsErrorDetail, field), 48);
         assert_eq!(offset_of!(RmPlatesshellsErrorDetail, reason), 80);
-        assert_eq!(rm_platesshells_wasm_function_count(), 24);
-        assert_eq!(rm_platesshells_wasm_function_name(24), 0);
+        assert_eq!(rm_platesshells_wasm_function_count(), 25);
+        assert_eq!(rm_platesshells_wasm_function_name(25), 0);
     }
-    /// C exports that the wasm module does not offer yet: it has no JS wrapper for them.
-    const NOT_IN_WASM: [&str; 1] = ["circular_offcentre"];
     #[test] fn names_follow_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let exports: Vec<_> = source.split("\nexport!(").skip(1).map(|s| s.split("rm_platesshells_").nth(1).unwrap().split(',').next().unwrap().trim()).filter(|n| !NOT_IN_WASM.contains(n)).collect();
+        let exports: Vec<_> = source.split("\nexport!(").skip(1).map(|s| s.split("rm_platesshells_").nth(1).unwrap().split(',').next().unwrap().trim()).collect();
         assert_eq!(exports.len(), FUNCTION_NAMES.len());
         for (name, actual) in exports.iter().zip(FUNCTION_NAMES) { assert_eq!(*name, actual.to_str().unwrap()); }
     }

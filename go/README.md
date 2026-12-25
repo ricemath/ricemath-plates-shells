@@ -103,6 +103,7 @@ The type set `Float` accepts `~float32 | ~float64`. Use `NewPlate` first to make
 | [`CircularUniform`](#circularuniform) | Tells you how a solid round plate bends when the same pressure pushes on all of it. |
 | [`CircularPoint`](#circularpoint) | Tells you how a solid round plate bends when one force pushes on its centre. |
 | [`CircularPatch`](#circularpatch) | Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. |
+| [`CircularOffcentre`](#circularoffcentre) | Tells you how a solid round plate bends when one force pushes on it away from the centre. |
 | [`AnnularUniform`](#annularuniform) | Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. |
 | [`AnnularInnerLoad`](#annularinnerload) | Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. |
 | [`NavierUniform`](#navieruniform) | Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. |
@@ -267,6 +268,45 @@ fmt.Printf("%.10g\n", plate.D)
 
 ```text
   [0.0008749175504 -0.001243307086 225.3228346 415.7228346 -1600]
+```
+
+### `CircularOffcentre`
+
+- **In plain words:** Finds how a round plate bends under one force that is not at its centre.
+
+- **Call:** `CircularOffcentre[T Float](plate *Plate[T], edge Edge, a, p, c T, at [2]T, terms int) ([4]T, error)`. Use `float64` for `T`. For single precision, use `float32` for all numbers, and the call stays the same.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plate` | `*Plate[T]` | none | The plate from `NewPlate`. | Finite number. |
+  | `edge` | `Edge` | none | How the rim is held: simply supported or clamped. | Finite number. |
+  | `a` | `T` | length | The radius of the plate, in a length unit. | It must be finite and more than 0. |
+  | `p` | `T` | force | The force, in force units. | It must be finite. |
+  | `c` | `T` | length | The distance of the force from the centre, in the same length unit. | It must be from 0 up to but not including `a`. |
+  | `at` | `[2]T` | length, radians | The point of the result: the distance `r` from the centre and the angle `theta` from the line of the force. | `r` must be more than 0 and not more than `a`. `theta` must be finite. The point must not be the point of the force. |
+  | `terms` | `int` | none | The last harmonic of the series. | It must be at least 1. Use more terms when `r` is close to `c`. |
+
+- **Result:** `[4]T`, a fixed array: `[deflection, radial moment, tangential moment, twisting moment]` at the point `at`. The units follow the units of the inputs. With `c` equal to 0, the values are those of `CircularPoint`, and the twisting moment is 0.
+- **Errors:** the error is a `*InvalidInputError`, and `errors.Is(err, platesshells.ErrInvalidInput)` is true. The array holds zeros. Cause: `a` is not finite or not more than 0. It also fails when `p` is not finite, `c` is outside 0 up to `a`, `at` is outside its limits or is the point of the force, or `terms` is 0. Correct the argument that the field `Name` gives, so that it follows the limits in the table.
+- **Method:** It uses a Fourier series in the angle. Each harmonic has a closed form that fits the edge condition.
+
+- **Example:**
+
+```go
+  plate, err := platesshells.NewPlate(12, 1, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  v, err := platesshells.CircularOffcentre(plate, platesshells.EdgeClamped, 1, 500, 0.5, [2]float64{0.25, 1}, 60)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.10g\n", v)
+```
+
+```text
+  [3.791773646 28.57013402 10.9257358 -1.143862188]
 ```
 
 ### `AnnularUniform`
