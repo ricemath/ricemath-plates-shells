@@ -119,6 +119,31 @@ class RectangularResult:
     my: _F
     mxy: _F
 
+@dataclass(frozen=True)
+class OffcentreResult:
+    w: _F
+    mr: _F
+    mt: _F
+    mrt: _F
+
+def circular_offcentre(
+    plate: Plate,
+    edge: Edge,
+    a: _F,
+    p: _F,
+    c: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> OffcentreResult: ...
+def circular_offcentre_f32(
+    plate: Plate,
+    edge: Edge,
+    a: _F,
+    p: _F,
+    c: _F,
+    at: tuple[_F, _F],
+    terms: int,
+) -> OffcentreResult: ...
 def levy_simply_supported(
     plate: Plate,
     size: tuple[_F, _F],
