@@ -1,1 +1,2 @@
 Start: C, C#, Java, Perl, Matlab, Python done on base. Remaining: r, fortran, cobol, excel-xll, docs. Doing those.
+Done: R (rm_call id 24, test-offcentre.R), Fortran (module + check_offcentre passes). Next: cobol, excel-xll, docs.
