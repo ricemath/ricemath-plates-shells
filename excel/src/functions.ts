@@ -578,7 +578,5 @@ export function circular_offcentre(
   theta: number,
   terms: number,
 ): number[][] {
-  return row(
-    call(() => engine().f64.circularOffcentre(e, h, nu, edge, a, p, c, r, theta, terms)),
-  );
+  return row(call(() => engine().f64.circularOffcentre(e, h, nu, edge, a, p, c, r, theta, terms)));
 }
