@@ -42,6 +42,11 @@ _items += [
     for n, k in _UC
 ]
 _items += [f"[COBOL]({U}cobol/README.md)"]
+_items = [
+    i.replace(f"[MATLAB and Octave (under construction)]({UC}matlab)", f"[MATLAB and Octave]({U}docs/matlab.md)")
+    .replace(f"[Excel (under construction)]({UC}excel)", f"[Excel]({U}docs/excel.md)")
+    for i in _items
+]
 LANGUAGES = "**Languages:** " + " | ".join(_items)
 MATLAB_LINK = f"[MATLAB and Octave]({U}docs/matlab.md)"
 MATLAB_OLD = f"[MATLAB and Octave (under construction)]({UC}matlab)"
@@ -149,11 +154,7 @@ def plain(body: str) -> str | None:
 def check_common(text: str, rel: str) -> list[str]:
     """Check the Languages line, the footer, the release notes and the banned text."""
     languages = (LANGUAGES,)
-    for old, new in (
-        (MATLAB_OLD, MATLAB_LINK),
-        (ADA_OLD, ADA_LINK),
-        (EXCEL_OLD, EXCEL_LINK),
-    ):
+    for old, new in ((ADA_OLD, ADA_LINK),):
         languages += tuple(s.replace(old, new) for s in languages)
     errs = [f"{rel}: the Languages line is missing or changed"] * (
         not any(line in text for line in languages)
@@ -292,7 +293,7 @@ def _cases() -> list[tuple[str, str, str | None]]:
     both = both_text()
     return [
         ("clean page", _page(both), None),
-        ("MATLAB direct link", _page(both).replace(MATLAB_OLD, MATLAB_LINK), None),
+        ("MATLAB under construction", _page(both).replace(MATLAB_LINK, MATLAB_OLD), "Languages"),
         ("Go New prefix", _page(both.replace("RafterLength", "NewRafterLength")), None),
         (
             "Not in this language",
