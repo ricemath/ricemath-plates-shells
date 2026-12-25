@@ -1037,7 +1037,9 @@ print(f"{result.w:.10f}")
 **Example:**
 
 ```python
-result = plates.circular_offcentre(plates.Plate(12, 1, 0.3), plates.Edge.Clamped, 1, 1, 0.5, (0.5, 1), 60)
+result = plates.circular_offcentre(
+    plates.Plate(12, 1, 0.3), plates.Edge.Clamped, 1, 1, 0.5, (0.5, 1), 60
+)
 print(f"{result.w:.10f}")
 ```
 

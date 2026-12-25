@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Given the off-centre reference data, the Python functions agree and refuse bad input."""
 
 import sys
@@ -9,6 +10,8 @@ import pytest
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "circular_offcentre.tsv"
 EPSILON = {"": sys.float_info.epsilon, "_f32": 2.0**-23}
 FIELDS = ("w", "mr", "mt", "mrt")
+MAX_F32_TERMS = 200
+MIN_CHECKED = 200
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -24,19 +27,28 @@ def test_given_reference_data_when_called_then_agrees_at_the_rust_tolerance(suff
             continue
         a = [float(v) for v in f[3].split(",")]
         terms = int(a[8])
-        if suffix and terms > 200:
+        if suffix and terms > MAX_F32_TERMS:
             continue
         edge = plates.Edge.Clamped if f[1] == "clamped" else plates.Edge.SimplySupported
         result = function(plates.Plate(*a[:3]), edge, a[3], a[4], a[5], (a[6], a[7]), terms)
         got = getattr(result, FIELDS[int(f[4])])
-        assert abs(got - float(f[6])) <= float(f[8]) * EPSILON[suffix] * float(f[7]), line
+        bound = float(f[8]) * EPSILON[suffix] * float(f[7])
+        if abs(got - float(f[6])) > bound:
+            pytest.fail(line)
         checked += 1
-    assert checked > 200
+    if checked <= MIN_CHECKED:
+        pytest.fail(f"only {checked} rows checked")
 
 
 def test_given_zero_terms_when_called_then_the_usual_error_is_raised() -> None:
     """Terms 0 raises ValueError that names terms."""
     with pytest.raises(ValueError, match="terms"):
         plates.circular_offcentre(
-            plates.Plate(12.0, 1.0, 0.3), plates.Edge.Clamped, 1.0, 1.0, 0.5, (0.5, 1.0), 0
+            plates.Plate(12.0, 1.0, 0.3),
+            plates.Edge.Clamped,
+            1.0,
+            1.0,
+            0.5,
+            (0.5, 1.0),
+            0,
         )
