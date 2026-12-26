@@ -41,7 +41,9 @@ fn config_words(script: &str) -> Result<Vec<String>, String> {
         match chars.next() {
             Some((_, '"')) => {}
             _ => {
-                return Err("a --config value of the Alpine script is not double-quoted".to_string());
+                return Err(
+                    "a --config value of the Alpine script is not double-quoted".to_string()
+                );
             }
         }
         let mut end = None;
