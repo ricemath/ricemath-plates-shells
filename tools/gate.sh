@@ -403,6 +403,9 @@ if command -v gnatprove >/dev/null 2>&1; then
 else
   echo "SKIPPED: gnatprove"
 fi
+step "Ada pages name the C library where a package imports C"
+python3 -I tools/check_ada_c_library.py --self-test
+python3 -I tools/check_ada_c_library.py
 step "Ada: AUnit tests (Float and Long_Float)"
 if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
