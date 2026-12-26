@@ -171,7 +171,7 @@ pub(crate) fn upper<T: Float>(
     let measured: Vec<_> = x
         .iter()
         .zip(u)
-        .map(|(&v, &s)| Measured::new(v, s))
+        .map(|(&v, &s)| Measured::new(v, s).map_err(UncertainError::from))
         .collect::<Result<_, UncertainError>>()?;
     match name {
         "circular_uniform" => {

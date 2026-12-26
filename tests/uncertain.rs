@@ -6,7 +6,7 @@ use ricemath_plates_shells::uncertain::{Measured, UncertainError};
 fn given_bad_standard_deviation_when_constructed_then_error_is_explicit() {
     for s in [-1.0, f64::NAN, f64::INFINITY] {
         assert!(matches!(
-            Measured::new(1.0, s),
+            Measured::new(1.0, s).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { input: "" })
         ));
     }
