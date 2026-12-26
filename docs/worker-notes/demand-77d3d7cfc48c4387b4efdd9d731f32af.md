@@ -4,3 +4,4 @@
 - Step 1: run tests/alpine_job_sh.rs and the gate; fix only what fails.
 - Step 2: check CHANGELOG.md entry, cargo fmt --check, clippy on the new test file.
 - Known caveat: the Alpine docker command quotes its script with single quotes, and the inner `path='...'` uses single quotes too. This is the base text; not changed here.
+- 2026-12-26T18:15:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-77d3d7cfc48c4387b4efdd9d731f32af.md.
