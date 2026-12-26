@@ -568,3 +568,27 @@ for (const [name, change] of [
     }
   });
 }
+
+const releaseCi = readFileSync(join(root, ".github/workflows/release-ci.yml"), "utf8");
+const releaseJobs = Object.fromEntries(["native", "musl", "emulated"].map(name => {
+  const start = releaseCi.indexOf(`\n  ${name}:\n`);
+  assert.ok(start >= 0, `release-ci.yml has no job ${name}`);
+  const next = releaseCi.slice(start + 1).search(/\n  [a-z]+:\n/);
+  return [name, next < 0 ? releaseCi.slice(start) : releaseCi.slice(start, start + 1 + next)];
+}));
+for (const [name, job] of Object.entries(releaseJobs)) {
+  test(`Given release-ci.yml, when the ${name} job is read, then it tests the unpacked package`, () => {
+    assert.match(job, /cargo package --no-verify --allow-dirty --locked/);
+    assert.match(job, /tar -xzf "\$\{crates\[0\]\}" -C /);
+    assert.match(job, /(cargo|cross) test --release/);
+  });
+}
+for (const name of ["native", "musl"]) {
+  test(`Given release-ci.yml, when the ${name} job is read, then it checks for exactly one .crate file`, () => {
+    assert.match(releaseJobs[name], /\$\{#crates\[@\]\}" -ne 1/);
+    assert.match(releaseJobs[name], /expected exactly one \.crate file/);
+  });
+}
+test("Given release-ci.yml, when the Windows path is read, then it goes through cygpath", () => {
+  assert.match(releaseJobs.native, /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/);
+});
