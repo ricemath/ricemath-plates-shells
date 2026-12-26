@@ -7,3 +7,4 @@ Base sdist lacks vendor/ (proved). Changed pyo3 Cargo.toml (dep + kept patch ins
 - 2026-12-26T13:38:07Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
 - 2026-12-26T13:39:07Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
 - 2026-12-26T13:40:08Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
+- 2026-12-26T13:41:08Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
