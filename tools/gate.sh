@@ -421,7 +421,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_CAPI_LIB="$PWD/target/release" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
   "$ada_obj/tests/test_runner"
 else
-  echo "SKIPPED: AUnit (no gprbuild)"
+  echo "SKIPPED: AUnit"
 fi
 step "Ada: the build left no file under ada/"
 if git status --porcelain --untracked-files=all -- ada | grep -E '\.(ali|o|obj)$|/obj/|/gnatprove/'; then fail "build left files under ada/"; fi
