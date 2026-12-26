@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the Ada pages say which packages need the C library.
 
 Reads the C imports (Import with Convention => C) of ada/src/*.ads and *.adb.
@@ -20,12 +19,12 @@ SRC = ROOT / "ada" / "src"
 PAGES = ["docs/ada.md", "ada/README.md", "README.md", "docs/pages/functions.md"]
 LINK_FLAG = "-lricemath_plates_shells_capi"
 NO_C_CLAIMS = [
-    re.compile(r"uses only the Ada standard library", re.I),
-    re.compile(r"needs? no C library", re.I),
-    re.compile(r"does not need (the )?C library", re.I),
-    re.compile(r"no C library is (needed|required)", re.I),
+    re.compile(r"uses only the Ada standard library", re.IGNORECASE),
+    re.compile(r"needs? no C library", re.IGNORECASE),
+    re.compile(r"does not need (the )?C library", re.IGNORECASE),
+    re.compile(r"no C library is (needed|required)", re.IGNORECASE),
 ]
-IMPORT_C = re.compile(r"Import\s*,\s*Convention\s*=>\s*C|Convention\s*=>\s*C\s*,\s*External_Name", re.I | re.S)
+IMPORT_C = re.compile(r"Import\s*,\s*Convention\s*=>\s*C|Convention\s*=>\s*C\s*,\s*External_Name", re.IGNORECASE | re.DOTALL)
 
 
 def c_importing_packages(src):
@@ -46,7 +45,7 @@ def package_names(src):
     names = {}
     for path in sorted(src.glob("*.ads")):
         text = path.read_text(encoding="utf-8", errors="replace")
-        m = re.search(r"^\s*package\s+([A-Za-z0-9_.]+)", text, re.M)
+        m = re.search(r"^\s*package\s+([A-Za-z0-9_.]+)", text, re.MULTILINE)
         if m:
             names[path.stem] = m.group(1)
     return names
