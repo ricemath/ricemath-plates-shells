@@ -583,6 +583,31 @@ python3 -I tools/gen_keep.py --check
 step "Python: source package holds the Rust sources and no built file; install with no C library, replay"
 rm -rf target/sdist
 (cd python && maturin sdist --out ../target/sdist)
+# maturin leaves out the checked copy of ricemath-core that the [patch.crates-io] lines name: add it.
+python3 -I - target/sdist vendor/generated/num-core <<'PY'
+import pathlib
+import shutil
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathplatesshells-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {len(archives)}")
+source = pathlib.Path(sys.argv[2])
+with tarfile.open(archives[0]) as archive:
+    top = archive.getnames()[0].split("/", 1)[0]
+    held = set(archive.getnames())
+    members = [(m, archive.extractfile(m).read() if m.isfile() else None) for m in archive.getmembers()]
+temporary = archives[0].with_suffix(".new")
+with tarfile.open(temporary, "w:gz") as out:
+    for member, data in members:
+        out.addfile(member, None if data is None else __import__("io").BytesIO(data))
+    for path in sorted(source.rglob("*")):
+        name = f"{top}/{path.as_posix()}"
+        if path.is_file() and not path.is_symlink() and name not in held:
+            out.add(path, arcname=name, recursive=False)
+shutil.move(temporary, archives[0])
+PY
 python3 -I - target/sdist <<'PY'
 import pathlib
 import sys
@@ -596,7 +621,8 @@ with tarfile.open(archives[0]) as archive:
 top = names[0].split("/", 1)[0]
 need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE")
+        "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml",
+        "vendor/generated/num-core/SNAPSHOT", "LICENSE-MIT", "LICENSE-APACHE")
 missing = [item for item in need if f"{top}/{item}" not in names]
 built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if missing or built:
