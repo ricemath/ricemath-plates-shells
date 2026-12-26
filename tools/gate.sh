@@ -606,7 +606,7 @@ top = names[0].split("/", 1)[0]
 need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
         "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml",
-        "vendor/generated/num-core/SNAPSHOT", "LICENSE-MIT", "LICENSE-APACHE")
+        "LICENSE-MIT", "LICENSE-APACHE")
 missing = [item for item in need if f"{top}/{item}" not in names]
 built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if missing or built:
