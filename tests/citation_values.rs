@@ -45,7 +45,7 @@ fn radial_balance(f: impl Fn(f64) -> [f64; 5], r: f64, pressure: f64) {
 
 #[test]
 fn given_circular_loads_when_differentiated_then_ring_equilibrium_holds() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     for edge in [Edge::Clamped, Edge::SimplySupported] {
         radial_balance(
             |r| circular_uniform(&plate, edge, 2.0, 3.0, r).unwrap(),
@@ -69,7 +69,7 @@ fn given_circular_loads_when_differentiated_then_ring_equilibrium_holds() {
 
 #[test]
 fn given_annular_loads_when_differentiated_then_ring_equilibrium_holds() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     for edge in [Edge::Clamped, Edge::SimplySupported] {
         radial_balance(
             |r| annular_uniform(&plate, edge, 2.0, 0.4, 3.0, r).unwrap(),
@@ -97,7 +97,7 @@ fn given_annular_loads_when_differentiated_then_ring_equilibrium_holds() {
 
 #[test]
 fn given_offcentre_force_when_angularly_integrated_then_ring_carries_force() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     let average = |r| {
         let mut moments = [0.0; 2];
         for j in 0..64 {
@@ -128,7 +128,7 @@ fn given_offcentre_force_when_angularly_integrated_then_ring_carries_force() {
 
 #[test]
 fn given_cylinder_edge_when_shear_differentiated_then_restoring_equation_holds() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     let x = 0.6;
     let h = 1e-5;
     let [w, _, _, _] = cylinder_edge(&plate, 2.0, [1.3, -0.7], x).unwrap();
@@ -200,7 +200,7 @@ fn plate_balance(f: impl Fn([f64; 2]) -> [f64; 4], at: [f64; 2], pressure: f64) 
 
 #[test]
 fn given_navier_single_mode_when_differentiated_then_projected_load_is_recovered() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     let at = [0.7, 1.1];
     let product = (PI * at[0] / 2.0).sin() * (PI * at[1] / 3.0).sin();
     plate_balance(
@@ -218,7 +218,7 @@ fn given_navier_single_mode_when_differentiated_then_projected_load_is_recovered
 
 #[test]
 fn given_offcentre_patch_when_even_mode_requested_then_documented_omission_is_visible() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     let call = |terms| {
         navier_patch(
             &plate,
@@ -244,7 +244,7 @@ fn given_offcentre_patch_when_even_mode_requested_then_documented_omission_is_vi
 
 #[test]
 fn given_levy_modes_when_differentiated_then_projected_load_is_recovered() {
-    let plate = Plate::new(12.0, 1.0, 0.25).unwrap();
+    let plate = Plate::new(12.0_f64, 1.0, 0.25).unwrap();
     let at = [0.7, 0.2];
     let pressure = 12.0 / PI * (PI * at[0] / 2.0).sin();
     plate_balance(
