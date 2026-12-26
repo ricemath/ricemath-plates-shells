@@ -1,6 +1,6 @@
 # Sources and methods
 
-63 public functions are registered; 20 are complete and 43 are open gaps. A gap stays listed until a source that was read or a full derivation closes it.
+59 public functions are registered; 16 are complete and 43 are open gaps. A gap stays listed until a source that was read or a full derivation closes it.
 
 ## Works
 

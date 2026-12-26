@@ -4,6 +4,8 @@
 
 ## In plain words
 
+In Rust, the `Measured` type of the uncertain functions (`*_u`) is the shared type of `ricemath-core` (`ricemath_core::measured`), the same for all ricemath libraries.
+
 This library tells you how a flat plate or a thin curved shell bends under a load. It also gives the forces inside the part.
 
 **What you can do with it:**

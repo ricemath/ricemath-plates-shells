@@ -145,21 +145,6 @@ kind = "algorithm"
 method = "docs/methods/convergence.md#series_sum_aitken"
 refs = [{ work = "aitken1926", locator = "missing", read = "none", role = "algorithm" } ]
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
-
 ["annular_uniform_u"]
 kind = "same-as"
 of = "annular_uniform"

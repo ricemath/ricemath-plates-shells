@@ -13,7 +13,7 @@ The crate is for Rust users. It follows Kirchhoff plate theory for plates and me
 - One dependency, `libm`, for all transcendental math: the results have the same bits on every platform.
 - Every input is checked. A bad input gives an error, not a panic.
 
-**Sources:** 63 public functions are registered with their sources: 20 complete, 43 open gaps. See the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** 59 public functions are registered with their sources: 16 complete, 43 open gaps. See the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 ## Install
 
@@ -1264,7 +1264,7 @@ The crate makes no other accuracy claim.
 
 ## Numbers with an uncertainty
 
-This section is optional. Everything above works without it, and the plain calls do not change. If you know the standard deviation of an input, give it as a measured number and get the result with its standard deviation. Each real input becomes one `Measured`, in the order of the plain function. The plain call and the uncertain call side by side:
+This section is optional. Everything above works without it, and the plain calls do not change. If you know the standard deviation of an input, give it as a measured number and get the result with its standard deviation. Each real input becomes one `Measured`, in the order of the plain function. The `Measured` type is the shared type of `ricemath-core` (`ricemath_core::measured`): the ricemath libraries share it, so a measured value from one library goes into another with no conversion. The plain call and the uncertain call side by side:
 
 ```rust
 use ricemath_plates_shells::circular::circular_uniform_u;

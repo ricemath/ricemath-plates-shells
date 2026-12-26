@@ -1,149 +1,16 @@
 //! Optional first-order uncertainty propagation. Plain calls remain independent.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` are the
+//! shared types of `ricemath-core` (`ricemath_core::measured`): the ricemath libraries share them,
+//! so a measured value goes from one library into another with no conversion.
 use crate::uncertain_math::{D, Kind, evaluate};
 use crate::{Edge, Error, Float, Plate};
 use core::fmt;
 
-/// A nominal value with its nonnegative standard deviation.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Construct a measured input.
-    /// # Usage
-    /// Use the same units for value and standard deviation.
-    /// # Errors
-    /// Rejects a negative or nonfinite standard deviation.
-    /// # Examples
-    /// ```
-    /// use ricemath_plates_shells::uncertain::Measured;
-    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
-    /// ```
-    /// # See also
-    /// [`Self::exact`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Construct an exact input.
-    /// # Usage
-    /// Use when the input has no uncertainty.
-    /// # Examples
-    /// ```
-    /// use ricemath_plates_shells::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Read the nominal value.
-    /// # Usage
-    /// Pass this value to the corresponding plain call.
-    /// # Examples
-    /// ```
-    /// use ricemath_plates_shells::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Read the standard deviation.
-    /// # Usage
-    /// This has the units of the input.
-    /// # Examples
-    /// ```
-    /// use ricemath_plates_shells::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::value`].
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A warning classification.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval reaches a limit or seam.
-    NearLimit,
-}
-/// A warning naming the affected input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Classification.
-    pub kind: WarningKind,
-    /// Input name.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// An available output, in the units of the plain result.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// Plain nominal value.
-    pub value: T,
-    /// Propagated standard deviation.
-    pub std_dev: T,
-    /// A nearby limit or corner, if any.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-/// Reason that first-order uncertainty cannot represent an output.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One independently available output of a multi-output function.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+// The measured-value types are shared by the ricemath libraries (ricemath-core, alias `num_core`).
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
+
 /// Uncertainty errors; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -162,6 +29,20 @@ pub enum UncertainError {
     Unavailable(Unavailable),
     /// A plain input or result error.
     Plain(Error),
+}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non_exhaustive: an unknown variant is an unavailable output.
+            _ => Self::Unavailable(Unavailable {
+                reason: "unknown uncertainty error",
+            }),
+        }
+    }
 }
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -490,5 +371,3 @@ fn corner<const N: usize>(
         Ok((g, s))
     })
 }
-
-impl core::error::Error for Unavailable {}
