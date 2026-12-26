@@ -1,4 +1,8 @@
 //! Optional first-order uncertainty propagation. Plain calls remain independent.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` are the
+//! shared types of `ricemath-core` (`ricemath_core::measured`): the ricemath libraries share them,
+//! so a measured value goes from one library into another with no conversion.
 use crate::uncertain_math::{D, Kind, evaluate};
 use crate::{Edge, Error, Float, Plate};
 use core::fmt;

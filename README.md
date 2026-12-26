@@ -1264,7 +1264,7 @@ The crate makes no other accuracy claim.
 
 ## Numbers with an uncertainty
 
-This section is optional. Everything above works without it, and the plain calls do not change. If you know the standard deviation of an input, give it as a measured number and get the result with its standard deviation. Each real input becomes one `Measured`, in the order of the plain function. The plain call and the uncertain call side by side:
+This section is optional. Everything above works without it, and the plain calls do not change. If you know the standard deviation of an input, give it as a measured number and get the result with its standard deviation. Each real input becomes one `Measured`, in the order of the plain function. The `Measured` type is the shared type of `ricemath-core` (`ricemath_core::measured`): the ricemath libraries share it, so a measured value from one library goes into another with no conversion. The plain call and the uncertain call side by side:
 
 ```rust
 use ricemath_plates_shells::circular::circular_uniform_u;
