@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Check the vendored ricemath-core copy against its SNAPSHOT file.
+"""Check the vendored ricemath-core copy against its SNAPSHOT file (standard library only).
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
        check_core_snapshot.py --self-test (works on copies below target/)
@@ -7,78 +6,86 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT is checked. A missing, extra, changed or linked
 file fails, and the message names the file.
 """
+
 import hashlib
-import os
+import pathlib
 import shutil
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def check(folder):
-    """Return a list of problem texts for the folder."""
-    problems = []
-    listed = {}
+def _listed(folder: pathlib.Path, problems: list[str]) -> dict[str, str]:
+    """Read the `file <sha256> <path>` lines of SNAPSHOT."""
+    listed: dict[str, str] = {}
     try:
-        with open(os.path.join(folder, "SNAPSHOT"), encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
+        lines = (folder / "SNAPSHOT").read_text(encoding="utf-8").splitlines()
     except OSError as error:
-        return [f"SNAPSHOT: cannot read: {error}"]
+        problems.append(f"SNAPSHOT: cannot read: {error}")
+        return listed
     for line in lines:
         parts = line.split(" ")
-        if parts[0] == "file":
-            if len(parts) != 3:
-                problems.append(f"SNAPSHOT: bad line: {line}")
-            else:
-                listed[parts[2]] = parts[1]
+        if parts[0] != "file":
+            continue
+        if len(parts) == 3:
+            listed[parts[2]] = parts[1]
+        else:
+            problems.append(f"SNAPSHOT: bad line: {line}")
     if not listed:
         problems.append("SNAPSHOT: no file line")
+    return listed
+
+
+def check(folder: pathlib.Path) -> list[str]:
+    """Return a list of problem texts for the folder."""
+    problems: list[str] = []
+    listed = _listed(folder, problems)
     for rel, digest in sorted(listed.items()):
-        path = os.path.join(folder, rel)
-        if os.path.islink(path):
+        path = folder / rel
+        if path.is_symlink():
             problems.append(f"{rel}: is a link")
-        elif not os.path.isfile(path):
+        elif not path.is_file():
             problems.append(f"{rel}: missing")
-        else:
-            with open(path, "rb") as handle:
-                if hashlib.sha256(handle.read()).hexdigest() != digest:
-                    problems.append(f"{rel}: changed")
-    for base, dirs, files in os.walk(folder):
-        for name in dirs + files:
-            path = os.path.join(base, name)
-            rel = os.path.relpath(path, folder)
-            if os.path.islink(path):
-                if rel not in listed:
-                    problems.append(f"{rel}: extra link")
-            elif os.path.isfile(path) and rel != "SNAPSHOT" and rel not in listed:
-                problems.append(f"{rel}: extra")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            problems.append(f"{rel}: changed")
+    for path in sorted(folder.rglob("*")):
+        rel = path.relative_to(folder).as_posix()
+        if rel == "SNAPSHOT" or rel in listed:
+            continue
+        if path.is_symlink():
+            problems.append(f"{rel}: extra link")
+        elif path.is_file():
+            problems.append(f"{rel}: extra")
     return problems
 
 
-def self_test():
+def _damage(case: str, copy: pathlib.Path) -> None:
+    """Change the copy in the way of the case."""
+    target = copy / "src" / "rules.rs"
+    if case == "changed":
+        target.write_bytes(target.read_bytes() + b" ")
+    elif case == "missing":
+        target.unlink()
+    elif case == "extra":
+        (copy / "extra.txt").write_text("x", encoding="utf-8")
+    elif case == "link":
+        target.unlink()
+        target.symlink_to(copy / "src" / "lib.rs")
+
+
+def self_test() -> int:
     """Check that a changed, missing, extra and linked file each fail and name the file."""
-    scratch = os.path.join(ROOT, "target", "core-snapshot-selftest")
-    if os.path.isdir(scratch):
+    scratch = ROOT / "target" / "core-snapshot-selftest"
+    if scratch.is_dir():
         shutil.rmtree(scratch)
     ok = True
     for case in ("same", "changed", "missing", "extra", "link"):
-        copy = os.path.join(scratch, case)
+        copy = scratch / case
         shutil.copytree(DEFAULT, copy)
-        target = os.path.join(copy, "src", "rules.rs")
-        if case == "changed":
-            with open(target, "ab") as handle:
-                handle.write(b" ")
-        elif case == "missing":
-            os.unlink(target)
-        elif case == "extra":
-            with open(os.path.join(copy, "extra.txt"), "w", encoding="utf-8") as handle:
-                handle.write("x")
-        elif case == "link":
-            os.unlink(target)
-            os.symlink(os.path.join(copy, "src", "lib.rs"), target)
+        _damage(case, copy)
         problems = check(copy)
-        name = "extra.txt" if case == "extra" else os.path.join("src", "rules.rs")
+        name = "extra.txt" if case == "extra" else "src/rules.rs"
         good = (not problems) if case == "same" else any(p.startswith(name) for p in problems)
         print(f"self-test {case}: {'ok' if good else 'FAILED'}")
         ok = ok and good
@@ -86,10 +93,11 @@ def self_test():
     return 0 if ok else 1
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check on the folder, or the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
-    folder = argv[1] if len(argv) > 1 else DEFAULT
+    folder = pathlib.Path(argv[1]) if len(argv) > 1 else DEFAULT
     problems = check(folder)
     for problem in problems:
         print(f"check_core_snapshot: {problem}", file=sys.stderr)
