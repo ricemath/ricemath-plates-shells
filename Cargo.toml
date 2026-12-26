@@ -17,6 +17,11 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_support/**",
     "!/tests/doc_examples.rs", "!/tests/sverif.rs", "!/tests/validation_report.rs",
+    # Tests of the repository itself: they read files outside the package or start python3, node or git.
+    "!/tests/check_pages_android.rs", "!/tests/convergence_bindings.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**", "!/tests/sverif/**",
+    "!/tests/data/plain_api.txt", "!/tests/bibliography/**", "!/tests/gate-neon.mjs",
+    "!/tests/c-archives/**",
 ]
 
 [lib]

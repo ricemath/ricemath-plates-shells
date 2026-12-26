@@ -233,6 +233,79 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack it and run its tests as a user gets them (no python3, node or git)"
+python3 -I - "$PWD" <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+CRATE = "ricemath-plates-shells"
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: package test: {message}")
+
+
+def run(args, **kw):
+    return subprocess.run(args, capture_output=True, text=True, check=False, **kw)
+
+
+for old in glob.glob(os.path.join(repo, "target", "package", CRATE + "-*.crate")):
+    os.unlink(old)
+PATCH = ["--config", 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"']
+packed = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"] + PATCH, cwd=repo)
+work = tempfile.mkdtemp(prefix="plates-package-test-")
+try:
+    if packed.returncode != 0:
+        fail(f"cargo package failed: {packed.stderr.strip()}")
+    crates = glob.glob(os.path.join(repo, "target", "package", CRATE + "-*.crate"))
+    if len(crates) != 1:
+        fail(f"expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    dirs = glob.glob(os.path.join(work, CRATE + "-*"))
+    if len(dirs) != 1:
+        fail("the package has no single top folder")
+    # This copy is only for this test: ricemath-core 0.1.3 is not on crates.io yet.
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(dirs[0], "vendor", "generated", "num-core"))
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # The unpack folder changes each run and tests read env!("CARGO_MANIFEST_DIR"): drop stale builds.
+    shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.expanduser("~/.cargo"))
+    env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", os.path.expanduser("~/.rustup"))
+    result = run(["cargo", "test", "--offline"] + PATCH, cwd=dirs[0], env=env)
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        fail(f"cargo test failed in the unpacked package (exit {result.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "user pages: functions.md and pages with the user-page line (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
