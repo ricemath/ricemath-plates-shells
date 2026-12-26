@@ -30,8 +30,5 @@ fn given_bad_std_dev_when_question_mark_then_text_is_as_before() {
     }
     let e = make().unwrap_err();
     assert_eq!(e, UncertainError::BadStdDev { input: "" });
-    assert_eq!(
-        e.to_string(),
-        "std_dev of input `` is negative, infinite or NaN"
-    );
+    assert_eq!(e.to_string(), "std_dev is negative, infinite or NaN");
 }

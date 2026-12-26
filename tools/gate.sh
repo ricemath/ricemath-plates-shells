@@ -251,6 +251,10 @@ step "source and method register of the public functions (standard-library check
 python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
 
+step "checked copy of ricemath-core matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
