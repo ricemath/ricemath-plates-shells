@@ -21,3 +21,4 @@ The full gate is still running validation; focused checks, bibliography, lint ch
 The full gate is still running validation; focused checks, bibliography, lint checks and numerical source diff verification are clean. Waiting for the remaining gate stages before handing off.
 The first gate stopped at Go staticcheck because its default cache under the home directory is read-only. Earlier stages passed. Retrying the unchanged gate with XDG_CACHE_HOME in target/gate-cache, a writable build-cache location.
 The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
+The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
