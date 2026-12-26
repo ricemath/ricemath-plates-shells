@@ -18,7 +18,11 @@ terms are retained because the centre is outside the annulus. The radial moment 
 requires `G(B)=0`. The outer equation is `1+c1+c2=0` for clamping or
 `(3+nu)-4B^2+(1+nu)c1-(1-nu)c2=0` for support. Eliminate `c1` using the outer equation. The
 resulting denominators are `(1+nu)B^2+(1-nu)` and `(1-nu)(1-B^2)` respectively, giving the
-`c1,c2` in the module. Integrate `F` using `int x ln(x) dx=x^2 ln(x)/2-x^2/4` and `int
+`c1,c2` in the module. Explicitly, for clamping,
+`c2=-B^2[B^2(4(1+nu)ln(B)+1-nu)+(1+nu)]/[(1+nu)B^2+1-nu]`
+and `c1=-1-c2`. For support,
+`c2=-B^2[(3+nu)(1-B^2)+4(1+nu)B^2 ln(B)]/[(1-nu)(1-B^2)]`
+and `c1=[4B^2-(3+nu)+(1-nu)c2]/(1+nu)`. Integrate `F` using `int x ln(x) dx=x^2 ln(x)/2-x^2/4` and `int
 dx/x=ln(x)`. Specifically, `w=-a K[(1-x^4)/4+B^2(1-x^2)+2B^2 x^2 ln(x) +c1(1-x^2)/2-c2
 ln(x)]`, exactly the code with `om=1-x^2`. `Mr=-D(v'+nu v/r)` gives `G`; exchanging the two
 curvatures gives `Mt` in the module. The shear is zero at `b` and carries precisely the
