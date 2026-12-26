@@ -367,6 +367,14 @@ grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_plate
 grep -q "^version = \"$cargo_version\"" ada/alire.toml
 
 ada_obj="$PWD/target/ada"
+# The gnatcheck wrapper lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+# The installed AUnit project (/usr/share/gpr/aunit.gpr) needs only this folder.
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 step "Ada: build, warnings are errors"
 if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells.gpr
@@ -385,7 +393,7 @@ if command -v gnatcheck >/dev/null 2>&1; then
   # Remove an old report first, so that this run cannot print findings of an earlier run.
   gnatcheck_report="$ada_obj/gnatcheck.out"
   if [ -f "$gnatcheck_report" ]; then rm -- "$gnatcheck_report"; fi
-  if ! gnatcheck_console=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from=ada/gnatcheck.rules 2>&1); then
+  if ! gnatcheck_console=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
     gnatcheck_findings=""
     if [ -f "$gnatcheck_report" ]; then
       gnatcheck_findings=$(grep -E ':[0-9]+:[0-9]+' "$gnatcheck_report" || true)
@@ -411,7 +419,8 @@ step "Ada pages name the C library where a package imports C"
 python3 -I tools/check_ada_c_library.py --self-test
 python3 -I tools/check_ada_c_library.py
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
+if command -v gprbuild >/dev/null 2>&1; then
+  if [ ! -f /usr/share/gpr/aunit.gpr ]; then fail "AUnit is missing (/usr/share/gpr/aunit.gpr not found) and gprbuild is installed"; fi
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   RICEMATH_CAPI_LIB="$PWD/target/release" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
   "$ada_obj/tests/test_runner"
