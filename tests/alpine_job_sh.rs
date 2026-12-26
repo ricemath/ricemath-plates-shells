@@ -1,13 +1,24 @@
 //! Checks that the script of the Alpine job in release-ci.yml is POSIX sh text: the job runs it with `sh -eu -c`,
 //! so a bash array such as `crates=(...)` is a syntax error there.
+//! The workflow is not in the crate package, so in the unpacked package the checks pass without reading it;
+//! the repository run of `cargo test` checks it.
 #![cfg(test)]
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-const WORKFLOW: &str = include_str!("../.github/workflows/release-ci.yml");
 const MARKER: &str = "LIB_MUSL_IMAGE\" sh -eu -c '";
+
+/// Reads the workflow of the repository; `None` when the crate package does not hold it.
+fn workflow() -> Result<Option<String>, String> {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/release-ci.yml");
+    match fs::read_to_string(&path) {
+        Ok(text) => Ok(Some(text)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
 
 /// Returns the text between the `sh -eu -c '` of the Alpine job and the line that closes the quote.
 fn alpine_script(workflow: &str) -> Result<String, String> {
@@ -23,7 +34,10 @@ fn alpine_script(workflow: &str) -> Result<String, String> {
 
 #[test]
 fn alpine_script_has_no_bash_array() -> Result<(), String> {
-    let script = alpine_script(WORKFLOW)?;
+    let Some(text) = workflow()? else {
+        return Ok(());
+    };
+    let script = alpine_script(&text)?;
     if script.contains("=(") {
         return Err("the Alpine script assigns a bash array".to_string());
     }
@@ -35,7 +49,10 @@ fn alpine_script_has_no_bash_array() -> Result<(), String> {
 
 #[test]
 fn alpine_script_passes_sh_syntax_check() -> Result<(), String> {
-    let script = alpine_script(WORKFLOW)?;
+    let Some(text) = workflow()? else {
+        return Ok(());
+    };
+    let script = alpine_script(&text)?;
     let path: PathBuf = std::env::temp_dir().join(format!("alpine-job-{}.sh", std::process::id()));
     fs::write(&path, script.as_bytes()).map_err(|e| e.to_string())?;
     let output = Command::new("sh").arg("-n").arg(&path).output();
