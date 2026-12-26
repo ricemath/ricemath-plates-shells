@@ -79,3 +79,4 @@ First release of the Rust crate on crates.io.
 - Validation report: `docs/validation-report.json` lists the largest measured difference of each function to a high-precision reference, for `f32` and `f64`.
 - The only dependency of the library is `libm`.
 - Ada page: names the C library and the package Ricemath_Plates_Shells.Uncertain (13 C imports); gate check tools/check_ada_c_library.py.
+- Alpine job: the crate list is set with `set --` and a one-file check, as sh knows it (no bash array). Test tests/alpine_job_sh.rs runs sh -n on the script.
