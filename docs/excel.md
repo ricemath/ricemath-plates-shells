@@ -1136,7 +1136,7 @@ A series call returns the partial sum for the requested `terms`. Repeat a call w
 
 ## Release notes
 
-Version 0.1.1 provides the add-in with 19 worksheet functions. Build it from a checkout. The owner controls package distribution.
+Version 0.1.1 provides the add-in with 19 worksheet functions. Build it from a checkout. The maker of this library controls package distribution.
 
 ## Help
 
