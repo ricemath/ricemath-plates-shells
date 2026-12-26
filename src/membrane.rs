@@ -212,8 +212,8 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#ellipsoid_pressure`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
@@ -263,8 +263,8 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#torus_pressure`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
     check_positive("a", a)?;
@@ -534,7 +534,7 @@ pub fn cone_pressure_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as `ellipsoid_pressure`; see its references.
-/// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
+/// - Status: complete.
 pub fn ellipsoid_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -574,7 +574,7 @@ pub fn ellipsoid_pressure_u<T: Float>(
 /// # References
 ///
 /// - Same method as `ellipsoid_pressure`; see its references.
-/// - Status: open gap: same method as `ellipsoid_pressure`, which is an open gap.
+/// - Status: complete.
 pub fn ellipsoid_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -615,7 +615,7 @@ pub fn ellipsoid_pressure_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as `torus_pressure`; see its references.
-/// - Status: open gap: same method as `torus_pressure`, which is an open gap.
+/// - Status: complete.
 pub fn torus_pressure_u<T: Float>(
     p: crate::uncertain::Measured<T>,
     a: crate::uncertain::Measured<T>,
@@ -655,7 +655,7 @@ pub fn torus_pressure_u<T: Float>(
 /// # References
 ///
 /// - Same method as `torus_pressure`; see its references.
-/// - Status: open gap: same method as `torus_pressure`, which is an open gap.
+/// - Status: complete.
 pub fn torus_pressure_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],

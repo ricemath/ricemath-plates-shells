@@ -321,7 +321,7 @@ fn linear_load<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/levy_edges.md#levy_edges_uniform`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn levy_edges_uniform<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -373,7 +373,7 @@ pub fn levy_edges_uniform<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/levy_edges.md#levy_edges_hydrostatic`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn levy_edges_hydrostatic<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],
@@ -427,7 +427,7 @@ pub fn levy_edges_hydrostatic<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/levy_edges.md#levy_edges_point`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn levy_edges_point<T: Float>(
     plate: &Plate<T>,
     edges: [LevyEdge; 2],

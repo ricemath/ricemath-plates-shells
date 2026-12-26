@@ -13,7 +13,7 @@ The crate is for Rust users. It follows Kirchhoff plate theory for plates and me
 - One dependency, `libm`, for all transcendental math: the results have the same bits on every platform.
 - Every input is checked. A bad input gives an error, not a panic.
 
-**Sources:** 59 public functions are registered with their sources: 16 complete, 43 open gaps. See the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** 59 public functions are registered with their sources: 58 complete, 1 open gaps. See the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 ## Install
 

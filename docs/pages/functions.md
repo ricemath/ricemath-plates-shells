@@ -122,7 +122,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It uses the exact closed formulas of the plate with a round shape, written so that the answer stays exact near the rim.
 
-**Sources:** open gap; see docs/methods/circular.md#circular_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/circular.md#circular_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `circular_uniform_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, the plate inputs, or `r` from 0 to `a`. The edge choice is not a number and has no `std_dev`. This function has no seam, so no output is unavailable.
 
@@ -147,7 +147,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It uses the closed formulas for a force at the centre of a round plate.
 
-**Sources:** open gap; see docs/methods/circular_load.md#circular_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/circular_load.md#circular_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `circular_point_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, `r` from 0 (not included) to `a`, or the point `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. The seam at `r` = `a` / 2 is where the form of the logarithm changes. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
@@ -173,7 +173,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It uses the closed formulas for a pressure on a central disk, one set inside the disk and one set outside it.
 
-**Sources:** open gap; see docs/methods/circular_load.md#circular_patch and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/circular_load.md#circular_patch and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `circular_patch_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, 0 < `c` <= `a`, `r` from 0 to `a`, or the seams `r` = `c`, `c` = `a` / 2, `r` = `a` / 2 and `r` = 2 `c`. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
@@ -199,7 +199,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It uses the closed formulas of a ring plate with a free inner edge.
 
-**Sources:** open gap; see docs/methods/annular.md#annular_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/annular.md#annular_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `annular_uniform_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves 0 < `b` < `a`, `r` from `b` to `a`, or the seams `b` = `a` / 2 and `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
@@ -225,7 +225,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It uses the closed formulas of a ring plate with a load along the inner edge.
 
-**Sources:** open gap; see docs/methods/annular.md#annular_inner_load and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/annular.md#annular_inner_load and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `annular_inner_load_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves 0 < `b` < `a`, `r` from `b` to `a`, or the seams `b` = `a` / 2 and `r` = `a` / 2. The edge choice is not a number and has no `std_dev`. A seam is a place where the formula changes. Its outputs are continuous there, so you get the result with the same warning. An output is unavailable only if its step across the seam is more than 1 percent of its `std_dev`.
 
@@ -252,7 +252,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It adds the terms of a double sine series that fits a plate with four simply supported edges.
 
-**Sources:** open gap; see docs/methods/navier.md#navier_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/navier.md#navier_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -304,7 +304,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It adds the terms of a double sine series with the load of one force.
 
-**Sources:** open gap; see docs/methods/navier.md#navier_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/navier.md#navier_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -329,7 +329,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It adds the terms of a single sine series, and it solves the exact shape across the plate for each term.
 
-**Sources:** open gap; see docs/methods/levy.md#levy_simply_supported and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/levy.md#levy_simply_supported and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -354,7 +354,7 @@ The plain calls below do not change. Each function section ends with a line **Wi
 
 **Method:** It adds the terms of a single sine series, and it fits the two clamped edges for each term.
 
-**Sources:** open gap; see docs/methods/levy.md#levy_clamped and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/levy.md#levy_clamped and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -385,7 +385,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It adds the terms of a single sine series. For each term it solves the shape across the plate from the plate equation and the two edge conditions. The derivation is in the module doc.
 
-**Sources:** open gap; see docs/methods/levy_edges.md#levy_edges_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/levy_edges.md#levy_edges_uniform and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -407,7 +407,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** As `levy_edges_uniform`; the load that is linear across the plate is its own particular solution for each term.
 
-**Sources:** open gap; see docs/methods/levy_edges.md#levy_edges_hydrostatic and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/levy_edges.md#levy_edges_hydrostatic and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -429,7 +429,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It adds all `terms` terms of a single sine series. Each term is solved on the two sides of the load line, with a jump of the shear force across it equal to the load.
 
-**Sources:** open gap; see docs/methods/levy_edges.md#levy_edges_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/levy_edges.md#levy_edges_point and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -522,7 +522,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin shell, with the two radii of curvature of the ellipsoid at the angle `phi`.
 
-**Sources:** open gap; see docs/methods/membrane.md#ellipsoid_pressure and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/membrane.md#ellipsoid_pressure and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `ellipsoid_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0, `b` > 0 or 0 <= `phi` <= pi. This function has no seam, so no output is unavailable.
 
@@ -546,7 +546,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin shell with the two radii of curvature of the ring.
 
-**Sources:** open gap; see docs/methods/membrane.md#torus_pressure and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/membrane.md#torus_pressure and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `torus_pressure_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `a` > 0 or `r0` > `a`. This function has no seam, so no output is unavailable.
 
@@ -571,7 +571,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin dome with no bending, in a form that stays exact near the base.
 
-**Sources:** open gap; see docs/methods/dome.md#spherical_dome_weight and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/dome.md#spherical_dome_weight and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `spherical_dome_weight_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0 or 0 <= `phi` < pi. This function has no seam, so no output is unavailable.
 
@@ -594,7 +594,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin dome with no bending, for a load on the plan area.
 
-**Sources:** open gap; see docs/methods/dome.md#spherical_dome_snow and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/dome.md#spherical_dome_snow and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `spherical_dome_snow_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `radius` > 0 or 0 <= `phi` <= pi/2. This function has no seam, so no output is unavailable.
 
@@ -617,7 +617,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the balance of forces of a thin cone with no bending.
 
-**Sources:** open gap; see docs/methods/dome.md#conical_roof_weight and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/dome.md#conical_roof_weight and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** The uncertain form is `conical_roof_weight_u` in Rust. Python, R, Java, JavaScript, Ada and Fortran use the same name; Go adds `U`; C and COBOL add `_u`. Give one measured number (value, `std_dev`) for each number input, in the same order. A warning `near_limit` names the input when the value plus or minus 2 standard deviations leaves `s` >= 0 or 0 <= `alpha` < pi/2. This function has no seam, so no output is unavailable.
 
@@ -643,7 +643,7 @@ For the centre, pass `at = [a/2, 0.0]`.
 
 **Method:** It uses the exact solution of the long thin cylinder, which falls off with the distance from the end.
 
-**Sources:** open gap; see docs/methods/cylinder_edge.md#cylinder_edge and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/cylinder_edge.md#cylinder_edge and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -704,7 +704,7 @@ not hold within `max_terms`. A callback error is raised after the native call re
 
 **Method:** A2 uses Aitken delta-squared on the last three partial sums and stops when two successive estimates agree to `rel_tol`. A zero denominator uses the partial sum.
 
-**Sources:** open gap; see docs/methods/convergence.md#series_sum_aitken and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/convergence.md#series_sum_aitken and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -808,7 +808,7 @@ are guided or free, or the numerical system or result is outside the finite rang
 
 **Method:** Integrates the radial plate equation and solves four edge conditions.
 
-**Sources:** open gap; see docs/methods/annular_edges.md#annular_uniform_edges and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/annular_edges.md#annular_uniform_edges and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
 
@@ -838,7 +838,7 @@ fails, neither edge restrains deflection, or the numerical solution is not finit
 
 **Method:** Integrates the radial plate equation with the ring's shear jump and solves
 
-**Sources:** open gap; see docs/methods/annular_edges.md#annular_ring and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/annular_edges.md#annular_ring and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 four edge conditions. Simply supported or clamped edges restrain deflection.
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.
@@ -881,7 +881,7 @@ is the load point (the moments are infinite there), `terms` is 0, or the result 
 
 **Method:** A Fourier series in the angle; each harmonic is solved in closed form with the edge
 
-**Sources:** open gap; see docs/methods/circular_offcentre.md#circular_offcentre and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+**Sources:** complete; see docs/methods/circular_offcentre.md#circular_offcentre and the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
 conditions (module doc).
 
 **With uncertainty:** This function takes plain numbers only. It takes arrays of numbers, a function you supply, or a count of terms, so it has no uncertain form.

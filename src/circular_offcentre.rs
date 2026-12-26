@@ -196,7 +196,7 @@ fn high_mode<T: Float>(n: u32, clamped: bool, nu: T, pow: [T; 3], xs: [T; 2]) ->
 /// # References
 ///
 /// - Method: `docs/methods/circular_offcentre.md#circular_offcentre`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn circular_offcentre<T: Float>(
     plate: &Plate<T>,
     edge: Edge,

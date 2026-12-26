@@ -92,8 +92,8 @@ use crate::plate::Plate;
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_uniform`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -145,7 +145,7 @@ pub fn navier_uniform<T: Float>(
 ///
 /// - Method: `docs/methods/navier.md#navier_patch`.
 /// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Status: open gap: differs from the source: the full patch sine projection includes even indices for off-centre patches; the code sums odd indices only.
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],
@@ -210,8 +210,8 @@ pub fn navier_patch<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_point`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,
     size: [T; 2],

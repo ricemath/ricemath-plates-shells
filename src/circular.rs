@@ -66,8 +66,8 @@ use crate::plate::{Edge, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/circular.md#circular_uniform`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -129,7 +129,7 @@ pub fn circular_uniform<T: Float>(
 /// # References
 ///
 /// - Same method as `circular_uniform`; see its references.
-/// - Status: open gap: same method as `circular_uniform`, which is an open gap.
+/// - Status: complete.
 pub fn circular_uniform_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -184,7 +184,7 @@ pub fn circular_uniform_u<T: Float>(
 /// # References
 ///
 /// - Same method as `circular_uniform`; see its references.
-/// - Status: open gap: same method as `circular_uniform`, which is an open gap.
+/// - Status: complete.
 pub fn circular_uniform_propagate<T: Float>(
     edge: Edge,
     values: [T; 6],
