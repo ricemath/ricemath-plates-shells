@@ -21,14 +21,17 @@ unset RICEMATH_PLATES_SHELLS_LIB PYTHONPATH RICEMATH_PLATES_SHELLS_PYO3
 offline=()
 [[ ${CARGO_NET_OFFLINE:-} == false ]] || offline=(--offline)
 
+# Unpack the package in its own empty folder: the shared number crate must be in the package itself.
+mkdir "$work/unpacked"
+tar -xzf "${archives[0]}" -C "$work/unpacked"
+mapfile -t roots < <(find "$work/unpacked" -mindepth 1 -maxdepth 1 -type d)
+[[ ${#roots[@]} -eq 1 ]] || fail "the source package has no single top folder"
+[[ -f ${roots[0]}/vendor/generated/num-core/Cargo.toml ]] || fail "the source package lacks vendor/generated/num-core/Cargo.toml"
+
 if "$py" -c 'import maturin' 2>/dev/null; then
   "$py" -m pip install --no-deps --no-build-isolation -q "${archives[0]}"
 else
-  # maturin is only a program here: unpack, build the wheel, install it.
-  mkdir "$work/unpacked"
-  tar -xzf "${archives[0]}" -C "$work/unpacked"
-  mapfile -t roots < <(find "$work/unpacked" -mindepth 1 -maxdepth 1 -type d)
-  [[ ${#roots[@]} -eq 1 ]] || fail "the source package has no single top folder"
+  # maturin is only a program here: build the wheel from the unpacked folder, install it.
   (cd "${roots[0]}" && maturin build --quiet --release "${offline[@]}" --out "$work/wheels")
   "$py" -m pip install --no-deps --no-index -q "$work"/wheels/pyrmathplatesshells-*.whl
 fi

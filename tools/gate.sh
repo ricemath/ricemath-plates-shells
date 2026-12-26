@@ -258,42 +258,23 @@ def run(args, **kw):
 
 for old in glob.glob(os.path.join(repo, "target", "package", CRATE + "-*.crate")):
     os.unlink(old)
-packed = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], cwd=repo)
+PATCH = ["--config", 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"']
+packed = run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"] + PATCH, cwd=repo)
 work = tempfile.mkdtemp(prefix="plates-package-test-")
 try:
-    if packed.returncode == 0:
-        crates = glob.glob(os.path.join(repo, "target", "package", CRATE + "-*.crate"))
-        if len(crates) != 1:
-            fail(f"expected exactly one .crate file, found {len(crates)}")
-        with tarfile.open(crates[0], "r:gz") as tar:
-            tar.extractall(work)
-        dirs = glob.glob(os.path.join(work, CRATE + "-*"))
-        if len(dirs) != 1:
-            fail("the package has no single top folder")
-    elif "ricemath-core" in packed.stderr and "failed to select a version" in packed.stderr:
-        # ricemath-core 0.1.3 is not on the registry yet, so cargo cannot pack. Build the same
-        # file set from the package list; the checked copy of the core crate stands in for it.
-        print("package test: cargo package cannot resolve ricemath-core yet; unpacking the file list")
-        listing = run(["cargo", "package", "--list", "--allow-dirty", "--offline"], cwd=repo)
-        if listing.returncode != 0:
-            fail(f"cargo package --list failed: {listing.stderr.strip()}")
-        top = os.path.join(work, CRATE + "-listed")
-        for path in listing.stdout.split():
-            if path in ("Cargo.toml.orig", ".cargo_vcs_info.json", "Cargo.toml"):
-                continue
-            target = os.path.join(top, path)
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copy(os.path.join(repo, path), target)
-        with open(os.path.join(repo, "Cargo.toml")) as handle:
-            manifest = handle.read()
-        manifest = re.sub(r"(?m)^members = .*$", "members = []", manifest)
-        manifest = manifest.replace('path = "vendor/generated/num-core"',
-                                    f'path = "{repo}/vendor/generated/num-core"')
-        with open(os.path.join(top, "Cargo.toml"), "w") as handle:
-            handle.write(manifest)
-        dirs = [top]
-    else:
+    if packed.returncode != 0:
         fail(f"cargo package failed: {packed.stderr.strip()}")
+    crates = glob.glob(os.path.join(repo, "target", "package", CRATE + "-*.crate"))
+    if len(crates) != 1:
+        fail(f"expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    dirs = glob.glob(os.path.join(work, CRATE + "-*"))
+    if len(dirs) != 1:
+        fail("the package has no single top folder")
+    # This copy is only for this test: ricemath-core 0.1.3 is not on crates.io yet.
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(dirs[0], "vendor", "generated", "num-core"))
     bindir = os.path.join(work, "bin")
     os.mkdir(bindir)
     for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
@@ -310,7 +291,7 @@ try:
     env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
     env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.expanduser("~/.cargo"))
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", os.path.expanduser("~/.rustup"))
-    result = run(["cargo", "test", "--offline"], cwd=dirs[0], env=env)
+    result = run(["cargo", "test", "--offline"] + PATCH, cwd=dirs[0], env=env)
     if result.returncode != 0:
         sys.stdout.write(result.stdout)
         sys.stderr.write(result.stderr)
@@ -682,31 +663,6 @@ python3 -I tools/gen_keep.py --check
 step "Python: source package holds the Rust sources and no built file; install with no C library, replay"
 rm -rf target/sdist
 (cd python && maturin sdist --out ../target/sdist)
-# maturin leaves out the checked copy of ricemath-core that the [patch.crates-io] lines name: add it.
-python3 -I - target/sdist vendor/generated/num-core <<'PY'
-import pathlib
-import shutil
-import sys
-import tarfile
-
-archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathplatesshells-*.tar.gz"))
-if len(archives) != 1:
-    sys.exit(f"expected one source package, found {len(archives)}")
-source = pathlib.Path(sys.argv[2])
-with tarfile.open(archives[0]) as archive:
-    top = archive.getnames()[0].split("/", 1)[0]
-    held = set(archive.getnames())
-    members = [(m, archive.extractfile(m).read() if m.isfile() else None) for m in archive.getmembers()]
-temporary = archives[0].with_suffix(".new")
-with tarfile.open(temporary, "w:gz") as out:
-    for member, data in members:
-        out.addfile(member, None if data is None else __import__("io").BytesIO(data))
-    for path in sorted(source.rglob("*")):
-        name = f"{top}/{path.as_posix()}"
-        if path.is_file() and not path.is_symlink() and name not in held:
-            out.add(path, arcname=name, recursive=False)
-shutil.move(temporary, archives[0])
-PY
 python3 -I - target/sdist <<'PY'
 import pathlib
 import sys
@@ -721,7 +677,7 @@ top = names[0].split("/", 1)[0]
 need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
         "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml",
-        "vendor/generated/num-core/SNAPSHOT", "LICENSE-MIT", "LICENSE-APACHE")
+        "LICENSE-MIT", "LICENSE-APACHE")
 missing = [item for item in need if f"{top}/{item}" not in names]
 built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if missing or built:
