@@ -289,6 +289,8 @@ try:
     env = dict(os.environ)
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # The unpack folder changes each run and tests read env!("CARGO_MANIFEST_DIR"): drop stale builds.
+    shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
     env["CARGO_HOME"] = os.environ.get("CARGO_HOME", os.path.expanduser("~/.cargo"))
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME", os.path.expanduser("~/.rustup"))
     result = run(["cargo", "test", "--offline"] + PATCH, cwd=dirs[0], env=env)
