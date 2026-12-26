@@ -19,3 +19,4 @@ Workspace tests now pass the new citation checks and the pinned plain-API signat
 The full gate is still running validation; focused checks, bibliography, lint checks and numerical source diff verification are clean. Waiting for the remaining gate stages before handing off.
 The full gate is still running validation; focused checks, bibliography, lint checks and numerical source diff verification are clean. Waiting for the remaining gate stages before handing off.
 The full gate is still running validation; focused checks, bibliography, lint checks and numerical source diff verification are clean. Waiting for the remaining gate stages before handing off.
+The first gate stopped at Go staticcheck because its default cache under the home directory is read-only. Earlier stages passed. Retrying the unchanged gate with XDG_CACHE_HOME in target/gate-cache, a writable build-cache location.
