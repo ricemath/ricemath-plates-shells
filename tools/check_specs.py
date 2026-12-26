@@ -54,6 +54,9 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         return [*errors, f"{where}: src/{mod}.rs missing or not a module of src/lib.rs"]
     present = set(ITEM.findall(path.read_text(encoding="utf-8")))
     present.update(re.findall(r"^pub enum (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
+    # A shared type that the module exports again with `pub use` counts as present.
+    for group in re.findall(r"^pub use [\w:]*::(?:\{([^}]*)\}|(\w+));", path.read_text(encoding="utf-8"), re.MULTILINE):
+        present.update(w.strip() for w in (group[0] or group[1]).split(",") if w.strip())
     listed = [f.strip() for f in top["items"].strip("[]").split(",") if f.strip()]
     for f in listed:
         if f in owner:
