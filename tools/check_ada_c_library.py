@@ -29,14 +29,15 @@ IMPORT_C = re.compile(r"Import\s*,\s*Convention\s*=>\s*C|Convention\s*=>\s*C\s*,
 
 
 def c_importing_packages(src):
-    """Return the Ada package names of the files under src that import C."""
+    """Return the Ada package names of the spec files under src that have C imports."""
+    names = package_names(src)
     found = []
     for path in sorted(src.glob("*.ad[sb]")):
         text = path.read_text(encoding="utf-8", errors="replace")
         if IMPORT_C.search(text):
-            name = re.sub(r"-", ".", path.stem)
-            name = ".".join(part.capitalize() for part in name.split("_"))
-            found.append(name)
+            stem = path.stem
+            if stem in names and names[stem] not in found:
+                found.append(names[stem])
     return found
 
 
@@ -81,8 +82,6 @@ def read_pages(root):
 
 def self_test():
     """A false page must fail; a true page must pass."""
-    fake = {"ada/src/x-y.adb": "pragma Import (C, F);\n   Convention => C,\n"}
-    # Build a fake source tree in memory via a temporary directory.
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -107,7 +106,6 @@ def self_test():
         if not problems(c_pkgs, {"docs/ada.md": bad_page}):
             print("self-test: a false page was accepted", file=sys.stderr)
             return 1
-    _ = fake
     return 0
 
 
@@ -118,8 +116,6 @@ def main(argv):
             print("check_ada_c_library: self-test passed")
         return rc
     c_pkgs = c_importing_packages(SRC)
-    names = package_names(SRC)
-    c_pkgs = [names.get(p.lower().replace(".", "_"), p) for p in c_pkgs]
     found = problems(c_pkgs, read_pages(ROOT))
     if found:
         for line in found:

@@ -6,7 +6,9 @@
 
 This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it.
 
-The Ada package is a native Ada 2022 port of the Rust crate. It uses only the Ada standard library. It works with `Float` and `Long_Float`. It never raises an exception for a bad input: each function returns a result record that tells you if it failed.
+The Ada package is a native Ada 2022 port of the Rust crate. It works with `Float` and `Long_Float`. It never raises an exception for a bad input: each function returns a result record that tells you if it failed.
+
+**C library:** the plain calls are native Ada and do not use the C library. The package `Ricemath_Plates_Shells.Uncertain` (see "Numbers with an uncertainty") calls 13 functions of the C library, so a program that uses it must link the C library. A program that uses the package `Uncertain`, or a package that withs it, needs the C library: build the library with `cargo build --release --manifest-path capi/Cargo.toml`, then link it with `-L<path of target/release> -lricemath_plates_shells_capi`.
 
 ## Install
 
