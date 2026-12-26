@@ -3,3 +3,4 @@ Gate: remove copy steps, unpack sdist in empty dir, check vendor/generated/num-c
 Prove gate step fails on base first.
 Base sdist lacks vendor/ (proved). Changed pyo3 Cargo.toml (dep + kept patch inside package), lock refreshed offline, removed gate copy step. New sdist holds num-core. Next: run gate.
 - 2026-12-26T13:36:05Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
+- 2026-12-26T13:37:06Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
