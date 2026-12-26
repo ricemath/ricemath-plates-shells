@@ -1,5 +1,7 @@
 # Release notes
 
+- CI: the Alpine (musl) job gives cargo its `--config` value with double quotes (`patch.crates-io.ricemath-core.path="vendor/generated/num-core"`); the job script holds no single quote, so the shell no longer removes the quotes of the path. The gate test `tests/alpine_job_config_quote.rs` checks both.
+
 - Package tests: `tools/gate.sh` and `release-ci.yml` now run the tests of the unpacked crate package (the gate with no python3, node or git on PATH). Tests of the repository itself (`check_pages_android`, `convergence_bindings`, `validation_report_coverage`, with `tool_present`, the sverif data, the bibliography test, `gate-neon.mjs`, `c-archives` and `data/plain_api.txt`) are left out of the package; they still run in `tools/gate.sh` on the repository.
 - Python source package: `python/pyo3/Cargo.toml` names `ricemath-core` as a path dependency on `vendor/generated/num-core`, so the package made by `maturin sdist` holds that crate and a user can build it from an empty folder. The gate and the sdist job no longer copy the crate into the package after it is made.
 - Source package check (`tools/python/sdist_install_check.sh`): the package is unpacked in its own empty folder, the check fails unless `vendor/generated/num-core/Cargo.toml` is in it, and the package is built and installed from there with no file copied in.
