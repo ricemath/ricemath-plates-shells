@@ -40,7 +40,9 @@ fn config_words(script: &str) -> Result<Vec<String>, String> {
         let mut chars = rest.char_indices();
         match chars.next() {
             Some((_, '"')) => {}
-            _ => return Err("a --config value of the Alpine script is not double-quoted".to_string()),
+            _ => {
+                return Err("a --config value of the Alpine script is not double-quoted".to_string());
+            }
         }
         let mut end = None;
         let mut escaped = false;
@@ -70,7 +72,9 @@ fn alpine_script_has_no_single_quote() -> Result<(), String> {
     };
     let script = alpine_script(&text)?;
     if script.contains('\'') {
-        return Err("the Alpine script holds a single quote, which ends its `sh -c` quote".to_string());
+        return Err(
+            "the Alpine script holds a single quote, which ends its `sh -c` quote".to_string(),
+        );
     }
     Ok(())
 }
@@ -83,7 +87,10 @@ fn alpine_config_values_reach_cargo_quoted() -> Result<(), String> {
     let script = alpine_script(&text)?;
     let words = config_words(&script)?;
     if words.len() < 2 {
-        return Err(format!("expected a --config in both uses, found {}", words.len()));
+        return Err(format!(
+            "expected a --config in both uses, found {}",
+            words.len()
+        ));
     }
     for word in words {
         // The job runs this word through `sh -c`; printf shows the value that cargo would get.
@@ -94,7 +101,9 @@ fn alpine_config_values_reach_cargo_quoted() -> Result<(), String> {
             .map_err(|e| format!("sh could not run: {e}"))?;
         let got = String::from_utf8_lossy(&output.stdout).into_owned();
         if !output.status.success() || got != EXPECTED {
-            return Err(format!("--config {word} gives cargo `{got}`, not `{EXPECTED}`"));
+            return Err(format!(
+                "--config {word} gives cargo `{got}`, not `{EXPECTED}`"
+            ));
         }
     }
     Ok(())
