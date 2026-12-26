@@ -363,6 +363,14 @@ grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_plate
 grep -q "^version = \"$cargo_version\"" ada/alire.toml
 
 ada_obj="$PWD/target/ada"
+# The gnatcheck wrapper lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+# The installed AUnit project (/usr/share/gpr/aunit.gpr) needs only this folder.
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 step "Ada: build, warnings are errors"
 if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells.gpr
@@ -407,12 +415,13 @@ step "Ada pages name the C library where a package imports C"
 python3 -I tools/check_ada_c_library.py --self-test
 python3 -I tools/check_ada_c_library.py
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
+if command -v gprbuild >/dev/null 2>&1; then
+  if [ ! -f /usr/share/gpr/aunit.gpr ]; then fail "AUnit is missing (/usr/share/gpr/aunit.gpr not found) and gprbuild is installed"; fi
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   RICEMATH_CAPI_LIB="$PWD/target/release" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -p -q -P ada/ricemath_plates_shells_tests.gpr
   "$ada_obj/tests/test_runner"
 else
-  echo "SKIPPED: AUnit"
+  echo "SKIPPED: AUnit (no gprbuild)"
 fi
 step "Ada: the build left no file under ada/"
 if git status --porcelain --untracked-files=all -- ada | grep -E '\.(ali|o|obj)$|/obj/|/gnatprove/'; then fail "build left files under ada/"; fi
