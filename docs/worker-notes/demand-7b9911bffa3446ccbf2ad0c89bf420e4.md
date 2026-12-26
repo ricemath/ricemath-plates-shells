@@ -20,3 +20,4 @@ Base sdist lacks vendor/ (proved). Changed pyo3 Cargo.toml (dep + kept patch ins
 - 2026-12-26T13:52:14Z launcher: no commit for 60 s; 1089 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
 - 2026-12-26T13:53:15Z launcher: no commit for 60 s; 1150 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
 Gate sdist check: SNAPSHOT not in num-core include; dropped from need list (DoD needs Cargo.toml only). Rerunning gate.
+- 2026-12-26T13:54:46Z launcher: no commit for 60 s; 1241 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-7b9911bffa3446ccbf2ad0c89bf420e4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, tools/gate.sh.
