@@ -1,5 +1,6 @@
 # Release notes
 
+- Gate: the Ada steps put `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH, so gnatcheck runs where it is installed; `ada/gnatcheck.rules` uses the four rules `Goto_Statements`, `Abort_Statements`, `Recursive_Subprograms` and `Metrics_Cyclomatic_Complexity:20` (the old name `Goto` was unknown); the rules file is passed by absolute path; a missing AUnit is an error when gprbuild is found; `/usr/share/gpr` is added to `GPR_PROJECT_PATH`. Hand proof: a planted `goto` in `ricemath_plates_shells-annular.adb` gave `gnatcheck` exit 1 and `ricemath_plates_shells-annular.adb:32:07: goto statement`; the file was restored.
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line, column and rule) from `gnatcheck.out`, or its output and the path it looked for, and it no longer prints findings of an earlier run.
 - Add `circular_offcentre` to Go (`CircularOffcentre`), Ada (`Circular_Offcentre`), WebAssembly/JavaScript (`circularOffcentre`) and the Excel add-in (`PLATESSHELLS.CIRCULAR_OFFCENTRE`).
 - Add `circular_offcentre` (a round plate under one force away from the centre) to the C library, C#, Java, Python, MATLAB/Octave, Perl, R, Fortran, COBOL and the Excel XLL.

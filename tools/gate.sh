@@ -389,7 +389,7 @@ if command -v gnatcheck >/dev/null 2>&1; then
   # Remove an old report first, so that this run cannot print findings of an earlier run.
   gnatcheck_report="$ada_obj/gnatcheck.out"
   if [ -f "$gnatcheck_report" ]; then rm -- "$gnatcheck_report"; fi
-  if ! gnatcheck_console=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from=ada/gnatcheck.rules 2>&1); then
+  if ! gnatcheck_console=$(RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_plates_shells.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
     gnatcheck_findings=""
     if [ -f "$gnatcheck_report" ]; then
       gnatcheck_findings=$(grep -E ':[0-9]+:[0-9]+' "$gnatcheck_report" || true)
