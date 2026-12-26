@@ -17,13 +17,13 @@ This page shows the Excel add-in. It gives you worksheet functions in the namesp
 - An **Office.js add-in** is a web page with JavaScript that Excel loads. It runs in Excel on Windows, Mac and the web. This page is about this kind. The numbers come from the WebAssembly module of the library. The add-in has no formulas of its own.
 - An **XLL add-in** is a native file that Excel loads from your disk. It runs only in Excel on Windows. It is described in a separate document, [docs/excel-xll.md](excel-xll.md).
 
-**Build and sideload.** These steps are owner steps. The gate does not run them.
+**Build and sideload.** Do these steps by hand on your computer.
 
 1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000`, with a certificate that Excel accepts.
 3. In Excel, use Insert > Add-ins > Upload My Add-in and choose `manifest.xml` of the output.
 
-The URLs in the manifest are placeholders. Replace them before you use the add-in outside your own machine. The online check `office-addin-manifest validate` is also an owner check.
+The URLs in the manifest are placeholders. Replace them before you use the add-in outside your own machine. The online check `office-addin-manifest validate` is also a check that you can run.
 
 **Use.** After the upload, type the formula in a cell. No import line is needed. For example: `=PLATESSHELLS.SPHERE_PRESSURE(1E6, 2)`.
 

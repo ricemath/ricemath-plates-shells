@@ -593,15 +593,17 @@ Fortran call: `status = rm_platesshells_series_sum_aitken(term, ctx, max_terms, 
 series_sum_aitken status=0 sum= 2.000000000000000E+00 terms=4
 ```
 
-## Tests
+## Release notes
+
+- 0.1.1: the first Fortran module. It has every plate and shell function of the C library, in double and single precision.
+
+## Technical notes
+
+### Tests
 
 The folder `fortran/test` holds the test programs; `check_series` runs the two series functions against the closed forms of `tests/convergence.rs` and checks bad input. One calls each function through the module and compares the result with the result of the C library for the same input. The other checks that a bad input gives a status and does not stop the program. Run them with `fpm test` and the same `--link-flag` as above.
 
 Source: https://github.com/ricemath/ricemath-plates-shells/tree/main/fortran
-
-## Release notes
-
-- 0.1.1: the first Fortran module. It has every plate and shell function of the C library, in double and single precision.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
