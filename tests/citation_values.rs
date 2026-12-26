@@ -193,8 +193,8 @@ fn plate_balance(f: impl Fn([f64; 2]) -> [f64; 4], at: [f64; 2], pressure: f64) 
     let [_, _, _, pm] = f([x + h, y - h]);
     let [_, _, _, mp] = f([x - h, y + h]);
     let [_, _, _, mm] = f([x - h, y - h]);
-    let residual =
-        -(mxp - 2.0 * mx + mxm + myp - 2.0 * my + mym + (pp - pm - mp + mm) / 2.0) / (h * h);
+    let mixed = ((pp - pm) - (mp - mm)) / (4.0 * h * h);
+    let residual = -(mxp - 2.0 * mx + mxm + myp - 2.0 * my + mym) / (h * h) - 2.0 * mixed;
     close(residual, pressure, 2e-5);
 }
 
