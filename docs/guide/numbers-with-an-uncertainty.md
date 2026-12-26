@@ -4,6 +4,8 @@
 
 Use this page when you know how well you know an input, for example a pressure of 10000 N/m^2 that is good to 500 N/m^2. The library then gives each result with a standard deviation. Use the plain call when you do not need that. Start with the [circular plate guide](circular-plate-deflection-and-moments.md) if you have not used the library before.
 
+In Rust, the measured-number types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries: they come from `ricemath-core` (`ricemath_core::measured`). A measured value from one library goes into this library with no conversion.
+
 ## When to use it
 
 Use an uncertain call when each input is a measurement with a known spread. Use a plain call when the inputs are exact or you do not know their spread. You can change from one to the other later, one call at a time.

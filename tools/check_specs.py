@@ -37,6 +37,31 @@ def fixture_keys(name: str) -> set[tuple[str, str]] | None:
     return {(f"{pathlib.Path(name).stem}_{r[0]}", "-") for r in rows}
 
 
+def present_items(path: pathlib.Path) -> set[str]:
+    """Return the public items of a module, with shared types exported again by `pub use`."""
+    src = path.read_text(encoding="utf-8")
+    present = set(ITEM.findall(src))
+    present.update(re.findall(r"^pub enum (\w+)", src, re.MULTILINE))
+    for group in re.findall(r"^pub use [\w:]*::(?:\{([^}]*)\}|(\w+));", src, re.MULTILINE):
+        present.update(w.strip() for w in (group[0] or group[1]).split(",") if w.strip())
+    return present
+
+
+def check_fixture(where: pathlib.Path, fixture: str, keys_used: set) -> list[str]:
+    """Return the faults of the fixture line of a spec."""
+    parts = fixture.split()
+    if parts and parts[0] == "none":
+        return []  # a helper with no reference rows; the validation routes say how it is checked
+    keys = fixture_keys(parts[0]) if parts else None
+    if keys is None or len(parts) not in (2, 3):
+        return [f"{where}: fixture must be '<file> <function> [<method>]' of a present file"]
+    want = (parts[1], parts[2] if len(parts) == 3 else "-")
+    keys_used.add(parts[1])
+    if want not in keys:
+        return [f"{where}: fixture {want} has no rows in {parts[0]}"]
+    return []
+
+
 def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> list[str]:
     """Return the faults of one spec file."""
     text = spec.read_text(encoding="utf-8")
@@ -52,8 +77,7 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         errors.append(f"{where}: file name differs from name {name}")
     if not path.is_file() or f"mod {mod};" not in lib:
         return [*errors, f"{where}: src/{mod}.rs missing or not a module of src/lib.rs"]
-    present = set(ITEM.findall(path.read_text(encoding="utf-8")))
-    present.update(re.findall(r"^pub enum (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
+    present = present_items(path)
     listed = [f.strip() for f in top["items"].strip("[]").split(",") if f.strip()]
     for f in listed:
         if f in owner:
@@ -61,17 +85,7 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         owner[f] = (where, mod)
         if all(f"pub {w} {f}" not in text for w in ("fn", "const", "const fn", "struct", "enum")):
             errors.append(f"{where}: signatures do not name {f}")
-    parts = top["fixture"].split()
-    keys = fixture_keys(parts[0]) if parts else None
-    if parts and parts[0] == "none":
-        pass  # a helper with no reference rows; the validation routes say how it is checked
-    elif keys is None or len(parts) not in (2, 3):
-        errors.append(f"{where}: fixture must be '<file> <function> [<method>]' of a present file")
-    else:
-        want = (parts[1], parts[2] if len(parts) == 3 else "-")
-        if want not in keys:
-            errors.append(f"{where}: fixture {want} has no rows in {parts[0]}")
-        keys_used.add(parts[1])
+    errors += check_fixture(where, top["fixture"], keys_used)
     tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
     errors += check_sources(where, text)
     return errors + check_status(where, status, mod, [f in present for f in listed], tests)
