@@ -5,7 +5,7 @@ use core::fmt;
 
 // The measured-value types are shared by the ricemath libraries (ricemath-core, alias `num_core`).
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Uncertainty errors; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -367,4 +367,3 @@ fn corner<const N: usize>(
         Ok((g, s))
     })
 }
-
