@@ -579,13 +579,13 @@ const releaseJobs = Object.fromEntries(["native", "musl", "emulated"].map(name =
 for (const [name, job] of Object.entries(releaseJobs)) {
   test(`Given release-ci.yml, when the ${name} job is read, then it tests the unpacked package`, () => {
     assert.match(job, /cargo package --no-verify --allow-dirty --locked/);
-    assert.match(job, /tar -xzf "\$\{crates\[0\]\}" -C /);
+    assert.match(job, /tar -xzf "(\$\{crates\[0\]\}|\$1)" -C /);
     assert.match(job, /(cargo|cross) test --release/);
   });
 }
 for (const name of ["native", "musl"]) {
   test(`Given release-ci.yml, when the ${name} job is read, then it checks for exactly one .crate file`, () => {
-    assert.match(releaseJobs[name], /\$\{#crates\[@\]\}" -ne 1/);
+    assert.match(releaseJobs[name], /(\$\{#crates\[@\]\}|\$#)" -ne 1/);
     assert.match(releaseJobs[name], /expected exactly one \.crate file/);
   });
 }
