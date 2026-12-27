@@ -49,7 +49,9 @@ def self_test() -> list[str]:
             "pip install package==0.0.0\npip install package (version 0.1.1)\n",
             encoding="utf-8",
         )
-        (root / "docs" / "install.md").write_text("npm install @scope/package@0.0.0\n", encoding="utf-8")
+        (root / "docs" / "install.md").write_text(
+            "npm install @scope/package@0.0.0\n", encoding="utf-8"
+        )
         faults = check(root)
         if len(faults) != 3:
             return ["self-test: pip and npm version mentions were not all rejected"]
