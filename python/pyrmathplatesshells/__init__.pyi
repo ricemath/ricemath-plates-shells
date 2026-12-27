@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import Any, Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -8,7 +9,6 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PlatesShellsError as PlatesShellsError
 from ._errors import UnknownError as UnknownError
-from enum import IntEnum
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
