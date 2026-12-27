@@ -7,18 +7,10 @@ use std::path::Path;
 use std::process::Command;
 
 #[test]
-fn under_construction_kotlin_does_not_promise_android() {
-    let text = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/under-construction.md"),
-    )
-    .expect("read under-construction.md");
-    let kotlin = text
-        .split("## Kotlin")
-        .nth(1)
-        .expect("Kotlin section")
-        .split("\n## ")
-        .next()
-        .unwrap_or("");
+fn kotlin_page_does_not_promise_android() {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("kotlin/README.md"))
+        .expect("read kotlin/README.md");
+    let kotlin = text.as_str();
     for sentence in kotlin.split(". ") {
         if sentence.contains("Android") {
             assert!(

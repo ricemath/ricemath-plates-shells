@@ -360,6 +360,20 @@ def _cases() -> list[tuple[str, str, str | None]]:
     ]
 
 
+def _prep_case(root: Path) -> int:
+    """Check that a page without the in-preparation line and functions is a fault."""
+    (root / FUNCTIONS).write_text(_functions_text(["rafter_length"]), "utf-8")
+    (root / "kotlin").mkdir(exist_ok=True)
+    page = root / "kotlin/README.md"
+    for line, want in ((PREP_LINE + "\n", False), ("", True)):
+        page.write_text(_page(line) + "\n" + MARKER + "\n", encoding="utf-8")
+        errs = [e for e in run(root) if e.startswith("kotlin/")]
+        if bool(errs) != want:
+            print(f"self-test FAILED: in preparation page {want}: {errs}")
+            return 1
+    return 0
+
+
 def self_test() -> int:
     """Run the checks on made-up pages; return 0 when each case is as expected."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -430,6 +444,8 @@ def self_test() -> int:
             any("beamload" in e for e in errs) and any("Languages" in e for e in errs)
         ):
             print("self-test FAILED: functions.md faults", errs)
+            return 1
+        if _prep_case(root):
             return 1
     print("check_pages self-test: ok")
     return 0

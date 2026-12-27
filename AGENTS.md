@@ -147,3 +147,9 @@ A Java binding row edits `java/`, its steps in `tools/gate.sh`, and the named us
 Use Java 22 FFM only, no JNI and no package dependency. Compile with `--release 22`,
 `-Xlint:all -Werror`, run plain Java main tests with native access enabled, and check
 Javadoc with `-Xdoclint:all`. Keep native call memory in a confined Arena per call.
+
+## Kotlin, PHP, Swift and Visual Basic folders
+
+`kotlin/`, `php/`, `swift/` and `vb/` each hold their package, tests, page and own `gate.sh`. A task of
+one language changes only its folder and its generator in `tools/`; the shared pages and `tools/gate.sh`
+are already done.
