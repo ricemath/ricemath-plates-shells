@@ -19,15 +19,16 @@ _UC = [
     ("Perl", None),
     ("Java", None),
     ("Ada", "ada"),
-    ("Kotlin", "kotlin"),
+    ("Kotlin", None),
     ("Fortran", "fortran"),
     ("MATLAB and Octave", "matlab"),
     ("C# and .NET", None),
     ("Excel", "excel"),
-    ("PHP", "php"),
-    ("Swift", "swift"),
-    ("Visual Basic", "vb"),
+    ("PHP", None),
+    ("Swift", None),
+    ("Visual Basic", None),
 ]
+PREP = {"Kotlin": "kotlin", "PHP": "php", "Swift": "swift", "Visual Basic": "vb"}
 _items = [f"[{n}]({U}{p})" for n, p in _L]
 _items += [
     (
@@ -35,6 +36,8 @@ _items += [
         if n == "Java"
         else f"[{n}]({U}csharp/README.md)"
         if n == "C# and .NET"
+        else f"[{n}]({U}{PREP[n]}/README.md)"
+        if n in PREP
         else f"[{n}]({U}docs/perl.md)"
     )
     if k is None
@@ -90,6 +93,10 @@ PAGE_GLOBS = [
     "README.md",
     "python/README.md",
     "java/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",
@@ -100,6 +107,8 @@ PAGE_GLOBS = [
     "docs/pages/*.md",
 ]
 FUNCTIONS = "docs/pages/functions.md"
+PREP_LINE = "<!-- package: in preparation -->"
+PREP_PAGES = tuple(f"{k}/README.md" for k in PREP.values())
 # Pages that must name every function of functions.md, also the ones that
 # src/lib.rs does not re-export: a section, or the "Not in this language" line.
 STRICT_PAGES = ("go/README.md", "docs/ada.md")
@@ -226,6 +235,8 @@ def check_page(rel: str, text: str, names: list[str], ref: dict[str, str]) -> li
     if not rel.endswith(FUNCTIONS) and MARKER not in text.splitlines():
         return []
     errs = check_common(text, rel) + check_android(text, rel)
+    if rel in PREP_PAGES and PREP_LINE in text.splitlines():
+        return errs
     secs = sections(text, names)
     if rel.endswith("under-construction.md"):
         return errs
