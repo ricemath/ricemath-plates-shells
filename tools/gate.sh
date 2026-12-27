@@ -667,12 +667,13 @@ require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
 mkdir -p python/pyrmathplatesshells/_lib
 cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 (cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
 rm -rf python/pyrmathplatesshells/_lib
 rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
+python3 -I tools/python/check_wheel_licences.py target/wheels
 case ${wheels[0]##*/} in
   pyrmathplatesshells-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "wheel ${wheels[0]} is not pyrmathplatesshells-0.1.2-cp311-abi3-<platform>" ;;
