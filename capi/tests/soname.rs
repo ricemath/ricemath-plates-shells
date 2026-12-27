@@ -3,29 +3,25 @@
 
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_plates_shells_capi.so";
 
-/// Builds the cdylib into the target folder of this test run, then returns its path.
-/// The test binary is in `<target>/<profile>/deps`, so the profile is the parent of `deps`.
+/// Builds the cdylib into the workspace target folder, then returns its path.
 fn shared_library() -> Result<PathBuf, std::io::Error> {
-    let exe = env::current_exe()?;
-    let profile = exe
-        .parent()
-        .and_then(|deps| deps.parent())
-        .ok_or_else(|| std::io::Error::other("no profile folder"))?
-        .to_path_buf();
-    let target = profile
-        .parent()
-        .ok_or_else(|| std::io::Error::other("no target folder"))?
-        .to_path_buf();
+    let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target");
+    let release = !cfg!(debug_assertions);
+    let profile = target.join(if release { "release" } else { "debug" });
     let mut build = Command::new(env!("CARGO"));
-    build
-        .args(["build", "--offline", "--locked", "-p", "ricemath-plates-shells-capi"])
-        .env("CARGO_TARGET_DIR", &target);
-    if profile.file_name().is_some_and(|name| name == "release") {
+    build.args([
+        "build",
+        "--offline",
+        "--locked",
+        "-p",
+        "ricemath-plates-shells-capi",
+    ]);
+    if release {
         build.arg("--release");
     }
     if !build.status()?.success() {
@@ -72,6 +68,8 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), std::io::Er
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&source)
+        // The program uses no symbol of the library: keep the NEEDED entry that the linker would drop.
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .arg("-o")
         .arg(&exe)
@@ -83,7 +81,9 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), std::io::Er
         .filter(|line| line.contains("(NEEDED)"))
         .collect();
     assert!(
-        needed.iter().any(|line| line.ends_with(&format!("[{SHORT_NAME}]"))),
+        needed
+            .iter()
+            .any(|line| line.ends_with(&format!("[{SHORT_NAME}]"))),
         "NEEDED list lacks {SHORT_NAME}: {needed:?}"
     );
     assert!(
