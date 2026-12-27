@@ -10,6 +10,7 @@ description = "Calculate how flat plates and curved shells bend and what forces 
 keywords = ["plate", "shell", "deflection", "bending moment", "membrane force", "Kirchhoff", "structural mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 # The pyo3 module is abi3 for Python 3.11 and later (default feature abi3 of pyo3/Cargo.toml).
 requires-python = ">=3.11"
 dependencies = []

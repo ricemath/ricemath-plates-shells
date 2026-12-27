@@ -71,6 +71,26 @@ JS
 step "no workflow names a retired macOS runner (macos-13, macos-14)"
 node tools/check_macos_runners.mjs .
 
+step "npm package and C archive carry LICENSE-MIT, LICENSE-APACHE and NOTICE"
+python3 -I - <<'PY'
+import json
+import pathlib
+import sys
+
+root = pathlib.Path(".")
+problems = []
+if "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/" not in (root / "wasm/build-npm.sh").read_text(encoding="utf-8"):
+    problems.append("wasm/build-npm.sh does not copy NOTICE")
+files = json.loads((root / "wasm/js/package.json").read_text(encoding="utf-8")).get("files", [])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if name not in files:
+        problems.append(f"wasm/js/package.json files lacks {name}")
+if 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' not in (root / ".github/workflows/c-release.yml").read_text(encoding="utf-8"):
+    problems.append("c-release.yml does not copy NOTICE into the C archive")
+if problems:
+    sys.exit("licence files: " + "; ".join(problems))
+PY
+
 step "action pins: no known-bad pypa pin, every ref a full commit hash (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
@@ -644,8 +664,10 @@ require_tool maturin
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathplatesshells/_lib
 mkdir -p python/pyrmathplatesshells/_lib
 cp target/release/libricemath_plates_shells_capi.so python/pyrmathplatesshells/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --offline --locked -j 2 --target-dir ../target/pyo3 --out ../target/wheels)
 rm -rf python/pyrmathplatesshells/_lib
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 mapfile -t wheels < <(find target/wheels -maxdepth 1 -name 'pyrmathplatesshells-*.whl' | sort)
 [[ ${#wheels[@]} -eq 1 ]] || fail "expected exactly one pyrmathplatesshells wheel, found ${#wheels[@]}"
 case ${wheels[0]##*/} in
@@ -654,6 +676,23 @@ case ${wheels[0]##*/} in
 esac
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index -q "${wheels[0]}"
+python3 -I - "${wheels[0]}" <<'PY'
+import pathlib
+import sys
+import zipfile
+
+wheel = sys.argv[1]
+with zipfile.ZipFile(wheel) as archive:
+    names = archive.namelist()
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    inside = [n for n in names if n.endswith(".dist-info/licenses/" + name)]
+    if len(inside) != 1:
+        sys.exit(f"wheel has {len(inside)} copies of {name}, expected one")
+    with zipfile.ZipFile(wheel) as archive:
+        data = archive.read(inside[0])
+    if data != pathlib.Path(name).read_bytes():
+        sys.exit(f"wheel copy of {name} differs from the root file")
+PY
 mkdir -p target/wheel-run
 repo=$PWD
 (
