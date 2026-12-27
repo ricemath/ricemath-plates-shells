@@ -608,7 +608,7 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: public package type completeness (pyright)"
-require_tool pyright
+if ! command -v pyright >/dev/null 2>&1; then fail "required tool pyright is not installed"; fi
 PYTHONPATH=python pyright --verifytypes pyrmathplatesshells --ignoreexternal
 step "pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
