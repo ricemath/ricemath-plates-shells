@@ -42,6 +42,7 @@ def problems_of(wheel: pathlib.Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in the folder named by argv[1]; return the exit code."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
