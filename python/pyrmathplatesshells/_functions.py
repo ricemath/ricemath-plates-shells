@@ -6,12 +6,17 @@ from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from typing import Final
 
 from . import _errors, _native, _uncertain
 
-Edge = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
-AnnularEdge = IntEnum("AnnularEdge", {"SimplySupported": 0, "Clamped": 1, "Guided": 2, "Free": 3})
-LevyEdge = IntEnum("LevyEdge", {"SimplySupported": 0, "Clamped": 1, "Free": 2})
+Edge: Final[type[IntEnum]] = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
+AnnularEdge: Final[type[IntEnum]] = IntEnum(
+    "AnnularEdge", {"SimplySupported": 0, "Clamped": 1, "Guided": 2, "Free": 3}
+)
+LevyEdge: Final[type[IntEnum]] = IntEnum(
+    "LevyEdge", {"SimplySupported": 0, "Clamped": 1, "Free": 2}
+)
 TYPES = {}
 _names = {
     "plate": "Plate",

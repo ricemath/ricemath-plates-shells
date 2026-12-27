@@ -607,6 +607,9 @@ diff -u target/wasm/example-expected.txt target/wasm/example.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: public package type completeness (pyright)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathplatesshells --ignoreexternal
 step "pyo3 package python/pyo3 (outside the workspace): fmt, clippy -D warnings, build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
