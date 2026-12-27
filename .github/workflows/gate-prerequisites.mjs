@@ -166,10 +166,27 @@ test("CI runs the setup, prerequisite tests and gate on push and pull request", 
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
-  assert.equal(actions.length, 4);
+  assert.equal(actions.length, 1);
   for (const action of actions) {
     assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
   }
+});
+
+test("Given ci.yml, when the gate job is read, then it runs in the image by sha256 digest", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
+  assert.ok(workflow.includes("ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046"));
+  assert.doesNotMatch(workflow, /setup-node|setup-go|rust-toolchain|apt-get|rustup/);
+});
+
+test("Given ci.yml, when the checkout is read, then it fetches full history", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+});
+
+test("Given ci.yml, when the gate job starts, then the workspace is a safe git directory", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
 });
 
 for (const [name, file, change] of [
@@ -350,7 +367,7 @@ function runSetup(setup, locks) {
     writeFileSync(recorder, `
 const [command, ...args] = process.argv.slice(2);
 if (command === "git") {
-  process.stdout.write(JSON.parse(process.env.SETUP_LOCKS).join("\\0") + "\\0");
+  process.stdout.write(JSON.parse(process.env.SETUP_LOCKS).join("\\n") + "\\n");
 } else {
   console.log(JSON.stringify([command, ...args]));
 }
@@ -372,11 +389,11 @@ if (command === "git") {
 }
 
 const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
-const lockList = spawnSync("git", ["ls-files", "-z", "Cargo.lock", "**/Cargo.lock"], {
+const lockList = spawnSync("git", ["ls-files", "*Cargo.lock"], {
   cwd: root, encoding: "utf8", timeout: 5000,
 });
 assert.equal(lockList.status, 0, lockList.stderr);
-const locks = lockList.stdout.split("\0").filter(Boolean);
+const locks = lockList.stdout.split("\n").filter(Boolean);
 
 function assertFetches(calls, paths) {
   for (const lock of paths) {
@@ -393,7 +410,7 @@ test("Given every Cargo.lock, when setup runs, then each manifest is fetched loc
 });
 
 test("Given a new nested lockfile, when setup runs, then it is fetched too", () => {
-  const paths = [...locks, "nested package/Cargo.lock"];
+  const paths = [...locks, "nested-package/Cargo.lock"];
   assertFetches(runSetup(setup, paths), paths);
 });
 
