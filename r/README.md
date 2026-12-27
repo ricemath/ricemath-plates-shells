@@ -14,7 +14,7 @@ RICEMATH_PLATES_SHELLS_LIBDIR="$PWD/target/release" R CMD INSTALL r
 ```
 
 - The package needs R 4.0 or later and a C compiler.
-- The `RICEMATH_PLATES_SHELLS_LIBDIR` folder must hold the library file `libricemath_plates_shells_capi`.
+- The `RICEMATH_PLATES_SHELLS_LIBDIR` folder must hold the static library file `libricemath_plates_shells_capi.a`. The package links it statically, so the build folder is not needed after the install.
 - The tests need the `testthat` package.
 
 Load the package like this:
