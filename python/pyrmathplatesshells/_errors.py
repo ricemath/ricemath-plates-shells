@@ -14,6 +14,12 @@ class PlatesShellsError(Exception):
     index: int | None
     expected_value: float | None
     found_value: float | None
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    position: int | None
+    reason: str
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the caller-owned detail before its storage is released."""
