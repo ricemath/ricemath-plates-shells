@@ -36,6 +36,7 @@ cc -std=c99 -I capi/include capi/examples/example.c \
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-plates-shells/releases).
+The shared library names itself by its install location: a program finds it through the standard library folders or the rpath it was linked with, not through the build folder.
 The C archive workflow builds these targets:
 
 | Target | System | Archive |
