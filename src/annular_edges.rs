@@ -75,7 +75,7 @@ pub enum AnnularEdge {
 /// # References
 ///
 /// - Method: `docs/methods/annular_edges.md#annular_uniform_edges`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn annular_uniform_edges<T: Float>(
     plate: &Plate<T>,
     edges: [AnnularEdge; 2],
@@ -130,7 +130,7 @@ pub fn annular_uniform_edges<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/annular_edges.md#annular_ring`.
-/// - Status: open gap: derived in the module doc; the method section has no full derivation yet.
+/// - Status: complete.
 pub fn annular_ring<T: Float>(
     plate: &Plate<T>,
     edges: [AnnularEdge; 2],

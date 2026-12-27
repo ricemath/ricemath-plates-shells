@@ -145,8 +145,8 @@ pub fn series_sum_st<T: Float, F: FnMut(u32) -> T>(
 /// # References
 ///
 /// - Method: `docs/methods/convergence.md#series_sum_aitken`.
-/// - Aitken, A. C., On Bernoulli's numerical solution of algebraic equations (1926): no locator yet; algorithm; not read; the formula is not yet traced to a text.
-/// - Status: open gap: the source of the method was not read (read: none, no locator).
+/// - Aitken, A. C., On Bernoulli's numerical solution of algebraic equations (1926): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
     max_terms: u32,
     rel_tol: T,

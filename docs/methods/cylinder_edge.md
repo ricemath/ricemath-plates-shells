@@ -9,4 +9,14 @@ Equation: `D w'''' + (E h / R^2) w = 0` with the decaying solution, `beta^4 = 3 
 
 Steps: `beta` is computed as `sqrt(sqrt(3 (1 - nu)(1 + nu))) / sqrt(radius h)`, then the four lines above. Range: `radius` finite and > 0, `m0` and `q0` finite, `x` finite and >= 0. Errors: `InvalidInput` for these inputs in that order.
 
-Source: the book of Timoshenko and Woinowsky-Krieger is the planned source; it was not read. Open gap.
+**Derivation.** Choose `w` positive inward; the hoop force is `N_theta=-E h w/R` and its
+restoring stiffness per area is `E h/R^2`. Axial beam strips therefore obey `D w''''+(E
+h/R^2)w=0`. Writing `4 beta^4=E h/(D R^2)` and substituting the plate rigidity gives
+`beta^4=3(1-nu^2)/(R^2 h^2)`. The decaying characteristic roots are `-beta +/- i beta`, so
+`w=A f1+B f2` with the stated `f1,f2`. Their derivatives are `f1'=-beta(f1+f2)`,
+`f2'=beta(f1-f2)`. Consequently `w''(0)=-2 beta^2 B`, `w'''(0)=2 beta^3(A+B)`. Using `Mx=-D
+w''`, `Qx=-D w'''`, the prescribed edge values require `B=m0/(2 beta^2 D)`, `A=-(q0+beta
+m0)/(2 beta^3 D)`. Substitution gives the stated `w`; the first-derivative identities give
+`slope`, then two and three derivatives give the stated `mx,qx`. Thus `mx(0)=m0`,
+`qx(0)=q0`, and all outputs decay at infinity. `beta` has inverse-length units, giving
+length for `w` and force per length for `qx`.

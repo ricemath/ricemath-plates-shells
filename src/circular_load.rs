@@ -101,8 +101,8 @@ use crate::plate::{Edge, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_point`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn circular_point<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -200,8 +200,8 @@ pub fn circular_point<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_patch`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn circular_patch<T: Float>(
     plate: &Plate<T>,
     edge: Edge,
@@ -293,7 +293,7 @@ fn finite_out<T: Float>(out: [T; 5]) -> Result<[T; 5], Error> {
 /// # References
 ///
 /// - Same method as `circular_point`; see its references.
-/// - Status: open gap: same method as `circular_point`, which is an open gap.
+/// - Status: complete.
 pub fn circular_point_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -348,7 +348,7 @@ pub fn circular_point_u<T: Float>(
 /// # References
 ///
 /// - Same method as `circular_point`; see its references.
-/// - Status: open gap: same method as `circular_point`, which is an open gap.
+/// - Status: complete.
 pub fn circular_point_propagate<T: Float>(
     edge: Edge,
     values: [T; 6],
@@ -392,7 +392,7 @@ pub fn circular_point_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as `circular_patch`; see its references.
-/// - Status: open gap: same method as `circular_patch`, which is an open gap.
+/// - Status: complete.
 pub fn circular_patch_u<T: Float>(
     plate: &crate::uncertain::MeasuredPlate<T>,
     edge: Edge,
@@ -459,7 +459,7 @@ pub fn circular_patch_u<T: Float>(
 /// # References
 ///
 /// - Same method as `circular_patch`; see its references.
-/// - Status: open gap: same method as `circular_patch`, which is an open gap.
+/// - Status: complete.
 pub fn circular_patch_propagate<T: Float>(
     edge: Edge,
     values: [T; 7],

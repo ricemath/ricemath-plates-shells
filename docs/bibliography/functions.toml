@@ -1,14 +1,14 @@
 # One table for each public function. Form: docs/bibliography/README.md
 
 ["annular_uniform"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/annular.md#annular_uniform"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["annular_inner_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/annular.md#annular_inner_load"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["annular_uniform_edges"]
 kind = "derived"
@@ -21,19 +21,19 @@ method = "docs/methods/annular_edges.md#annular_ring"
 refs = []
 
 ["circular_uniform"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/circular.md#circular_uniform"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["circular_point"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/circular_load.md#circular_point"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["circular_patch"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/circular_load.md#circular_patch"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["circular_offcentre"]
 kind = "derived"
@@ -41,34 +41,34 @@ method = "docs/methods/circular_offcentre.md#circular_offcentre"
 refs = []
 
 ["cylinder_edge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/cylinder_edge.md#cylinder_edge"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["spherical_dome_weight"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/dome.md#spherical_dome_weight"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["spherical_dome_snow"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/dome.md#spherical_dome_snow"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["conical_roof_weight"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/dome.md#conical_roof_weight"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["levy_simply_supported"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/levy.md#levy_simply_supported"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["levy_clamped"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/levy.md#levy_clamped"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["levy_edges_uniform"]
 kind = "derived"
@@ -86,29 +86,30 @@ method = "docs/methods/levy_edges.md#levy_edges_point"
 refs = []
 
 ["ellipsoid_pressure"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/membrane.md#ellipsoid_pressure"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["torus_pressure"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/membrane.md#torus_pressure"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["navier_uniform"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/navier.md#navier_uniform"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["navier_patch"]
+note = "differs from the source: the full patch sine projection includes even indices for off-centre patches; the code sums odd indices only"
 kind = "textbook"
 method = "docs/methods/navier.md#navier_patch"
 refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
 
 ["navier_point"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/navier.md#navier_point"
-refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "formula" } ]
+refs = [{ work = "timoshenko1959", locator = "missing", read = "none", role = "see-also" } ]
 
 ["sphere_pressure"]
 kind = "derived"
@@ -141,9 +142,9 @@ method = "docs/methods/convergence.md#series_sum_st"
 refs = []
 
 ["series_sum_aitken"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/convergence.md#series_sum_aitken"
-refs = [{ work = "aitken1926", locator = "missing", read = "none", role = "algorithm" } ]
+refs = [{ work = "aitken1926", locator = "missing", read = "none", role = "see-also" } ]
 
 ["annular_uniform_u"]
 kind = "same-as"

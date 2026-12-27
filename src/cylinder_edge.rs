@@ -77,8 +77,8 @@ use crate::plate::Plate;
 /// # References
 ///
 /// - Method: `docs/methods/cylinder_edge.md#cylinder_edge`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
-/// - Status: open gap: only a book that was not read (read: none); no full derivation in the method section.
+/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Status: complete.
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,
     radius: T,
