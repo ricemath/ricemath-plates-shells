@@ -15,19 +15,17 @@ class PlatesShellsError(Exception):
     expected_value: float | None
     found_value: float | None
     status: int
-    kind: int
     kind_name: str
     name: str
     reason: str
-    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         """Copy the caller-owned detail before its storage is released."""
         self.status = status
-        self.kind = LIB.rm_platesshells_error_kind(status)
+        self.kind: int = LIB.rm_platesshells_error_kind(status)
         self.kind_name = LIB.rm_platesshells_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.position: int | None = (status >> 8) - 1 if status >> 8 else None
         self.expected = detail.expected if detail.set & (1 << 0) else None
         self.found = detail.found if detail.set & (1 << 1) else None
         self.index = detail.index if detail.set & (1 << 2) else None
