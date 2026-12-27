@@ -19,7 +19,10 @@ fn problems(text: &str) -> Vec<String> {
         let is_job = line.starts_with("  ")
             && !line.starts_with("   ")
             && line.trim_end().ends_with(':')
-            && line.trim().chars().all(|c| c.is_ascii_lowercase() || c == '-' || c == ':');
+            && line
+                .trim()
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c == '-' || c == ':');
         if is_job {
             close_job(&mut found, &job_name, &job);
             job = String::new();
@@ -45,14 +48,18 @@ fn close_step(found: &mut Vec<String>, job: &str, step: &str) {
     if let Some(build) = step.find("maturin build") {
         let staged = step.find(STAGE).is_some_and(|at| at < build);
         if !staged {
-            found.push(format!("job {job}: a step runs maturin build without {STAGE} first"));
+            found.push(format!(
+                "job {job}: a step runs maturin build without {STAGE} first"
+            ));
         }
     }
 }
 
 fn close_job(found: &mut Vec<String>, job: &str, text: &str) {
     if text.contains("maturin build") && !text.contains(CHECK) {
-        found.push(format!("job {job}: builds wheels without {CHECK} before the upload"));
+        found.push(format!(
+            "job {job}: builds wheels without {CHECK} before the upload"
+        ));
     }
 }
 
@@ -64,24 +71,39 @@ fn workflow() -> String {
 #[test]
 fn every_maturin_build_step_stages_the_licence_files_first() {
     let text = workflow();
-    assert!(text.matches("maturin build").count() >= 3, "expected the three wheel build steps");
-    let found: Vec<String> = problems(&text).into_iter().filter(|p| p.contains(STAGE)).collect();
+    assert!(
+        text.matches("maturin build").count() >= 3,
+        "expected the three wheel build steps"
+    );
+    let found: Vec<String> = problems(&text)
+        .into_iter()
+        .filter(|p| p.contains(STAGE))
+        .collect();
     assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]
 fn every_wheel_job_checks_its_wheels_before_the_upload() {
     let text = workflow();
-    let found: Vec<String> = problems(&text).into_iter().filter(|p| p.contains(CHECK)).collect();
+    let found: Vec<String> = problems(&text)
+        .into_iter()
+        .filter(|p| p.contains(CHECK))
+        .collect();
     assert!(found.is_empty(), "{found:?}");
-    assert!(text.matches(CHECK).count() >= 2, "the wheel and free-threaded jobs check");
+    assert!(
+        text.matches(CHECK).count() >= 2,
+        "the wheel and free-threaded jobs check"
+    );
 }
 
 #[test]
 fn a_changed_copy_without_the_staging_call_is_refused() {
     let text = workflow();
     let line = format!("bash {STAGE}");
-    assert!(text.contains(&line), "the workflow stages the licence files");
+    assert!(
+        text.contains(&line),
+        "the workflow stages the licence files"
+    );
     let changed = text.replacen(&format!("{line}\n"), "", 1);
     let found = problems(&changed);
     assert!(found.iter().any(|p| p.contains(STAGE)), "{found:?}");
