@@ -8,13 +8,29 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_plates_shells_capi.so";
 
-/// The cdylib lands in the profile folder, the parent of the folder that holds this test binary.
+/// Builds the cdylib into the target folder of this test run, then returns its path.
+/// The test binary is in `<target>/<profile>/deps`, so the profile is the parent of `deps`.
 fn shared_library() -> Result<PathBuf, std::io::Error> {
     let exe = env::current_exe()?;
     let profile = exe
         .parent()
         .and_then(|deps| deps.parent())
-        .ok_or_else(|| std::io::Error::other("no profile folder"))?;
+        .ok_or_else(|| std::io::Error::other("no profile folder"))?
+        .to_path_buf();
+    let target = profile
+        .parent()
+        .ok_or_else(|| std::io::Error::other("no target folder"))?
+        .to_path_buf();
+    let mut build = Command::new(env!("CARGO"));
+    build
+        .args(["build", "--offline", "--locked", "-p", "ricemath-plates-shells-capi"])
+        .env("CARGO_TARGET_DIR", &target);
+    if profile.file_name().is_some_and(|name| name == "release") {
+        build.arg("--release");
+    }
+    if !build.status()?.success() {
+        return Err(std::io::Error::other("cargo build of the cdylib failed"));
+    }
     let path = profile.join(SHORT_NAME);
     if path.is_file() {
         Ok(path)
