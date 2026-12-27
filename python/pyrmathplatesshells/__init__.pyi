@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import Any, Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -8,9 +9,6 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PlatesShellsError as PlatesShellsError
 from ._errors import UnknownError as UnknownError
-from ._functions import AnnularEdge as AnnularEdge
-from ._functions import Edge as Edge
-from ._functions import LevyEdge as LevyEdge
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
@@ -24,6 +22,21 @@ class Measured(Protocol):
 _M: TypeAlias = _F | Measured
 
 class NearLimitWarning(UserWarning): ...
+
+class Edge(IntEnum):
+    SimplySupported: Edge
+    Clamped: Edge
+
+class AnnularEdge(IntEnum):
+    SimplySupported: AnnularEdge
+    Clamped: AnnularEdge
+    Guided: AnnularEdge
+    Free: AnnularEdge
+
+class LevyEdge(IntEnum):
+    SimplySupported: LevyEdge
+    Clamped: LevyEdge
+    Free: LevyEdge
 
 __version__: str
 
