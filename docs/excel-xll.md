@@ -1,11 +1,32 @@
 # Excel XLL
 
-## Status
+## Install
 
 This native add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. The add-in is never code-signed (owner decision D55).
-Build it from this checkout. The calculations are pure mechanics, using the
-same Rust core as the [C library](c-api.md).
+and not published. The add-in is never code-signed.
+Build it from this checkout (see the build steps under Technical notes). The
+calculations are pure mechanics, using the same Rust core as the
+[C library](c-api.md).
+
+The output of the build is **`target/xll/ricemath_platesshells.xll`**.
+Do these steps by hand on your computer, on Windows:
+
+1. Copy `ricemath_platesshells.xll` to a trusted folder that you control and
+   intend to keep. Use the file from the checked build.
+2. For a downloaded file, right-click the XLL in File Explorer, choose
+   **Properties**, tick **Unblock**, and choose **Apply**, then **OK**.
+   Windows shows Unblock only when the file has a download mark.
+   Unblock the file before adding it to Excel.
+3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**.
+   At **Manage**, select **Excel Add-ins**, choose **Go**, then **Browse**.
+   Select the XLL and enable its checkbox.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in.
+   The add-in is never signed. Confirm its origin before accepting a
+   warning. If organizational policy blocks it, ask the administrator;
+   this build does not provide a signed alternative.
+5. Check that a formula such as `=PLATESSHELLS.SPHERE_PRESSURE(1000,2)` returns
+   two values. Excel installations with a different list separator use their
+   local separator in place of the comma.
 
 ## Which route
 
@@ -85,54 +106,6 @@ array cannot be read as the required numeric cells, or a C error other than
 invalid input occurred. Excel itself may reject an argument during coercion.
 The XLL does not return the C error detail strings to worksheet cells.
 
-## Build
-
-Run from the repository root on a host with mingw-w64, the Rust
-`x86_64-pc-windows-gnu` target, Wine, and all other gate prerequisites installed:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate requires tools and targets; a missing prerequisite is an error.
-It uses Cargo offline with the lockfile and two build jobs. The XLL steps build
-the release C static library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-plates-shells-capi
-```
-
-The gate obtains the Rust native system link libraries with
-`cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu
--p ricemath-plates-shells-capi --crate-type staticlib -- --print native-static-libs`.
-It links `excel-xll/src/xll.c` with that static archive using
-`x86_64-w64-mingw32-gcc -shared -static-libgcc` and the flags below.
-The output is **`target/xll/ricemath_platesshells.xll`**.
-There is no signing step or certificate placeholder in the build.
-A successful complete gate ends with `GATE GREEN`.
-
-## Install and unblock (owner steps)
-
-These are manual steps for the owner on Windows:
-
-1. Copy `ricemath_platesshells.xll` to a trusted folder that you control and
-   intend to keep. Use the file from the checked build.
-2. For a downloaded file, right-click the XLL in File Explorer, choose
-   **Properties**, tick **Unblock**, and choose **Apply**, then **OK**.
-   Windows shows Unblock only when the file has a download mark.
-   Unblock the file before adding it to Excel.
-3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**.
-   At **Manage**, select **Excel Add-ins**, choose **Go**, then **Browse**.
-   Select the XLL and enable its checkbox.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in.
-   The add-in is never signed (D55). Confirm its origin before accepting a
-   warning. If organizational policy blocks it, ask the administrator;
-   this build does not provide a signed alternative.
-5. Check that a formula such as `=PLATESSHELLS.SPHERE_PRESSURE(1000,2)` returns
-   two values. Excel installations with a different list separator use their
-   local separator in place of the comma.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own interoperability
@@ -148,55 +121,6 @@ Compile-time size checks pin a 64-bit pointer, a two-byte XCHAR, a 24-byte
 union/type offset, and a 32-byte XLOPER12. The harness also checks the engine
 function numbers. These checks constrain the supported Windows x64 layout;
 they do not imply support for other Excel ABIs.
-
-## Lint and tests
-
-The XLL compiler flags in the gate are:
-
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion
--Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
--Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference
--Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src
-```
-
-The links use `-static-libgcc`, so a separate `libgcc_s_seh-1.dll` is not needed.
-The gate runs clang-tidy using `excel-xll/.clang-tidy` with the Windows GNU
-target and mingw include directory. It runs cppcheck with `--platform=win64`,
-`--enable=warning,style,performance,portability`, `--error-exitcode=1`,
-`--inline-suppr`, and `--std=c11`. Both check the XLL source, harness and
-separate `excel-xll/tests/replay.c` and `excel-xll/tests/docs.c` units.
-
-A lint exception has the form `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`, on the smallest affected item, and is
-counted in `tools/lint/baseline.txt`. The XLL sources have no exception. The
-replay and the document check are compiled separately from the harness.
-
-The gate builds `target/xll/harness.exe`, exports an Excel callback stub from
-it, and loads the XLL through the Windows loader under Wine. It verifies
-registration, argument errors, and numeric bits against direct C calls. The
-native fixture-results producer feeds replay; f32 rows and rows with enum or
-count integers above 2^53 are skipped by the exact replay rule, tested in
-`test_replay_parser`. The document check prints the example below through three
-exported UDFs and a numeric error, verifies every registered name appears once
-in the function table, and compares the marked example block line by line.
-A mismatch reports the first differing document line, expected text and found
-text. A missing document, missing marker, or incomplete block fails the check.
-
-Wine uses the private prefix `target/xll/wine` with `WINEDEBUG=-all` and
-`WINEDLLOVERRIDES="mscoree,mshtml="` to disable those optional DLLs.
-The gate sets runtime and temporary directories under `target/xll`.
-From the repository root, after building and producing the fixture stream,
-the harness command is:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
-  WINEDLLOVERRIDES="mscoree,mshtml=" \
-  XDG_RUNTIME_DIR="$PWD/target/xll/runtime" \
-  TMPDIR="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" \
-  wine target/xll/harness.exe target/xll/ricemath_platesshells.xll \
-  target/xll/fixture_results.tsv tests/fixtures
-```
 
 ## Example
 
@@ -361,3 +285,81 @@ Functions with a `_U` form: `PLATESSHELLS.CIRCULAR_U`, `PLATESSHELLS.ANNULAR_U`,
 `PLATESSHELLS.CYLINDER_PRESSURE_U`, `PLATESSHELLS.CONE_PRESSURE_U`,
 `PLATESSHELLS.ELLIPSOID_PRESSURE_U` and `PLATESSHELLS.TORUS_PRESSURE_U`. The other functions of this
 guide have no `_U` form yet.
+
+## Technical notes
+
+### Build
+
+Run from the repository root on a host with mingw-w64, the Rust
+`x86_64-pc-windows-gnu` target, Wine, and all other gate prerequisites installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate requires tools and targets; a missing prerequisite is an error.
+It uses Cargo offline with the lockfile and two build jobs. The XLL steps build
+the release C static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-plates-shells-capi
+```
+
+The gate obtains the Rust native system link libraries with
+`cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu
+-p ricemath-plates-shells-capi --crate-type staticlib -- --print native-static-libs`.
+It links `excel-xll/src/xll.c` with that static archive using
+`x86_64-w64-mingw32-gcc -shared -static-libgcc` and the flags below.
+The output is **`target/xll/ricemath_platesshells.xll`**.
+There is no signing step or certificate placeholder in the build.
+A successful complete gate ends with `GATE GREEN`.
+
+### Lint and tests
+
+The XLL compiler flags in the gate are:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion
+-Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference
+-Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src
+```
+
+The links use `-static-libgcc`, so a separate `libgcc_s_seh-1.dll` is not needed.
+The gate runs clang-tidy using `excel-xll/.clang-tidy` with the Windows GNU
+target and mingw include directory. It runs cppcheck with `--platform=win64`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1`,
+`--inline-suppr`, and `--std=c11`. Both check the XLL source, harness and
+separate `excel-xll/tests/replay.c` and `excel-xll/tests/docs.c` units.
+
+A lint exception has the form `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`, on the smallest affected item, and is
+counted in `tools/lint/baseline.txt`. The XLL sources have no exception. The
+replay and the document check are compiled separately from the harness.
+
+The gate builds `target/xll/harness.exe`, exports an Excel callback stub from
+it, and loads the XLL through the Windows loader under Wine. It verifies
+registration, argument errors, and numeric bits against direct C calls. The
+native fixture-results producer feeds replay; f32 rows and rows with enum or
+count integers above 2^53 are skipped by the exact replay rule, tested in
+`test_replay_parser`. The document check prints the example below through three
+exported UDFs and a numeric error, verifies every registered name appears once
+in the function table, and compares the marked example block line by line.
+A mismatch reports the first differing document line, expected text and found
+text. A missing document, missing marker, or incomplete block fails the check.
+
+Wine uses the private prefix `target/xll/wine` with `WINEDEBUG=-all` and
+`WINEDLLOVERRIDES="mscoree,mshtml="` to disable those optional DLLs.
+The gate sets runtime and temporary directories under `target/xll`.
+From the repository root, after building and producing the fixture stream,
+the harness command is:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  XDG_RUNTIME_DIR="$PWD/target/xll/runtime" \
+  TMPDIR="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" \
+  wine target/xll/harness.exe target/xll/ricemath_platesshells.xll \
+  target/xll/fixture_results.tsv tests/fixtures
+```

@@ -85,7 +85,7 @@ await test("the document names every id, has its sections and no TODO", async ()
   for (const heading of sections) {
     assert.ok(doc.includes(`\n## ${heading}\n`), `section ${heading} is missing`);
   }
-  assert.ok(doc.includes("These steps are owner steps."));
+  assert.ok(doc.includes("Do these steps by hand on your computer."));
 });
 
 await test("each function has its own section with all seven parts", async (): Promise<void> => {

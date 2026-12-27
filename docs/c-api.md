@@ -96,7 +96,7 @@ It does not create or update a release.
 
 ## Quick start
 
-The program [example.c](https://github.com/ricemath/ricemath-plates-shells/blob/main/capi/examples/example.c) gets four results (circular plate, rectangular plate, dome, and a `float` call) and then shows one failed call with its full error detail. The gate builds it against both libraries and compares its output with this block. Values print with `%.15g` for `double` and `%.6g` for `float`.
+The program [example.c](https://github.com/ricemath/ricemath-plates-shells/blob/main/capi/examples/example.c) gets four results (circular plate, rectangular plate, dome, and a `float` call) and then shows one failed call with its full error detail. It is built against both libraries, and its output is the block above. Values print with `%.15g` for `double` and `%.6g` for `float`.
 
 <!-- expected output of capi/examples/example.c -->
 
@@ -1236,23 +1236,6 @@ The `_propagate` functions take all real inputs in arrays: `value`, `std_dev`, `
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-plates-shells/issues).
 
-## Technical notes
-
-- The header generator is `python3 -I tools/gen_capi.py`. Check it with `python3 -I tools/gen_capi.py --check`. The header supports C99 and C++11.
-- The gate builds both libraries on Linux, compares the example output with the block in "Quick start", and runs the examples of the function sections (test `capi/tests/page.rs`).
-
-The batch functions are in the Rust library only.
-
-Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ### `series_sum_st`
 
 - **In plain words:** Adds up the terms of a series one at a time, and stops when the next term is small against the sum. Use it for a series of terms you can compute one by one. It is not a test that the series converges: a divergent series can also stop this way.
@@ -1276,3 +1259,19 @@ int32_t rm_platesshells_series_sum_aitken(RmPlatesshellsTermFn term, void *ctx, 
 ```
 
 - **Inputs:** as for `series_sum_st`, but `max_terms` is at least 3. The results agree with the Rust functions `series_sum_st` and `series_sum_aitken` in the module `convergence` of the crate.
+
+## Technical notes
+
+- The header generator is `python3 -I tools/gen_capi.py`. Check it with `python3 -I tools/gen_capi.py --check`. The header supports C99 and C++11.
+- The gate builds both libraries on Linux, compares the example output with the block in "Quick start", and runs the examples of the function sections (test `capi/tests/page.rs`).
+
+The batch functions are in the Rust library only.
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1110,14 +1110,6 @@ Unc   : constant Uncertain_Result :=
 
 How to read the note: `Note (Result, K)` is `None`, `Near_Limit` or `Unavailable`, and `Image (Result, K)` shows it: an empty text, `near_limit: phi` (the input that is near its limit; the value is valid and the call does not fail) or `unavailable`. To read `Value` or `Std_Dev` of an unavailable output raises `Unavailable_Output`. `Result.Gradient (K, I)` is the derivative of output K with respect to input I.
 
-## Tests
-
-The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.
-
-The series helpers `Series_Sum_St` and `Series_Sum_Aitken` are in the generic package `Ricemath_Plates_Shells.Convergence`; the `Term` function is a generic formal.
-
-Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, circular_offcentre
-
 ## Release notes
 
 - 0.1.1: the first Ada version. It has every function of the crate except the batch functions, in the Ada 2022 language, with an example and a page for the Alire index.
@@ -1125,6 +1117,18 @@ Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kern
 ## Licence
 
 You can use this library under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
+
+## Technical notes
+
+### Tests
+
+The tests use AUnit. They replay the generated test rows for `Float` and `Long_Float`, and they check this page. `Test_Docs.Check_Example` holds the code and the output above equal to the example program, and it names the line of this page that differs. `Test_Docs.Check_Names` checks that each public function has a section here. Run all checks from the repository root with `tools/gate.sh`.
+
+The series helpers `Series_Sum_St` and `Series_Sum_Aitken` are in the generic package `Ricemath_Plates_Shells.Convergence`; the `Term` function is a generic formal.
+
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel, circular_offcentre
+
+Not in this language: sphere_pressure_batch, cylinder_pressure_batch, batch_kernel
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
