@@ -1,4 +1,5 @@
 ## The C library of capi/ is found through RICEMATH_PLATES_SHELLS_LIBDIR (default: target/release).
+## The static library is linked, so the installed package does not keep a path to the build folder.
 RM_LIBDIR = $(or $(RICEMATH_PLATES_SHELLS_LIBDIR),$(CURDIR)/../../target/release)
 PKG_CPPFLAGS = -I../../capi/include
-PKG_LIBS = -L$(RM_LIBDIR) -lricemath_plates_shells_capi -Wl,-rpath,$(RM_LIBDIR)
+PKG_LIBS = $(RM_LIBDIR)/libricemath_plates_shells_capi.a -ldl -lpthread -lm
