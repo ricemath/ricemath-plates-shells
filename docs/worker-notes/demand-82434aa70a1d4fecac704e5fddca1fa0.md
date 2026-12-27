@@ -37,3 +37,5 @@ The gate retry is running with a writable tool cache. Existing validation remain
 The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
 The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
 The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
+The gate retry is running with a writable tool cache. Existing validation remains clean; waiting for completion without changing code or checks.
+Completed: the full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME="$PWD/target/gate-cache". Closed 42 original citation gaps with derivations; retained navier_patch with its even-mode difference and a regression check. All 11 new Rust tests pass; src changes are doc comments only, and pinned API/result-bit tests pass. No publication or git write was performed.
