@@ -1,5 +1,7 @@
 # Release notes
 
+- Licences: `NOTICE` now holds the licence texts of each crate that a compiled package contains (written by `tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in its licence folder; the npm package and the C archive carry the same NOTICE (checked by the gate). `go/NOTICE` is a copy of the root file, checked by a Go test.
+
 - CI: the Alpine (musl) job gives cargo its `--config` value with double quotes (`patch.crates-io.ricemath-core.path="vendor/generated/num-core"`); the job script holds no single quote, so the shell no longer removes the quotes of the path. The gate test `tests/alpine_job_config_quote.rs` checks both.
 
 - Package tests: `tools/gate.sh` and `release-ci.yml` now run the tests of the unpacked crate package (the gate with no python3, node or git on PATH). Tests of the repository itself (`check_pages_android`, `convergence_bindings`, `validation_report_coverage`, with `tool_present`, the sverif data, the bibliography test, `gate-neon.mjs`, `c-archives` and `data/plain_api.txt`) are left out of the package; they still run in `tools/gate.sh` on the repository.
