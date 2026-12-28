@@ -10,7 +10,11 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import plain_words
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = (
@@ -228,8 +232,7 @@ def camel(name: str) -> str:
 
 def swift_type(ctype: str) -> str:
     """Return the Swift type name of a C struct type name."""
-    name = ctype.removeprefix("RmPlatesshells")
-    return name.replace("_f32", "F32")
+    return ctype.removeprefix("RmPlatesshells").replace("_f32", "F32")
 
 
 def read_protos() -> list[Proto]:
@@ -403,19 +406,6 @@ def render_tsv() -> str:
     return "# function<TAB>reason; every function of the headers has a Swift call\n"
 
 
-def plain_words() -> dict[str, str]:
-    """Read the In plain words paragraph of each function of functions.md."""
-    text = FUNCTIONS_MD.read_text(encoding="utf-8")
-    out = {}
-    for m in re.finditer(
-        r"^### `([a-z][a-z0-9_]*)`\s*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
-    ):
-        para = re.search(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", m[2], re.DOTALL)
-        if para:
-            out[m[1]] = " ".join(para[1].split())
-    return out
-
-
 def forms_of(group: list[Proto]) -> str:
     """Name the forms of one function."""
     names = []
@@ -448,7 +438,7 @@ def render_page_block(protos: list[Proto], wrappers: dict[str, str]) -> str:
         key = re.sub(r"(_f32)?(_u|_propagate)?$", "", proto.name)
         groups.setdefault(key, []).append(proto)
     rows = ["| Function | Forms | Inputs with units | Result with unit |", "|---|---|---|---|"]
-    rows += [table_row(k, g) for k, g in groups.items()]
+    rows += starmap(table_row, groups.items())
     rows += [f"| `{n}` | {f} | {i} | {r} |" for n, f, i, r in HAND_ROWS]
     words = plain_words()
     sections = []
@@ -468,12 +458,12 @@ def render_page_block(protos: list[Proto], wrappers: dict[str, str]) -> str:
 def splice_page(block: str) -> str:
     """Return the page with the block between the two markers replaced."""
     text = PAGE.read_text(encoding="utf-8")
-    head, found, rest = text.partition(BEGIN)
-    _, found_end, tail = rest.partition(END)
-    if not found or not found_end:
+    if BEGIN not in text or END not in text:
         message = "swift/README.md has no function markers"
         raise SystemExit(message)
-    return f"{head}{BEGIN}\n\n{block}\n{END}{tail}"
+    head = text.split(BEGIN, 1)[0]
+    tail = text.split(END, 1)[1]
+    return head + BEGIN + "\n\n" + block + "\n" + END + tail
 
 
 def outputs() -> dict[Path, str]:
@@ -494,24 +484,32 @@ def outputs() -> dict[Path, str]:
     }
 
 
+def stale_files(files: dict[Path, str]) -> list[Path]:
+    """Return the files whose text differs from the generated text."""
+    return [
+        path
+        for path, text in files.items()
+        if not path.exists() or path.read_text(encoding="utf-8") != text
+    ]
+
+
 def main() -> int:
     """Write the files, or with --check compare them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when a file differs")
     args = parser.parse_args()
-    bad = 0
-    for path, text in outputs().items():
-        current = path.read_text(encoding="utf-8") if path.exists() else None
-        if current == text:
-            continue
-        if args.check:
-            name = path.relative_to(ROOT)
-            sys.stderr.write(f"gen_swift: {name} differs; run tools/gen_swift.py\n")
-            bad = 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return bad
+    files = outputs()
+    stale = stale_files(files)
+    if args.check:
+        for path in stale:
+            sys.stderr.write(
+                f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py\n"
+            )
+        return int(bool(stale))
+    for path in stale:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(files[path], encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
