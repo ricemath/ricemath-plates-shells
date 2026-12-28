@@ -46,9 +46,19 @@ ARRAYS = {
 }
 TO_JAVA = {"Plate", "PlateF32", "Measured", "MeasuredPlate"}
 TO_KOTLIN = (
-    "Result5", "Result4", "Result2", "ResultMoments", "ResultOffcentre", "Result5F32",
-    "Result4F32", "Result2F32", "ResultMomentsF32", "ResultOffcentreF32", "SeriesResult",
-    "Uncertain5", "Uncertain2",
+    "Result5",
+    "Result4",
+    "Result2",
+    "ResultMoments",
+    "ResultOffcentre",
+    "Result5F32",
+    "Result4F32",
+    "Result2F32",
+    "ResultMomentsF32",
+    "ResultOffcentreF32",
+    "SeriesResult",
+    "Uncertain5",
+    "Uncertain2",
 )
 FLOATS = {"float", "PlateF32", "float[]"}
 UNCERTAIN = {"Measured", "MeasuredPlate"}
@@ -59,19 +69,38 @@ REASONS = {
     "note_text": "The Java package reads the note code inside Output and has no text call.",
 }
 UNITS = {
-    "e": "modulus (pressure)", "h": "thickness (length)", "nu": "Poisson ratio (no unit)",
-    "plate": "plate of e, h, nu", "edge": "edge code (no unit)", "edges": "two edge codes",
-    "a": "radius or side (length)", "b": "inner radius or side (length)",
-    "c": "load radius or width (length)", "r": "distance from the centre (length)",
-    "q": "pressure (force per area)", "p": "force (force unit)", "radius": "radius (length)",
-    "phi": "angle (radian)", "alpha": "angle (radian)", "g": "load (force per area)",
-    "s": "load (force per area)", "r0": "distance (length)", "size": "sides [a, b] (length)",
-    "at": "point [x, y] (length)", "loads": "[moment, shear] (per length of circle)",
-    "x": "distance (length)", "load": "load point [x, y] (length)",
-    "loadAt": "load point [xi, eta] (length)", "patch": "patch, four numbers (length)",
-    "terms": "number of terms (count)", "maxTerms": "most terms (count)",
-    "relTol": "relative tolerance (no unit)", "term": "term function", "code": "error code",
-    "value": "all input values", "stdDev": "standard deviations (unit of each input)",
+    "e": "modulus (pressure)",
+    "h": "thickness (length)",
+    "nu": "Poisson ratio (no unit)",
+    "plate": "plate of e, h, nu",
+    "edge": "edge code (no unit)",
+    "edges": "two edge codes",
+    "a": "radius or side (length)",
+    "b": "inner radius or side (length)",
+    "c": "load radius or width (length)",
+    "r": "distance from the centre (length)",
+    "q": "pressure (force per area)",
+    "p": "force (force unit)",
+    "radius": "radius (length)",
+    "phi": "angle (radian)",
+    "alpha": "angle (radian)",
+    "g": "load (force per area)",
+    "s": "load (force per area)",
+    "r0": "distance (length)",
+    "size": "sides [a, b] (length)",
+    "at": "point [x, y] (length)",
+    "loads": "[moment, shear] (per length of circle)",
+    "x": "distance (length)",
+    "load": "load point [x, y] (length)",
+    "loadAt": "load point [xi, eta] (length)",
+    "patch": "patch, four numbers (length)",
+    "terms": "number of terms (count)",
+    "maxTerms": "most terms (count)",
+    "relTol": "relative tolerance (no unit)",
+    "term": "term function",
+    "code": "error code",
+    "value": "all input values",
+    "stdDev": "standard deviations (unit of each input)",
     "corr": "correlation matrix (no unit) or null",
 }
 OVERRIDES = {
@@ -209,7 +238,7 @@ def ktype(jtype: str) -> str:
     return SCALARS.get(jtype) or ARRAYS.get(jtype) or jtype
 
 
-def kparam(method: Method, param: Param) -> str:
+def kparam(param: Param) -> str:
     """Return one Kotlin parameter with its default value."""
     kind = ktype(param.jtype)
     default = DEFAULTS.get(param.name)
@@ -244,18 +273,19 @@ def kfunction(method: Method) -> list[str]:
     extra = f"C function: `rm_platesshells_{c_name(method)}`\n"
     extra = extra.strip()
     out = kdoc(method.doc, method.params, extra, "    ")
-    plist = ", ".join(kparam(method, p) for p in method.params)
+    plist = ", ".join(kparam(p) for p in method.params)
     call = f"JavaPlatesShells.{method.name}({', '.join(jarg(p) for p in method.params)})"
     if method.ret in TO_KOTLIN:
         call += ".toKotlin()"
     out.append(f"    fun {method.name}({plist}): {ktype(method.ret)} =")
     out.append(f"        {call}")
-    return out + [""]
+    return [*out, ""]
 
 
 def render_functions(methods: list[Method]) -> str:
     """Write PlatesShells.kt."""
-    lines = [BANNER.rstrip(), "", HEAD, "/** Plate and shell calculations over the Java package. */"]
+    lines = [BANNER.rstrip(), "", HEAD]
+    lines.append("/** Plate and shell calculations over the Java package. */")
     lines.append("object PlatesShells {")
     for method in methods:
         lines += kfunction(method)
@@ -265,7 +295,8 @@ def render_functions(methods: list[Method]) -> str:
 
 def krecord(record: Record) -> list[str]:
     """Write one data class with its conversion."""
-    props = [f"@property {p.name} {record.doc.params.get(p.name, 'component')}" for p in record.params]
+    docs = record.doc.params
+    props = [f"@property {p.name} {docs.get(p.name, 'component')}" for p in record.params]
     out = ["/**", f" * {record.doc.summary}"] + [f" * {ln}" for ln in props] + [" */"]
     fields = ", ".join(f"val {p.name}: {ktype(p.jtype)}" for p in record.params)
     out.append(f"data class {record.name}({fields})")
@@ -277,7 +308,7 @@ def krecord(record: Record) -> list[str]:
     else:
         args = ", ".join(f"{p.name}()" for p in record.params)
         out.append(f"internal fun {java}.toKotlin(): {record.name} = {record.name}({args})")
-    return out + [""]
+    return [*out, ""]
 
 
 def render_records(records: list[Record]) -> str:
@@ -312,8 +343,10 @@ def plain_words() -> dict[str, str]:
     """Read the In plain words paragraph of each function of functions.md."""
     text = FUNCTIONS_MD.read_text(encoding="utf-8")
     out = {}
-    for m in re.finditer(r"^### `([a-z][a-z0-9_]*)`\s*\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
-        para = re.search(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", m[2], re.S)
+    for m in re.finditer(
+        r"^### `([a-z][a-z0-9_]*)`\s*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
+    ):
+        para = re.search(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", m[2], re.DOTALL)
         if para:
             out[m[1]] = " ".join(para[1].split())
     return out
@@ -408,7 +441,8 @@ def main() -> int:
         if current == text:
             continue
         if args.check:
-            sys.stderr.write(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py\n")
+            name = path.relative_to(ROOT)
+            sys.stderr.write(f"gen_kotlin: {name} differs; run tools/gen_kotlin.py\n")
             bad = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)

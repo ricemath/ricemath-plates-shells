@@ -1,0 +1,14 @@
+rm_platesshells_annular_inner_load_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_annular_uniform_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_circular_patch_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_circular_point_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_circular_uniform_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_cone_pressure_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_conical_roof_weight_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_cylinder_pressure_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_ellipsoid_pressure_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_note_text	The Java package reads the note code inside Output and has no text call.
+rm_platesshells_sphere_pressure_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_spherical_dome_snow_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_spherical_dome_weight_f32_u	The Java package has no single-precision uncertain call; use the double call.
+rm_platesshells_torus_pressure_f32_u	The Java package has no single-precision uncertain call; use the double call.
