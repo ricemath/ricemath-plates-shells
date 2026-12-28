@@ -17,8 +17,9 @@
 //! example metres and newtons: lengths in m, pressures in N/m^2, moments per unit length in
 //! N m/m); angles are in radians. It is a calculation library of pure mechanics: it holds no
 //! design code factor, clause or table. The crate allocates nothing and is `no_std` without
-//! the default feature `std`. All transcendental math goes through `libm`, so results are the
-//! same bits on every platform.
+//! the default feature `std`. The crate depends on `libm` for elementary math functions and
+//! `ricemath-core` for shared measured-value and uncertainty types. All transcendental math goes
+//! through `libm`, so results are the same bits on every platform.
 //!
 //! ```
 //! use ricemath_plates_shells::{
