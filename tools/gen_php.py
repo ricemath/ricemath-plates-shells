@@ -110,7 +110,7 @@ def parse_params(text: str) -> list[Param]:
 def parse_functions(text: str, *, uncertain: bool) -> list[Func]:
     """Return the functions of one header, with the comment before each."""
     funcs = []
-    pattern = re.compile(r"/\*(.*?)\*/\s*\n((?:int32_t|const char \*)[^\n]*\);)", re.DOTALL)
+    pattern = re.compile(r"/\*((?:(?!\*/).)*)\*/\s*\n((?:int32_t|const char \*)[^\n]*\);)", re.DOTALL)
     for match in pattern.finditer(text):
         proto = PROTO.match(match.group(2).strip())
         if proto is None:
