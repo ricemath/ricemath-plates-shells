@@ -300,9 +300,8 @@ def input_count(protos: dict[str, Proto], name: str) -> int:
 def wrapper(proto: Proto, protos: dict[str, Proto]) -> tuple[str, str, str]:
     """Return the Swift name, the signature and the text of one wrapper."""
     prop = proto.name.endswith("_propagate")
-    base = proto.name.removesuffix("_u" if proto.name.endswith("_u") else "")
-    base = re.sub(r"_f32(?=_u$|$)", "", proto.name.removesuffix("_u"))
-    swift = camel(base)
+    base = re.sub(r"(_f32)?(_u|_propagate)?$", "", proto.name)
+    swift = camel(base) + ("Propagate" if prop else "")
     doc = f"    /// {proto.doc or swift}\n    ///\n    /// C function: `rm_platesshells_{proto.name}`.\n"
     if prop:
         return propagate_wrapper(proto, protos, swift, doc)
@@ -324,10 +323,10 @@ def propagate_wrapper(
     """Return the text of one propagate wrapper."""
     twin = protos[proto.name.removesuffix("_propagate") + "_u"]
     count = input_count(protos, proto.name)
-    outputs = 5 if out_type(twin).endswith("5") or "5_f32" in out_type(twin) else 2
+    outputs = 5 if "Uncertain5" in out_type(twin) else 2
     has_edge = any(n == "edge" for _, n in proto.params)
     decl = ["edge: Edge, "] * has_edge + ["value: [Double], stdDev: [Double], corr: [[Double]]? = nil"]
-    sig = f"{swift}Propagate({''.join(decl)}) throws -> Propagation"
+    sig = f"{swift}({''.join(decl)}) throws -> Propagation"
     lead = "edge.rawValue, " * has_edge
     call = f"rm_platesshells_{proto.name}({lead}v, s, c, ov, os, on, og, d)"
     body = (
@@ -335,7 +334,7 @@ def propagate_wrapper(
         f"stdDev: stdDev, corr: corr) {{ v, s, c, ov, os, on, og, d in\n"
         f"            {call}\n        }}\n"
     )
-    return f"{swift}Propagate", sig, f"{doc}    public static func {sig} {{\n{body}    }}\n"
+    return swift, sig, f"{doc}    public static func {sig} {{\n{body}    }}\n"
 
 
 def swift_field(ctype: str) -> str:
@@ -421,7 +420,7 @@ def table_row(base: str, group: list[Proto]) -> str:
     """Write the table line of one function."""
     first = next(p for p in group if not p.name.endswith(("_u", "_propagate", "_f32")))
     parts = []
-    for ctype, name in first.params:
+    for _, name in first.params:
         if name != "detail" and not name.startswith("out"):
             unit = OVERRIDES.get((base, name)) or UNITS.get(name, "input")
             parts.append(f"`{camel(name)}`: {unit}")
