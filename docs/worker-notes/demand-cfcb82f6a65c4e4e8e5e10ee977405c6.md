@@ -1,2 +1,0 @@
-Plan: csharp/ already had csproj, README, old publish workflow. Added csharp/pack.sh (copies all csharp/tests/*.cs, since Program.cs needs Dispatch.cs and UncertainChecks.cs), set Version/Authors/Tags in csproj, replaced nuget.yml with the given text, changed check_nupkg.py workflow rule (no publish, artifact nuget-package), gate.sh now runs bash csharp/pack.sh.
-Ran: python3 -I csharp/check_nupkg.py -> nuget.yml: pass. pack.sh not run: shell denied for dotnet/chmod commands in this session.
