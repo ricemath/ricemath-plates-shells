@@ -38,6 +38,248 @@
 | `noteText` | `note`: the note of an output, as a whole number. | a short text for the note, as text. |
 <!-- php-functions:end -->
 
+## Functions
+
+<!-- php-sections:begin -->
+### `circularUniform`
+
+**In plain words:** Tells you how a solid round plate bends when the same pressure pushes on all of it. Use it for a round lid or a round hatch under an even load.
+
+**PHP:** `PlatesShells::circularUniform(Plate $plate, Edge $edge, float $a, float $q, float $r): Result5`
+
+**Other forms:** `circularUniformF32`, `circularUniformMeasured`, `circularUniformF32Measured`, `circularUniformPropagate`.
+
+### `annularUniform`
+
+**In plain words:** Tells you how a flat ring (a round plate with a round hole) bends when the same pressure pushes on all of it. Use it for a washer-shaped plate or a flange whose inner edge is free.
+
+**PHP:** `PlatesShells::annularUniform(Plate $plate, Edge $edge, float $a, float $b, float $q, float $r): Result5`
+
+**Other forms:** `annularUniformF32`, `annularUniformMeasured`, `annularUniformF32Measured`, `annularUniformPropagate`.
+
+### `annularInnerLoad`
+
+**In plain words:** Tells you how a flat ring bends when a line load pulls or pushes along its inner edge. Use it when a post or a pipe carries a load into the inner edge of a washer-shaped plate.
+
+**PHP:** `PlatesShells::annularInnerLoad(Plate $plate, Edge $edge, float $a, float $b, float $p, float $r): Result5`
+
+**Other forms:** `annularInnerLoadF32`, `annularInnerLoadMeasured`, `annularInnerLoadF32Measured`, `annularInnerLoadPropagate`.
+
+### `circularPoint`
+
+**In plain words:** Tells you how a solid round plate bends when one force pushes on its centre. Use it for a plate with a single load on the middle, such as a heavy post on a round cover.
+
+**PHP:** `PlatesShells::circularPoint(Plate $plate, Edge $edge, float $a, float $p, float $r): Result5`
+
+**Other forms:** `circularPointF32`, `circularPointMeasured`, `circularPointF32Measured`, `circularPointPropagate`.
+
+### `circularPatch`
+
+**In plain words:** Tells you how a solid round plate bends when a pressure pushes on a disk at its centre only. Use it when the load covers the middle of the plate and not all of it.
+
+**PHP:** `PlatesShells::circularPatch(Plate $plate, Edge $edge, float $a, float $q, float $c, float $r): Result5`
+
+**Other forms:** `circularPatchF32`, `circularPatchMeasured`, `circularPatchF32Measured`, `circularPatchPropagate`.
+
+### `cylinderEdge`
+
+**In plain words:** Tells you how the wall of a long thin pipe bends near its end when a turning effort and a cutting force act on that end. Use it to see how far the bending reaches into the pipe.
+
+**PHP:** `PlatesShells::cylinderEdge(Plate $plate, float $radius, array $loads, float $x): Result4`
+
+**Other forms:** `cylinderEdgeF32`.
+
+### `sphericalDomeWeight`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries only its own weight. Use it for a dome roof of stone, concrete or metal, at one chosen angle from the top.
+
+**PHP:** `PlatesShells::sphericalDomeWeight(float $g, float $radius, float $phi): Result2`
+
+**Other forms:** `sphericalDomeWeightF32`, `sphericalDomeWeightMeasured`, `sphericalDomeWeightF32Measured`, `sphericalDomeWeightPropagate`.
+
+### `sphericalDomeSnow`
+
+**In plain words:** Tells you the forces in the skin of a round dome that carries a load such as snow. The load is given on each area of the ground below the dome. Use it for a dome under snow.
+
+**PHP:** `PlatesShells::sphericalDomeSnow(float $s, float $radius, float $phi): Result2`
+
+**Other forms:** `sphericalDomeSnowF32`, `sphericalDomeSnowMeasured`, `sphericalDomeSnowF32Measured`, `sphericalDomeSnowPropagate`.
+
+### `conicalRoofWeight`
+
+**In plain words:** Tells you the forces in the skin of a cone-shaped roof that carries only its own weight. Use it for a conical roof, at one chosen distance from the tip.
+
+**PHP:** `PlatesShells::conicalRoofWeight(float $g, float $alpha, float $s): Result2`
+
+**Other forms:** `conicalRoofWeightF32`, `conicalRoofWeightMeasured`, `conicalRoofWeightF32Measured`, `conicalRoofWeightPropagate`.
+
+### `levySimplySupported`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when all four edges rest on supports. It gives the same answer as `navier_uniform` and uses a shorter series. Use it when you want a fast and exact answer.
+
+**PHP:** `PlatesShells::levySimplySupported(Plate $plate, array $size, float $q, array $at, int $terms): ResultMoments`
+
+**Other forms:** `levySimplySupportedF32`.
+
+### `levyClamped`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and the other two are held fixed. Use it for a panel that is built into a wall on two sides.
+
+**PHP:** `PlatesShells::levyClamped(Plate $plate, array $size, float $q, array $at, int $terms): ResultMoments`
+
+**Other forms:** `levyClampedF32`.
+
+### `spherePressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ball when the gas or liquid inside pushes out. Use it for a balloon, a gas ball or a round tank.
+
+**PHP:** `PlatesShells::spherePressure(float $p, float $radius): Result2`
+
+**Other forms:** `spherePressureF32`, `spherePressureMeasured`, `spherePressureF32Measured`, `spherePressurePropagate`.
+
+### `cylinderPressure`
+
+**In plain words:** Tells you the pull in the wall of a long closed pipe or tank when the pressure inside pushes out. Use it for a boiler, a gas bottle or a pipe with closed ends. The result starts with the force along the pipe.
+
+**PHP:** `PlatesShells::cylinderPressure(float $p, float $radius): Result2`
+
+**Other forms:** `cylinderPressureF32`, `cylinderPressureMeasured`, `cylinderPressureF32Measured`, `cylinderPressurePropagate`.
+
+### `conePressure`
+
+**In plain words:** Tells you the pull in the wall of a thin cone when the pressure inside pushes out. Use it for a funnel or a conical tank, at one chosen ring of the cone.
+
+**PHP:** `PlatesShells::conePressure(float $p, float $alpha, float $r0): Result2`
+
+**Other forms:** `conePressureF32`, `conePressureMeasured`, `conePressureF32Measured`, `conePressurePropagate`.
+
+### `ellipsoidPressure`
+
+**In plain words:** Tells you the pull in the wall of a thin egg-shaped shell when the pressure inside pushes out. Use it for a tank with a dome-shaped end, at one chosen angle.
+
+**PHP:** `PlatesShells::ellipsoidPressure(float $p, float $a, float $b, float $phi): Result2`
+
+**Other forms:** `ellipsoidPressureF32`, `ellipsoidPressureMeasured`, `ellipsoidPressureF32Measured`, `ellipsoidPressurePropagate`.
+
+### `torusPressure`
+
+**In plain words:** Tells you the pull in the wall of a thin ring-shaped tube, like a tyre or a donut, when the pressure inside pushes out. Use it for a ring-shaped tank or a pipe bend.
+
+**PHP:** `PlatesShells::torusPressure(float $p, float $a, float $r0, float $phi): Result2`
+
+**Other forms:** `torusPressureF32`, `torusPressureMeasured`, `torusPressureF32Measured`, `torusPressurePropagate`.
+
+### `navierUniform`
+
+**In plain words:** Tells you how a rectangular plate bends when the same pressure pushes on all of it and all four edges rest on supports. Use it for a floor panel or a window pane under an even load.
+
+**PHP:** `PlatesShells::navierUniform(Plate $plate, array $size, float $q, array $at, int $terms): ResultMoments`
+
+**Other forms:** `navierUniformF32`.
+
+### `navierPatch`
+
+**In plain words:** Tells you how a rectangular plate bends when a pressure pushes on a smaller rectangle of it and all four edges rest on supports. Use it for a load that covers only part of the plate.
+
+**PHP:** `PlatesShells::navierPatch(Plate $plate, array $size, float $q, array $patch, array $at, int $terms): ResultMoments`
+
+**Other forms:** `navierPatchF32`.
+
+### `navierPoint`
+
+**In plain words:** Tells you how a rectangular plate bends when one force pushes on a single spot and all four edges rest on supports. Use it for a heavy leg or a machine foot on a plate.
+
+**PHP:** `PlatesShells::navierPoint(Plate $plate, array $size, float $p, array $load, array $at, int $terms): ResultMoments`
+
+**Other forms:** `navierPointF32`.
+
+### `annularUniformEdges`
+
+**In plain words:** Finds how a ring-shaped plate bends under pressure with a choice of support at each edge.
+
+**PHP:** `PlatesShells::annularUniformEdges(Plate $plate, array $edges, float $a, float $b, float $q, float $r): Result5`
+
+**Other forms:** `annularUniformEdgesF32`.
+
+### `annularRing`
+
+**In plain words:** Finds how a ring-shaped plate bends under a force spread around a circle.
+
+**PHP:** `PlatesShells::annularRing(Plate $plate, array $edges, float $a, float $b, float $p, float $c, float $r): Result5`
+
+**Other forms:** `annularRingF32`.
+
+### `levyEdgesUniform`
+
+**In plain words:** Tells you how a rectangular plate bends under an even pressure when two opposite edges rest on supports and each of the other two is supported, fixed or free. Use it for a panel with one free edge, such as a slab that cantilevers from a wall.
+
+**PHP:** `PlatesShells::levyEdgesUniform(Plate $plate, array $edges, array $size, float $q, array $at, int $terms): ResultMoments`
+
+**Other forms:** `levyEdgesUniformF32`.
+
+### `levyEdgesHydrostatic`
+
+**In plain words:** Like `levy_edges_uniform`, for a pressure that changes in a straight line from one edge to the other, such as the push of a liquid on a wall panel.
+
+**PHP:** `PlatesShells::levyEdgesHydrostatic(Plate $plate, array $edges, array $size, array $q, array $at, int $terms): ResultMoments`
+
+**Other forms:** `levyEdgesHydrostaticF32`.
+
+### `levyEdgesPoint`
+
+**In plain words:** Tells you how a rectangular plate bends under one concentrated force, with each of two opposite edges supported, fixed or free, and the other two supported.
+
+**PHP:** `PlatesShells::levyEdgesPoint(Plate $plate, array $edges, array $size, float $p, array $loadAt, array $at, int $terms): ResultMoments`
+
+**Other forms:** `levyEdgesPointF32`.
+
+### `circularOffcentre`
+
+**In plain words:** Finds how a round plate bends under one force that is not at its centre.
+
+**PHP:** `PlatesShells::circularOffcentre(Plate $plate, Edge $edge, float $a, float $p, float $c, array $at, int $terms): ResultOffcentre`
+
+**Other forms:** `circularOffcentreF32`.
+
+### `errorKind`
+
+**In plain words:** The kind number.
+
+**PHP:** `PlatesShells::errorKind(int $code): int`
+
+### `errorKindName`
+
+**In plain words:** The name of the kind, as text.
+
+**PHP:** `PlatesShells::errorKindName(int $code): string`
+
+### `version`
+
+**In plain words:** The version of the c library, as text.
+
+**PHP:** `PlatesShells::version(): string`
+
+### `seriesSumSt`
+
+**In plain words:** Adds terms until the last term is small compared with the sum. Use it for terms that shrink quickly. This rule does not prove that a series converges.
+
+**PHP:** `PlatesShells::seriesSumSt(callable $term, int $maxTerms, float $relTol): SeriesResult`
+
+### `seriesSumAitken`
+
+**In plain words:** Estimates a series sum from three successive partial sums. Use it to speed up an alternating series or a series whose terms shrink by a fixed ratio.
+
+**PHP:** `PlatesShells::seriesSumAitken(callable $term, int $maxTerms, float $relTol): SeriesResult`
+
+### `noteText`
+
+**In plain words:** A short text for the note, as text.
+
+**PHP:** `PlatesShells::noteText(int $note): string`
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
+<!-- php-sections:end -->
+
 ## Release notes
 
 No release yet.

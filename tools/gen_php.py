@@ -16,6 +16,8 @@ HEADERS = ("ricemath_platesshells.h", "ricemath_platesshells_uncertain.h")
 PREFIX = "rm_platesshells_"
 BEGIN = "<!-- php-functions:begin -->"
 END = "<!-- php-functions:end -->"
+SEC_BEGIN = "<!-- php-sections:begin -->"
+SEC_END = "<!-- php-sections:end -->"
 NOTE = "DO NOT EDIT: made by tools/gen_php.py from the C headers."
 ARRAY_LENGTH = {
     "size": 2,
@@ -110,7 +112,9 @@ def parse_params(text: str) -> list[Param]:
 def parse_functions(text: str, *, uncertain: bool) -> list[Func]:
     """Return the functions of one header, with the comment before each."""
     funcs = []
-    pattern = re.compile(r"/\*((?:(?!\*/).)*)\*/\s*\n((?:int32_t|const char \*)[^\n]*\);)", re.DOTALL)
+    pattern = re.compile(
+        r"/\*((?:(?!\*/).)*)\*/\s*\n((?:int32_t|const char \*)[^\n]*\);)", re.DOTALL
+    )
     for match in pattern.finditer(text):
         proto = PROTO.match(match.group(2).strip())
         if proto is None:
@@ -429,13 +433,52 @@ def missing(base: str) -> tuple[str, str]:
     raise SystemExit(message)
 
 
-def with_table(page: str, text: str) -> str:
+def plain_words(functions_md: str) -> dict[str, str]:
+    """Return the In plain words paragraph of each ### section of functions.md."""
+    out: dict[str, str] = {}
+    flags = re.MULTILINE | re.DOTALL
+    for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags):
+        pattern = r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)"
+        words = re.search(pattern, match.group(2), re.DOTALL)
+        if words:
+            out[match.group(1)] = " ".join(words.group(1).split())
+    return out
+
+
+def signatures(wrapper_text: str) -> dict[str, str]:
+    """Return the signature text of each method of the generated wrapper."""
+    found = re.findall(r"public static function (\w+)\((.*?)\): (\w+)", wrapper_text)
+    return {name: f"PlatesShells::{name}({args}): {ret}" for name, args, ret in found}
+
+
+def sections(funcs: list[Func], functions_md: str, wrapper_text: str) -> str:
+    """Return one ### section for each function, and the line for Rust-only functions."""
+    words = plain_words(functions_md)
+    sigs = signatures(wrapper_text)
+    groups: dict[str, list[str]] = {}
+    for func in funcs:
+        groups.setdefault(split_name(func.name)[0], []).append(method_name(func.name))
+    out: list[str] = []
+    for base, methods in groups.items():
+        text = words.get(base) or OTHER_ROWS[base][1].capitalize()
+        out += [f"### `{methods[0]}`", ""]
+        out += [f"**In plain words:** {text}", ""]
+        out += [f"**PHP:** `{sigs[methods[0]]}`", ""]
+        if len(methods) > 1:
+            out += ["**Other forms:** " + ", ".join(f"`{m}`" for m in methods[1:]) + ".", ""]
+    own = {split_name(f.name)[0] for f in funcs}
+    rust_only = [n for n in words if n not in own and n.islower()]
+    ticks = ", ".join(f"`{n}`" for n in rust_only)
+    return "\n".join([*out, f"Not in this language: {ticks}"])
+
+
+def between(page: str, marks: tuple[str, str], text: str) -> str:
     """Return the page with the text between the two marker comments."""
-    start, stop = page.find(BEGIN), page.find(END)
+    start, stop = page.find(marks[0]), page.find(marks[1])
     if start < 0 or stop < start:
-        message = "php/README.md has no pair of function table markers"
+        message = f"php/README.md has no pair of markers {marks[0]}"
         raise SystemExit(message)
-    return page[: start + len(BEGIN)] + "\n" + text + "\n" + page[stop:]
+    return page[: start + len(marks[0])] + "\n" + text + "\n" + page[stop:]
 
 
 def build(root: Path) -> dict[Path, str]:
@@ -445,13 +488,17 @@ def build(root: Path) -> dict[Path, str]:
     structs = parse_structs("\n".join(texts))
     functions_md = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     page_path = root / "php/README.md"
-    page = with_table(
-        page_path.read_text(encoding="utf-8"), table(funcs, section_rows(functions_md))
+    wrapper_text = wrapper(funcs, structs)
+    page = between(
+        page_path.read_text(encoding="utf-8"),
+        (BEGIN, END),
+        table(funcs, section_rows(functions_md)),
     )
+    page = between(page, (SEC_BEGIN, SEC_END), sections(funcs, functions_md, wrapper_text))
     return {
         root / "php/src/declarations.h": declarations(texts),
         root / "php/src/Results.php": result_classes(structs),
-        root / "php/src/PlatesShells.php": wrapper(funcs, structs),
+        root / "php/src/PlatesShells.php": wrapper_text,
         page_path: page,
     }
 
