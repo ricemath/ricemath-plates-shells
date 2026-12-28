@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, syntax, and the test programs.
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$(readlink -f "$0")")")"
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
