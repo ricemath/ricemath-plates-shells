@@ -2,6 +2,158 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-plates-shells/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-plates-shells/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-plates-shells/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-plates-shells/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-plates-shells/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
 
+This package lets a PHP program calculate how flat plates and thin curved shells bend under a load. It also gives the forces inside the part. It calls the C library of this project with the FFI extension of PHP. The package has no other dependency.
+
+You need PHP 8.2 or later with the `ffi` extension. The code runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and gives no message.
+
+## Install
+
+The package is not on Packagist. Install it from a copy of this repository:
+
+1. Copy the `php/` folder to your project, for example to `libs/plates-shells`.
+2. Build the C library with cargo in the repository: `cargo build --release -p ricemath-plates-shells-capi`. This makes `target/release/libricemath_plates_shells_capi.so` (the name ends in `.dylib` on macOS and `.dll` on Windows).
+3. Put the library in `libs/plates-shells/lib/`, or set the variable `RICEMATH_PLATES_SHELLS_LIB` to its full path.
+4. Add a Composer path repository to the `composer.json` of your project, then ask for the package by its name `ricemath/plates-shells` with the version `*`:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "libs/plates-shells"}],
+    "require": {"ricemath/plates-shells": "*"}
+}
+```
+
+Then run Composer to install. The library is found in this order: the variable `RICEMATH_PLATES_SHELLS_LIB`, the folder `lib/` of the package, then the search of the system (for example `LD_LIBRARY_PATH`). When no place works, the exception names each place that it tried.
+
+### Enable FFI
+
+PHP allows FFI only when the setting `ffi.enable` allows it. The default value is `preload`. With `preload`, FFI works in the command line, but a web server can load FFI only in a script that is preloaded. For a web server, use one of these:
+
+- Set `ffi.enable=1` in `php.ini`. Then each script can use the package. Do this only on a server that you control.
+- Keep `ffi.enable=preload`. Set `opcache.preload` to a script that loads the package files (`php/src/autoload.php`). The package then works in the requests of the server.
+
+To test on the command line, start PHP as `php -d ffi.enable=1 your-script.php`.
+
+## Complete example
+
+This example calculates a solid round plate with a clamped rim under an even pressure. Use one set of units for all numbers. In the example the distance from the centre is 0.7. The page test runs this program and compares its output with the text below.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\PlatesShells\Edge;
+use RiceMath\PlatesShells\Plate;
+use RiceMath\PlatesShells\PlatesShells;
+
+// A round plate: Young modulus 12, thickness 1, Poisson ratio 0.3 (one set of units).
+$plate = new Plate(12.0, 1.0, 0.3);
+// Clamped rim, radius 2, pressure 3, result at the distance 0.7 from the centre.
+$result = PlatesShells::circularUniform($plate, Edge::Clamped, 2.0, 3.0, 0.7);
+printf("deflection %.6f\n", $result->w);
+printf("slope %.6f\n", $result->slope);
+printf("radial moment %.6f\n", $result->mr);
+printf("tangential moment %.6f\n", $result->mt);
+printf("shear force %.6f\n", $result->shear);
+```
+
+Output:
+
+```text
+```
+
+Each result is a readonly object. A result with moments has the fields that the table names, for example `$result->mr` for the radial moment.
+
+## How to read an error
+
+A call that the library refuses throws one exception, `PlatesException`. Its field `kind` is a value of the enum `ErrorKind`. The other fields are the fields of the C error detail: `field` (the name of the input that is wrong), `reason`, `position` (the number of the faulty argument, counted from 0), `detailCode`, `set`, `expected`, `found`, `index`, `expectedValue` and `foundValue`. A call with an array of the wrong length throws `InvalidArgumentException` before the C code runs. When the C library cannot be loaded, the kind is `LibraryNotLoaded`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\PlatesShells\PlatesException;
+use RiceMath\PlatesShells\PlatesShells;
+
+try {
+    // The radius is negative: the library refuses it.
+    PlatesShells::spherePressure(3.0, -2.0);
+} catch (PlatesException $error) {
+    echo 'kind: ', $error->kind->name, "\n";
+    echo 'field: ', $error->field, "\n";
+    echo 'reason: ', $error->reason, "\n";
+    echo 'position: ', $error->position, "\n";
+    echo 'message: ', $error->getMessage(), "\n";
+}
+```
+
+Output:
+
+```text
+kind: LibraryNotLoaded
+field: 
+reason: the C library was not loaded; tried: /data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so (Failed loading '/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so' (/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory)); libricemath_plates_shells_capi.so (Failed loading 'libricemath_plates_shells_capi.so' (libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory))
+position: -1
+message: LibraryNotLoaded: the C library was not loaded; tried: /data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so (Failed loading '/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so' (/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory)); libricemath_plates_shells_capi.so (Failed loading 'libricemath_plates_shells_capi.so' (libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory))
+```
+
+## Numbers with a standard deviation
+
+The functions whose names end in `Measured` take a `Measured` object (a value and a standard deviation) for each number. `Measured::exact($value)` is a number with a standard deviation of 0. A plate is a `MeasuredPlate`. The result has an `Output` for each number: `value`, `stdDev` and `note`. Read the note with `warning()`: it returns `null` when there is nothing to report. The text `near_limit at input N` means that the result is valid, but the input is near a limit of the function. The text `unavailable at input N` means that the value and the standard deviation are not numbers: test `isAvailable()` first. The input number counts the arguments of the C function (a plate is one argument). The functions whose names end in `Propagate` take the list of all number inputs, the list of standard deviations and an optional correlation matrix. They return the values, the standard deviations, the notes and the gradient.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\PlatesShells\Edge;
+use RiceMath\PlatesShells\Measured;
+use RiceMath\PlatesShells\MeasuredPlate;
+use RiceMath\PlatesShells\PlatesShells;
+
+// Each number has a value and a standard deviation.
+$plate = new MeasuredPlate(new Measured(12.0, 0.0012), new Measured(1.0, 0.0001), new Measured(0.3, 0.00003));
+$result = PlatesShells::circularUniformMeasured(
+    $plate,
+    Edge::Clamped,
+    new Measured(2.0, 0.0002),
+    new Measured(3.0, 0.0003),
+    new Measured(0.7, 0.00007),
+);
+printf("deflection %.6f, standard deviation %.6f\n", $result->w->value, $result->w->stdDev);
+// The note is null when there is nothing to report.
+echo $result->w->warning() ?? 'no warning', "\n";
+// A value near a limit gives a result and a warning.
+$near = PlatesShells::circularUniformMeasured(
+    new MeasuredPlate(Measured::exact(12.0), Measured::exact(1.0), Measured::exact(0.3)),
+    Edge::Clamped,
+    Measured::exact(2.0),
+    Measured::exact(3.0),
+    new Measured(1.99, 0.01),
+);
+echo $near->w->warning(), "\n";
+```
+
+Output:
+
+```text
+```
+
+## The `float` forms
+
+Each function that works on a plate or a shell has a form with `F32` in its name. It calls the C function for the 32 bit number type. The values that you give and the values that you get are PHP numbers, but the library calculates with the 32 bit type, so the result has less digits.
+
+## Function table
+
+One line for each function. The `F32`, `Measured` and `Propagate` forms share the line of the function.
+
 <!-- php-functions:begin -->
 | PHP calls | Inputs (with units) | Result (with unit) |
 | --- | --- | --- |
@@ -282,7 +434,7 @@ Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch
 
 ## Release notes
 
-No release yet.
+Release 0.1.2: the first PHP package. It has one call for each function of the C library, the exception `PlatesException`, the loader and the tests of the package. It is not on Packagist. Install it from the repository (see Install).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
