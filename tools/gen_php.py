@@ -62,7 +62,7 @@ class Func:
     inputs: int
 
 
-def camel(name: str, first_upper: bool = False) -> str:
+def camel(name: str, *, first_upper: bool = False) -> str:
     """Return a snake_case name in camelCase (or PascalCase)."""
     parts = name.split("_")
     head = parts[0].capitalize() if first_upper else parts[0]
@@ -81,7 +81,7 @@ def declarations(texts: list[str]) -> str:
     for text in texts:
         for raw in strip_comments(text).splitlines():
             line = raw.strip()
-            skip = not line or line.startswith("#") or line == "}" or line.startswith("extern")
+            skip = not line or line.startswith(("#", "extern")) or line == "}"
             if skip or line in seen:
                 continue
             seen.add(line)
@@ -103,7 +103,7 @@ def parse_params(text: str) -> list[Param]:
     return out
 
 
-def parse_functions(text: str, uncertain: bool) -> list[Func]:
+def parse_functions(text: str, *, uncertain: bool) -> list[Func]:
     """Return the functions of one header, with the comment before each."""
     funcs = []
     pattern = re.compile(r"/\*(.*?)\*/\s*\n((?:int32_t|const char \*)[^\n]*\);)", re.DOTALL)
@@ -186,11 +186,23 @@ def edge_class(func: Func, param: Param) -> str:
     return "LevyEdge" if "levy" in func.name else "AnnularEdge"
 
 
+def marshal_edge(func: Func, param: Param) -> tuple[str, str, str]:
+    """Return the PHP parameter text, the set-up line and the call argument of an edge."""
+    var = "$" + camel(param.name)
+    cls = edge_class(func, param)
+    if param.name == "edge":
+        return f"{cls} {var}", "", f"{var}->value"
+    cvar = "$c" + camel(param.name, first_upper=True)
+    return f"array {var}", f"{cvar} = Native::edges($ffi, {var}, {cls}::class);", cvar
+
+
 def marshal(func: Func, param: Param) -> tuple[str, str, str]:
     """Return the PHP parameter text, the set-up line and the call argument."""
     name, ctype = param.name, param.ctype
+    if name in {"edge", "edges"}:
+        return marshal_edge(func, param)
     var = "$" + camel(name)
-    cvar = "$c" + camel(name, True)
+    cvar = "$c" + camel(name, first_upper=True)
     elem = "float" if "float" in ctype else "double"
     if "Plate" in ctype:
         php, helper = ("MeasuredPlate", "mplate") if "Measured" in ctype else ("Plate", "plate")
@@ -200,11 +212,6 @@ def marshal(func: Func, param: Param) -> tuple[str, str, str]:
     if ctype.startswith("rm_measured"):
         line = f"{cvar} = Native::measured($ffi, {var}, '{ctype}');"
         return f"Measured {var}", line, cvar
-    if name == "edge":
-        return f"{edge_class(func, param)} {var}", "", f"{var}->value"
-    if name == "edges":
-        cls = edge_class(func, param)
-        return f"array {var}", f"{cvar} = Native::edges($ffi, {var}, {cls}::class);", cvar
     if ctype.endswith("*") and name in ARRAY_LENGTH:
         line = f"{cvar} = Native::floats($ffi, '{elem}', {var}, {ARRAY_LENGTH[name]}, '{name}');"
         return f"array {var}", line, cvar
@@ -272,8 +279,10 @@ def propagate_method(func: Func) -> str:
         f"$outNote = $ffi->new('int32_t[{m}]');",
         f"$outGrad = $ffi->new('double[{m * n}]');",
         "$detail = Native::detail($ffi);",
-        f"$code = $ffi->{func.name}({lead}$cValue, $cStd, $cCorr, $outValue, $outStd, "
-        "$outNote, $outGrad, FFI::addr($detail));",
+        (
+            f"$code = $ffi->{func.name}({lead}$cValue, $cStd, $cCorr, $outValue, $outStd, "
+            "$outNote, $outGrad, FFI::addr($detail));"
+        ),
         "Native::check($code, $detail);",
         f"return Native::propagation($outValue, $outStd, $outNote, $outGrad, {m}, {n});",
     ]
@@ -299,8 +308,10 @@ def series_method(func: Func) -> str:
         "$sum = $ffi->new('double');",
         "$used = $ffi->new('uint32_t');",
         "$detail = Native::detail($ffi);",
-        f"$code = $ffi->{func.name}($callback, null, $maxTerms, $relTol, "
-        "FFI::addr($sum), FFI::addr($used), FFI::addr($detail));",
+        (
+            f"$code = $ffi->{func.name}($callback, null, $maxTerms, $relTol, "
+            "FFI::addr($sum), FFI::addr($used), FFI::addr($detail));"
+        ),
         "if ($failure !== null) {",
         "    throw $failure;",
         "}",
@@ -367,7 +378,8 @@ def wrapper(funcs: list[Func], structs: dict[str, list[Param]]) -> str:
 def section_rows(functions_md: str) -> dict[str, tuple[str, str]]:
     """Return the inputs and the result text of each ### section of functions.md."""
     rows: dict[str, tuple[str, str]] = {}
-    for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, re.MULTILINE | re.DOTALL):
+    flags = re.MULTILINE | re.DOTALL
+    for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags):
         body = match.group(2)
         inputs = re.search(r"\*\*Inputs:\*\*\n(.*?)\n\n", body, re.DOTALL)
         result = re.search(r"\*\*Result:\*\*\s*(.*?)\n\n", body, re.DOTALL)
