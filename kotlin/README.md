@@ -2,7 +2,89 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-plates-shells/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-plates-shells/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-plates-shells/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-plates-shells/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-plates-shells/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-plates-shells/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-plates-shells/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-plates-shells/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-plates-shells/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-plates-shells/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-plates-shells/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-plates-shells/blob/main/cobol/README.md)
 
-PLACEHOLDER
+This library does the arithmetic of flat plates and thin shells. A plate is a thin flat slab, such as a floor panel or a steel lid. A shell is a thin curved skin, such as a dome, a tank wall or a pipe. You give the size of the part, the material and the load. The library tells you how much the part bends and what forces and bending moments act inside it. Engineers, students and makers use it to check a design before they build it. For example, you can ask how far a round steel lid, 1 metre wide, bends down when the pressure of the water on it is known.
+
+The Kotlin package is a thin layer over the [Java package](https://github.com/ricemath/ricemath-plates-shells/blob/main/java/README.md). It adds named arguments, default arguments and results with field names. It does no calculation: each call goes to the Java package, and the Java package calls the C library.
+
+## Install
+
+Use the desktop or server JVM, Java 22 or later. The package does not run on Android. No package index has this package: build it from the source folder.
+
+Run these steps in a copy of this repository. You need `javac`, `kotlinc` and `cargo`.
+
+```sh
+cargo build --release -p ricemath-plates-shells-capi
+mkdir -p build/java build/kotlin
+javac --release 22 -d build/java java/src/main/java/com/ricemath/platesshells/*.java
+kotlinc -jvm-target 22 -cp build/java -d build/kotlin kotlin/src/main/kotlin/com/ricemath/platesshells/kotlin/*.kt
+```
+
+Put `build/java`, `build/kotlin` and `kotlin-stdlib.jar` on the class path. Set the system property `ricemath.plates-shells.lib` to the full path of the C library file. Run the program with native access enabled: `java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib=target/release/libricemath_plates_shells_capi.so ...`. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`. The environment variable `RICEMATH_PLATES_SHELLS_LIB` also works.
+
+## Complete example
+
+Save this as `Example.kt`:
+
+```kotlin
+import com.ricemath.platesshells.kotlin.Edge
+import com.ricemath.platesshells.kotlin.Measured
+import com.ricemath.platesshells.kotlin.MeasuredPlate
+import com.ricemath.platesshells.kotlin.Plate
+import com.ricemath.platesshells.kotlin.PlatesException
+import com.ricemath.platesshells.kotlin.PlatesShells
+import java.util.Locale
+
+fun main() {
+    val plate = Plate(e = 210e9, h = 0.01, nu = 0.3)
+    val result = PlatesShells.circularUniform(
+        plate = plate, edge = Edge.CLAMPED, a = 0.5, q = 1e4, r = 0.0,
+    )
+    println(String.format(Locale.ROOT, "w=%.10f mr=%.3f", result.w, result.mr))
+    try {
+        PlatesShells.spherePressure(p = 100.0, radius = -1.0)
+    } catch (error: PlatesException) {
+        println("${error.kind()}: ${error.detail().field()}")
+    }
+    val measured = MeasuredPlate(Measured(210e9, 2e9), Measured(0.01, 1e-4), Measured.exact(0.3))
+    val uncertain = PlatesShells.circularUniform(
+        plate = measured, edge = Edge.CLAMPED, a = Measured.exact(0.5),
+        q = Measured(1e4, 100.0), r = Measured.exact(0.0),
+    )
+    println(String.format(Locale.ROOT, "w=%.6e +/- %.2e", uncertain.w.value, uncertain.w.stdDev))
+    println("warnings=${uncertain.warnings.size}")
+}
+```
+
+Compile and run it on Linux:
+
+```sh
+kotlinc -jvm-target 22 -cp build/java:build/kotlin Example.kt -d build/example
+java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/target/release/libricemath_plates_shells_capi.so" -cp build/java:build/kotlin:build/example:kotlin-stdlib.jar ExampleKt
+```
+
+Output:
+
+```text
+OUTPUT_HERE
+```
+
+Use one consistent system of units. With metres and newtons, deflection is in m, slope is dimensionless, bending moments per length are in N m/m, and shear and membrane forces per length are in N/m. Angles are in radians.
+
+## Errors and result types
+
+Every failed call throws `PlatesException`. Its `kind()` is `INVALID_INPUT`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`; an uncertain call can also give `BAD_STD_DEV` or `BAD_CORRELATION`. Its `detail()` has the fields `field` and `reason`: `field` names the input that was wrong, and `reason` says why. In the example, `INVALID_INPUT: radius` means that the radius was not more than 0. An array with the wrong length throws `IllegalArgumentException`.
+
+Each calculation has a `Double` form and a `Float` form. Use `Plate` with `Double` and `PlateF32` with `Float`. The results are data classes with field names: `Result5` has `w`, `slope`, `mr`, `mt`, `shear`; `Result4` has `w`, `slope`, `mx`, `qx`; `ResultMoments` has `w`, `mx`, `my`, `mxy`; `ResultOffcentre` has `w`, `mr`, `mt`, `mrt`; `Result2` has `nMeridian`, `nHoop`. The `Float` results have the ending `F32`.
+
+## Numbers with an uncertainty
+
+Give `Measured(value, stdDev)` for an input that you know only to some accuracy; `Measured.exact(value)` has a standard deviation of 0. The call then returns `Uncertain5` or `Uncertain2`. Each output has `value`, `stdDev` (the standard deviation, in the unit of the value) and `gradient`. The `value` is the same number as the plain result.
+
+The note of an output tells you if you can trust it. A near-limit note means that an input is close to the end of its range: the result is valid, and `warnings` names the input. An output across a jump is not available: `isAvailable` is false, and reading `value` or `stdDev` throws `PlatesException`. A negative, infinite or NaN `stdDev` throws `PlatesException` of kind `BAD_STD_DEV`. The calls with the ending `Propagate` take arrays of values and standard deviations and an optional correlation matrix `corr`. The argument `terms` of the series calls has the default 41. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Functions
+
+All calls are on the object `PlatesShells`. Array inputs are `DoubleArray` or `FloatArray`. `size`, `at`, `load` and `loads` have two entries; `patch` has four. The table has one line for each function; the `float` and uncertain forms share the line. The C library has no bulk call and no batch call. A C function that the Java package does not have is in `kotlin/not-in-this-package.tsv` with its reason.
 
 <!-- functions:begin (written by tools/gen_kotlin.py) -->
 
@@ -202,6 +284,8 @@ PLACEHOLDER
 **Kotlin call:** `PlatesShells.circularOffcentre(plate: Plate, edge: Edge, a: Double, p: Double, c: Double, at: DoubleArray, terms: Int)`
 
 <!-- functions:end -->
+
+Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch_kernel`
 
 ## Release notes
 
