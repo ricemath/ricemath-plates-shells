@@ -21,7 +21,6 @@ HEADERS = (
     ROOT / "capi/include/ricemath_platesshells.h",
     ROOT / "capi/include/ricemath_platesshells_uncertain.h",
 )
-FUNCTIONS_MD = ROOT / "docs/pages/functions.md"
 OUT_DIR = ROOT / "swift/Sources/RiceMathPlatesShells"
 TSV = ROOT / "swift/not-in-this-package.tsv"
 PAGE = ROOT / "swift/README.md"
