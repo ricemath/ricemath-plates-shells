@@ -116,8 +116,8 @@ public struct SeriesResult: Sendable, Equatable {
 
 private final class TermBox {
     let term: (Int) -> Double
-    init(_ term: (Int) -> Double) {
-        self.term = withoutActuallyEscaping(term) { $0 }
+    init(_ term: @escaping (Int) -> Double) {
+        self.term = term
     }
 }
 

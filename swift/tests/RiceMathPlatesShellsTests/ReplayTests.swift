@@ -273,12 +273,14 @@ final class ReplayTests: XCTestCase {
     func testNamesTheFunctionsWithNoReplayData() throws {
         let replayed = Set(try Data.rows("tests/fixtures/cases.tsv").map { $0[0] })
             .union(try Data.rows("tests/data/annular_edges.tsv").map { $0[0] })
-            .union(["levy_edges_uniform", "levy_edges_hydrostatic", "levy_edges_point"])
+            .union(["levy_edges_uniform", "levy_edges_hydrostatic", "levy_edges_point", "circular_offcentre"])
         let names = try CoverageTests.headerNames().filter { name in
             !name.hasSuffix("_f32") && !name.hasSuffix("_u") && !name.hasSuffix("_propagate")
         }
+        let direct: Set<String> = ["error_kind", "error_kind_name", "note_text", "series_sum_aitken", "series_sum_st", "version"]
         for name in names where !replayed.contains(name) {
-            print("no replay data: rm_platesshells_\(name): the reference tables have no row for it")
+            let reason = direct.contains(name) ? "no reference table; ErrorTests checks it directly" : "the reference tables have no row for it"
+            print("no replay data: rm_platesshells_\(name): \(reason)")
         }
     }
 }
