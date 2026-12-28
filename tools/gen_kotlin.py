@@ -365,7 +365,7 @@ def forms_of(group: list[Method]) -> str:
     for method in group:
         types = {p.jtype for p in method.params}
         if method.name.endswith("Propagate"):
-            names.append("propagate")
+            names.append(f"propagate (`{method.name}`)")
         elif types & UNCERTAIN:
             names.append("uncertain")
         else:
