@@ -317,9 +317,6 @@ private fun replayUncertain() {
     println("uncertain_reference: $count rows")
 }
 
-private fun camel(name: String): String =
-    name.split("_").let { it[0] + it.drop(1).joinToString("") { w -> w.replaceFirstChar(Char::uppercase) } }
-
 private fun headerNames(): List<String> {
     val found = mutableSetOf<String>()
     for (h in listOf("ricemath_platesshells.h", "ricemath_platesshells_uncertain.h")) {
