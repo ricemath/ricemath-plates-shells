@@ -6,7 +6,7 @@ Imports System.IO
 Imports System.Reflection
 Imports RiceMath.PlatesShells
 
-Namespace RiceMath.PlatesShells.Vb.Tests
+Namespace VbChecks
     Public Module Program
         Private failures As Integer
 
@@ -145,10 +145,12 @@ Namespace RiceMath.PlatesShells.Vb.Tests
                     Dim mp As New MeasuredPlate(New Measured(x(0), u(0)), New Measured(x(1), u(1)), New Measured(x(2), u(2)))
                     Dim edge As Edge = If(c(1) = "ss", Edge.SimplySupported, Edge.Clamped)
                     Dim r As Uncertain5 = PlatesShells.CircularUniform(mp, edge, New Measured(x(3), u(3)), New Measured(x(4), u(4)), New Measured(x(5), u(5)))
-                    output = {r.W, r.Slope, r.Mr, r.Mt, r.Shear}(index)
+                    Dim all5 As UncertainOutput() = {r.W, r.Slope, r.Mr, r.Mt, r.Shear}
+                    output = all5(index)
                 Else
                     Dim r As Uncertain2 = PlatesShells.SpherePressure(New Measured(x(0), u(0)), New Measured(x(1), u(1)))
-                    output = {r.NMeridian, r.NHoop}(index)
+                    Dim all2 As UncertainOutput() = {r.NMeridian, r.NHoop}
+                    output = all2(index)
                 End If
                 Dim plain As Double() = Calculate(c(0), False, If(c(1) = "ss", Edge.SimplySupported, Edge.Clamped), x)
                 Require(BitConverter.DoubleToInt64Bits(output.Value) = BitConverter.DoubleToInt64Bits(plain(index)), id & " value bits")
