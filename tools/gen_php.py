@@ -331,14 +331,14 @@ def simple_method(func: Func) -> str:
     if func.name.endswith("version"):
         body = [
             "$ffi = Native::ffi();",
-            f"return FFI::string($ffi->{func.name}());",
+            f"return (string) $ffi->{func.name}();",
         ]
         return render(func, "version", [], "string", body)
     if func.name.endswith("note_text"):
-        body = ["$ffi = Native::ffi();", f"return FFI::string($ffi->{func.name}($note));"]
+        body = ["$ffi = Native::ffi();", f"return (string) $ffi->{func.name}($note);"]
         return render(func, "noteText", ["int $note"], "string", body)
     if func.name.endswith("error_kind_name"):
-        body = ["$ffi = Native::ffi();", f"return FFI::string($ffi->{func.name}($code));"]
+        body = ["$ffi = Native::ffi();", f"return (string) $ffi->{func.name}($code);"]
         return render(func, "errorKindName", ["int $code"], "string", body)
     body = ["$ffi = Native::ffi();", f"return $ffi->{func.name}($code);"]
     return render(func, "errorKind", ["int $code"], "int", body)

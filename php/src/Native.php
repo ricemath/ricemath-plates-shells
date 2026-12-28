@@ -55,21 +55,9 @@ final class Native
         if ($env !== false && $env !== '') {
             $out[] = $env;
         }
-        $bundled = dirname(__DIR__) . '/lib/' . $name;
-        if (is_file($bundled)) {
-            $out[] = $bundled;
-        } else {
-            $out[] = $bundled . ' (absent)';
-        }
+        $out[] = dirname(__DIR__) . '/lib/' . $name;
         $out[] = $name;
-        return array_values(array_filter($out, static fn (string $c): bool => !str_ends_with($c, ' (absent)')))
-            ?: [$name];
-    }
-
-    /** The names tried, for a message, including a file that is absent. */
-    public static function describe(): string
-    {
-        return implode(', ', self::candidates());
+        return $out;
     }
 
     public static function detail(FFI $ffi): CData

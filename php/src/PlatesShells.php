@@ -658,14 +658,14 @@ final class PlatesShells
     public static function errorKindName(int $code): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_platesshells_error_kind_name($code));
+        return (string) $ffi->rm_platesshells_error_kind_name($code);
     }
 
     /** The version of the library as a static 0 terminated text. (C function `rm_platesshells_version`) */
     public static function version(): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_platesshells_version());
+        return (string) $ffi->rm_platesshells_version();
     }
 
     /** Method ST: sums terms until a term is at most `rel_tol` times the partial sum. Writes the sum and the number of terms used. Not a divergence test. (C function `rm_platesshells_series_sum_st`) */
@@ -1327,6 +1327,6 @@ final class PlatesShells
     public static function noteText(int $note): string
     {
         $ffi = Native::ffi();
-        return FFI::string($ffi->rm_platesshells_note_text($note));
+        return (string) $ffi->rm_platesshells_note_text($note);
     }
 }
