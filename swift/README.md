@@ -41,14 +41,17 @@ Save this as `main.swift` in your program:
 ```swift
 import RiceMathPlatesShells
 
+func rounded(_ x: Double, _ scale: Double) -> Double { Double(Int64(x * scale + 0.5)) / scale }
+
 let plate = Plate(e: 210e9, h: 0.01, nu: 0.3)
 do {
     let result = try PlatesShells.circularUniform(
         plate: plate, edge: .clamped, a: 0.5, q: 1e4, r: 0.0)
-    print("w=\(result.w) mr=\(result.mr)")
+    print("w=\(rounded(result.w, 1e10)) mr=\(rounded(result.mr, 1e3))")
     let pressure = try PlatesShells.spherePressure(
         p: Measured(value: 100.0, stdDev: 1.0), radius: Measured(value: 2.0, stdDev: 0.01))
-    print("nHoop=\(pressure.nHoop.value) stdDev=\(pressure.nHoop.stdDev) note=\(pressure.nHoop.note)")
+    let hoop = pressure.nHoop
+    print("nHoop=\(hoop.value) stdDev=\(rounded(hoop.stdDev, 1e6)) note=\(hoop.note)")
     _ = try PlatesShells.spherePressure(p: 100.0, radius: -1.0)
 } catch let error as PlatesError {
     print("\(error.kind): \(error.field)")
@@ -58,7 +61,9 @@ do {
 Output:
 
 ```text
-OUTPUT
+w=0.0005078125 mr=203.125
+nHoop=100.0 stdDev=1.118034 note=0
+invalidInput: radius
 ```
 
 Use one consistent system of units. With metres and newtons, deflection is in m, slope is dimensionless, bending moments per length are in N m/m, and shear and membrane forces per length are in N/m. Angles are in radians.
