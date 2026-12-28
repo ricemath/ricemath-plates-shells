@@ -350,9 +350,11 @@ def simple_method(func: Func) -> str:
 
 def render(func: Func, name: str, params: list[str], returns: str, body: list[str]) -> str:
     """Return the text of one static method."""
-    lines = [method_doc(func)]
-    lines.append(f"    public static function {name}({', '.join(params)}): {returns}")
-    lines.append("    {")
+    lines = [
+        method_doc(func),
+        f"    public static function {name}({', '.join(params)}): {returns}",
+        "    {",
+    ]
     lines += [("        " + line) if line else "" for line in body]
     lines.append("    }")
     return "\n".join(lines)
