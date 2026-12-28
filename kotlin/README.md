@@ -65,7 +65,10 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.plates-shells.lib="$PWD/targe
 Output:
 
 ```text
-OUTPUT_HERE
+w=0.0005078125 mr=203.125
+INVALID_INPUT: radius
+w=5.078125e-04 +/- 1.68e-05
+warnings=0
 ```
 
 Use one consistent system of units. With metres and newtons, deflection is in m, slope is dimensionless, bending moments per length are in N m/m, and shear and membrane forces per length are in N/m. Angles are in radians.
