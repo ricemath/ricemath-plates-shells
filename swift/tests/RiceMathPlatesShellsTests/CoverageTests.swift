@@ -59,9 +59,10 @@ final class CoverageTests: XCTestCase {
         let page = try Data.lines("swift/README.md").joined(separator: "\n")
         XCTAssertFalse(page.contains("package: in preparation"))
         for name in try Self.headerNames() {
-            let base = name.replacingOccurrences(of: "_f32", with: "")
-                .replacingOccurrences(of: "_propagate", with: "").replacingOccurrences(
-                    of: "_u", with: "", options: .backwards)
+            var base = name
+            for suffix in ["_propagate", "_u", "_f32"] where base.hasSuffix(suffix) {
+                base.removeLast(suffix.count)
+            }
             let parts = base.split(separator: "_").map(String.init)
             let camel = parts[0] + parts.dropFirst().map { $0.capitalized }.joined()
             XCTAssertTrue(page.contains("`\(camel)`"), "the page has no line for \(camel)")
