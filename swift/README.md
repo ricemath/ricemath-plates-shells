@@ -111,8 +111,8 @@ Each function has a `Double` form and a `Float` form. Call them as `PlatesShells
 | `levyEdgesHydrostatic` | double, float | `plate`: plate of e, h, nu; `edges`: two edge codes; `size`: sides [a, b] (length); `q`: two pressures (force per area); `at`: point [x, y] (length); `terms`: number of terms (count) | w (length), mx, my, mxy (moment per length) |
 | `levyEdgesPoint` | double, float | `plate`: plate of e, h, nu; `edges`: two edge codes; `size`: sides [a, b] (length); `p`: force (force unit); `loadAt`: load point [xi, eta] (length); `at`: point [x, y] (length); `terms`: number of terms (count) | w (length), mx, my, mxy (moment per length) |
 | `circularOffcentre` | double, float | `plate`: plate of e, h, nu; `edge`: edge code (no unit); `a`: radius or side (length); `p`: force (force unit); `c`: load radius (length); `at`: point [r, theta] (length, radian); `terms`: number of terms (count) | w (length), mr, mt, mrt (moment per length) |
-| `seriesSumSt` | series sum, method ST | `maxTerms`: most terms (count); `relTol`: relative tolerance (no unit); `term`: term function | sum (unit of the terms), terms (count) |
-| `seriesSumAitken` | series sum, method A2 | `maxTerms`: most terms (count), at least 3; `relTol`: relative tolerance (no unit); `term`: term function | sum (unit of the terms), terms (count) |
+| `seriesSumSt` | series sum, method ST | `maxTerms`: most terms (count); `relTol`: relative tolerance (no unit); `term`: term | sum (unit of the terms), terms (count) |
+| `seriesSumAitken` | series sum, method A2 | `maxTerms`: most terms (count); `relTol`: relative tolerance (no unit); `term`: term (at least 3) | sum (unit of the terms), terms (count) |
 | `version` | text | none | version text |
 | `errorKind` | code | `code`: error code | error kind |
 | `errorKindName` | code | `code`: error code | text |

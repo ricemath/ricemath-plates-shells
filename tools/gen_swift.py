@@ -38,13 +38,11 @@ HAND = {
     "error_kind_name": "errorKindName(code: Int32)",
     "note_text": "noteText(note: Int32)",
 }
+SERIES_IN = "`maxTerms`: most terms (count); `relTol`: relative tolerance (no unit); `term`: term"
+SERIES_OUT = "sum (unit of the terms), terms (count)"
 HAND_ROWS = (
-    ("seriesSumSt", "series sum, method ST", "`maxTerms`: most terms (count); `relTol`: "
-     "relative tolerance (no unit); `term`: term function", "sum (unit of the terms), "
-     "terms (count)"),
-    ("seriesSumAitken", "series sum, method A2", "`maxTerms`: most terms (count), at least 3; "
-     "`relTol`: relative tolerance (no unit); `term`: term function", "sum (unit of the terms), "
-     "terms (count)"),
+    ("seriesSumSt", "series sum, method ST", SERIES_IN, SERIES_OUT),
+    ("seriesSumAitken", "series sum, method A2", SERIES_IN + " (at least 3)", SERIES_OUT),
     ("version", "text", "none", "version text"),
     ("errorKind", "code", "`code`: error code", "error kind"),
     ("errorKindName", "code", "`code`: error code", "text"),
@@ -249,7 +247,8 @@ def read_protos() -> list[Proto]:
             params = []
             for item in m[2].split(","):
                 words = item.replace("*", " * ").split()
-                params.append((" ".join(words[:-1]).replace(" * ", "*").replace(" *", "*"), words[-1]))
+                kind = " ".join(words[:-1]).replace(" * ", "*").replace(" *", "*")
+                params.append((kind, words[-1]))
             out.append(Proto(m[1], tuple(params), doc))
     return out
 
@@ -267,12 +266,20 @@ def classify(proto: Proto, ctype: str, name: str) -> Arg | None:
         return Arg(name, "edge: Edge", (), "edge.rawValue")
     if name == "edges":
         kind = "AnnularEdge" if proto.name.startswith("annular") else "LevyEdge"
-        pre = (f'try need(edges.count, 2, "edges")', "let c_edges = edges.map(\\.rawValue)")
+        pre = ('try need(edges.count, 2, "edges")', "let c_edges = edges.map(\\.rawValue)")
         return Arg(name, f"edges: [{kind}]", pre, "c_edges")
+    return classify_value(proto, ctype, name)
+
+
+def classify_value(proto: Proto, ctype: str, name: str) -> Arg:
+    """Map one number, array or measured parameter to a wrapper argument."""
+    plain = ctype.replace("const ", "")
+    lone = plain.rstrip("*")
     if plain in NUMBERS:
         return Arg(camel(name), f"{camel(name)}: {NUMBERS[plain]}", (), camel(name))
     if plain == "uint32_t":
-        return Arg(camel(name), f"{camel(name)}: Int = 41", (), f"UInt32(clamping: {camel(name)})")
+        call = f"UInt32(clamping: {camel(name)})"
+        return Arg(camel(name), f"{camel(name)}: Int = 41", (), call)
     if plain.endswith("*") and lone in NUMBERS:
         pre = (f'try need({camel(name)}.count, {SIZES.get(name, 2)}, "{name}")',)
         return Arg(camel(name), f"{camel(name)}: [{NUMBERS[lone]}]", pre, camel(name))
@@ -302,7 +309,8 @@ def wrapper(proto: Proto, protos: dict[str, Proto]) -> tuple[str, str, str]:
     prop = proto.name.endswith("_propagate")
     base = re.sub(r"(_f32)?(_u|_propagate)?$", "", proto.name)
     swift = camel(base) + ("Propagate" if prop else "")
-    doc = f"    /// {proto.doc or swift}\n    ///\n    /// C function: `rm_platesshells_{proto.name}`.\n"
+    cname = f"`rm_platesshells_{proto.name}`"
+    doc = f"    /// {proto.doc or swift}\n    ///\n    /// C function: {cname}.\n"
     if prop:
         return propagate_wrapper(proto, protos, swift, doc)
     args = [a for c, n in proto.params if (a := classify(proto, c, n))]
@@ -325,7 +333,8 @@ def propagate_wrapper(
     count = input_count(protos, proto.name)
     outputs = 5 if "Uncertain5" in out_type(twin) else 2
     has_edge = any(n == "edge" for _, n in proto.params)
-    decl = ["edge: Edge, "] * has_edge + ["value: [Double], stdDev: [Double], corr: [[Double]]? = nil"]
+    tail = "value: [Double], stdDev: [Double], corr: [[Double]]? = nil"
+    decl = ["edge: Edge, "] * has_edge + [tail]
     sig = f"{swift}({''.join(decl)}) throws -> Propagation"
     lead = "edge.rawValue, " * has_edge
     call = f"rm_platesshells_{proto.name}({lead}v, s, c, ov, os, on, og, d)"
@@ -360,9 +369,13 @@ def render_struct(cname: str, body: str) -> str:
         lines += ["    }"]
         if all(t in NUMBERS for t, _ in fields):
             items = ", ".join(f"Double({camel(n)})" for _, n in fields)
-            lines += ["", f"    /// The values in the order of the fields.", f"    public var components: [Double] {{ [{items}] }}"]
+            lines += ["", "    /// The values in the order of the fields."]
+            lines += [f"    public var components: [Double] {{ [{items}] }}"]
     else:
-        args = ", ".join(f"{n}: {camel(n)}" + (".c" if t in MEASURED or "Measured" in t else "") for t, n in fields)
+        args = ", ".join(
+            f"{n}: {camel(n)}" + (".c" if "Measured" in t or t in MEASURED else "")
+            for t, n in fields
+        )
         lines += [f"    var c: {cname} {{ {cname}({args}) }}"]
     return "\n".join([*lines, "}", ""]) + "\n"
 
@@ -446,7 +459,9 @@ def render_page_block(protos: list[Proto], wrappers: dict[str, str]) -> str:
                 f"### `{camel(name)}`\n\n**In plain words:** {text}\n\n**Swift call:** `{sig}`"
             )
     missing = sorted(set(words) - set(wrappers) - set(HAND))
-    note = "Not in this language: " + ", ".join(f"`{n}`" for n in missing) + "\n\n" if missing else ""
+    note = ""
+    if missing:
+        note = "Not in this language: " + ", ".join(f"`{n}`" for n in missing) + "\n\n"
     return "\n".join(rows) + "\n\n" + note + "\n\n".join(sections) + "\n"
 
 
