@@ -4,6 +4,9 @@
     <RootNamespace>RiceMath.PlatesShells</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageId>RiceMath.PlatesShells</PackageId>
+    <Version>0.1.2</Version>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>plates;shells;structural;engineering;bending;ricemath</PackageTags>
     <Description>Plates and shells calculations for .NET over the ricemath plates and shells C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
