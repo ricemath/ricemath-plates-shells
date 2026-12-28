@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic gate: build the tests and the example, run them, compare the page.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: Visual Basic: python3 is not installed" >&2; exit 1; }
