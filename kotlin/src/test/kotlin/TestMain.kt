@@ -330,11 +330,12 @@ private fun headerNames(): List<String> {
 }
 
 private fun report(names: List<String>) {
-    val missing = names.filter { n ->
-        val key = n.replace("_u", "_u")
-        !(replayed.contains(key) || replayed.contains(key.removeSuffix("_u")) && false)
+    val listed = Files.readAllLines(Path.of("kotlin/not-in-this-package.tsv")).map { it.split("\t")[0] }
+    for (n in names) {
+        if (!replayed.contains(n) && !listed.contains("rm_platesshells_$n")) {
+            println("no replay data: rm_platesshells_$n (the data files have no rows for this call)")
+        }
     }
-    missing.forEach { println("no replay data: rm_platesshells_$it (the data files have no rows for it)") }
 }
 
 private fun replay() {
@@ -433,7 +434,7 @@ private fun uncertainErrors() {
         expectKind(ErrorKind.BAD_STD_DEV, "std_dev") { PlatesShells.spherePressure(Measured(1.0, bad), Measured.exact(2.0)) }
     }
     val plate = MeasuredPlate(Measured.exact(12.0), Measured.exact(1.0), Measured.exact(0.3))
-    val ex = Measured.exact(_x)
+    val ex: (Double) -> Measured = { Measured.exact(it) }
     expectKind(ErrorKind.INVALID_INPUT, null) {
         PlatesShells.circularUniform(plate, Edge.CLAMPED, ex(2.0), ex(3.0), ex(3.0))
     }
@@ -448,8 +449,6 @@ private fun uncertainErrors() {
         )
     }
 }
-
-private val _x: (Double) -> Measured = { Measured.exact(it) }
 
 private fun page() {
     val page = Files.readString(Path.of("kotlin/README.md"))
