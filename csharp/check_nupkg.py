@@ -88,10 +88,10 @@ def check_workflow(text: str) -> None:
             _fail(f"action not pinned to a full commit id, or foreign: {use}")
     if "tags: ['v*']" not in text or "workflow_dispatch:" not in text:
         _fail("the triggers must be a v* tag and a manual start")
-    if "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in text:
-        _fail("publishing must need a v* tag")
-    if "environment: nuget" not in text or text.count("dotnet nuget push") != 1:
-        _fail("one push step in the environment nuget is needed")
+    if "nuget push" in text or "NUGET_API_KEY" in text or "secrets." in text:
+        _fail("the workflow must not publish or use a key")
+    if "name: nuget-package" not in text:
+        _fail("the workflow must upload the artifact nuget-package")
     for rid in PLATFORMS:
         if f"rid: {rid}" not in text:
             _fail(f"workflow does not build {rid}")
