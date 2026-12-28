@@ -2,6 +2,8 @@
 
 import Foundation
 
+struct UnknownFunction: Error { let name: String }
+
 /// Helpers of the tests: the repository root and the reading of the data files.
 enum Data {
     /// The root of the repository, found from the place of this file.

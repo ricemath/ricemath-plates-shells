@@ -245,7 +245,7 @@ final class ReplayTests: XCTestCase {
         case "spherical_dome_weight": return two(try S.sphericalDomeWeight(g: m[0], radius: m[1], phi: m[2]))
         case "spherical_dome_snow": return two(try S.sphericalDomeSnow(s: m[0], radius: m[1], phi: m[2]))
         case "conical_roof_weight": return two(try S.conicalRoofWeight(g: m[0], alpha: m[1], s: m[2]))
-        default: throw PlatesError.unknownFunction(name)
+        default: throw UnknownFunction(name: name)
         }
     }
 
@@ -265,7 +265,7 @@ final class ReplayTests: XCTestCase {
         case "spherical_dome_weight": return try S.sphericalDomeWeightPropagate(value: v, stdDev: s)
         case "spherical_dome_snow": return try S.sphericalDomeSnowPropagate(value: v, stdDev: s)
         case "conical_roof_weight": return try S.conicalRoofWeightPropagate(value: v, stdDev: s)
-        default: throw PlatesError.unknownFunction(name)
+        default: throw UnknownFunction(name: name)
         }
     }
 
