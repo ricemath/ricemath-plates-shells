@@ -1,0 +1,6 @@
+module CRiceMathPlatesShells [system] {
+    header "../../../capi/include/ricemath_platesshells.h"
+    header "../../../capi/include/ricemath_platesshells_uncertain.h"
+    link "ricemath_plates_shells_capi"
+    export *
+}
