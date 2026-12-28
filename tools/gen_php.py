@@ -33,6 +33,10 @@ OTHER_ROWS = {
         "`code`: an error code of the library, as a whole number.",
         "the name of the kind, as text.",
     ),
+    "note_text": (
+        "`note`: the note of an output, as a whole number.",
+        "a short text for the note, as text.",
+    ),
     "version": ("none.", "the version of the C library, as text."),
 }
 UNCERTAIN_NOTE = (
@@ -330,6 +334,9 @@ def simple_method(func: Func) -> str:
             f"return FFI::string($ffi->{func.name}());",
         ]
         return render(func, "version", [], "string", body)
+    if func.name.endswith("note_text"):
+        body = ["$ffi = Native::ffi();", f"return FFI::string($ffi->{func.name}($note));"]
+        return render(func, "noteText", ["int $note"], "string", body)
     if func.name.endswith("error_kind_name"):
         body = ["$ffi = Native::ffi();", f"return FFI::string($ffi->{func.name}($code));"]
         return render(func, "errorKindName", ["int $code"], "string", body)
@@ -353,7 +360,7 @@ def wrapper(funcs: list[Func], structs: dict[str, list[Param]]) -> str:
     for func in funcs:
         if "series_sum" in func.name:
             methods.append(series_method(func))
-        elif func.name.endswith(("version", "error_kind", "error_kind_name")):
+        elif func.name.endswith(("version", "error_kind", "error_kind_name", "note_text")):
             methods.append(simple_method(func))
         elif func.name.endswith("_propagate"):
             methods.append(propagate_method(func))
@@ -381,7 +388,7 @@ def section_rows(functions_md: str) -> dict[str, tuple[str, str]]:
     flags = re.MULTILINE | re.DOTALL
     for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags):
         body = match.group(2)
-        inputs = re.search(r"\*\*Inputs:\*\*\n(.*?)\n\n", body, re.DOTALL)
+        inputs = re.search(r"\*\*Inputs:\*\*\s*(.*?)\n\n", body, re.DOTALL)
         result = re.search(r"\*\*Result:\*\*\s*(.*?)\n\n", body, re.DOTALL)
         if inputs and result:
             rows[match.group(1)] = (cell(inputs.group(1)), first_sentence(result.group(1)))
@@ -396,6 +403,8 @@ def first_sentence(text: str) -> str:
 
 def cell(bullets: str) -> str:
     """Return the first sentence of each input bullet, joined for a table cell."""
+    if not bullets.startswith("-"):
+        return " ".join(bullets.split()).replace("|", "/")
     items = [first_sentence(b.lstrip("- ")) for b in bullets.splitlines() if b.strip()]
     return " ".join(items)
 
