@@ -62,6 +62,11 @@ printf("shear force %.6f\n", $result->shear);
 Output:
 
 ```text
+deflection 0.525529
+slope -0.419226
+radial moment 0.671813
+tangential moment 0.800438
+shear force -1.050000
 ```
 
 Each result is a readonly object. A result with moments has the fields that the table names, for example `$result->mr` for the radial moment.
@@ -95,11 +100,11 @@ try {
 Output:
 
 ```text
-kind: LibraryNotLoaded
-field: 
-reason: the C library was not loaded; tried: /data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so (Failed loading '/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so' (/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory)); libricemath_plates_shells_capi.so (Failed loading 'libricemath_plates_shells_capi.so' (libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory))
-position: -1
-message: LibraryNotLoaded: the C library was not loaded; tried: /data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so (Failed loading '/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so' (/data2/skybuild-keeper-runs/run-195161-1fa18796d0dd41089d4899a5c4cde522/demand-fe46ffb28b1d413cbe0b111536ea2660-20261227-183626/work/php/lib/libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory)); libricemath_plates_shells_capi.so (Failed loading 'libricemath_plates_shells_capi.so' (libricemath_plates_shells_capi.so: cannot open shared object file: No such file or directory))
+kind: InvalidInput
+field: radius
+reason: must be finite and greater than 0
+position: 1
+message: InvalidInput (radius): must be finite and greater than 0
 ```
 
 ## Numbers with a standard deviation
@@ -144,6 +149,9 @@ echo $near->w->warning(), "\n";
 Output:
 
 ```text
+deflection 0.525529, standard deviation 0.000298
+no warning
+near_limit at input 4
 ```
 
 ## The `float` forms
