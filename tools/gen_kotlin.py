@@ -209,12 +209,6 @@ def snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
 
-def camel(name: str) -> str:
-    """Return the camel case of a snake case name."""
-    first, *rest = name.split("_")
-    return first + "".join(w.capitalize() for w in rest)
-
-
 def c_name(method: Method) -> str:
     """Return the C function name (without the prefix) that a Java method calls."""
     types = {p.jtype for p in method.params}
@@ -277,16 +271,16 @@ def kfunction(method: Method) -> list[str]:
     call = f"JavaPlatesShells.{method.name}({', '.join(jarg(p) for p in method.params)})"
     if method.ret in TO_KOTLIN:
         call += ".toKotlin()"
-    out.append(f"    fun {method.name}({plist}): {ktype(method.ret)} =")
-    out.append(f"        {call}")
+    out.extend((f"    fun {method.name}({plist}): {ktype(method.ret)} =", f"        {call}"))
     return [*out, ""]
 
 
 def render_functions(methods: list[Method]) -> str:
     """Write PlatesShells.kt."""
     lines = [BANNER.rstrip(), "", HEAD]
-    lines.append("/** Plate and shell calculations over the Java package. */")
-    lines.append("object PlatesShells {")
+    lines.extend(
+        ("/** Plate and shell calculations over the Java package. */", "object PlatesShells {")
+    )
     for method in methods:
         lines += kfunction(method)
     lines[-1:] = ["}"]
@@ -299,8 +293,7 @@ def krecord(record: Record) -> list[str]:
     props = [f"@property {p.name} {docs.get(p.name, 'component')}" for p in record.params]
     out = ["/**", f" * {record.doc.summary}"] + [f" * {ln}" for ln in props] + [" */"]
     fields = ", ".join(f"val {p.name}: {ktype(p.jtype)}" for p in record.params)
-    out.append(f"data class {record.name}({fields})")
-    out.append("")
+    out.extend((f"data class {record.name}({fields})", ""))
     java = f"JavaPlatesShells.{record.name}"
     if record.name.startswith("Plate"):
         args = ", ".join(p.name for p in record.params)
