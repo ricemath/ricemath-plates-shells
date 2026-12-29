@@ -6,6 +6,7 @@ import ast
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -129,7 +130,7 @@ def test_stubs_match(parity: dict) -> None:
 
 def test_stub_names_cover_module(parity: dict) -> None:
     """When module names are compared with stub names, every module name is declared."""
-    stub = ast.parse((PACKAGE / "_native_pyo3.pyi").read_text())
+    stub = ast.parse((ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text())
     stub_names: set[str] = set()
     for node in stub.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
