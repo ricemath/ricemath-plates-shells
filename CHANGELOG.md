@@ -1,5 +1,6 @@
 # Release notes
 
+- Python: declare all compiled pyo3 module names in the type stub and check stub coverage without mypy.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page in preparation each, linked in the Languages line; the gate runs `kotlin/gate.sh`, `php/gate.sh`, `swift/gate.sh` and `vb/gate.sh` when they exist.
 - Licences: `NOTICE` now holds the licence texts of each crate that a compiled package contains (written by `tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in its licence folder; the npm package and the C archive carry the same NOTICE (checked by the gate). `go/NOTICE` is a copy of the root file, checked by a Go test.
 
@@ -29,6 +30,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 - Perl, R, Fortran and the Excel XLL: add the five expanded plate-load functions, with checked examples; Perl and Fortran also supply float forms.
 
 ## Unreleased
+
+- Python: declare all compiled pyo3 module names in the type stub and check stub coverage without mypy.
 
 - C archives: the shared library now names itself by its install location (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it next to where it is installed and not in the build folder of the maker.
 - Wheels: every wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into the wheel (`tools/python/stage_licences.sh`) and checks each wheel for them before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow step without them.
