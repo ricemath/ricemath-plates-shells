@@ -108,14 +108,44 @@ for (const [name, workflow] of [
 }
 
 
+for (const [name, from, to] of [
+  ["Ada build", 'step "Ada: build, warnings are errors"', 'step "Ada: gnatformat --check"'],
+  ["Ada AUnit tests", 'step "Ada: AUnit tests', 'step "Ada: the build left no file'],
+]) {
+  test(`Given no gprbuild on PATH, when the ${name} step runs, then the gate fails and names gprbuild`, () => {
+    const start = gate.indexOf(from);
+    const end = gate.indexOf(to, start + 1);
+    assert.ok(start >= 0 && end > start, `gate must contain the ${name} step`);
+    const dir = mkdtempSync(join(tmpdir(), "plates-ada-"));
+    try {
+      const bin = join(dir, "bin");
+      mkdirSync(bin);
+      const stepFn = gate.match(/^step\(\) .*$/m)[0];
+      const failFn = gate.match(/^fail\(\) .*$/m)[0];
+      writeFileSync(join(dir, "ada.sh"), [
+        "set -euo pipefail", stepFn, failFn,
+        `ada_obj=${JSON.stringify(join(dir, "target/ada"))}`,
+        gate.slice(start, end),
+      ].join("\n"));
+      const result = spawnSync("/bin/bash", [join(dir, "ada.sh")], {
+        cwd: dir, env: { HOME: dir, PATH: bin }, encoding: "utf8", timeout: 5000,
+      });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stderr, /gate: ERROR: required tool gprbuild is not installed/);
+      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
 test("only the repository-file guard can skip a step", () => {
   assert.deepEqual(gate.split("\n").filter(line => line.includes("SKIPPED")),
     ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-      '  echo "SKIPPED: gprbuild"',
       '  echo "SKIPPED: gnatformat"',
       '  echo "SKIPPED: gnatcheck"',
       '  echo "SKIPPED: gnatprove"',
-      '  echo "SKIPPED: AUnit"',
       '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
       '  echo "SKIPPED: excel/manifest.xml does not exist yet"',
       '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"']);
