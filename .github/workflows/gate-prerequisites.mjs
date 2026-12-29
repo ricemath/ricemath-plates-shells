@@ -205,7 +205,7 @@ test("CI runs the setup, prerequisite tests and gate on push and pull request", 
 test("Given ci.yml, when the gate job is read, then it runs in the image by sha256 digest", () => {
   const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
-  assert.ok(workflow.includes("ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9"));
+  assert.ok(workflow.includes("ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed"));
   assert.doesNotMatch(workflow, /setup-node|setup-go|rust-toolchain|apt-get|rustup/);
 });
 

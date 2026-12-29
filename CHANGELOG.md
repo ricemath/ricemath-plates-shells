@@ -31,6 +31,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+- CI: the GitHub check runs with corrected tool versions.
+
 - Python: declare all compiled pyo3 module names in the type stub and check stub coverage without mypy.
 
 - C archives: the shared library now names itself by its install location (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it next to where it is installed and not in the build folder of the maker.
