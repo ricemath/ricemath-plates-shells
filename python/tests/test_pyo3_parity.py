@@ -128,29 +128,6 @@ def test_stubs_match(parity: dict) -> None:
     expect(done.returncode == 0, done.stdout + done.stderr)
 
 
-def stub_declared_names(source: str) -> set[str]:
-    """Return module-level names declared by a Python stub."""
-    stub = ast.parse(source)
-    stub_names: set[str] = set()
-    for node in stub.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            stub_names.add(node.name)
-        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            pending = list(targets)
-            while pending:
-                target = pending.pop()
-                if isinstance(target, ast.Name):
-                    stub_names.add(target.id)
-                elif isinstance(target, (ast.Tuple, ast.List)):
-                    pending.extend(target.elts)
-        elif isinstance(node, ast.Import):
-            stub_names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            stub_names.update(alias.asname or alias.name for alias in node.names)
-    return stub_names
-
-
 def test_stub_exports_match_module(parity: dict) -> None:
     """When the stub and module exports are compared, their names are equal."""
     stub = ast.parse((ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text())
