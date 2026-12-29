@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the ctypes layer and the pyo3 module, compare names, signatures, errors and buffers."""
 
+import ast
 import re
 import subprocess
 import sys
@@ -124,3 +125,34 @@ def test_stubs_match(parity: dict) -> None:
         **run,
     )
     expect(done.returncode == 0, done.stdout + done.stderr)
+
+
+def test_stub_names_cover_module(parity: dict) -> None:
+    """When module names are compared with stub names, every module name is declared."""
+    stub = ast.parse((PACKAGE / "_native_pyo3.pyi").read_text())
+    stub_names: set[str] = set()
+    for node in stub.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            stub_names.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            pending = list(targets)
+            while pending:
+                target = pending.pop()
+                if isinstance(target, ast.Name):
+                    stub_names.add(target.id)
+                elif isinstance(target, (ast.Tuple, ast.List)):
+                    pending.extend(target.elts)
+        elif isinstance(node, ast.Import):
+            stub_names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            stub_names.update(alias.asname or alias.name for alias in node.names)
+
+    module_names = set(run_python(
+        Path(parity["path"]),
+        "import json\nfrom pyrmathplatesshells import _native_pyo3 as module\n"
+        "print(json.dumps([name for name in dir(module) "
+        "if not (name.startswith('__') and name.endswith('__'))]))\n",
+    ))
+    missing = module_names - stub_names
+    expect(not missing, f"module names missing from stub: {sorted(missing)}")
