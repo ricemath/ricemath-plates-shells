@@ -31,6 +31,8 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+- Python: declare all compiled pyo3 module names in the type stub and check stub coverage without mypy.
+
 - C archives: the shared library now names itself by its install location (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it next to where it is installed and not in the build folder of the maker.
 - Wheels: every wheel job stages LICENSE-MIT, LICENSE-APACHE and NOTICE into the wheel (`tools/python/stage_licences.sh`) and checks each wheel for them before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licences.rs` refuses a workflow step without them.
 - CI: the GitHub gate workflow runs on push only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's computer before merge.

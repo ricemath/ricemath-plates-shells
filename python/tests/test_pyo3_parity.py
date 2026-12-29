@@ -128,9 +128,9 @@ def test_stubs_match(parity: dict) -> None:
     expect(done.returncode == 0, done.stdout + done.stderr)
 
 
-def test_stub_names_cover_module(parity: dict) -> None:
-    """When module names are compared with stub names, every module name is declared."""
-    stub = ast.parse((ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text())
+def stub_declared_names(source: str) -> set[str]:
+    """Return module-level names declared by a Python stub."""
+    stub = ast.parse(source)
     stub_names: set[str] = set()
     for node in stub.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -148,7 +148,14 @@ def test_stub_names_cover_module(parity: dict) -> None:
             stub_names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             stub_names.update(alias.asname or alias.name for alias in node.names)
+    return stub_names
 
+
+def test_stub_names_cover_module(parity: dict) -> None:
+    """When module names are compared with stub names, every module name is declared."""
+    stub_names = stub_declared_names(
+        (ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text()
+    )
     module_names = set(
         run_python(
             Path(parity["path"]),

@@ -30,6 +30,7 @@ class PanicError(PlatesShellsError, ArithmeticError): ...
 class UnknownError(PlatesShellsError, ArithmeticError): ...
 
 ERRORS: dict[int, type[PlatesShellsError]]
+__all__: list[str]
 __all__: list[str] = [
     "ERRORS",
     "InvalidInputError",
