@@ -151,18 +151,21 @@ def stub_declared_names(source: str) -> set[str]:
     return stub_names
 
 
-def test_stub_names_cover_module(parity: dict) -> None:
-    """When module names are compared with stub names, every module name is declared."""
-    stub_names = stub_declared_names(
-        (ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text(),
+def test_stub_exports_match_module(parity: dict) -> None:
+    """When the stub and module exports are compared, their names are equal."""
+    stub = ast.parse((ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text())
+    stub_all = next(
+        node.value
+        for node in stub.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets)
     )
+    stub_names = set(ast.literal_eval(stub_all))
     module_names = set(
         run_python(
             Path(parity["path"]),
             "import json\nfrom pyrmathplatesshells import _native_pyo3 as module\n"
-            "print(json.dumps([name for name in dir(module) "
-            "if not (name.startswith('__') and name.endswith('__'))]))\n",
+            "print(json.dumps(module.__all__))\n",
         ),
     )
-    missing = module_names - stub_names
-    expect(not missing, f"module names missing from stub: {sorted(missing)}")
+    expect(stub_names == module_names, f"stub exports differ: {sorted(stub_names ^ module_names)}")
