@@ -1,0 +1,1 @@
+Plan: make missing gprbuild a failure in tools/gate.sh Ada build/test steps; update .github/workflows/gate-prerequisites.mjs skip expectations; add a test running that part with PATH lacking gprbuild; update docs/ada.md and changelog.
