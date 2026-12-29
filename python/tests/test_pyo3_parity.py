@@ -149,11 +149,13 @@ def test_stub_names_cover_module(parity: dict) -> None:
         elif isinstance(node, ast.ImportFrom):
             stub_names.update(alias.asname or alias.name for alias in node.names)
 
-    module_names = set(run_python(
-        Path(parity["path"]),
-        "import json\nfrom pyrmathplatesshells import _native_pyo3 as module\n"
-        "print(json.dumps([name for name in dir(module) "
-        "if not (name.startswith('__') and name.endswith('__'))]))\n",
-    ))
+    module_names = set(
+        run_python(
+            Path(parity["path"]),
+            "import json\nfrom pyrmathplatesshells import _native_pyo3 as module\n"
+            "print(json.dumps([name for name in dir(module) "
+            "if not (name.startswith('__') and name.endswith('__'))]))\n",
+        )
+    )
     missing = module_names - stub_names
     expect(not missing, f"module names missing from stub: {sorted(missing)}")
