@@ -1,5 +1,6 @@
 # Release notes
 
+- Gate: a missing `gprbuild` is an error in the Ada build and the Ada AUnit tests, not a skipped step; the gate names the tool. `.github/workflows/gate-prerequisites.mjs` tests this with a PATH that has no gprbuild.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page in preparation each, linked in the Languages line; the gate runs `kotlin/gate.sh`, `php/gate.sh`, `swift/gate.sh` and `vb/gate.sh` when they exist.
 - Licences: `NOTICE` now holds the licence texts of each crate that a compiled package contains (written by `tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in its licence folder; the npm package and the C archive carry the same NOTICE (checked by the gate). `go/NOTICE` is a copy of the root file, checked by a Go test.
 

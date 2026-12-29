@@ -21,7 +21,7 @@ alr with ricemath_plates_shells --use=<path of the copy>/ada
 
 The crate is not in the Alire index yet. Always give `--use`.
 
-Without Alire, build with `gprbuild` and use the project file `ada/ricemath_plates_shells.gpr` of the copy in your own project file:
+Without Alire, build with `gprbuild` (the package gprbuild must be installed; the gate stops with an error when it is missing, and the Ada tests cannot run without it) and use the project file `ada/ricemath_plates_shells.gpr` of the copy in your own project file:
 
 ```ada
 with "ricemath-plates-shells/ada/ricemath_plates_shells";
