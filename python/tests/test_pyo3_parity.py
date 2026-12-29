@@ -154,7 +154,7 @@ def stub_declared_names(source: str) -> set[str]:
 def test_stub_names_cover_module(parity: dict) -> None:
     """When module names are compared with stub names, every module name is declared."""
     stub_names = stub_declared_names(
-        (ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text()
+        (ROOT / "python" / "pyrmathplatesshells" / "_native_pyo3.pyi").read_text(),
     )
     module_names = set(
         run_python(
@@ -162,7 +162,7 @@ def test_stub_names_cover_module(parity: dict) -> None:
             "import json\nfrom pyrmathplatesshells import _native_pyo3 as module\n"
             "print(json.dumps([name for name in dir(module) "
             "if not (name.startswith('__') and name.endswith('__'))]))\n",
-        )
+        ),
     )
     missing = module_names - stub_names
     expect(not missing, f"module names missing from stub: {sorted(missing)}")
