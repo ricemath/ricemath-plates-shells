@@ -30,13 +30,14 @@ class PanicError(PlatesShellsError, ArithmeticError): ...
 class UnknownError(PlatesShellsError, ArithmeticError): ...
 
 ERRORS: dict[int, type[PlatesShellsError]]
-__all__: list[str] = [
+__all__ = [
     "ERRORS",
     "InvalidInputError",
     "NullPointerError",
     "PanicError",
     "PlatesShellsError",
     "UnknownError",
+    "_error_for",
     "annular_inner_load",
     "annular_inner_load_f32",
     "annular_ring",
