@@ -1,0 +1,9 @@
+# function	reason (functions with no rows in docs/validation-report.json; also listed with the same reasons in tests/validation_report_coverage.rs)
+batch_kernel	reports the kernel name: gives a text, no numeric result
+error_kind	C helper: maps an error to a number; gives no calculation
+error_kind_name	C helper: gives a text
+new	the constructor Plate::new is reported under the name plate
+note_text	C helper: gives a text
+series_sum_aitken	helper; checked with closed-form sums in tests/convergence.rs, no reference rows
+series_sum_st	helper; checked with closed-form sums in tests/convergence.rs, no reference rows
+version	gives a text
