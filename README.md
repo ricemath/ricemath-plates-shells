@@ -13,7 +13,7 @@ The crate is for Rust users. It follows Kirchhoff plate theory for plates and me
 - Two dependencies: `libm` for elementary math functions, and `ricemath-core` for shared measured-value and uncertainty types. Transcendental math goes through `libm`, so results have the same bits on every platform.
 - Every input is checked. A bad input gives an error, not a panic.
 
-**Sources:** 59 public functions are registered with their sources: 58 complete, 1 open gaps. See the [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md).
+The [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 

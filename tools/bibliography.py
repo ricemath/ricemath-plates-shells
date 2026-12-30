@@ -1,9 +1,10 @@
 """Source and method register of the public functions (standard library only).
 
---write  makes works.bib, docs/pages/bibliography.md, the `# References` part of each
-         function's rustdoc, a Sources line in docs/pages/functions.md and one README line.
---check  fails, with the name and what to write, when the register and src/ disagree or a
-         written file differs from what --write gives.
+--write  makes works.bib, docs/pages/bibliography.md (neither is in git), the `# References`
+         part of each function's rustdoc and a Sources line in docs/pages/functions.md.
+--check  writes works.bib and docs/pages/bibliography.md, and fails, with the name and what
+         to write, when the register and src/ disagree or another written file differs
+         from what --write gives.
 --root D uses the folder D instead of the repository (the tests use a small sample).
 Form of the files: docs/bibliography/README.md.
 """
@@ -24,6 +25,7 @@ KINDS = {
     "same-as",
 }
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 SITE = "https://github.com/ricemath/ricemath-plates-shells/blob/main/"
 FN = re.compile(r"^(\s*)pub fn (\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[^{]*\s+for\s+)?(\w+)")
@@ -317,24 +319,6 @@ def page_functions(root: Path, funcs: dict, gaps: dict) -> str:
     return "\n".join(res) + "\n"
 
 
-def readme_text(root: Path, names: list[str], done: int) -> str:
-    """Return README.md with the one Sources line."""
-    row = (
-        f"**Sources:** {len(names)} public functions are registered with their sources: "
-        f"{done} complete, {len(names) - done} open gaps. See the "
-        f"[bibliography]({SITE}docs/pages/bibliography.md)."
-    )
-    lines: list[str] = []
-    for x in (root / "README.md").read_text(encoding="utf-8").splitlines():
-        if x.startswith("**Sources:**"):
-            lines = lines[:-1] if lines and not lines[-1] else lines
-        else:
-            lines.append(x)
-    k = lines.index("## Install") if "## Install" in lines else len(lines)
-    lines[k:k] = [row, ""]
-    return "\n".join(lines) + "\n"
-
-
 def generate(root: Path) -> dict:
     """Return {relative path: text} of every written file."""
     mods, works, funcs, gaps, _ = load(root)
@@ -346,9 +330,6 @@ def generate(root: Path) -> dict:
         out[f"src/{m}.rs"] = rewrite_source(root, m, works, funcs, gaps)
     if (root / "docs/pages/functions.md").is_file():
         out["docs/pages/functions.md"] = page_functions(root, funcs, gaps)
-    if (root / "README.md").is_file():
-        names, done = counts(root, mods, funcs)
-        out["README.md"] = readme_text(root, names, done)
     return out
 
 
@@ -447,6 +428,12 @@ def check_gaps(
     return errs
 
 
+def write_file(path: Path, text: str) -> None:
+    """Write a generated file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
 def check(root: Path) -> list[str]:
     """Return the list of faults."""
     mods, works, funcs, gaps, first = load(root)
@@ -457,7 +444,9 @@ def check(root: Path) -> list[str]:
     if not errs:
         for rel, text in generate(root).items():
             path = root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            if rel in MADE:
+                write_file(path, text)
+            elif not path.is_file() or path.read_text(encoding="utf-8") != text:
                 errs.append(
                     f"{rel}: differs from the generated text; run tools/bibliography.py --write"
                 )
@@ -471,8 +460,7 @@ def main(argv: list[str]) -> int:
         root = Path(argv[argv.index("--root") + 1])
     if "--write" in argv:
         for rel, text in generate(root).items():
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_text(text, encoding="utf-8")
+            write_file(root / rel, text)
         return 0
     errs = check(root)
     for e in errs:
