@@ -1,0 +1,1 @@
+- Gate: a review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the gate steps of the languages that the change touched, via `tools/gate_scope.py`; a failing short run falls back to the whole gate. The merge gate runs every step as before.
