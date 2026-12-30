@@ -3,6 +3,7 @@
 
 import importlib
 import sys
+from typing import Any
 
 
 def lock_state() -> bool:
@@ -19,11 +20,22 @@ def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     return before == after
 
 
-def main() -> None:
-    """Print the two values in a fresh process: the import must not switch the lock back on."""
+def probe() -> tuple[bool, bool]:
+    """Return the lock state before and after the import of the package."""
     before = lock_state()
     importlib.import_module("pyrmathplatesshells")
-    sys.stdout.write(f"{before} {lock_state()}\n")
+    return before, lock_state()
+
+
+def child(queue: Any) -> None:
+    """Put the two values on a queue: run this in a fresh process."""
+    queue.put(probe())
+
+
+def main() -> None:
+    """Print the two values in a fresh process: the import must not switch the lock back on."""
+    before, after = probe()
+    sys.stdout.write(f"{before} {after}\n")
 
 
 if __name__ == "__main__":
