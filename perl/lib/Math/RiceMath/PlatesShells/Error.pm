@@ -1,6 +1,5 @@
 package Math::RiceMath::PlatesShells::Error;
 use 5.020;
-
 use strict;
 use warnings;
 use Carp qw(croak);
