@@ -31,6 +31,7 @@ This file lists what is new for a user of `ricemath-plates-shells` in each relea
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Python: declare all compiled pyo3 module names in the type stub and check stub coverage without mypy.
