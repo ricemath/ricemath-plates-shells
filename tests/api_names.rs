@@ -13,11 +13,20 @@ const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
 /// Functions with no scalar pin and no numeric edge sweep, each with the reason.
 const NOT_PINNED: [(&str, &str); 7] = [
     ("batch_kernel", "gives a text, the name of the kernel"),
-    ("error_kind", "C helper: maps an error to a number; not a calculation"),
+    (
+        "error_kind",
+        "C helper: maps an error to a number; not a calculation",
+    ),
     ("error_kind_name", "C helper: gives a text"),
     ("note_text", "gives a text"),
-    ("series_sum_aitken", "takes a closure; sums are checked in tests/convergence.rs"),
-    ("series_sum_st", "takes a closure; sums are checked in tests/convergence.rs"),
+    (
+        "series_sum_aitken",
+        "takes a closure; sums are checked in tests/convergence.rs",
+    ),
+    (
+        "series_sum_st",
+        "takes a closure; sums are checked in tests/convergence.rs",
+    ),
     ("version", "gives a text"),
 ];
 
@@ -56,9 +65,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))

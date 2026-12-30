@@ -161,15 +161,23 @@ fn whole_numbers_and_wrong_sizes() {
     let plate = Plate::new(2.1e11, 0.01, 0.3).unwrap();
     for terms in [0, 1, 2] {
         let name = format!("terms={terms}");
-        run(&name, &[], || navier_uniform(&plate, [2.0, 3.0], 1000.0, [0.4, 0.3], terms));
-        run(&name, &[], || levy_clamped(&plate, [2.0, 3.0], 1000.0, [0.4, 0.3], terms));
+        run(&name, &[], || {
+            navier_uniform(&plate, [2.0, 3.0], 1000.0, [0.4, 0.3], terms)
+        });
+        run(&name, &[], || {
+            levy_clamped(&plate, [2.0, 3.0], 1000.0, [0.4, 0.3], terms)
+        });
         run(&name, &[], || {
             circular_offcentre(&plate, Edge::Clamped, 1.0, 1.0, 0.3, [0.4, 0.2], terms)
         });
     }
     for max in [0, 1, 2, 3] {
-        run("series_sum_st", &[], || series_sum_st(max, 1e-9, |_| 1.0_f64));
-        run("series_sum_aitken", &[], || series_sum_aitken(max, 1e-9, |_| 1.0_f64));
+        run("series_sum_st", &[], || {
+            series_sum_st(max, 1e-9, |_| 1.0_f64)
+        });
+        run("series_sum_aitken", &[], || {
+            series_sum_aitken(max, 1e-9, |_| 1.0_f64)
+        });
     }
     // A permitted NaN: none of the plain functions documents NaN as an input or a result.
     assert!(batch_kernel().len() < 64);

@@ -143,6 +143,12 @@ fn given_cargo_toml_when_read_then_libm_is_exact() {
         .lines()
         .find(|l| l.trim_start().starts_with("libm"))
         .unwrap_or_default();
-    assert!(line.contains("\"=0.2.16\""), "libm must be \"=0.2.16\": {line}");
-    assert!(!line.contains("force-soft-floats"), "no force-soft-floats: {line}");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be \"=0.2.16\": {line}"
+    );
+    assert!(
+        !line.contains("force-soft-floats"),
+        "no force-soft-floats: {line}"
+    );
 }
