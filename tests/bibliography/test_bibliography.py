@@ -127,8 +127,19 @@ def test_via_without_work_and_direct_without_locator_fail() -> None:
 def test_edited_generated_file_fails() -> None:
     """Given a generated file edited by hand, when the check runs, then it fails."""
     root = sample()
-    (root / "docs/bibliography/works.bib").write_text("changed\n", encoding="utf-8")
-    assert "works.bib: differs" in errs(root)
+    path = root / "src/m.rs"
+    text = path.read_text(encoding="utf-8").replace("/// # References", "/// # Changed")
+    path.write_text(text, encoding="utf-8")
+    assert "src/m.rs: differs" in errs(root)
+
+
+def test_check_writes_the_made_files_and_does_not_compare_them() -> None:
+    """Given a changed works.bib, when the check runs, then it writes the file again."""
+    root = sample()
+    bib = root / "docs/bibliography/works.bib"
+    bib.write_text("changed\n", encoding="utf-8")
+    assert b.check(root) == []
+    assert bib.read_text(encoding="utf-8").startswith("% Made by")
 
 
 def test_spec_read_above_register_fails() -> None:
