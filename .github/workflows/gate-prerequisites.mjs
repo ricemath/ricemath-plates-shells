@@ -308,13 +308,13 @@ function checkReleaseWorkflow(workflow) {
   assert.match(check, /run: cargo test --workspace --locked --release[\s\S]*run: cargo package --locked/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:/m);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}[\s\S]*found=true[\s\S]*found=false/);
   assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-plates-shells/);
   assert.match(publish, /- run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   const actions = workflow.split("\n").filter(line => /\buses:/.test(line));
-  assert.equal(actions.length, 5);
+  assert.equal(actions.length, 8);
   for (const action of actions) {
     assert.match(action, /uses: [\w./-]+@[a-f0-9]{40} # \S+/);
     if (action.includes("actions/checkout")) assert.ok(ci.includes(action.trim()), `${action.trim()} must match ci.yml`);
