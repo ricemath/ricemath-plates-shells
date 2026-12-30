@@ -15,7 +15,7 @@ FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 def test_import_keeps_lock_state() -> None:
     """Given a fresh process, when the package is imported, then the lock state is as expected."""
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, str(PROBE)],
         capture_output=True,
         text=True,
