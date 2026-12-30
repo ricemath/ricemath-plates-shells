@@ -18,7 +18,10 @@ fn workflows() -> Result<Option<Vec<(String, String)>>, String> {
     let mut out = Vec::new();
     for entry in fs::read_dir(&dir).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
-        if matches!(path.extension().and_then(|e| e.to_str()), Some("yml" | "yaml")) {
+        if matches!(
+            path.extension().and_then(|e| e.to_str()),
+            Some("yml" | "yaml")
+        ) {
             let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
             out.push((path.display().to_string(), text));
         }
@@ -64,7 +67,9 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
         let word_start = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
         if word_start && bytes[i..i + 4] == ['L', 'I', 'B', '_'] {
             let mut j = i + 4;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == '_') {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == '_')
+            {
                 j += 1;
             }
             let name: String = bytes[i..j].iter().collect();
@@ -76,7 +81,9 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     }
     let mut missing = Vec::new();
     for (name, end) in used {
-        let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+        let defined = text
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{name}:")));
         let is_def_here = bytes.get(end) == Some(&':');
         if !defined && !is_def_here && !missing.contains(&name) {
             missing.push(name);
@@ -90,8 +97,10 @@ fn first_use(job: &str, program: &str) -> Option<usize> {
     job.lines().position(|l| {
         let l = l.trim_start();
         !l.starts_with('#')
-            && l.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' || c == '/'))
-                .any(|w| w == program)
+            && l.split(|c: char| {
+                !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' || c == '/')
+            })
+            .any(|w| w == program)
     })
 }
 
@@ -103,24 +112,34 @@ fn check(name: &str, text: &str) -> Vec<String> {
     }
     for (job, body) in jobs(text) {
         if body.contains("cpanm") && !(body.contains("PERL5LIB") && body.contains("GITHUB_ENV")) {
-            faults.push(format!("{name}: job {job} calls cpanm without PERL5LIB in GITHUB_ENV"));
+            faults.push(format!(
+                "{name}: job {job} calls cpanm without PERL5LIB in GITHUB_ENV"
+            ));
         }
         if let Some(use_at) = first_use(&body, "pytest") {
-            let install_at = body.lines().position(|l| l.contains("pip install") && l.contains("pytest"));
+            let install_at = body
+                .lines()
+                .position(|l| l.contains("pip install") && l.contains("pytest"));
             if install_at.is_none_or(|i| i > use_at) {
-                faults.push(format!("{name}: job {job} calls pytest and installs it in no earlier step"));
+                faults.push(format!(
+                    "{name}: job {job} calls pytest and installs it in no earlier step"
+                ));
             }
         }
         for program in ["javac", "java", "mvn"] {
             if let Some(use_at) = first_use(&body, program) {
                 let setup_at = body.lines().position(|l| l.contains(SETUP_JAVA));
                 if setup_at.is_none_or(|i| i > use_at) {
-                    faults.push(format!("{name}: job {job} calls {program} without an earlier setup-java step"));
+                    faults.push(format!(
+                        "{name}: job {job} calls {program} without an earlier setup-java step"
+                    ));
                 }
             }
         }
         if body.contains("JAVA_HOME_") {
-            faults.push(format!("{name}: job {job} looks for a machine Java by name"));
+            faults.push(format!(
+                "{name}: job {job} looks for a machine Java by name"
+            ));
         }
     }
     faults
@@ -143,7 +162,10 @@ fn workflows_define_and_install_what_they_use() -> Result<(), String> {
 fn undefined_lib_name_is_named() {
     let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
     let faults = check("w.yml", text);
-    assert_eq!(faults, vec!["w.yml: the name LIB_B is used and not defined".to_string()]);
+    assert_eq!(
+        faults,
+        vec!["w.yml: the name LIB_B is used and not defined".to_string()]
+    );
 }
 
 #[test]
@@ -156,7 +178,7 @@ fn java_without_setup_and_cpanm_without_perl5lib_fail() {
 #[test]
 fn pytest_installed_earlier_passes() {
     let ok = "jobs:\n  j:\n    steps:\n      - run: python -m pip install pytest\n      - run: python -m pytest -q\n";
-    assert!(check("w.yml", ok).is_empty());
+    assert_eq!(check("w.yml", ok), Vec::<String>::new());
     let bad = "jobs:\n  j:\n    steps:\n      - run: python -m pytest -q\n";
     assert_eq!(check("w.yml", bad).len(), 1);
 }
