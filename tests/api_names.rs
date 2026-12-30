@@ -10,6 +10,17 @@ const PREFIX: &str = "rm_platesshells_";
 /// Endings of a second form of a function. The plain function has the test.
 const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
 
+/// Functions with no scalar pin and no numeric edge sweep, each with the reason.
+const NOT_PINNED: [(&str, &str); 7] = [
+    ("batch_kernel", "gives a text, the name of the kernel"),
+    ("error_kind", "C helper: maps an error to a number; not a calculation"),
+    ("error_kind_name", "C helper: gives a text"),
+    ("note_text", "gives a text"),
+    ("series_sum_aitken", "takes a closure; sums are checked in tests/convergence.rs"),
+    ("series_sum_st", "takes a closure; sums are checked in tests/convergence.rs"),
+    ("version", "gives a text"),
+];
+
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
     fs::read_to_string(path).unwrap_or_default()
@@ -71,7 +82,10 @@ fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
         ("the validation report", report),
     ] {
-        let lost = missing(&text);
+        let lost: Vec<String> = missing(&text)
+            .into_iter()
+            .filter(|n| what == "the validation report" || NOT_PINNED.iter().all(|(k, _)| k != n))
+            .collect();
         assert!(lost.is_empty(), "{what} lacks {lost:?}");
     }
 }

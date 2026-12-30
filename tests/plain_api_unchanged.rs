@@ -134,3 +134,15 @@ fn dump_plain_api() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+#[test]
+fn given_cargo_toml_when_read_then_libm_is_exact() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+        .unwrap_or_default();
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap_or_default();
+    assert!(line.contains("\"=0.2.16\""), "libm must be \"=0.2.16\": {line}");
+    assert!(!line.contains("force-soft-floats"), "no force-soft-floats: {line}");
+}
