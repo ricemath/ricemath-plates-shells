@@ -3,7 +3,7 @@
 
 import importlib
 import sys
-from typing import Any
+from collections.abc import Callable
 
 
 def lock_state() -> bool:
@@ -27,9 +27,9 @@ def probe() -> tuple[bool, bool]:
     return before, lock_state()
 
 
-def child(queue: Any) -> None:
-    """Put the two values on a queue: run this in a fresh process."""
-    queue.put(probe())
+def child(put: Callable[[tuple[bool, bool]], object]) -> None:
+    """Put the two values to a callable: run this in a fresh process."""
+    put(probe())
 
 
 def main() -> None:

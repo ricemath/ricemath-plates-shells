@@ -14,7 +14,7 @@ def test_import_keeps_lock_state() -> None:
     """Given a fresh process, when the package is imported, then the lock state is as expected."""
     context = multiprocessing.get_context("spawn")
     queue = context.Queue()
-    worker = context.Process(target=child, args=(queue,))
+    worker = context.Process(target=child, args=(queue.put,))
     worker.start()
     before, after = queue.get(timeout=60)
     worker.join(timeout=60)
