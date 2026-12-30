@@ -2,8 +2,6 @@
 //! a review does not touch). The crate package has no tools/, so the test passes with a message
 //! when python3 or the file is not there.
 
-mod common;
-
 #[test]
 fn gate_scope_self_test_passes() {
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate_scope.py");
