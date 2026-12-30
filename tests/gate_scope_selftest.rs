@@ -9,7 +9,9 @@ fn gate_scope_self_test_passes() {
         eprintln!("gate_scope self-test skipped: tools/gate_scope.py is not in this package");
         return;
     }
-    let python = std::process::Command::new("python3").arg("--version").output();
+    let python = std::process::Command::new("python3")
+        .arg("--version")
+        .output();
     if python.map(|o| !o.status.success()).unwrap_or(true) {
         eprintln!("gate_scope self-test skipped: python3 is not installed");
         return;
