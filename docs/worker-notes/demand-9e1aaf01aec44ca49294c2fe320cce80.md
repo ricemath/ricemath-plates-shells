@@ -12,3 +12,5 @@ Packaged crate test passed; test correctly skips repository-tool checks without 
 Focused docs and lint scripts passed; rustfmt found formatting only, now formatted.
 Clippy and focused Rust suite are running; next inspect final diff and rerun any failure.
 - 2026-12-31T19:25:19Z launcher: no commit for 60 s; 519 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, AGENTS.md, CHANGELOG.d/assistant.md, CHANGELOG.d/gate-missing-tools.md, README.md, csharp/README.md, csharp/pack.sh, docs/assistant/README.md, docs/assistant/functions.json, docs/assistant/questions.tsv, docs/c-api.md, docs/excel-xll.md.
+All focused Rust, generator, docs, parts, lint, ruff, format, and clippy checks pass.
+Whole gate stayed unrun per session limit; factory must run it on final head.
