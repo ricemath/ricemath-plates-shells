@@ -18,3 +18,4 @@ Corrected mutation selector now catches cone sign as expected; all completed mut
 All focused static checks and doctests are green. Mutation sweep continues through cylinder and shell operations; no missed mutation or timeout in the corrected run.
 Current ignore scan finds one intentional plain-API oracle output helper, not an ignored verification assertion. Reviewing and documenting its role before final handoff.
 Documented the intentionally ignored compatibility-output helper and its generator dependency; no ignored finding regression remains. Mutation sweep is through Navier, with both types catching every completed mutant.
+Final: all 38 sign/gain mutants caught in f32 and f64, zero misses/timeouts; report generated. Focused suites, doctests, bibliography tests and static checks pass. F4/F7 limits documented; full gate deferred to factory as required.

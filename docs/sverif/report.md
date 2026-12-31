@@ -414,3 +414,15 @@ Focused standard-mode validation: 37 SVERIF, 5 Levy and 2 validation-report test
 pass, with no ignored or failed tests. No fixture, production formula or numerical
 result changed. The session requires the factory to run the whole gate, so no
 new full-gate pass is claimed here.
+
+Final bounded mutation command exited 0: `Scope mutation proof: 38 caught,
+0 missed, 0 timeouts`. Each of the nineteen operations has both a sign and gain
+mutation caught by both fresh-point precision tests. The generated table is
+`docs/mutants/sverif-scope.md`.
+
+Additional focused evidence: 62 Rust doctests and thirteen bibliography generator
+checks pass. The generator's explicit-citation regression fails against the base
+implementation. The 37/5/2 focused Rust suites also pass without default features.
+Focused Clippy, Ruff, formatting, fixture integrity, spec consistency, bibliography
+consistency and lint self-tests pass. The intentional compatibility-output helper
+ignore is explained in followups.md; no ignored finding regression was left hidden.
