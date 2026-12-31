@@ -40,8 +40,8 @@ def run_tests(work: pathlib.Path) -> subprocess.CompletedProcess[str]:
             "--test-threads=1",
         ],
         cwd=work,
-        env={
-            **os.environ,
+        env=os.environ
+        | {
             "CARGO_TARGET_DIR": str(work / "target"),
             "PATH": str(pathlib.Path(shutil.which("rustup") or "rustup").parent)
             + os.pathsep
@@ -101,10 +101,10 @@ def sweep(work: pathlib.Path) -> list[str]:
         head = match.start()
         start = original.index("{", head)
         end = body_end(original, start)
-        for label, expression in [
+        for label, expression in (
             ("sign", "-component"),
             ("gain", "component * T::TWO"),
-        ]:
+        ):
             body = (
                 "{ (|| {"
                 + original[start + 1 : end]
@@ -119,7 +119,7 @@ def sweep(work: pathlib.Path) -> list[str]:
                 path.write_text(original)
             caught = result.returncode == 101 and all(
                 "test " + test + " ... FAILED" in result.stdout
-                for test in ["fresh_points_f32", "fresh_points_f64"]
+                for test in ("fresh_points_f32", "fresh_points_f64")
             )
             if not caught:
                 msg = (
@@ -148,9 +148,9 @@ def main() -> None:
         prefix="sverif-scope-", dir=ROOT / "target"
     ) as folder:
         work = pathlib.Path(folder)
-        for name in ["src", "tests", "vendor", "capi", "wasm", ".cargo"]:
+        for name in ("src", "tests", "vendor", "capi", "wasm", ".cargo"):
             shutil.copytree(ROOT / name, work / name)
-        for name in ["Cargo.toml", "Cargo.lock"]:
+        for name in ("Cargo.toml", "Cargo.lock"):
             shutil.copy2(ROOT / name, work / name)
         rows = sweep(work)
     report = (
