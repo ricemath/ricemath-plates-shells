@@ -3,12 +3,13 @@
 
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_plates_shells_capi.so";
 
-/// The target folder: CARGO_TARGET_DIR, or the workspace `target/` folder.
+/// The target folder: `CARGO_TARGET_DIR`, or the workspace `target/` folder.
 fn target_base() -> PathBuf {
     match env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
@@ -33,7 +34,7 @@ fn candidates(base: &Path, profile: &str, triple: Option<&str>) -> Vec<PathBuf> 
 /// Builds the cdylib into the workspace target folder (on the build machine only), then returns
 /// the first place of the library that exists. `None` means that the library is absent on a musl
 /// system or on a system other than the build machine: the caller then ends the test.
-/// A cross build is named by CARGO_BUILD_TARGET; its library lies in the folder of that triple.
+/// A cross build is named by `CARGO_BUILD_TARGET`; its library lies in the folder of that triple.
 fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
     let release = !cfg!(debug_assertions);
     let profile = if release { "release" } else { "debug" };
@@ -56,8 +57,8 @@ fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
         if release {
             build.arg("--release");
         }
-        let built = build.status().map(|s| s.success()).unwrap_or(false);
-        if !built && !musl {
+        let build_ok = build.status().is_ok_and(|s| s.success());
+        if !build_ok && !musl {
             return Err(std::io::Error::other("cargo build of the cdylib failed"));
         }
     }
@@ -68,7 +69,11 @@ fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
         return Ok(Some(path));
     }
     if musl || cross {
-        println!("skipped: no shared library ({SHORT_NAME}) on this system (musl or not the build machine)");
+        let mut out = std::io::stdout().lock();
+        writeln!(
+            out,
+            "skipped: no shared library ({SHORT_NAME}) on this system (musl or not the build machine)"
+        )?;
         return Ok(None);
     }
     Err(std::io::Error::other(format!(
