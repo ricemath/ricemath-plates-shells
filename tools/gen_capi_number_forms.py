@@ -108,7 +108,7 @@ def tests(items, rows):
             raise ValueError(short)
         result, fields = OUT[output]
         lines += ['#[test]', f'fn {short}_forms() {{']
-        for form in ('ratio', 'i64', 'f32'):
+        for form in (('f32',) if row['ratio'] == '-' else ('ratio', 'i64', 'f32')):
             plain = 'f32' if form == 'f32' else 'integer_plain' if form == 'i64' else 'f64'
             values = [argument(a, k, form) for a, (_, k) in zip(args, params, strict=True)]
             base = [argument(a, k, plain) for a, (_, k) in zip(args, params, strict=True)]
@@ -147,6 +147,8 @@ def build():
     generated = []
     for name, params, output in items:
         row = rows[name.removeprefix('rm_platesshells_')]
+        if row['ratio'] == '-':
+            continue
         if row['ratio'] != 'rounded' or row['f32'] == '-':
             raise ValueError(f'{name}: unsupported index change; update C forms explicitly')
         generated += [wrapper(name, params, output, form) for form in ('ratio', 'i64')]
@@ -157,6 +159,7 @@ def build():
                'does not carry their inputs or results. This includes variable slices, callbacks\n'
                'and records with no C layout. Fixed arrays and plate records in the present\n'
                'binding use caller memory and stack conversion, with no library allocation.\n\n'
+               + 'The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent because the index marks them `-`.\n\n'
                + ', '.join(f'`{n}`' for n in absent) + '.\n<!-- c-number-forms:end -->')
     page = ROOT / 'docs/c-api.md'
     current = page.read_text()
