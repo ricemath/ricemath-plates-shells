@@ -870,6 +870,20 @@ fn worked_example_output(n: usize) -> Result<String, Box<dyn core::error::Error>
         .to_string())
 }
 
+fn worked_example_python(n: usize) -> Result<String, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))?;
+    let section = page
+        .split("```python\n")
+        .nth(n)
+        .ok_or("missing worked example Python block")?;
+    Ok(section
+        .split("```")
+        .next()
+        .ok_or("missing worked example Python block end")?
+        .to_string())
+}
+
 // Given a worked plate example, when its Rust program runs, then printed result matches page.
 #[test]
 fn examples_block_1_plate_example() -> Result<(), Box<dyn core::error::Error>> {
@@ -883,6 +897,9 @@ fn examples_block_1_plate_example() -> Result<(), Box<dyn core::error::Error>> {
     }
     main()?;
     assert_eq!(printed().trim_end(), worked_example_output(1)?.trim_end());
+    let python = worked_example_python(1)?;
+    assert!(python.contains("plates.circular_uniform(plate, plates.Edge.Clamped, 0.5, 1e4, 0.0)[0]"));
+    assert!(python.contains("print(f\"deflection {w:.6e} m\")"));
     Ok(())
 }
 
@@ -898,6 +915,9 @@ fn examples_block_2_sphere_example() -> Result<(), Box<dyn core::error::Error>> 
     }
     main()?;
     assert_eq!(printed().trim_end(), worked_example_output(2)?.trim_end());
+    let python = worked_example_python(2)?;
+    assert!(python.contains("plates.sphere_pressure(1e6, 0.5)"));
+    assert!(python.contains("print(f\"meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m\")"));
     Ok(())
 }
 
@@ -913,6 +933,9 @@ fn examples_block_3_roof_example() -> Result<(), Box<dyn core::error::Error>> {
     }
     main()?;
     assert_eq!(printed().trim_end(), worked_example_output(3)?.trim_end());
+    let python = worked_example_python(3)?;
+    assert!(python.contains("plates.conical_roof_weight(2e3, math.pi / 4, 5.0)"));
+    assert!(python.contains("print(f\"meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m\")"));
     Ok(())
 }
 
