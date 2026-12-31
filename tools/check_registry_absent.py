@@ -15,7 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = r"(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)"
 ABSENT = re.compile(
-    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:the\s+)?" + REGISTRY + r"\b", re.IGNORECASE
+    r"(?:\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:the\s+)?" + REGISTRY
+    + r"\b|\bno\s+package\s+(?:index|registry)\b|"
+    + r"\bin\s+no\s+package\s+registry\b|"
+    + r"\bno\s+package\s+registry\s+install\s+command\b)",
+    re.IGNORECASE,
 )
 # Only user pages: the top README, the language READMEs and docs/.
 # CHANGELOG files are a dated history and are not checked.
@@ -72,6 +76,16 @@ def self_test() -> list[str]:
         names = [f.split(":", 1)[0] for f in faults]
         if len(faults) != 4 or "README.md" not in names or "csharp/README.md" not in names:
             return [f"self-test: expected 4 faults, got {faults}"]
+        (root / "java" / "README.md").parent.mkdir(parents=True, exist_ok=True)
+        (root / "java" / "README.md").write_text(
+            "No package registry install command.\n", encoding="utf-8"
+        )
+        (root / "docs" / "c.md").write_text(
+            "The library is in no package registry.\n", encoding="utf-8"
+        )
+        faults = check(root)
+        if len(faults) != 6 or not any("java/README.md" in f for f in faults):
+            return [f"self-test: expected generic registry absence forms, got {faults}"]
         if any(n.endswith("ok.md") for n in names):
             return ["self-test: install text was rejected"]
     return []
