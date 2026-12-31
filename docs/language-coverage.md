@@ -1,0 +1,9 @@
+# Language coverage
+
+Each language folder of this library should have the same functions as the C header. A function
+that a language does not have yet is in the list `tools/language_gaps.txt`. A function that a
+language cannot have, or has with another name, is in the table below with the reason. The check
+`tools/check_language_functions.py` reads the table and the list.
+
+| language | function | reason |
+| --- | --- | --- |
