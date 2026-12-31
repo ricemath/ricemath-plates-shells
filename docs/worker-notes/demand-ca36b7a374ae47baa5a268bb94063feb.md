@@ -16,3 +16,4 @@ Bibliography regression fails against base generator and passes repaired generat
 No numerical formulas or fixture values changed. Final checks pass; waiting for complete 38-mutant sensitivity proof before closing F5.
 Corrected mutation selector now catches cone sign as expected; all completed mutations fail both precision tests. Final diff whitespace and lint self-tests pass.
 All focused static checks and doctests are green. Mutation sweep continues through cylinder and shell operations; no missed mutation or timeout in the corrected run.
+Current ignore scan finds one intentional plain-API oracle output helper, not an ignored verification assertion. Reviewing and documenting its role before final handoff.
