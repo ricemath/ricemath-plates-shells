@@ -35,9 +35,10 @@ def exports() -> list[Item]:
         (
             m[1],
             [
-                tuple(x.strip() for x in p.split(":"))
-                for p in m[2].split(",")
-                if p.strip()
+                (name.strip(), kind.strip())
+                for name, kind in (
+                    p.split(":") for p in m[2].split(",") if p.strip()
+                )
             ],
             m[3],
         )
