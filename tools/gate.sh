@@ -401,6 +401,10 @@ step "package install commands do not pin the placeholder version (standard-libr
 python3 -I tools/check_registry_install_lines.py --self-test
 python3 -I tools/check_registry_install_lines.py
 
+step "user pages do not say a package is absent from NuGet, Maven Central, npm, CPAN, PyPI or crates.io (standard-library check)"
+python3 -I tools/check_registry_absent.py --self-test
+python3 -I tools/check_registry_absent.py
+
 step "user text has no plan row, task name or Row/task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

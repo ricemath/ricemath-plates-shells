@@ -8,7 +8,7 @@ In C, the library is a thin C99 interface (`capi/`) to the Rust core. It has no 
 
 ## Install
 
-The library is in this repository. It is in no package registry. Build it from a checkout, with the default `std` feature:
+Build the C library from a source checkout, with the default `std` feature:
 
 ```sh
 cargo build --release -p ricemath-plates-shells-capi
@@ -1209,7 +1209,7 @@ The C functions keep the bits of the Rust core. The core was compared with mpmat
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** the library has a C interface. It has 41 exported functions, error details, and an example that you can link in a static or a shared way. It is in this repository and in no package registry.
+- **0.1.1 (2026-12-08):** the library has a C interface. It has 41 exported functions, error details, and an example that you can link in a static or a shared way. It was available from this repository.
 
 ## Numbers with an uncertainty
 

@@ -3,7 +3,7 @@
 ## Install
 
 This native add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. The add-in is never code-signed.
+and is distributed as a build output. The add-in is never code-signed.
 Build it from this checkout (see the build steps under Technical notes). The
 calculations are pure mechanics, using the same Rust core as the
 [C library](c-api.md).

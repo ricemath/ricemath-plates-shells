@@ -8,17 +8,19 @@ This module is the Perl version of the library. It calls the C library of this r
 
 ## Install
 
-The module is on CPAN as `Math::RiceMath::PlatesShells`. Read the [MetaCPAN page](https://metacpan.org/pod/Math::RiceMath::PlatesShells) for the release notes.
-
-You need the C library too. It is not inside the CPAN distribution. Download a prebuilt library from the [releases page](https://github.com/ricemath/ricemath-plates-shells/releases). Then set `RICEMATH_PLATES_SHELLS_LIB` to its full path, or install the library in a system directory:
+Install the Perl module with this command. The version is 0.1.2, the version of `Cargo.toml`. Read the [MetaCPAN page](https://metacpan.org/pod/Math::RiceMath::PlatesShells) for the release notes.
 
 ```sh
-cpanm Math::RiceMath::PlatesShells
+cpanm Math::RiceMath::PlatesShells~0.1.2
 ```
+
+You need the C library too. It is not inside the CPAN distribution. Download a prebuilt library from the [releases page](https://github.com/ricemath/ricemath-plates-shells/releases). Then set `RICEMATH_PLATES_SHELLS_LIB` to its full path, or install the library in a system directory.
 
 You need Perl 5.20 or later on Linux or macOS and the Perl module FFI::Platypus 2.00 or later. `cpanm` installs FFI::Platypus for you.
 
-To build from source, you need the Rust tools (`cargo`) too. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
+If the registry does not have this version, build it from the source:
+
+You need the Rust tools (`cargo`) too. To run the tests you need Test2::V0 too. Build the C library and run the example from the root of the checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-plates-shells
@@ -941,7 +943,7 @@ The tests compare every result with reference values that come from a high-preci
 
 Newest first. This list shows only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-plates-shells/blob/main/CHANGELOG.md).
 
-- **0.1.1 (2026-12-08):** The Perl module is in the repository. Install it with `cpanm Math::RiceMath::PlatesShells`, or build it from a checkout, as the Install section shows. It was not yet on CPAN in 0.1.1.
+- **0.1.1 (2026-12-08):** The Perl module is in the repository. Install it with `cpanm Math::RiceMath::PlatesShells`, or build it from a checkout, as the Install section shows. Its release notes are on the MetaCPAN page.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. The Perl module wraps its 19 functions through the C library.
 
 ## Help
