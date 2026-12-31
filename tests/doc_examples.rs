@@ -852,6 +852,61 @@ fn readme_block_25_example() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 
+fn worked_example_output(n: usize) -> Result<String, Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))?;
+    let section = page
+        .split("```rust\n")
+        .nth(n)
+        .ok_or("missing worked example Rust block")?;
+    let (_, after) = section
+        .split_once("```text\n")
+        .ok_or("missing worked example result")?;
+    Ok(after
+        .split("```")
+        .next()
+        .ok_or("missing worked example result end")?
+        .to_string())
+}
+
+// Given a worked plate example, when its Rust program runs, then printed result matches page.
+#[test]
+fn examples_block_1_plate_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::{Edge, Plate, circular_uniform};
+
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let plate = Plate::new(210e9_f64, 0.01, 0.3)?;
+        let [w, _, _, _, _] = circular_uniform(&plate, Edge::Clamped, 0.5, 1e4, 0.0)?;
+        println!("deflection {w:.6e} m");
+        Ok(())
+    }
+    main()?;
+    assert_eq!(printed().trim_end(), worked_example_output(1)?.trim_end());
+    Ok(())
+}
+
+// Given a worked sphere example, when its Rust program runs, then printed result matches page.
+#[test]
+fn examples_block_2_sphere_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::sphere_pressure;
+
+    let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
+    println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+    assert_eq!(printed().trim_end(), worked_example_output(2)?.trim_end());
+    Ok(())
+}
+
+// Given a worked roof example, when its Rust program runs, then printed result matches page.
+#[test]
+fn examples_block_3_roof_example() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_plates_shells::conical_roof_weight;
+
+    let [meridian, hoop] = conical_roof_weight(2e3_f64, core::f64::consts::FRAC_PI_4, 5.0)?;
+    println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+    assert_eq!(printed().trim_end(), worked_example_output(3)?.trim_end());
+    Ok(())
+}
+
 // The printed result that the uncertainty guide shows after its n-th Rust block (n counts from 1).
 fn uncertainty_guide(n: usize) -> Result<String, Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
