@@ -1,7 +1,5 @@
 //! Exact number inputs and checks for number form inventory completeness.
 
-mod tool_present;
-
 use ricemath_plates_shells::{ExactNumber, Fraction};
 
 #[test]
@@ -30,7 +28,12 @@ fn tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    if !std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success())
+        || !here.join("tools").is_dir()
+    {
         return;
     }
     let root = std::path::PathBuf::from(std::env::var_os("CARGO_TARGET_TMPDIR").unwrap())
