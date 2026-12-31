@@ -46,6 +46,7 @@ static const struct Registration { const char *procedure; const char *name; cons
 #define UDFU(c, id, shape, help) {"xll_" #c "_u", "PLATESSHELLS." #id "_U", EXPECT_##shape##_u, help},
 #include "udf_u_list.h"
 #undef UDFU
+    {"xll_version", "PLATESSHELLS.VERSION", "Q$", "Library version as text. No arguments or units."},
 };
 static unsigned registrations[sizeof(expected_rows) / sizeof(expected_rows[0])];
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -62,7 +63,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args != NULL) { *out = *args[0]; return xlretSuccess; }
-    if (fn != xlfRegister || args == NULL || count < 11) { return 1; }
+    if (fn != xlfRegister || args == NULL || count < 10) { return 1; }
     if (reject_registration) { return 1; }
     for (size_t i = 0; i < sizeof(expected_rows) / sizeof(expected_rows[0]); ++i) {
         if (!equals(args[3], expected_rows[i].name)) { continue; }
@@ -75,6 +76,19 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         return xlretSuccess;
     }
     return 1;
+}
+/* Given the loaded XLL, VERSION returns the C library version on every call. */
+static void test_version(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Version)(void);
+    Version version = NULL;
+    FARPROC address = GetProcAddress(module, "xll_version");
+    memcpy((void *)&version, (const void *)&address, sizeof(version));
+    check(version != NULL);
+    if (version == NULL) { return; }
+    const char *expected = rm_platesshells_version();
+    check(expected != NULL && expected[0] != '\0');
+    check(equals(version(), expected));
+    check(equals(version(), expected));
 }
 static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
     const double values[] = {expected->w, expected->slope, expected->mr, expected->mt, expected->shear};
@@ -203,6 +217,7 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
+    test_version(module);
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
     FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof(open));
