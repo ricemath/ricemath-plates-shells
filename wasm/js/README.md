@@ -12,6 +12,14 @@ In JavaScript and TypeScript, the package `@ricemath/plates-shells` gives you th
 npm install @ricemath/plates-shells
 ```
 
+If the registry does not have this version, build it from the source:
+
+From the repository root, with the `wasm32-unknown-unknown` Rust target installed, run:
+
+```sh
+bash wasm/build-npm.sh
+```
+
 - Use Node 22 or later, or a browser that runs WebAssembly.
 - The package is an ES module only. It has no `require` entry.
 - The package has type declarations for TypeScript in `plates-shells.d.ts`.
