@@ -76,7 +76,7 @@ def argument(text, kind, form):
         return '1' if 'Clamped' in text else '0'
     if kind == 'edges':
         codes = {'SimplySupported': '0', 'Clamped': '1', 'Free': '3' if 'Annular' in text else '2', 'Guided': '2'}
-        return '&[' + ', '.join(codes[x] for x in re.findall(r'::(\w+)', text)) + ']'
+        return '[' + ', '.join(codes[x] for x in re.findall(r'::(\w+)', text)) + '].as_ptr()'
     if kind == 'count':
         return text
     if kind == 'plate':
