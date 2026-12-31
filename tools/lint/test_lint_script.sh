@@ -42,4 +42,25 @@ case $out in *"lint: go has findings"*) ;; *) echo "FAIL: go is not named: $out"
 # 4. A tool that is missing is an error.
 rm -f "$tmp/bin/golangci-lint" go/FAIL
 if run go >/dev/null 2>&1; then echo "FAIL: a missing tool passes"; exit 1; fi
+# 5. Ada keeps an existing project path and adds the installed AUnit directory.
+mkdir ada
+printf 'project Check is end Check;\n' >ada/check.gpr
+git add ada/check.gpr
+cat >"$tmp/bin/gnatcheck" <<'EOF'
+#!/bin/sh
+case "${GPR_PROJECT_PATH-}" in
+    */lint-test-projects*) ;;
+    *) echo "existing Ada project path was lost"; exit 1 ;;
+esac
+if [ -d /usr/share/gpr ]; then
+    case "$GPR_PROJECT_PATH" in
+        /usr/share/gpr:*) ;;
+        *) echo "installed AUnit project path is missing"; exit 1 ;;
+    esac
+fi
+EOF
+chmod +x "$tmp/bin/gnatcheck"
+export GPR_PROJECT_PATH=/lint-test-projects
+out=$(run ada) || { echo "FAIL: Ada project search path: $out"; exit 1; }
+case $out in *"lint: ada is done"*) ;; *) echo "FAIL: Ada was not linted: $out"; exit 1 ;; esac
 echo "lint script test: ok"
