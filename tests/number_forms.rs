@@ -36,8 +36,7 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     {
         return;
     }
-    let root = std::path::PathBuf::from(std::env::var_os("CARGO_TARGET_TMPDIR").unwrap())
-        .join("number-forms");
+    let root = std::env::temp_dir().join(format!("number-forms-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     for folder in ["src", "tools"] {
         std::fs::create_dir_all(root.join(folder)).unwrap();
