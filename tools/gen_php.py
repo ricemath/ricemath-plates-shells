@@ -44,7 +44,10 @@ OTHER_ROWS = {
     ),
     "version": ("none.", "the version of the C library, as text."),
 }
-UNCERTAIN_NOTE = " The measured forms give each number as an `Output`: value, standard deviation and note."
+UNCERTAIN_NOTE = (
+    " The measured forms give each number as an `Output`: value, "
+    "standard deviation and note."
+)
 PROTO = re.compile(r"^(int32_t|const char \*)\s*(rm_platesshells_\w+)\((.*)\);$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*) \} \w+;$")
 

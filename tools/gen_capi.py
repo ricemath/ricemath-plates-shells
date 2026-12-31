@@ -265,13 +265,13 @@ def build() -> str:
         ("rm_ratio", "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"),
         (
             "plate_ratio",
-            "typedef struct RmPlatesshellsPlate_ratio { "
-            "rm_ratio e; rm_ratio h; rm_ratio nu; } RmPlatesshellsPlate_ratio;",
+            ("typedef struct RmPlatesshellsPlate_ratio { "
+            "rm_ratio e; rm_ratio h; rm_ratio nu; } RmPlatesshellsPlate_ratio;"),
         ),
         (
             "plate_i64",
-            "typedef struct RmPlatesshellsPlate_i64 { "
-            "int64_t e; int64_t h; int64_t nu; } RmPlatesshellsPlate_i64;",
+            ("typedef struct RmPlatesshellsPlate_i64 { "
+            "int64_t e; int64_t h; int64_t nu; } RmPlatesshellsPlate_i64;"),
         ),
     ]
     items += [
