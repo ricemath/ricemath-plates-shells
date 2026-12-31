@@ -1338,4 +1338,11 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Measured array forms (same units and field order as the plain functions): `annular_uniform_edges_u`, `annular_ring_u`, `circular_offcentre_u`, `cylinder_edge_u`, `levy_simply_supported_u`, `levy_clamped_u`, `levy_edges_uniform_u`, `levy_edges_point_u`, `navier_uniform_u`, `navier_patch_u`, `navier_point_u`. See [examples and precision](docs/methods/uncertainty_rest.md).
+Measured array forms use the same field order as their plain functions:
+
+- `annular_uniform_edges_u`, `annular_ring_u`: w (length), slope (rad), mr and mt (moment/length), qr (force/length).
+- `circular_offcentre_u`: w (length), mr, mt and mrt (moment/length).
+- `cylinder_edge_u`: w (length), slope (rad), mx (moment/length), qx (force/length).
+- `levy_simply_supported_u`, `levy_clamped_u`, `levy_edges_uniform_u`, `levy_edges_point_u`, `navier_uniform_u`, `navier_patch_u`, `navier_point_u`: w (length), mx, my and mxy (moment/length).
+
+See [examples and precision](docs/methods/uncertainty_rest.md).

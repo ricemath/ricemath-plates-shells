@@ -44,9 +44,9 @@ is
    type Uncertain_Result (Failed : Boolean := False) is record
       case Failed is
          when False =>
-            Outputs : Natural := 0;
-            Inputs  : Natural := 0;
-            Data    : Output_Array;
+            Outputs  : Natural := 0;
+            Inputs   : Natural := 0;
+            Data     : Output_Array;
             --  Gradient (K, I) is d output K / d input I.
             Gradient : Gradient_Array := [others => [others => 0.0]];
 
@@ -80,43 +80,53 @@ is
    with Pre => not R.Failed;
 
    function Circular_Uniform
-     (Plate : Measured_Plate; Support : Edge; A, Q, R : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (Plate   : Measured_Plate;
+      Support : Edge;
+      A, Q, R : Measured;
+      Corr    : Correlation := No_Correlation) return Uncertain_Result;
    function Annular_Uniform
-     (Plate : Measured_Plate; Support : Edge; A, B, Q, R : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (Plate      : Measured_Plate;
+      Support    : Edge;
+      A, B, Q, R : Measured;
+      Corr       : Correlation := No_Correlation) return Uncertain_Result;
    function Annular_Inner_Load
-     (Plate : Measured_Plate; Support : Edge; A, B, P, R : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (Plate      : Measured_Plate;
+      Support    : Edge;
+      A, B, P, R : Measured;
+      Corr       : Correlation := No_Correlation) return Uncertain_Result;
    function Circular_Point
-     (Plate : Measured_Plate; Support : Edge; A, P, R : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (Plate   : Measured_Plate;
+      Support : Edge;
+      A, P, R : Measured;
+      Corr    : Correlation := No_Correlation) return Uncertain_Result;
    function Circular_Patch
-     (Plate : Measured_Plate; Support : Edge; A, Q, C, R : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (Plate      : Measured_Plate;
+      Support    : Edge;
+      A, Q, C, R : Measured;
+      Corr       : Correlation := No_Correlation) return Uncertain_Result;
    function Spherical_Dome_Weight
-     (G, Radius, Phi : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (G, Radius, Phi : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Spherical_Dome_Snow
-     (S, Radius, Phi : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (S, Radius, Phi : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Conical_Roof_Weight
-     (G, Alpha, S : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (G, Alpha, S : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Sphere_Pressure
-     (P, Radius : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (P, Radius : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Cylinder_Pressure
-     (P, Radius : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (P, Radius : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Cone_Pressure
-     (P, Alpha, R0 : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (P, Alpha, R0 : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Ellipsoid_Pressure
-     (P, A, B, Phi : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (P, A, B, Phi : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
    function Torus_Pressure
-     (P, A, R0, Phi : Measured;
-      Corr : Correlation := No_Correlation) return Uncertain_Result;
+     (P, A, R0, Phi : Measured; Corr : Correlation := No_Correlation)
+      return Uncertain_Result;
 
 end Ricemath_Plates_Shells.Uncertain;
