@@ -8,7 +8,7 @@ In C, the library is a thin C99 interface (`capi/`) to the Rust core. It has no 
 
 ## Install
 
-The library is in this repository. It is in no package registry. Build it from a checkout, with the default `std` feature:
+Build the C library from a source checkout, with the default `std` feature:
 
 ```sh
 cargo build --release -p ricemath-plates-shells-capi

@@ -6,6 +6,8 @@ This module calculates thin plate and shell mechanics. It calls a native C libra
 
     cpanm Math::RiceMath::PlatesShells
 
+If the registry does not have this version, build it from the source: see the [Perl install guide](../docs/perl.md#install) for the C library build steps.
+
 Get the prebuilt C archive from https://github.com/ricemath/ricemath-plates-shells/releases.
 Set `RICEMATH_PLATES_SHELLS_LIB` to the path of the shared library.
 

@@ -8,7 +8,13 @@ The Kotlin package is a thin layer over the [Java package](https://github.com/ri
 
 ## Install
 
-Use the desktop or server JVM, Java 22 or later. The package does not run on Android. No package index has this package: build it from the source folder.
+Use the desktop or server JVM, Java 22 or later. The package does not run on Android.
+
+```groovy
+implementation 'com.ricemath:ricemath-plates-shells:0.1.2'
+```
+
+If the registry does not have this version, build it from the source:
 
 Run these steps in a copy of this repository. You need `javac`, `kotlinc` and `cargo`.
 

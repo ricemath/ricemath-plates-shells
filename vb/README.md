@@ -8,13 +8,18 @@ The Visual Basic package is VB.NET for .NET 10 or later. It has no code of its o
 
 ## Install
 
-No package index has this package. Use a project reference to the C# project, and the built C library. Run these steps in a copy of this repository. You need `dotnet` and `cargo`.
+```sh
+dotnet add package RiceMath.PlatesShells --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+Use a project reference to the C# project and the built C library. Run these steps in a copy of this repository. You need `dotnet` and `cargo`.
 
 ```sh
 cargo build --release -p ricemath-plates-shells-capi
 dotnet add <your project> reference csharp/src/RiceMath.PlatesShells.csproj
 ```
-
 Set the environment variable `RICEMATH_PLATES_SHELLS_LIB` to the full path of the C library file. On Linux the file is `target/release/libricemath_plates_shells_capi.so`. On macOS it is `target/release/libricemath_plates_shells_capi.dylib`. On Windows it is `target/release/ricemath_plates_shells_capi.dll`.
 
 ## Complete example

@@ -38,26 +38,7 @@ jar --create --file ricemath-plates-shells.jar -C java-classes .
 
 Put the jar on your class path. Set the system property `ricemath.plates-shells.lib` to the full path of the C library file, for example `java -Dricemath.plates-shells.lib=target/release/libricemath_plates_shells_capi.so --enable-native-access=ALL-UNNAMED ...`. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`. The environment variable `RICEMATH_PLATES_SHELLS_LIB` also works.
 
-
-Use these install commands:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-plates-shells</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-plates-shells:0.1.2'
-```
-
-The jar from the registry bundles the C library; no separate native installation or Java dependency is needed. Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+The packaged jar bundles the C library; no separate native installation or Java dependency is needed. Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64. Windows aarch64 is not bundled.
 The native file is extracted to a private temporary directory, unloaded and removed at process exit.
 An unavailable platform error names the platform and `ricemath.plates-shells.lib` override.
