@@ -94,7 +94,11 @@ def sweep(work: pathlib.Path) -> list[str]:
     for name, relative in sorted(operations().items()):
         path = work / relative
         original = path.read_text()
-        head = original.index("pub fn " + name + "<")
+        match = re.search(r"^pub fn " + name + "<", original, re.MULTILINE)
+        if match is None:
+            msg = "missing function declaration: " + name
+            raise ValueError(msg)
+        head = match.start()
         start = original.index("{", head)
         end = body_end(original, start)
         for label, expression in [
