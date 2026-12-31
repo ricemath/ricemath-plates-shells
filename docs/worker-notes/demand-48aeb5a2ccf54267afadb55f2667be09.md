@@ -14,3 +14,4 @@ Offline wheel build succeeded and explicitly included assistant.json. Installing
 The focused source tests and both relevant ruff configurations pass. Basics initially needed the ignored bibliography output; bibliography --check generated it and Basics now passes.
 Installed-wheel resource test passed in isolation (1 test, 0.05 seconds); catalog and installed copy are byte-identical.
 Final focused verification runs the new gate part itself, both checker modes, source resource/build settings tests, ruff, formatting, parts, Basics, user-text and diff checks. Full gate remains for the factory as instructed.
+Complete: the new gate part passed (27 functions, 27 questions, installed resource test); both source tests passed in 0.04 seconds. All focused lint, formatting, parts, Basics, user-text and diff checks passed. No full gate was run.
