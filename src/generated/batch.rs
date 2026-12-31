@@ -42,15 +42,15 @@ mod tests {
 
     #[test]
     fn sphere_pressure_batch_forms() {
-        assert_eq!(sphere_pressure_batch_ratio(&[4_i64, 1_i64], &[2_i64, 2_i64], &mut out, &mut [0.0; 64]), super::super::sphere_pressure_batch(&[4.0, 1.0], &[2.0, 2.0], &mut out));
-        let big = sphere_pressure_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[2_i64, 2_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(sphere_pressure_batch_ratio(&[4_i64, 1_i64], &[2_i64, 2_i64], &mut [0.0; 2], &mut [0.0; 64]), super::super::sphere_pressure_batch(&[4.0, 1.0], &[2.0, 2.0], &mut [0.0; 2]));
+        let big = sphere_pressure_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[2_i64, 2_i64], &mut [0.0; 2], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 
     #[test]
     fn cylinder_pressure_batch_forms() {
-        assert_eq!(cylinder_pressure_batch_ratio(&[4_i64], &[2_i64], &mut out, &mut [0.0; 64]), super::super::cylinder_pressure_batch(&[4.0], &[2.0], &mut out));
-        let big = cylinder_pressure_batch_ratio(&[9_007_199_254_740_993_i64], &[2_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(cylinder_pressure_batch_ratio(&[4_i64], &[2_i64], &mut [0.0; 1], &mut [0.0; 64]), super::super::cylinder_pressure_batch(&[4.0], &[2.0], &mut [0.0; 1]));
+        let big = cylinder_pressure_batch_ratio(&[9_007_199_254_740_993_i64], &[2_i64], &mut [0.0; 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 }

@@ -584,7 +584,8 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    expected = f"Ok({plain})" if checked and f.result.startswith("Result<Result") else plain
+    lines = [f"        assert_eq!({call}, {expected if checked else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -608,10 +609,11 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
+            initial = 'Err(Error::InvalidInput { name: "", reason: "" })'
             lines += [
                 (
                     f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
-                    f"([0.0; {size}], [0.0; {size}]);"
+                    f"([{initial}; {size}], [{initial}; {size}]);"
                 )
             ]
     if row["f32"] == "rounded":
