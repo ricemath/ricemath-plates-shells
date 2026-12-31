@@ -26,7 +26,7 @@ fn check<T: Float, const N: usize>(plain: [T; N], result: [Uncertain<T>; N]) {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn annular_uniform_edges_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         annular_uniform_edges(
@@ -77,7 +77,7 @@ fn annular_uniform_edges_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn annular_ring_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         annular_ring(
@@ -132,7 +132,7 @@ fn annular_ring_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn circular_offcentre_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         circular_offcentre(&p, Edge::Clamped, 2.0, 3.0, 0.5, [0.8, 0.7], 12).unwrap(),
@@ -169,7 +169,7 @@ fn circular_offcentre_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn cylinder_edge_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         cylinder_edge(&p, 2.0, [3.0, 0.0], 0.7).unwrap(),
@@ -200,7 +200,7 @@ fn cylinder_edge_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn levy_simply_supported_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         levy_simply_supported(&p, [2.0, 3.0], 3.0, [0.7, 0.2], 9).unwrap(),
@@ -233,7 +233,7 @@ fn levy_simply_supported_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn levy_clamped_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         levy_clamped(&p, [2.0, 3.0], 3.0, [0.7, 0.2], 9).unwrap(),
@@ -266,7 +266,7 @@ fn levy_clamped_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn levy_edges_uniform_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         levy_edges_uniform(
@@ -317,7 +317,7 @@ fn levy_edges_uniform_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn levy_edges_point_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         levy_edges_point(
@@ -372,7 +372,7 @@ fn levy_edges_point_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn navier_uniform_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         navier_uniform(&p, [2.0, 3.0], 3.0, [0.7, 0.8], 9).unwrap(),
@@ -405,7 +405,7 @@ fn navier_uniform_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn navier_patch_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         navier_patch(&p, [2.0, 3.0], 3.0, [1.0, 1.5, 0.4, 0.6], [0.7, 0.8], 9).unwrap(),
@@ -440,7 +440,7 @@ fn navier_patch_load_derivative_and_nominal_bits() {
 // Given a linear load response, when only its load is measured, then sigma = |response/load| sigma_load.
 #[test]
 fn navier_point_load_derivative_and_nominal_bits() {
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
     check(
         navier_point(&p, [2.0, 3.0], 3.0, [0.9, 1.1], [0.7, 0.8], 9).unwrap(),
@@ -511,7 +511,7 @@ fn ring_seam_is_unavailable_but_exact_inputs_preserve_the_nominal() {
         out,
         Err(ricemath_plates_shells::uncertain::UncertainError::Unavailable(_))
     ));
-    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let nominal = annular_ring(&p, edges, 2.0, 0.4, 3.0, 1.0, 1.0).unwrap();
     let out = annular_ring_u(
         &plate,
