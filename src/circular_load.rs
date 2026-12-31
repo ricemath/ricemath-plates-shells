@@ -101,6 +101,7 @@ use crate::plate::{Edge, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_point`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -205,6 +206,7 @@ pub fn circular_point<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_patch`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

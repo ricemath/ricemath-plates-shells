@@ -92,6 +92,7 @@ use crate::plate::Plate;
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_uniform`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -149,6 +150,7 @@ pub fn navier_uniform<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_patch`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -220,6 +222,7 @@ pub fn navier_patch<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_point`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

@@ -6,3 +6,4 @@ Added a regression for missing citation fields and arithmetic type; running it b
 Documentation regression failed on missing source as expected. Added scope rustdoc fields and Wasm status injection; removed superseded 4096-epsilon Go test.
 Focused suites running. Implemented isolated mutation generator for 19 functions, two output perturbations each; no working source mutation.
 Focused suites pass: SVERIF 37, Levy 5, validation report 2. Mutation sweep running; fixtures, specs, and public-doc checks pass.
+Mutation runner correctly rejected a cone sign mutant that unexpectedly passed; investigating compilation cache isolation before claiming proof. Clippy found doc paragraph spacing; corrected without exceptions.

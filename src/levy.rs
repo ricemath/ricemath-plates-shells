@@ -102,6 +102,7 @@ use crate::{Edge, Error, Float, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_simply_supported`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -166,6 +167,7 @@ pub fn levy_simply_supported<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_clamped`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

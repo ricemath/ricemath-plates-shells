@@ -80,6 +80,7 @@ use crate::float::Float;
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#sphere_pressure`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -127,6 +128,7 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#cylinder_pressure`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -174,6 +176,7 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#cone_pressure`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -227,6 +230,7 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#ellipsoid_pressure`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -283,6 +287,7 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 /// # References
 ///
 /// - Method: `docs/methods/membrane.md#torus_pressure`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

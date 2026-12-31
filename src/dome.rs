@@ -81,6 +81,7 @@ use crate::float::Float;
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#spherical_dome_weight`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -137,6 +138,7 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#spherical_dome_snow`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -193,6 +195,7 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#conical_roof_weight`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

@@ -233,6 +233,7 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 /// # References
 ///
 /// - Method: `docs/methods/annular.md#annular_uniform`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
@@ -305,6 +306,7 @@ pub fn annular_uniform<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/annular.md#annular_inner_load`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

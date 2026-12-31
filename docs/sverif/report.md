@@ -388,3 +388,29 @@ Outcome: F1 closed; D5.13 and D5.19 now yes; D5.8, D1.8, D6.1, D6.3, D6.9, D7.4 
 (F4 to F9, grade B each). No wrong value was found.
 
 SVERIF: B 2026-12-08 6c7dc60
+
+
+## Repair evidence for PLATES-SVERIF-FIX-OPEN-FINDINGS
+
+The current repair record is `docs/sverif/followups.md`. No new grade is assigned.
+F6 documents the original twenty functions, F8 specifies the identified convergence
+bounds and removes the superseded loose Go comparison, and F9 drives the real Wasm
+wrapper with all previously untested error kinds. The new regressions are
+`scope_docs_state_citation_and_computation_type`, `convergence_bounds_have_spec_reasons`
+and `wasm_wrapper_raises_each_injected_status_in_both_types` in `tests/sverif.rs`.
+The documentation regression failed before repair and passes afterward.
+
+F5 has a bounded sign/gain sensitivity generator, `tools/sverif/mutation_scope.py`;
+its generated evidence is `docs/mutants/sverif-scope.md`. This does not claim an
+exhaustive internal mutation sweep. Existing equivalent-mutant and C timeout
+explanations remain in their original reports.
+
+F4 cannot be closed without the unavailable upstream inventory. F7 cannot be
+closed within this packet: PLAN.md is outside its allowed paths and its edit
+requires a task naming that file. These are explicit limits, not successful checks.
+All historical tables above retain the outcomes of their original runs.
+
+Focused standard-mode validation: 37 SVERIF, 5 Levy and 2 validation-report tests
+pass, with no ignored or failed tests. No fixture, production formula or numerical
+result changed. The session requires the factory to run the whole gate, so no
+new full-gate pass is claimed here.

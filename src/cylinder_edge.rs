@@ -77,6 +77,7 @@ use crate::plate::Plate;
 /// # References
 ///
 /// - Method: `docs/methods/cylinder_edge.md#cylinder_edge`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///

@@ -61,6 +61,7 @@ impl<T: Float> Plate<T> {
     /// # References
     ///
     /// - Method: `docs/methods/plate.md#plate-new`.
+    ///
     /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
     /// This general algorithm uses no published floating-point coefficient table.
     ///

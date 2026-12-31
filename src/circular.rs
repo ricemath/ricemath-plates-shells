@@ -66,6 +66,7 @@ use crate::plate::{Edge, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/circular.md#circular_uniform`.
+///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
