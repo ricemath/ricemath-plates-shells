@@ -112,3 +112,11 @@ assert!(result.iter().all(|v| v.std_dev.is_finite()));
 let result = navier_point_u(&u, [exact(2.0), exact(3.0)], Measured::new(3.0, 0.03).unwrap(), [exact(0.9), exact(1.1)], [exact(0.7), exact(0.8)], 9).unwrap();
 assert!(result.iter().all(|v| v.std_dev.is_finite()));
 ```
+
+## Language bindings
+
+The eleven forms on this page belong to the Rust API. Their C, WebAssembly,
+Python, Go, Ada, Java, Kotlin, PHP, Swift, Visual Basic, Fortran, COBOL, C#,
+Perl, R, MATLAB and Excel bindings require their own task. No binding is added
+by this change. The language coverage checks read the unchanged C header or
+crate-root export list, so these module functions do not create header gaps.

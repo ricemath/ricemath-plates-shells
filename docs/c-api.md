@@ -1276,3 +1276,20 @@ Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Rust uncertainty array forms
+
+The following Rust forms are not exported; the C form comes with its own task.
+Their plain C functions remain available.
+
+- `annular_uniform_edges_u`: not exported, the C form comes with its own task.
+- `annular_ring_u`: not exported, the C form comes with its own task.
+- `circular_offcentre_u`: not exported, the C form comes with its own task.
+- `cylinder_edge_u`: not exported, the C form comes with its own task.
+- `levy_simply_supported_u`: not exported, the C form comes with its own task.
+- `levy_clamped_u`: not exported, the C form comes with its own task.
+- `levy_edges_uniform_u`: not exported, the C form comes with its own task.
+- `levy_edges_point_u`: not exported, the C form comes with its own task.
+- `navier_uniform_u`: not exported, the C form comes with its own task.
+- `navier_patch_u`: not exported, the C form comes with its own task.
+- `navier_point_u`: not exported, the C form comes with its own task.
