@@ -51,6 +51,10 @@ lint_go() {
 }
 
 lint_ada() {
+    # The installed AUnit project is also needed when checking the test project.
+    if [ -d /usr/share/gpr ]; then
+        export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+    fi
     for p in $(files ada '*.gpr'); do
         gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
     done
