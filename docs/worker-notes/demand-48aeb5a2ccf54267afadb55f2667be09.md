@@ -7,3 +7,6 @@ The supplied checker passes ruff after adding dataclass serialization and geomet
 - 2026-12-31T12:35:02Z launcher: no commit for 79 s; 232 s elapsed. Files changed so far: docs/worker-notes/demand-48aeb5a2ccf54267afadb55f2667be09.md, python/tests/test_assistant.py, tools/check_assistant.py.
 Wrote all 27 descriptions and one plain-language search question per function, using documented inputs and SI units.
 Examples will be generated through the compiled C binding; next verify search failures and resource packaging.
+All 27 searches and examples pass; inspected every generated result, including equal sphere forces, 2:1 cylinder forces, and prescribed pipe-end moment/shear.
+Corrected spreadsheet aliases to match the existing add-in identifiers; source resource comparison and ruff pass.
+Building the wheel offline to check its resource after installation; the new gate part runs both checker modes and the installed-resource test.
