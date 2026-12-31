@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+annular_uniform_edges	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Clamped, AnnularEdge::Free], 2.0, 0.4, 3.0, 0.7	uncertain: to do
+annular_ring	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Free, AnnularEdge::Clamped], 2.0, 0.4, 3.0, 1.0, 0.7	uncertain: to do

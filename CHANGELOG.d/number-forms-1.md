@@ -1,0 +1,1 @@
+- Add integer and ratio input forms for annular, circular, cylindrical, dome, Levy, membrane and Navier calculations, with checked examples and native single-precision support.

@@ -480,3 +480,8 @@ pub fn circular_patch_propagate<T: Float>(
         },
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/circular_load.rs"]
+mod forms;
+pub use forms::*;

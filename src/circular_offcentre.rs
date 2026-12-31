@@ -267,3 +267,8 @@ pub fn circular_offcentre<T: Float>(
     }
     Ok(out)
 }
+
+#[rustfmt::skip]
+#[path = "generated/circular_offcentre.rs"]
+mod forms;
+pub use forms::*;

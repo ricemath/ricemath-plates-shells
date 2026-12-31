@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+circular_uniform	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2.0, 3.0, 0.7	ratio: the whole result is a record, not one arithmetic expression

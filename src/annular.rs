@@ -533,3 +533,8 @@ pub fn annular_inner_load_propagate<T: Float>(
         },
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/annular.rs"]
+mod forms;
+pub use forms::*;

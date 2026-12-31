@@ -134,7 +134,13 @@ def crate_functions(root: Path) -> list[str]:
     names = {
         n for u in uses for n in re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*$)", u)
     }
-    return sorted(names - {"crate", "self"})
+    # Generated forms follow their plain function; language bindings have separate tasks.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return sorted(names - {"crate", "self"} - generated)
 
 
 def reference_functions(text: str) -> list[str]:

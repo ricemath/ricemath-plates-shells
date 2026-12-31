@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+spherical_dome_weight	yes	native	yes	rounded	yes		2.0_f64, 5.0, 0.0	ratio: the whole result is a record, not one arithmetic expression
+spherical_dome_snow	yes	native	yes	rounded	yes		2.0_f64, 5.0, 0.0	ratio: the whole result is a record, not one arithmetic expression
+conical_roof_weight	yes	native	yes	rounded	yes		2.0_f64, 0.0, 3.0	ratio: the whole result is a record, not one arithmetic expression

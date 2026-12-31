@@ -103,3 +103,8 @@ pub fn cylinder_edge<T: Float>(
     let qx = q0 * (f1 - f2) - two * be * m0 * f2;
     finite_result([w, slope, mx, qx])
 }
+
+#[rustfmt::skip]
+#[path = "generated/cylinder_edge.rs"]
+mod forms;
+pub use forms::*;

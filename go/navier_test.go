@@ -1,7 +1,9 @@
 package platesshells
 
 import (
+	"io/fs"
 	"math"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -96,11 +98,23 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"sphere_pressure": SpherePressure[float64], "cylinder_pressure": CylinderPressure[float64], "cone_pressure": ConePressure[float64], "ellipsoid_pressure": EllipsoidPressure[float64], "torus_pressure": TorusPressure[float64], "navier_uniform": NavierUniform[float64], "navier_patch": NavierPatch[float64], "navier_point": NavierPoint[float64],
 	}
 	data := repoFile(t, "src/lib.rs")
+	// Generated forms follow their plain function; Go forms have separate tasks.
+	generated := map[string]bool{}
+	dir := os.DirFS("../src/generated")
+	files, err := fs.Glob(dir, "*.rs")
+	check(t, err == nil, "generated forms: %v", err)
+	for _, name := range files {
+		text, err := fs.ReadFile(dir, name)
+		check(t, err == nil, "generated form %s: %v", name, err)
+		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllStringSubmatch(string(text), -1) {
+			generated[match[1]] = true
+		}
+	}
 	exports := map[string]bool{}
 	ident := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	for _, m := range regexp.MustCompile(`(?s)pub use\s+[A-Za-z_][A-Za-z_0-9]*::([^;]+);`).FindAllStringSubmatch(string(data), -1) {
 		for _, name := range ident.FindAllString(m[1], -1) {
-			if name != "Error" && name != "Float" && name != "Edge" && name != "Plate" && name != "BatchError" && name != "ExactNumber" && name != "Fraction" && name != "batch_kernel" && !strings.HasSuffix(name, "_batch") {
+			if !generated[name] && name != "Error" && name != "Float" && name != "Edge" && name != "Plate" && name != "BatchError" && name != "ExactNumber" && name != "Fraction" && name != "batch_kernel" && !strings.HasSuffix(name, "_batch") {
 				exports[name] = true
 			}
 		}

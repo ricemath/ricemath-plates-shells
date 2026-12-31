@@ -79,17 +79,31 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 pub use plate::{Edge, Plate};
 
-pub use annular::{annular_inner_load, annular_uniform};
-pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
-pub use circular::circular_uniform;
-pub use circular_load::{circular_patch, circular_point};
-pub use cylinder_edge::cylinder_edge;
-pub use dome::{conical_roof_weight, spherical_dome_snow, spherical_dome_weight};
-pub use levy::{levy_clamped, levy_simply_supported};
-pub use membrane::{
-    cone_pressure, cylinder_pressure, ellipsoid_pressure, sphere_pressure, torus_pressure,
+pub use annular::{
+    annular_inner_load, annular_inner_load_ratio, annular_uniform, annular_uniform_ratio,
 };
-pub use navier::{navier_patch, navier_point, navier_uniform};
+pub use batch::{BatchError, batch_kernel, cylinder_pressure_batch, sphere_pressure_batch};
+pub use circular::{circular_uniform, circular_uniform_ratio};
+pub use circular_load::{
+    circular_patch, circular_patch_ratio, circular_point, circular_point_ratio,
+};
+pub use cylinder_edge::{cylinder_edge, cylinder_edge_ratio};
+pub use dome::{
+    conical_roof_weight, conical_roof_weight_ratio, spherical_dome_snow, spherical_dome_snow_ratio,
+    spherical_dome_weight, spherical_dome_weight_ratio,
+};
+pub use levy::{
+    levy_clamped, levy_clamped_ratio, levy_simply_supported, levy_simply_supported_ratio,
+};
+pub use membrane::{
+    cone_pressure, cone_pressure_ratio, cylinder_pressure, cylinder_pressure_ratio,
+    ellipsoid_pressure, ellipsoid_pressure_ratio, sphere_pressure, sphere_pressure_ratio,
+    torus_pressure, torus_pressure_ratio,
+};
+pub use navier::{
+    navier_patch, navier_patch_ratio, navier_point, navier_point_ratio, navier_uniform,
+    navier_uniform_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+navier_uniform	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], 25	uncertain: to do
+navier_patch	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11	uncertain: to do
+navier_point	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], [0.3, 0.4], 25	uncertain: to do
