@@ -17,3 +17,4 @@ No numerical formulas or fixture values changed. Final checks pass; waiting for 
 Corrected mutation selector now catches cone sign as expected; all completed mutations fail both precision tests. Final diff whitespace and lint self-tests pass.
 All focused static checks and doctests are green. Mutation sweep continues through cylinder and shell operations; no missed mutation or timeout in the corrected run.
 Current ignore scan finds one intentional plain-API oracle output helper, not an ignored verification assertion. Reviewing and documenting its role before final handoff.
+Documented the intentionally ignored compatibility-output helper and its generator dependency; no ignored finding regression remains. Mutation sweep is through Navier, with both types catching every completed mutant.

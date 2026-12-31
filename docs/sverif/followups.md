@@ -31,7 +31,13 @@ silently included in that historical inventory.
 - The no decisions D1.8, D5.8, D6.1, D6.3, D6.9, D7.4 and D7.9 map to the rows above.
   Historical no/SKIPPED records in report.md and dod.md describe their original
   runs; they are not deleted or rewritten as if those runs had passed.
-- No ignored test exists to enable. The repair adds no ignore and no lint exception.
+- No ignored finding regression needs enabling. The current checkout has one
+  intentionally ignored helper, `tests/plain_api_unchanged.rs::dump_plain_api`:
+  it emits compatibility pins for `tools/oracle/gen_plain_api.py`, which invokes
+  it with `--ignored`. It is an output generator, not a hidden correctness test;
+  removing its marker alone would break that generator. It remains outside the
+  finding repairs, with its explicit reason. This repair adds no ignore or lint
+  exception.
 - The old C `fill` mutation timeout already has a reason in
   `docs/mutants/capi-1-take.md`: deleting the boundary predicate causes an endless
   loop at zero. The four equivalent float/Levy mutants have bit-level/sign reasons
