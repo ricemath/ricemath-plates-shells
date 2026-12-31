@@ -674,3 +674,8 @@ pub fn torus_pressure_propagate<T: Float>(
         },
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/membrane.rs"]
+mod forms;
+pub use forms::*;

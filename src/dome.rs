@@ -435,3 +435,8 @@ pub fn conical_roof_weight_propagate<T: Float>(
         },
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/dome.rs"]
+mod forms;
+pub use forms::*;

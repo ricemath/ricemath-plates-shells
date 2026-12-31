@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+levy_edges_uniform	yes	native	-	rounded	yes		?	?
+levy_edges_hydrostatic	yes	native	-	-	-			?
+levy_edges_point	yes	native	-	rounded	yes		?	?

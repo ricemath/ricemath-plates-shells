@@ -206,6 +206,11 @@ pub fn circular_uniform_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/circular.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::circular_uniform;

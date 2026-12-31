@@ -285,3 +285,8 @@ fn sum<T: Float>(
     }
     finite_result([w, mx, my, mxy])
 }
+
+#[rustfmt::skip]
+#[path = "generated/navier.rs"]
+mod forms;
+pub use forms::*;

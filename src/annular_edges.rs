@@ -401,3 +401,8 @@ fn solve(mut matrix: [[f64; 5]; 4]) -> Result<[f64; 4], Error> {
     }
     Ok(matrix.map(|[_, _, _, _, rhs]| rhs))
 }
+
+#[rustfmt::skip]
+#[path = "generated/annular_edges.rs"]
+mod forms;
+pub use forms::*;

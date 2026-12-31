@@ -460,3 +460,8 @@ pub fn levy_edges_point<T: Float>(
     }
     finite_result(acc)
 }
+
+#[rustfmt::skip]
+#[path = "generated/levy_edges.rs"]
+mod forms;
+pub use forms::*;

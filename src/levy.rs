@@ -236,3 +236,8 @@ fn levy<T: Float>(
     }
     finite_result([w, mx, my, mxy])
 }
+
+#[rustfmt::skip]
+#[path = "generated/levy.rs"]
+mod forms;
+pub use forms::*;
