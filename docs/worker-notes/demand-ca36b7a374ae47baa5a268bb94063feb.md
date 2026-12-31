@@ -10,3 +10,4 @@ Mutation runner correctly rejected a cone sign mutant that unexpectedly passed; 
 Clippy passes after paragraph fix. Bibliography check requires generating reference sections; moving repair into its generator. Mutation tool needs native Cargo rather than cached command wrapper.
 Moved explicit citation fields into bibliography generator and arithmetic rule outside generated references. Native Cargo used for mutation isolation.
 Bibliography generation and Ruff pass. Focused no_std suite running; native isolated mutation sweep has a green baseline and caught initial mutants.
+Both feature modes pass: 37 SVERIF, 5 Levy, 2 validation-report tests each. Clippy, fixture hashes, specs, docs, bibliography, and lint baseline pass.
