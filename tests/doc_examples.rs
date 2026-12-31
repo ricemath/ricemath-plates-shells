@@ -716,6 +716,7 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
 fn documentation_pages() -> Result<Vec<std::path::PathBuf>, std::io::Error> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pages = vec![root.join("README.md")];
+    pages.push(root.join("docs/pages/examples.md"));
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
@@ -890,8 +891,12 @@ fn examples_block_1_plate_example() -> Result<(), Box<dyn core::error::Error>> {
 fn examples_block_2_sphere_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::sphere_pressure;
 
-    let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
-    println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let [meridian, hoop] = sphere_pressure(1e6_f64, 0.5)?;
+        println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+        Ok(())
+    }
+    main()?;
     assert_eq!(printed().trim_end(), worked_example_output(2)?.trim_end());
     Ok(())
 }
@@ -901,8 +906,12 @@ fn examples_block_2_sphere_example() -> Result<(), Box<dyn core::error::Error>> 
 fn examples_block_3_roof_example() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_plates_shells::conical_roof_weight;
 
-    let [meridian, hoop] = conical_roof_weight(2e3_f64, core::f64::consts::FRAC_PI_4, 5.0)?;
-    println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+    fn main() -> Result<(), Box<dyn core::error::Error>> {
+        let [meridian, hoop] = conical_roof_weight(2e3_f64, core::f64::consts::FRAC_PI_4, 5.0)?;
+        println!("meridian {meridian:.6e} N/m, hoop {hoop:.6e} N/m");
+        Ok(())
+    }
+    main()?;
     assert_eq!(printed().trim_end(), worked_example_output(3)?.trim_end());
     Ok(())
 }
