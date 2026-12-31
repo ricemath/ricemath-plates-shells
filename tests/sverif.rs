@@ -1748,3 +1748,34 @@ func main() {
         assert_eq!(go_probe(&removed), GO_REJECTED, "Go without HOME");
     }
 }
+
+/// F6: the original twenty functions state their citation limits and arithmetic type.
+#[test]
+fn scope_docs_state_citation_and_computation_type() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for module in ["plate", "circular", "circular_loads", "annular", "navier", "levy", "membrane", "dome", "cylinder_edge"] {
+        let text = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
+        let mut docs = String::new();
+        for line in text.lines() {
+            let line = line.trim();
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else {
+                if line.starts_with("pub fn ") && line.contains("<T: Float>") {
+                    let name = line.split_whitespace().nth(2).unwrap().split('<').next().unwrap();
+                    if !name.ends_with("_u") && !name.ends_with("_propagate") && name != "new_measured" {
+                        assert!(docs.contains("Source:"), "{name}: source");
+                        assert!(docs.contains("Locator:"), "{name}: locator");
+                        assert!(docs.contains("read:"), "{name}: read status");
+                        assert!(docs.contains("Computes in the caller's type"), "{name}: computation type");
+                        count += 1;
+                    }
+                }
+                docs.clear();
+            }
+        }
+    }
+    assert_eq!(count, 20);
+}
