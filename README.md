@@ -17,7 +17,7 @@ The [bibliography](https://github.com/ricemath/ricemath-plates-shells/blob/main/
 
 ## Install
 
-See [worked examples](docs/pages/examples.md) for plate, rectangular plate and shell calculations.
+See [worked examples](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/pages/examples.md) for circular plate and shell calculations.
 
 Run this command in your project:
 
