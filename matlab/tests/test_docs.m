@@ -1,8 +1,8 @@
 function test_docs()
-%TEST_DOCS Check the MATLAB and Octave user page and execute its examples.
-%   Run by run_tests.m.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_DOCS Check the MATLAB and Octave user page and execute its examples.
+    %   Run by run_tests.m.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function root = repo_root()
@@ -37,7 +37,8 @@ end
 %!   assert(! isempty(found) && found(1) > previous, ['missing or misplaced: ' headers{k}]);
 %!   previous = found(1);
 %! end
-%! assert(! isempty(strfind(doc, '[MATLAB and Octave](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/matlab.md)')));
+%! assert(! isempty(strfind(doc, ['[MATLAB and Octave](https://github.com/ricemath/', ...
+%!   'ricemath-plates-shells/blob/main/docs/matlab.md)'])));
 %! assert(! isempty(strfind(doc, '**[justanyone.com](https://justanyone.com)**')));
 %! assert(! isempty(strfind(doc, 'Copyright (c) 2026 Kevin J. Rice. Licensed under the')));
 %! assert(! isempty(regexp(doc, '<!-- user-page -->\s*$', 'once')));

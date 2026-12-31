@@ -1,23 +1,23 @@
 function varargout = ricemath_platesshells_call(name, varargin)
-%RICEMATH_PLATESSHELLS_CALL Call one function of the MEX gateway.
-%   result = ricemath_platesshells_call(name, args...)
-%   [result, err] = ricemath_platesshells_call(name, args...)
-%
-% Inputs:
-%   name: function name (char) or the command 'version' or 'functions'.
-%   args: arguments in the generated wrapper order, including function handles.
-%
-% Outputs:
-%   result: struct with the C field names, text for 'version', cell for 'functions';
-%     [] when a C status stops the call in the two-output form.
-%   err: [] on success; else a struct with status, kind_name, message and the set
-%     detail fields (field, reason, argument_index).
-%
-% Errors:
-%   One output: ricemath:platesshells:<kind> with the text "invalid input <field>: <reason>".
-%   Two outputs: no error for a C status.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_PLATESSHELLS_CALL Call one function of the MEX gateway.
+    %   result = ricemath_platesshells_call(name, args...)
+    %   [result, err] = ricemath_platesshells_call(name, args...)
+    %
+    % Inputs:
+    %   name: function name (char) or the command 'version' or 'functions'.
+    %   args: arguments in the generated wrapper order, including function handles.
+    %
+    % Outputs:
+    %   result: struct with the C field names, text for 'version', cell for 'functions';
+    %     [] when a C status stops the call in the two-output form.
+    %   err: [] on success; else a struct with status, kind_name, message and the set
+    %     detail fields (field, reason, argument_index).
+    %
+    % Errors:
+    %   One output: ricemath:platesshells:<kind> with the text "invalid input <field>: <reason>".
+    %   Two outputs: no error for a C status.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
     err = [];
     callback_error = [];
     term = [];
@@ -47,7 +47,7 @@ function varargout = ricemath_platesshells_call(name, varargin)
     end
 
     function value = evaluate_term(k)
-    % Preserve the original exception because Octave traps replace its details.
+        % Preserve the original exception because Octave traps replace its details.
         try
             value = feval(term, k);
         catch caught_term
@@ -55,10 +55,11 @@ function varargout = ricemath_platesshells_call(name, varargin)
             rethrow(caught_term);
         end
     end
+
 end
 
 function err = detail_of(kind, text)
-%DETAIL_OF Build the error struct from the kind name and the gateway text.
+    % DETAIL_OF Build the error struct from the kind name and the gateway text.
     kinds = {'invalid_input', 'null_pointer', 'panic', 'unknown_error'};
     code = find(strcmp(kind, kinds));
     if isempty(code)
@@ -68,7 +69,7 @@ function err = detail_of(kind, text)
     tok = regexp(text, '^(.*?): (.*) \(argument index (-?\d+)\)$', 'tokens', 'once');
     err = struct('status', code, 'kind_name', kind, 'message', text);
     if isempty(tok)
-        return;
+        return
     end
     index = str2double(tok{3});
     err.status = code + (index + 1) * 256;

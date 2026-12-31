@@ -1,17 +1,18 @@
 function tarball = build_pkg(out_dir, mex_file)
-%BUILD_PKG Build the Octave package tarball ricemath-platesshells-<version>.tar.gz.
-%   tarball = build_pkg(out_dir, mex_file)
-%
-% Inputs:
-%   out_dir: folder for the staging folder and the tarball (created if absent; never in the tree).
-%   mex_file: path of the compiled MEX file ricemath_platesshells_mex.
-%
-% Outputs:
-%   tarball: full path of the written tar.gz file.
-%
-% Errors: an error if mex_file is missing or out_dir is inside the source tree.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % BUILD_PKG Build the Octave package tarball ricemath-platesshells-<version>.tar.gz.
+    %   tarball = build_pkg(out_dir, mex_file)
+    %
+    % Inputs:
+    %   out_dir: folder for the staging folder and the tarball (created if absent; never in the
+    %   tree).
+    %   mex_file: path of the compiled MEX file ricemath_platesshells_mex.
+    %
+    % Outputs:
+    %   tarball: full path of the written tar.gz file.
+    %
+    % Errors: an error if mex_file is missing or out_dir is inside the source tree.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
     root = fileparts(fileparts(here));
     if ~exist(mex_file, 'file')
@@ -65,7 +66,8 @@ function path = absolute_name(path)
 end
 
 function write_index(file, root)
-    [status, out] = system(['python3 -I "' fullfile(root, 'tools', 'matlab', 'gen_mex.py') '" --list']);
+    script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+    [status, out] = system(['python3 -I "' script '" --list']);
     if status ~= 0
         error('build_pkg:list', 'gen_mex.py --list failed');
     end
