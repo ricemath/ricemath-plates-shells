@@ -74,7 +74,11 @@ fn c_examples_of_the_page_print_the_text_of_the_page() {
     let page = fs::read_to_string(root.join("docs/c-api.md")).unwrap();
     let functions = page.split("\n## Functions\n").nth(1).unwrap();
     let section = functions.split("\n## Number types\n").next().unwrap();
-    let pairs = examples(section);
+    let mut pairs = examples(section);
+    let number_types = page.split("\n## Number types\n").nth(1).unwrap();
+    pairs.extend(examples(
+        number_types.split("\n## Threads\n").next().unwrap(),
+    ));
     assert!(
         pairs.len() >= 20,
         "19 functions and one failed call, found {}",

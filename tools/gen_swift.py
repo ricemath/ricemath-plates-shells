@@ -411,6 +411,8 @@ def render_types() -> str:
     text = "".join(path.read_text(encoding="utf-8") for path in HEADERS)
     out = [BANNER.rstrip(), "", FIXED_TYPES.rstrip(), ""]
     for m in STRUCT.finditer(text):
+        if m[1].endswith(("_ratio", "_i64")):
+            continue
         if "ErrorDetail" in m[1]:
             continue
         out.append(render_struct(m[1], m[2]))

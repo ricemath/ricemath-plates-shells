@@ -16,16 +16,27 @@ an `int64_t` to double, including integers above 2^53 that double cannot hold.
 The library uses no allocation for these conversions. Counts remain `uint32_t`,
 and edge codes remain `int32_t`. Angles are in radians.
 
-For example, each call below returns status 0 and membrane forces 4 and 4:
+For example, each call below returns status 0 and prints membrane forces 4 and 4:
 
 ```c
 RmPlatesshellsResult2 out;
 RmPlatesshellsResult2_f32 small;
 rm_platesshells_sphere_pressure(4.0, 2.0, &out, NULL);
+printf("%.0f %.0f\n", out.n_meridian, out.n_hoop);
 rm_platesshells_sphere_pressure_f32(4.0f, 2.0f, &small, NULL);
+printf("%.0f %.0f\n", (double)small.n_meridian, (double)small.n_hoop);
 rm_platesshells_sphere_pressure_i64(4, 2, &out, NULL);
+printf("%.0f %.0f\n", out.n_meridian, out.n_hoop);
 rm_ratio pressure = {4, 1}, radius = {2, 1};
 rm_platesshells_sphere_pressure_ratio(pressure, radius, &out, NULL);
+printf("%.0f %.0f\n", out.n_meridian, out.n_hoop);
+```
+
+```text
+4 4
+4 4
+4 4
+4 4
 ```
 
 The integer 9007199254740993 is refused by `_i64` and by `_ratio` with denominator

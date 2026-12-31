@@ -324,10 +324,10 @@ def build() -> dict[str, str]:
     else:
         current = current.replace("\n## Threads\n", "\n" + section + "\n\n## Threads\n")
     readme = (
-        "# C library\n\nSee [the C API page](../docs/c-api.md) for building and the full API.\n\n## Number types\n"
+        "# C library\n\nSee [the C API page](../docs/c-api.md) "
+        "for building and the full API.\n\n## Number types\n"
         + current.split("## Number types\n", 1)[1].split("\n## Threads", 1)[0]
     )
-    readme = readme.replace("See [the C", "See [the C")
     return {
         "capi/src/number_forms_generated.rs": rustfmt(
             BANNER

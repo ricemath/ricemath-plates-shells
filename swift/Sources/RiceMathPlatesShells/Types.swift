@@ -378,38 +378,6 @@ public struct ResultMomentsF32: Sendable, Equatable {
 }
 
 
-/// The C struct `RmPlatesshellsPlate_ratio`.
-public struct Plate_ratio: Sendable, Equatable {
-    public var e: rm_ratio
-    public var h: rm_ratio
-    public var nu: rm_ratio
-
-    public init(e: rm_ratio, h: rm_ratio, nu: rm_ratio) {
-        self.e = e
-        self.h = h
-        self.nu = nu
-    }
-
-    var c: RmPlatesshellsPlate_ratio { RmPlatesshellsPlate_ratio(e: e, h: h, nu: nu) }
-}
-
-
-/// The C struct `RmPlatesshellsPlate_i64`.
-public struct Plate_i64: Sendable, Equatable {
-    public var e: int64_t
-    public var h: int64_t
-    public var nu: int64_t
-
-    public init(e: int64_t, h: int64_t, nu: int64_t) {
-        self.e = e
-        self.h = h
-        self.nu = nu
-    }
-
-    var c: RmPlatesshellsPlate_i64 { RmPlatesshellsPlate_i64(e: e, h: h, nu: nu) }
-}
-
-
 /// The C struct `RmPlatesshellsMeasuredPlate`.
 public struct MeasuredPlate: Sendable, Equatable {
     public var e: Measured
