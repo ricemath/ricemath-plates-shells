@@ -13,3 +13,5 @@ Bibliography generation and Ruff pass. Focused no_std suite running; native isol
 Both feature modes pass: 37 SVERIF, 5 Levy, 2 validation-report tests each. Clippy, fixture hashes, specs, docs, bibliography, and lint baseline pass.
 Found mutation selector matching module-doc signatures instead of declarations. Anchored it to actual pub fn lines; rerunning sweep. Added bibliography field-generation regression.
 Bibliography regression fails against base generator and passes repaired generator (13 checks). All 62 doctests pass. Anchored mutation sweep is running.
+No numerical formulas or fixture values changed. Final checks pass; waiting for complete 38-mutant sensitivity proof before closing F5.
+Corrected mutation selector now catches cone sign as expected; all completed mutations fail both precision tests. Final diff whitespace and lint self-tests pass.

@@ -43,5 +43,9 @@ silently included in that historical inventory.
 37, 5 and 2 passed respectively, zero failed or ignored; per-file test times
 35.05 s, 0.17 s and 2.57 s. New documentation and status probes run in under one second.
 `tools/check_specs.py`, `tools/lint/check_fn_docs.py` and `tools/check_fixtures.py`
-also pass. The full project gate is reserved to factory merge tests by the session
+also pass. The bibliography generator has thirteen standard-library regression checks;
+its new explicit-field check fails against the base generator and passes after repair.
+All 62 Rust doc examples pass, and the same 37/5/2 focused suites also pass
+without default features. Focused Clippy, Ruff and formatting checks pass.
+The full project gate is reserved to factory merge tests by the session
 instructions; this document does not claim a new GATE GREEN result.
