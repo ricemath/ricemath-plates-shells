@@ -4,3 +4,4 @@ Run focused checks only; factory runs the complete gate.
 Read all open findings. Preparing documentation, strict binding bounds, Wasm status injection, and scope-wide mutation proof.
 Added a regression for missing citation fields and arithmetic type; running it before documentation repair.
 Documentation regression failed on missing source as expected. Added scope rustdoc fields and Wasm status injection; removed superseded 4096-epsilon Go test.
+Focused suites running. Implemented isolated mutation generator for 19 functions, two output perturbations each; no working source mutation.
