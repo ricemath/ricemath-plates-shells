@@ -69,6 +69,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         if (!equals(args[3], expected_rows[i].name)) { continue; }
         check(equals(args[0], "harness")); check(equals(args[1], expected_rows[i].procedure));
         check(equals(args[2], expected_rows[i].type)); check(equals(args[9], expected_rows[i].help));
+        if (strcmp(expected_rows[i].procedure, "xll_version") == 0) { check(equals(args[4], "")); }
         check(equals(args[6], "ricemath platesshells"));
         check(count == (int)strlen(expected_rows[i].type) + 8);
         check(args[5]->xltype == xltypeNum); check(args[5]->val.num == 1);
@@ -229,6 +230,7 @@ int main(int argc, char **argv) {
 #define UDF(c, id, shape, help) test_##c(module);
 #include "udf_list.h"
 #undef UDF
+    test_version(module);
     typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
     Info info = NULL; address = GetProcAddress(module, "xlAddInManagerInfo12");
     memcpy((void *)&info, (const void *)&address, sizeof(info)); check(info != NULL);
