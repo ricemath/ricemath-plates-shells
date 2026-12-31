@@ -25,7 +25,7 @@ fn given_integer_and_ratio_inputs_when_called_then_plain_bits_and_errors() {
     let plain = sphere_pressure(1.0 / 3.0, 2.0).unwrap();
     let fraction = Fraction::new(1, 3).unwrap();
     for value in [
-        sphere_pressure_ratio((1_i32, 3_i32), 2_i32).unwrap(),
+        sphere_pressure_ratio((1_i64, 3_i64), 2_i32).unwrap(),
         sphere_pressure_ratio(fraction, 2_i64).unwrap(),
     ] {
         assert_eq!(value.map(f64::to_bits), plain.map(f64::to_bits));
@@ -74,7 +74,7 @@ fn given_generated_forms_when_readers_run_then_plain_checks_remain_strict() {
         println!("SKIPPED: documentation reader tools are absent from this package");
         return;
     }
-    let script = r#"
+    let script = r"
 import runpy
 import tempfile
 from pathlib import Path
@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(faults) == 2, faults
     assert all('handmade_' in fault for fault in faults), faults
     assert pages['crate_functions'](root) == ['handmade_f32', 'handmade_ratio']
-"#;
+";
     let out = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(root)
