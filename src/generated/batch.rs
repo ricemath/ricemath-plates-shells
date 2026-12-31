@@ -42,7 +42,7 @@ mod tests {
 
     #[test]
     fn sphere_pressure_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([Err(Error::InvalidInput { name: "", reason: "" }); 2], [Err(Error::InvalidInput { name: "", reason: "" }); 2]);
+        let mut out_f64 = [Err(Error::InvalidInput { name: "", reason: "" }); 2];
         assert_eq!(sphere_pressure_batch_ratio(&[4_i64, 1_i64], &[2_i64, 2_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::sphere_pressure_batch(&[4.0, 1.0], &[2.0, 2.0], &mut out_f64)));
         let big = sphere_pressure_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], &[2_i64, 2_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("p")));
@@ -50,7 +50,7 @@ mod tests {
 
     #[test]
     fn cylinder_pressure_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([Err(Error::InvalidInput { name: "", reason: "" }); 1], [Err(Error::InvalidInput { name: "", reason: "" }); 1]);
+        let mut out_f64 = [Err(Error::InvalidInput { name: "", reason: "" }); 1];
         assert_eq!(cylinder_pressure_batch_ratio(&[4_i64], &[2_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::cylinder_pressure_batch(&[4.0], &[2.0], &mut out_f64)));
         let big = cylinder_pressure_batch_ratio(&[9_007_199_254_740_993_i64], &[2_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("p")));
