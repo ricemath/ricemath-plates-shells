@@ -8,3 +8,6 @@ Next I will add the requested isolated generator regression and complete gate st
 First targeted Rust test found missing temp-dir environment and uncovered generic-forwarding bug.
 Fixed callback generic generation; changed test scratch path to unique system temp directory.
 Next run targeted test, docs examples, and relevant lint checks.
+Packaged crate test passed; test correctly skips repository-tool checks without tools directory.
+Focused docs and lint scripts passed; rustfmt found formatting only, now formatted.
+Clippy and focused Rust suite are running; next inspect final diff and rerun any failure.

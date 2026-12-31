@@ -10,7 +10,10 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
     assert_eq!((1, 0).to_f64(), None);
 }
 
@@ -50,13 +53,26 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     )
     .unwrap();
     assert!(tool(&root, &["--write", "a"]).0);
-    assert_eq!(tool(&root, &["--check"]), (true, "number forms: ok, 1 modules; without a list: none\n".into()));
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
     let text = std::fs::read_to_string(&source).unwrap();
-    std::fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    std::fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
     let (ok, message) = tool(&root, &["--check"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
     assert!(tool(&root, &["--write", "a"]).0);
     let (ok, message) = tool(&root, &["--check"]);
-    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
     std::fs::remove_dir_all(&root).unwrap();
 }
