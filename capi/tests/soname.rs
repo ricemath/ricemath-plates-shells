@@ -3,36 +3,83 @@
 
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_plates_shells_capi.so";
 
-/// Builds the cdylib into the workspace target folder, then returns its path.
-fn shared_library() -> Result<PathBuf, std::io::Error> {
-    let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target");
+/// The target folder: `CARGO_TARGET_DIR`, or the workspace `target/` folder.
+fn target_base() -> PathBuf {
+    match env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
+    }
+}
+
+/// The places of the library, in the order of the search: the profile folder, the folder of the
+/// target triple, then `release/` in the same two forms.
+fn candidates(base: &Path, profile: &str, triple: Option<&str>) -> Vec<PathBuf> {
+    let mut found = vec![base.join(profile).join(SHORT_NAME)];
+    if let Some(t) = triple {
+        found.push(base.join(t).join(profile).join(SHORT_NAME));
+    }
+    found.push(base.join("release").join(SHORT_NAME));
+    if let Some(t) = triple {
+        found.push(base.join(t).join("release").join(SHORT_NAME));
+    }
+    found
+}
+
+/// Builds the cdylib into the workspace target folder (on the build machine only), then returns
+/// the first place of the library that exists. `None` means that the library is absent on a musl
+/// system or on a system other than the build machine: the caller then ends the test.
+/// A cross build is named by `CARGO_BUILD_TARGET`; its library lies in the folder of that triple.
+fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
     let release = !cfg!(debug_assertions);
-    let profile = target.join(if release { "release" } else { "debug" });
-    let mut build = Command::new(env!("CARGO"));
-    build.args([
-        "build",
-        "--offline",
-        "--locked",
-        "-p",
-        "ricemath-plates-shells-capi",
-    ]);
-    if release {
-        build.arg("--release");
+    let profile = if release { "release" } else { "debug" };
+    let base = target_base();
+    let base = fs::canonicalize(&base).unwrap_or(base);
+    let triple = env::var("CARGO_BUILD_TARGET")
+        .ok()
+        .filter(|t| !t.is_empty());
+    let cross = triple.is_some();
+    let musl = cfg!(target_env = "musl");
+    if !cross {
+        let mut build = Command::new(env!("CARGO"));
+        build.args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-plates-shells-capi",
+        ]);
+        if release {
+            build.arg("--release");
+        }
+        let build_ok = build.status().is_ok_and(|s| s.success());
+        if !build_ok && !musl {
+            return Err(std::io::Error::other("cargo build of the cdylib failed"));
+        }
     }
-    if !build.status()?.success() {
-        return Err(std::io::Error::other("cargo build of the cdylib failed"));
+    let found = candidates(&base, profile, triple.as_deref())
+        .into_iter()
+        .find(|p| p.is_file());
+    if let Some(path) = found {
+        return Ok(Some(path));
     }
-    let path = profile.join(SHORT_NAME);
-    if path.is_file() {
-        Ok(path)
-    } else {
-        Err(std::io::Error::other(format!("missing {}", path.display())))
+    if musl || cross {
+        let mut out = std::io::stdout().lock();
+        writeln!(
+            out,
+            "skipped: no shared library ({SHORT_NAME}) on this system (musl or not the build machine)"
+        )?;
+        return Ok(None);
     }
+    Err(std::io::Error::other(format!(
+        "missing {SHORT_NAME} in {}",
+        base.display()
+    )))
 }
 
 /// The list of `Library ...` entries of the dynamic section, as `readelf -d` prints them.
@@ -46,7 +93,9 @@ fn readelf_dynamic(path: &PathBuf) -> Result<String, std::io::Error> {
 
 #[test]
 fn shared_library_has_soname_short_name() -> Result<(), std::io::Error> {
-    let lib = shared_library()?;
+    let Some(lib) = shared_library()? else {
+        return Ok(());
+    };
     let text = readelf_dynamic(&lib)?;
     let soname = text
         .lines()
@@ -59,7 +108,9 @@ fn shared_library_has_soname_short_name() -> Result<(), std::io::Error> {
 
 #[test]
 fn program_linked_by_full_path_needs_only_short_name() -> Result<(), std::io::Error> {
-    let lib = shared_library()?;
+    let Some(lib) = shared_library()? else {
+        return Ok(());
+    };
     let dir = env::temp_dir().join(format!("soname-link-{}", std::process::id()));
     fs::create_dir_all(&dir)?;
     let source = dir.join("main.c");
