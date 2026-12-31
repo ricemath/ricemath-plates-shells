@@ -8,3 +8,6 @@ Next I will add executable Rust checks and validate the page and links.
 Focused example tests, example-to-test matching, page checks, user text checks and formatting pass.
 The link-resolution test remains blocked by an existing guide link to missing PROVENANCE.md.
 I will inspect final diff and record focused test outcomes before stopping.
+Clippy and formatting pass; three new output checks pass, including Python call and print checks.
+The README link is covered by page link validation; full gate was not run under session limit.
+The documented unrelated link fault remains: docs/guide/index.md references absent PROVENANCE.md.
