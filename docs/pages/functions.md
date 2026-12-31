@@ -58,7 +58,7 @@ This library tells you how a flat plate or a thin curved shell bends under a loa
 
 All functions work with `f32` and `f64` numbers. Use `f64` when you can. Use one system of units for all inputs, for example newtons and metres. The results are then in the same system.
 
-Each function `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. For example, `sphere_pressure(4.0, 2.0)`, `sphere_pressure_f32(4.0_f32, 2.0)`, `sphere_pressure_u(Measured::exact(4.0), Measured::exact(2.0))` and `sphere_pressure_ratio(4_i32, 2_i32)` each give the two forces as `4.0`; the measured form marks both as exact. A ratio result is exact when the listed formula uses only integer arithmetic and fits; otherwise inputs round once to `f64`. An integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the list of forms.
+Plain functions take `f64`; functions marked `native` also take `f32` directly. A generated `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. For example, `sphere_pressure(4.0_f64, 2.0)` and `sphere_pressure(4.0_f32, 2.0)` each give `[4.0, 4.0]`; `membrane::sphere_pressure_u(Measured::exact(4.0), Measured::exact(2.0))` gives two exact measured results; and `sphere_pressure_ratio(4_i32, 2_i32)` gives `[4.0, 4.0]`. A ratio result is exact when the listed formula uses only integer arithmetic and fits; otherwise inputs round once to `f64`. An integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the list of forms.
 
 ## How the parts fit together
 
