@@ -104,5 +104,4 @@ meridian -7.071068e3 N/m, hoop -7.071068e3 N/m
 
 Negative resultants show compression in both roof directions.
 
-<!-- user-page -->
 

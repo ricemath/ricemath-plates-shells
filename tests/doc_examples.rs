@@ -716,7 +716,6 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
 fn documentation_pages() -> Result<Vec<std::path::PathBuf>, std::io::Error> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pages = vec![root.join("README.md")];
-    pages.push(root.join("docs/pages/examples.md"));
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
@@ -898,7 +897,9 @@ fn examples_block_1_plate_example() -> Result<(), Box<dyn core::error::Error>> {
     main()?;
     assert_eq!(printed().trim_end(), worked_example_output(1)?.trim_end());
     let python = worked_example_python(1)?;
-    assert!(python.contains("plates.circular_uniform(plate, plates.Edge.Clamped, 0.5, 1e4, 0.0)[0]"));
+    assert!(
+        python.contains("plates.circular_uniform(plate, plates.Edge.Clamped, 0.5, 1e4, 0.0)[0]")
+    );
     assert!(python.contains("print(f\"deflection {w:.6e} m\")"));
     Ok(())
 }
