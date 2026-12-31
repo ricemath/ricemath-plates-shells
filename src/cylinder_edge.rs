@@ -21,10 +21,10 @@
 //! Inputs, checked in this order: `radius` finite and > 0; `m0`, `q0` finite; `x` finite
 //! and >= 0.
 
-use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::error::{Error, check_finite, check_positive, check_range, finite_result};
 use crate::float::Float;
 use crate::plate::Plate;
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 
 /// The deflection, slope, bending moment and shear force of a long thin cylinder at `x`:
 /// `[w, slope, mx, qx]`.
@@ -138,12 +138,19 @@ pub fn cylinder_edge_u<T: Float>(
     loads: [Measured<T>; 2],
     x: Measured<T>,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = cylinder_edge(&plate.plain, radius.value(), loads.map(Measured::value), x.value());
+    let nominal = cylinder_edge(
+        &plate.plain,
+        radius.value(),
+        loads.map(|v| v.value()),
+        x.value(),
+    );
     let [loads0, loads1] = loads;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, radius, loads0, loads1, x],
         ["e", "h", "nu", "radius", "loads0", "loads1", "x"],
         nominal,
-        |&[e, h, nu, radius, loads0, loads1, x]| cylinder_edge(&Plate::new(e, h, nu).ok()?, radius, [loads0, loads1], x).ok(),
+        |&[e, h, nu, radius, loads0, loads1, x]| {
+            cylinder_edge(&Plate::new(e, h, nu).ok()?, radius, [loads0, loads1], x).ok()
+        },
     )
 }

@@ -52,10 +52,10 @@
 //! destructure the arrays (`let [a, b] = size;`). Use the crate-internal helpers
 //! `crate::error::{invalid, check_finite, check_positive, check_range}`.
 
-use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::error::{Error, check_finite, check_positive, check_range, finite_result, invalid};
 use crate::float::Float;
 use crate::plate::Plate;
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 
 /// Returns `[w, mx, my, mxy]` for uniform pressure `q` using the module's partial sum.
 /// The sine coefficient is `16 q / (pi² m n)` for odd indices, zero otherwise.
@@ -321,14 +321,29 @@ pub fn navier_uniform_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = navier_uniform(&plate.plain, size.map(Measured::value), q.value(), at.map(Measured::value), terms);
+    let nominal = navier_uniform(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [at0, at1] = at;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
         ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
         nominal,
-        |&[e, h, nu, size0, size1, q, at0, at1]| navier_uniform(&Plate::new(e, h, nu).ok()?, [size0, size1], q, [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            navier_uniform(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }
 
@@ -362,15 +377,50 @@ pub fn navier_patch_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = navier_patch(&plate.plain, size.map(Measured::value), q.value(), patch.map(Measured::value), at.map(Measured::value), terms);
+    let nominal = navier_patch(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        patch.map(|v| v.value()),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [patch0, patch1, patch2, patch3] = patch;
     let [at0, at1] = at;
     crate::uncertain::numerical(
-        [plate.e, plate.h, plate.nu, size0, size1, q, patch0, patch1, patch2, patch3, at0, at1],
-        ["e", "h", "nu", "size0", "size1", "q", "patch0", "patch1", "patch2", "patch3", "at0", "at1"],
+        [
+            plate.e, plate.h, plate.nu, size0, size1, q, patch0, patch1, patch2, patch3, at0, at1,
+        ],
+        [
+            "e", "h", "nu", "size0", "size1", "q", "patch0", "patch1", "patch2", "patch3", "at0",
+            "at1",
+        ],
         nominal,
-        |&[e, h, nu, size0, size1, q, patch0, patch1, patch2, patch3, at0, at1]| navier_patch(&Plate::new(e, h, nu).ok()?, [size0, size1], q, [patch0, patch1, patch2, patch3], [at0, at1], terms).ok(),
+        |&[
+            e,
+            h,
+            nu,
+            size0,
+            size1,
+            q,
+            patch0,
+            patch1,
+            patch2,
+            patch3,
+            at0,
+            at1,
+        ]| {
+            navier_patch(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [patch0, patch1, patch2, patch3],
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }
 
@@ -404,14 +454,35 @@ pub fn navier_point_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = navier_point(&plate.plain, size.map(Measured::value), p.value(), load.map(Measured::value), at.map(Measured::value), terms);
+    let nominal = navier_point(
+        &plate.plain,
+        size.map(|v| v.value()),
+        p.value(),
+        load.map(|v| v.value()),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [load0, load1] = load;
     let [at0, at1] = at;
     crate::uncertain::numerical(
-        [plate.e, plate.h, plate.nu, size0, size1, p, load0, load1, at0, at1],
-        ["e", "h", "nu", "size0", "size1", "p", "load0", "load1", "at0", "at1"],
+        [
+            plate.e, plate.h, plate.nu, size0, size1, p, load0, load1, at0, at1,
+        ],
+        [
+            "e", "h", "nu", "size0", "size1", "p", "load0", "load1", "at0", "at1",
+        ],
         nominal,
-        |&[e, h, nu, size0, size1, p, load0, load1, at0, at1]| navier_point(&Plate::new(e, h, nu).ok()?, [size0, size1], p, [load0, load1], [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, p, load0, load1, at0, at1]| {
+            navier_point(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                p,
+                [load0, load1],
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }

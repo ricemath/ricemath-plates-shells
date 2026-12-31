@@ -41,13 +41,13 @@
 //! `t = lam b / 2`, so there is no `cosh` overflow for large `t`. The 4 by 4 (or 8 by 8, point
 //! load) system is solved by Gauss elimination with partial pivoting; no allocation.
 //! For `b / a` below about 0.1 the basis of the first terms is nearly dependent and digits are
-//! lost; use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
-use the simply supported or clamped functions of [`crate::levy`] for such strips.
+//! lost; use the simply supported or clamped functions of [`crate::levy`] for such strips.
 //!
 //! The result is the PARTIAL sum over odd `m <= terms` (uniform and hydrostatic) or over
 //! `m <= terms` (point load).
 
 use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::{Error, Float, Plate};
 
 /// The condition at one of the two edges `y = +-b/2` of a plate with `x = 0, a` simply supported.
@@ -497,14 +497,31 @@ pub fn levy_edges_uniform_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = levy_edges_uniform(&plate.plain, edges, size.map(Measured::value), q.value(), at.map(Measured::value), terms);
+    let nominal = levy_edges_uniform(
+        &plate.plain,
+        edges,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [at0, at1] = at;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
         ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
         nominal,
-        |&[e, h, nu, size0, size1, q, at0, at1]| levy_edges_uniform(&Plate::new(e, h, nu).ok()?, edges, [size0, size1], q, [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_edges_uniform(
+                &Plate::new(e, h, nu).ok()?,
+                edges,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }
 
@@ -539,14 +556,37 @@ pub fn levy_edges_point_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = levy_edges_point(&plate.plain, edges, size.map(Measured::value), p.value(), load_at.map(Measured::value), at.map(Measured::value), terms);
+    let nominal = levy_edges_point(
+        &plate.plain,
+        edges,
+        size.map(|v| v.value()),
+        p.value(),
+        load_at.map(|v| v.value()),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [load_at0, load_at1] = load_at;
     let [at0, at1] = at;
     crate::uncertain::numerical(
-        [plate.e, plate.h, plate.nu, size0, size1, p, load_at0, load_at1, at0, at1],
-        ["e", "h", "nu", "size0", "size1", "p", "load_at0", "load_at1", "at0", "at1"],
+        [
+            plate.e, plate.h, plate.nu, size0, size1, p, load_at0, load_at1, at0, at1,
+        ],
+        [
+            "e", "h", "nu", "size0", "size1", "p", "load_at0", "load_at1", "at0", "at1",
+        ],
         nominal,
-        |&[e, h, nu, size0, size1, p, load_at0, load_at1, at0, at1]| levy_edges_point(&Plate::new(e, h, nu).ok()?, edges, [size0, size1], p, [load_at0, load_at1], [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, p, load_at0, load_at1, at0, at1]| {
+            levy_edges_point(
+                &Plate::new(e, h, nu).ok()?,
+                edges,
+                [size0, size1],
+                p,
+                [load_at0, load_at1],
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }

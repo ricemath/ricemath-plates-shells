@@ -54,8 +54,8 @@
 //! destructure the arrays. Use the crate-internal helpers `crate::error::{invalid,
 //! check_finite, check_positive, check_range}`.
 
-use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::{Edge, Error, Float, Plate};
 
 /// Levy partial sum for a uniform load with all four edges simply supported.
@@ -272,14 +272,29 @@ pub fn levy_simply_supported_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = levy_simply_supported(&plate.plain, size.map(Measured::value), q.value(), at.map(Measured::value), terms);
+    let nominal = levy_simply_supported(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [at0, at1] = at;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
         ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
         nominal,
-        |&[e, h, nu, size0, size1, q, at0, at1]| levy_simply_supported(&Plate::new(e, h, nu).ok()?, [size0, size1], q, [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_simply_supported(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }
 
@@ -312,13 +327,28 @@ pub fn levy_clamped_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = levy_clamped(&plate.plain, size.map(Measured::value), q.value(), at.map(Measured::value), terms);
+    let nominal = levy_clamped(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [size0, size1] = size;
     let [at0, at1] = at;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
         ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
         nominal,
-        |&[e, h, nu, size0, size1, q, at0, at1]| levy_clamped(&Plate::new(e, h, nu).ok()?, [size0, size1], q, [at0, at1], terms).ok(),
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_clamped(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }

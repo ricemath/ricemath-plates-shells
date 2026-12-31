@@ -3,8 +3,7 @@
 //! Derivation (direct integration of the plate equation; no source text read): write
 //! `x = r/a`, `B = b/a`, and `L w = w'' + w'/x`. Then `L(L w) = q a^4/D`.
 //! Its homogeneous basis is `1, x^2, ln(x), x^2 ln(x)`. A unit pressure particular
-//! solution is `x^4/64`. For a ring of total force P at `C = c/a`, use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
-use the scale
+//! solution is `x^4/64`. For a ring of total force P at `C = c/a`, use the scale
 //! `P a^2/(2 pi D)` and the particular solution
 //! `H(x-C) ((x^2+C^2) ln(x/C) - x^2 + C^2)/4`.
 //! It and its first two derivatives are continuous, while `(L w)'` jumps by `1/C`.
@@ -29,6 +28,7 @@ use the scale
 //! Existing free-inner uniform and inner-edge load cases use their original APIs.
 
 use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::{Edge, Error, Float, Plate};
 
 /// Axisymmetric edge condition, in `[inner, outer]` order in the load APIs.
@@ -438,12 +438,21 @@ pub fn annular_uniform_edges_u<T: Float>(
     q: Measured<T>,
     r: Measured<T>,
 ) -> Result<[Uncertain<T>; 5], UncertainError> {
-    let nominal = annular_uniform_edges(&plate.plain, edges, a.value(), b.value(), q.value(), r.value());
+    let nominal = annular_uniform_edges(
+        &plate.plain,
+        edges,
+        a.value(),
+        b.value(),
+        q.value(),
+        r.value(),
+    );
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, a, b, q, r],
         ["e", "h", "nu", "a", "b", "q", "r"],
         nominal,
-        |&[e, h, nu, a, b, q, r]| annular_uniform_edges(&Plate::new(e, h, nu).ok()?, edges, a, b, q, r).ok(),
+        |&[e, h, nu, a, b, q, r]| {
+            annular_uniform_edges(&Plate::new(e, h, nu).ok()?, edges, a, b, q, r).ok()
+        },
     )
 }
 
@@ -478,11 +487,21 @@ pub fn annular_ring_u<T: Float>(
     c: Measured<T>,
     r: Measured<T>,
 ) -> Result<[Uncertain<T>; 5], UncertainError> {
-    let nominal = annular_ring(&plate.plain, edges, a.value(), b.value(), p.value(), c.value(), r.value());
+    let nominal = annular_ring(
+        &plate.plain,
+        edges,
+        a.value(),
+        b.value(),
+        p.value(),
+        c.value(),
+        r.value(),
+    );
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, a, b, p, c, r],
         ["e", "h", "nu", "a", "b", "p", "c", "r"],
         nominal,
-        |&[e, h, nu, a, b, p, c, r]| annular_ring(&Plate::new(e, h, nu).ok()?, edges, a, b, p, c, r).ok(),
+        |&[e, h, nu, a, b, p, c, r]| {
+            annular_ring(&Plate::new(e, h, nu).ok()?, edges, a, b, p, c, r).ok()
+        },
     )
 }

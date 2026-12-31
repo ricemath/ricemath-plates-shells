@@ -31,8 +31,7 @@
 //! recurrence for `cos(n theta)` and `sin(n theta)`.
 //!
 //! The sum is the partial sum over `n = 0 ..= terms`. For a point not at the load it
-//! converges like `(min(r, c) / max(r, c))^n`, so use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
-use more terms when `r` is close to `c`.
+//! converges like `(min(r, c) / max(r, c))^n`, so use more terms when `r` is close to `c`.
 //! At `r = c`, `theta = 0` the moments are infinite and the call is rejected. For `c = 0` the
 //! result is the centre-load result of [`crate::circular_load::circular_point`] with
 //! `mrt = 0`.
@@ -45,6 +44,7 @@ use crate::circular_load::circular_point;
 use crate::error::{Error, check_finite, check_positive, check_range, invalid};
 use crate::float::Float;
 use crate::plate::{Edge, Plate};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 
 /// A radial mode value and its first two derivatives with respect to `x`.
 #[derive(Clone, Copy)]
@@ -305,12 +305,31 @@ pub fn circular_offcentre_u<T: Float>(
     at: [Measured<T>; 2],
     terms: u32,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let nominal = circular_offcentre(&plate.plain, edge, a.value(), p.value(), c.value(), at.map(Measured::value), terms);
+    let nominal = circular_offcentre(
+        &plate.plain,
+        edge,
+        a.value(),
+        p.value(),
+        c.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
     let [at0, at1] = at;
     crate::uncertain::numerical(
         [plate.e, plate.h, plate.nu, a, p, c, at0, at1],
         ["e", "h", "nu", "a", "p", "c", "at0", "at1"],
         nominal,
-        |&[e, h, nu, a, p, c, at0, at1]| circular_offcentre(&Plate::new(e, h, nu).ok()?, edge, a, p, c, [at0, at1], terms).ok(),
+        |&[e, h, nu, a, p, c, at0, at1]| {
+            circular_offcentre(
+                &Plate::new(e, h, nu).ok()?,
+                edge,
+                a,
+                p,
+                c,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
     )
 }
