@@ -63,16 +63,16 @@ use crate::plate::{Edge, Plate};
 ///
 /// Background: [Kirchhoff–Love plate theory](https://en.wikipedia.org/wiki/Kirchhoff%E2%80%93Love_plate_theory).
 ///
-/// # References
-///
-/// - Method: `docs/methods/circular.md#circular_uniform`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/circular.md#circular_uniform`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn circular_uniform<T: Float>(
     plate: &Plate<T>,

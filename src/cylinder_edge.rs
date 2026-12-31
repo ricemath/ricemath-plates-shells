@@ -74,16 +74,16 @@ use crate::plate::Plate;
 ///
 /// Background: [thin shell](https://en.wikipedia.org/wiki/Thin-shell_structure).
 ///
-/// # References
-///
-/// - Method: `docs/methods/cylinder_edge.md#cylinder_edge`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/cylinder_edge.md#cylinder_edge`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,

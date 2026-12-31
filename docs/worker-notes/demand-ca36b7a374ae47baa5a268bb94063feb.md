@@ -8,3 +8,4 @@ Focused suites running. Implemented isolated mutation generator for 19 functions
 Focused suites pass: SVERIF 37, Levy 5, validation report 2. Mutation sweep running; fixtures, specs, and public-doc checks pass.
 Mutation runner correctly rejected a cone sign mutant that unexpectedly passed; investigating compilation cache isolation before claiming proof. Clippy found doc paragraph spacing; corrected without exceptions.
 Clippy passes after paragraph fix. Bibliography check requires generating reference sections; moving repair into its generator. Mutation tool needs native Cargo rather than cached command wrapper.
+Moved explicit citation fields into bibliography generator and arithmetic rule outside generated references. Native Cargo used for mutation isolation.

@@ -78,16 +78,16 @@ use crate::float::Float;
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/dome.md#spherical_dome_weight`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/dome.md#spherical_dome_weight`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
@@ -135,16 +135,16 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/dome.md#spherical_dome_snow`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/dome.md#spherical_dome_snow`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("s", s)?;
@@ -192,16 +192,16 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/dome.md#conical_roof_weight`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/dome.md#conical_roof_weight`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;

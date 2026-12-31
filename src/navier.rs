@@ -89,16 +89,16 @@ use crate::plate::Plate;
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 ///
-/// # References
-///
-/// - Method: `docs/methods/navier.md#navier_uniform`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_uniform`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn navier_uniform<T: Float>(
     plate: &Plate<T>,
@@ -147,16 +147,16 @@ pub fn navier_uniform<T: Float>(
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 ///
-/// # References
-///
-/// - Method: `docs/methods/navier.md#navier_patch`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), untraced formula; see the gap below.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_patch`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; formula; not read; the formula is not yet traced to a text.
 /// - Status: open gap: differs from the source: the full patch sine projection includes even indices for off-centre patches; the code sums odd indices only.
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,
@@ -219,16 +219,16 @@ pub fn navier_patch<T: Float>(
 ///
 /// Background: [Navier solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 ///
-/// # References
-///
-/// - Method: `docs/methods/navier.md#navier_point`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/navier.md#navier_point`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn navier_point<T: Float>(
     plate: &Plate<T>,

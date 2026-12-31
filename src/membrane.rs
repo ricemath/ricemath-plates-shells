@@ -77,16 +77,16 @@ use crate::float::Float;
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/membrane.md#sphere_pressure`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/membrane.md#sphere_pressure`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
@@ -125,16 +125,16 @@ pub fn sphere_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/membrane.md#cylinder_pressure`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/membrane.md#cylinder_pressure`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
@@ -173,16 +173,16 @@ pub fn cylinder_pressure<T: Float>(p: T, radius: T) -> Result<[T; 2], Error> {
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/membrane.md#cone_pressure`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/membrane.md#cone_pressure`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
@@ -227,16 +227,16 @@ pub fn cone_pressure<T: Float>(p: T, alpha: T, r0: T) -> Result<[T; 2], Error> {
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/membrane.md#ellipsoid_pressure`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/membrane.md#ellipsoid_pressure`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
@@ -284,16 +284,16 @@ pub fn ellipsoid_pressure<T: Float>(p: T, a: T, b: T, phi: T) -> Result<[T; 2], 
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
-/// # References
-///
-/// - Method: `docs/methods/membrane.md#torus_pressure`.
+/// # Computation
 ///
 /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
 /// This general algorithm uses no published floating-point coefficient table.
 ///
-/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
-///   Theory of Plates and Shells (1959), background only.
-/// - Locator: missing; read: none. No source text or locator is claimed.
+/// # References
+///
+/// - Method: `docs/methods/membrane.md#torus_pressure`.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn torus_pressure<T: Float>(p: T, a: T, r0: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("p", p)?;
