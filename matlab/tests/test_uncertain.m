@@ -1,9 +1,9 @@
 function test_uncertain()
-%TEST_UNCERTAIN Octave test: numbers with an uncertainty in every in-scope function.
-%   Run by run_tests.m. Replays tests/data/uncertain_reference.tsv and fails when a function
-%   that docs/uncertainty-scope.md marks as in scope has no uncertain form.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_UNCERTAIN Octave test: numbers with an uncertainty in every in-scope function.
+    %   Run by run_tests.m. Replays tests/data/uncertain_reference.tsv and fails when a function
+    %   that docs/uncertainty-scope.md marks as in scope has no uncertain form.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function root = repo_root()
@@ -19,7 +19,8 @@ end
 %!endfunction
 
 %!function rows = reference_rows()
-%!  lines = strsplit(fileread(fullfile(repo_root(), 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%!  lines = strsplit(fileread(fullfile(repo_root(), 'tests', 'data', ...
+%!                                     'uncertain_reference.tsv')), "\n");
 %!  rows = {};
 %!  for k = 1:numel(lines)
 %!    if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8)

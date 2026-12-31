@@ -1,9 +1,9 @@
 function test_replay()
-%TEST_REPLAY Octave replay of the fixture results of the Rust core.
-%   Run by run_tests.m. Reads the file named by RICEMATH_PLATES_SHELLS_RESULTS
-%   (lines R and END of wasm/examples/fixture_results.rs) and calls the public wrappers.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_REPLAY Octave replay of the fixture results of the Rust core.
+    %   Run by run_tests.m. Reads the file named by RICEMATH_PLATES_SHELLS_RESULTS
+    %   (lines R and END of wasm/examples/fixture_results.rs) and calls the public wrappers.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function names = bound_names()

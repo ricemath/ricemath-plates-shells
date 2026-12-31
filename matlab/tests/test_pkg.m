@@ -1,8 +1,9 @@
 function test_pkg()
-%TEST_PKG Octave test: build the package, install it under a temporary prefix, load it, call it.
-%   Run by run_tests.m. Nothing is written into the source tree.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PKG Octave test: build the package, install it under a temporary
+    %   prefix, load it, call it.
+    %   Run by run_tests.m. Nothing is written into the source tree.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function restore(work, prefix, list, old_path)
