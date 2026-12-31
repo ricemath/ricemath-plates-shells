@@ -1,0 +1,1 @@
+- Add an installed assistant catalog for every plain Python function, checked examples, and plain-language search questions.

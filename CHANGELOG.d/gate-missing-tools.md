@@ -1,0 +1,1 @@
+- Fail the gate before builds when any required program, Rust target or component, or language module is missing; report all missing prerequisites with `MISSING TOOL: name`. Require Ada and language checks instead of skipping them, and keep the maturin program-only source-package fallback.

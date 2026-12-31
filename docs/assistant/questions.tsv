@@ -1,0 +1,27 @@
+How far does a round lid bend under even water pressure?	circular_uniform
+What is the bending of a round cover with a post pushing on the middle?	circular_point
+How does a round plate bend when pressure covers only a disk in the middle?	circular_patch
+What happens to a round lid under an eccentric point load?	circular_offcentre
+How does a washer bend under pressure with its inner rim free?	annular_uniform
+How much does a flange bend under a force on its inner edge?	annular_inner_load
+What is the bending of a ring plate with independently chosen rim supports?	annular_uniform_edges
+How does a flange bend under a force distributed along a circle?	annular_ring
+How much does a supported window pane bend under even pressure?	navier_uniform
+How does a supported floor panel bend under a rectangular patch of pressure?	navier_patch
+What is the bending of a supported rectangular panel under a post force?	navier_point
+Can I use a shorter single series for a rectangular panel supported on all four edges?	levy_simply_supported
+How does a rectangular panel bend with two edges fixed and two edges supported?	levy_clamped
+What is the bending of a panel under even pressure with mixed free and fixed side edges?	levy_edges_uniform
+How does a rectangular wall bend under triangular water pressure?	levy_edges_hydrostatic
+How does a rectangular panel bend under a point force with mixed edge supports?	levy_edges_point
+What are the forces in a balloon skin under internal pressure?	sphere_pressure
+What are the hoop and axial forces in a closed boiler wall?	cylinder_pressure
+What are the membrane forces in a conical pressure vessel?	cone_pressure
+What forces act in an oval tank under internal pressure?	ellipsoid_pressure
+What are the hoop forces in a doughnut shaped pressure vessel?	torus_pressure
+What forces act in a round dome under its own skin weight?	spherical_dome_weight
+What forces act in a dome under snow on its horizontal plan area?	spherical_dome_snow
+What forces act in a cone shaped roof under its own weight?	conical_roof_weight
+How far does bending reach from a pipe end carrying a moment and shear force?	cylinder_edge
+How can I sum quickly shrinking terms until the last term is relatively small?	series_sum_st
+How can I speed up a slow alternating series using three partial sums?	series_sum_aitken

@@ -265,7 +265,7 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
 
 
 def check_r5(root: pathlib.Path) -> list[str]:
-    """R5: the ruff baseline form, and its pairs when ruff is installed."""
+    """R5: the ruff baseline form, and its pairs checked by ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
     lines = significant(path.read_text(encoding="utf-8"))
     if lines[:2] != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:
@@ -280,7 +280,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
-        return []
+        return ["MISSING TOOL: ruff"] if not ruff else []
     # Keep executable and arguments fixed; mirror files() exclusions in the directory scan.
     run = subprocess.run(["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
                           "--output-format", "json", "--exit-zero", "--no-respect-gitignore",

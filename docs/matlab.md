@@ -15,7 +15,7 @@ A meridian runs from the top of a shell to its base. A hoop runs around it.
 
 ## Install
 
-Build from a source checkout. There is no package registry install command.
+Build from a source checkout using the steps below.
 The Octave package requires Octave 8.0.0 or later.
 You need Rust, a C compiler, and the development tools for your Octave installation.
 The commands below use a Unix shell and a static library with a `.a` suffix.

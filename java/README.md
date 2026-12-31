@@ -9,19 +9,6 @@ This library does the arithmetic of flat plates and thin shells. A plate is a th
 Use JDK 22 or later and enable native access when running Java:
 `java --enable-native-access=ALL-UNNAMED ...`.
 
-Until then, build it from the source. Run these steps in a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-plates-shells-capi
-mkdir java-classes
-javac --release 22 -d java-classes java/src/main/java/com/ricemath/platesshells/*.java
-jar --create --file ricemath-plates-shells.jar -C java-classes .
-```
-
-Put the jar on your class path. Set the system property `ricemath.plates-shells.lib` to the full path of the C library file, for example `java -Dricemath.plates-shells.lib=target/release/libricemath_plates_shells_capi.so --enable-native-access=ALL-UNNAMED ...`. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`. The environment variable `RICEMATH_PLATES_SHELLS_LIB` also works.
-
-When the package is on Maven Central, this command installs it:
-
 Maven:
 
 ```xml
@@ -38,7 +25,20 @@ Gradle:
 implementation 'com.ricemath:ricemath-plates-shells:0.1.2'
 ```
 
-The jar from the registry bundles the C library; no separate native installation or Java dependency is needed. Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+If the registry does not have this version, build it from the source:
+
+Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-plates-shells-capi
+mkdir java-classes
+javac --release 22 -d java-classes java/src/main/java/com/ricemath/platesshells/*.java
+jar --create --file ricemath-plates-shells.jar -C java-classes .
+```
+
+Put the jar on your class path. Set the system property `ricemath.plates-shells.lib` to the full path of the C library file, for example `java -Dricemath.plates-shells.lib=target/release/libricemath_plates_shells_capi.so --enable-native-access=ALL-UNNAMED ...`. On Linux the file is `libricemath_plates_shells_capi.so`. On macOS it is `libricemath_plates_shells_capi.dylib`. On Windows it is `ricemath_plates_shells_capi.dll`. The environment variable `RICEMATH_PLATES_SHELLS_LIB` also works.
+
+The packaged jar bundles the C library; no separate native installation or Java dependency is needed. Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64. Windows aarch64 is not bundled.
 The native file is extracted to a private temporary directory, unloaded and removed at process exit.
 An unavailable platform error names the platform and `ricemath.plates-shells.lib` override.
