@@ -129,7 +129,11 @@ fn the_page_lists_each_numeric_function_of_the_header() {
         .filter(|l| l.starts_with("int32_t rm_platesshells_"))
     {
         let name = line["int32_t ".len()..].split('(').next().unwrap();
-        if name.ends_with("_f32") || name.ends_with("_ratio") || name.ends_with("_i64") || name == "rm_platesshells_error_kind" {
+        if name.ends_with("_f32")
+            || name.ends_with("_ratio")
+            || name.ends_with("_i64")
+            || name == "rm_platesshells_error_kind"
+        {
             continue;
         }
         let short = &name["rm_platesshells_".len()..];

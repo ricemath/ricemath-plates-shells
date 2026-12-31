@@ -8,7 +8,15 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_platesshells_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 7] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
 /// Functions with no scalar pin and no numeric edge sweep, each with the reason.
 const NOT_PINNED: [(&str, &str); 7] = [
