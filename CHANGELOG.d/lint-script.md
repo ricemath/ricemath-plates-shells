@@ -1,2 +1,3 @@
 - Lint: `tools/lint.sh` lints the languages other than Rust and Python. With no argument it takes the languages that the branch changed. The gate runs `sh tools/lint.sh --all`. A missing tool is an error.
 - Ada lint uses the installed AUnit project search path, as the gate does, so checking the test project succeeds.
+- Split the Ada convergence checks into smaller routines with every assertion retained, keeping the complexity rule unchanged.

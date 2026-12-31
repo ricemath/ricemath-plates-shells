@@ -56,7 +56,7 @@ package body Convergence_Cases is
    function Name_Is (E : Error; Want : String) return Boolean
    is (E.Kind = Invalid_Input and then E.Name (1 .. E.Name_Length) = Want);
 
-   procedure Run is
+   procedure Run_St is
    begin
       declare
          R : constant Geo.Sum_Result := Geo.Series_Sum_St (200, Rel);
@@ -91,6 +91,10 @@ package body Convergence_Cases is
          Assert (not R.Failed and then R.Sum > 4.0 and then R.Terms < 1000,
                  "ST is not a divergence test");
       end;
+   end Run_St;
+
+   procedure Run_Aitken is
+   begin
       declare
          R : constant Geo.Sum_Result := Geo.Series_Sum_Aitken (200, Rel);
       begin
@@ -104,6 +108,10 @@ package body Convergence_Cases is
          Assert (not R.Failed and then abs (R.Sum - Pi_Over_4) <= Leib
                  and then R.Terms < 10_000, "A2 Leibniz");
       end;
+   end Run_Aitken;
+
+   procedure Run_Errors is
+   begin
       --  Given invalid inputs, the error has the kind and name of Rust.
       declare
          A : constant Bas.Sum_Result := Bas.Series_Sum_St (10, 0.0);
@@ -141,6 +149,10 @@ package body Convergence_Cases is
          Assert (D.Failed and then Name_Is (D.Failure, "max_terms"),
                  "A2 no convergence");
       end;
+   end Run_Errors;
+
+   procedure Run_Callbacks is
+   begin
       --  Given a term that raises, the exception reaches the caller.
       begin
          declare
@@ -162,5 +174,13 @@ package body Convergence_Cases is
       exception
          when Program_Error => null;
       end;
+   end Run_Callbacks;
+
+   procedure Run is
+   begin
+      Run_St;
+      Run_Aitken;
+      Run_Errors;
+      Run_Callbacks;
    end Run;
 end Convergence_Cases;
