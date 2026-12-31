@@ -36,8 +36,10 @@ kind = "same-as"
 of = "navier_uniform"
 
 ["navier_patch_u"]
-kind = "same-as"
-of = "navier_patch"
+kind = "derived"
+method = "docs/methods/uncertainty_rest.md#navier_patch_u"
+refs = []
+note = "Propagation is derived from the actual partial sum; the plain navier_patch formula retains its citation gap."
 
 ["navier_point_u"]
 kind = "same-as"

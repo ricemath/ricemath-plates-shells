@@ -90,6 +90,17 @@ assert!(result.iter().all(|v| v.std_dev.is_finite()));
 
 ## navier_patch_u
 
+**Derivation.** Define F as the actual finite partial sum evaluated by `navier_patch`
+(including its odd-index convention). For independent perturbations dx_i with zero
+mean and variance s_i^2, the linear expansion is dF = sum_i (partial_i F) dx_i.
+Independence makes E[dx_i dx_j] = 0 for i != j, hence
+Var(dF) = sum_i (partial_i F)^2 s_i^2 for each output field.
+Estimate each partial derivative from F(x +/- h) and F(x +/- h/2), with
+Richardson combination (4 narrow - wide)/3. Agreement checks reject inconsistent
+sides or widths. Accumulate the weighted partials with hypot to avoid squaring
+overflow. This derives the propagation of the implemented partial sum; it does
+not close the existing source gap of the plain patch coefficient.
+
 ```rust
 let result = navier_patch_u(&u, [exact(2.0), exact(3.0)], Measured::new(3.0, 0.03).unwrap(), [exact(1.0), exact(1.5), exact(0.4), exact(0.6)], [exact(0.7), exact(0.8)], 9).unwrap();
 assert!(result.iter().all(|v| v.std_dev.is_finite()));
