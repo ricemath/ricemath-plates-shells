@@ -1,0 +1,2 @@
+- Add `tools/gen_number_forms.py` to write and check the f32 and ratio forms of public functions, with a numbered gate step and repository guidance for module lists.
+- PLATES-NUMBER-FORMS-TOOL: add the number forms generator, gate check, and author guidance.

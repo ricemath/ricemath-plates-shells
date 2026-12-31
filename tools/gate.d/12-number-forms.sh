@@ -1,5 +1,7 @@
 #!/bin/sh
-# The number forms: the exact input types and their unit tests, and the integration test of the types.
+# Number type unit and integration checks, plus generated number-form consistency.
 set -e
 cargo test --offline --lib number
 cargo test --offline --test number_types
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
