@@ -52,5 +52,8 @@ python-packages = ["pyrmathplatesshells"]
 locked = true
 # The ctypes layer loads the C library of capi/ from pyrmathplatesshells/_lib/. The build copies
 # it there first (tools/gate.sh and .github/workflows/wheels.yml); python/.gitignore ignores it.
-include = [{ path = "pyrmathplatesshells/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathplatesshells/_lib/*", format = "wheel" },
+    { path = "pyrmathplatesshells/assistant.json", format = ["wheel", "sdist"] },
+]
 exclude = ["pyrmathplatesshells/__pycache__/**"]
