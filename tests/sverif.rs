@@ -1754,7 +1754,7 @@ func main() {
 fn scope_docs_state_citation_and_computation_type() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
-    for module in ["plate", "circular", "circular_loads", "annular", "navier", "levy", "membrane", "dome", "cylinder_edge"] {
+    for module in ["plate", "circular", "circular_load", "annular", "navier", "levy", "membrane", "dome", "cylinder_edge"] {
         let text = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
         let mut docs = String::new();
         for line in text.lines() {
