@@ -1,15 +1,15 @@
 function failures = run_tests()
-%RUN_TESTS Run test() on every test_*.m file next to this file.
-%   failures = run_tests()
-%
-% Inputs: none.
-%
-% Outputs:
-%   failures: number of failed tests; a test file with no test counts as one failure.
-%
-% Errors: none.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run test() on every test_*.m file next to this file.
+    %   failures = run_tests()
+    %
+    % Inputs: none.
+    %
+    % Outputs:
+    %   failures: number of failed tests; a test file with no test counts as one failure.
+    %
+    % Errors: none.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
     files = dir(fullfile(here, 'test_*.m'));
     failures = 0;

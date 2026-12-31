@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway and the generated wrappers.
-%   Run by run_tests.m. The expected bit patterns come from one run of the C library
-%   (the Rust code) for the stated inputs; they are checked with typecast.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers.
+    %   Run by run_tests.m. The expected bit patterns come from one run of the C library
+    %   (the Rust code) for the stated inputs; they are checked with typecast.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test

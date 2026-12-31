@@ -1,8 +1,8 @@
 function test_plate_cases()
-%TEST_PLATE_CASES Given expanded plate loads, check independent tables and errors.
-%   Run with the existing Octave test runner.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PLATE_CASES Given expanded plate loads, check independent tables and errors.
+    %   Run with the existing Octave test runner.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function code = edge_code(text, annular)

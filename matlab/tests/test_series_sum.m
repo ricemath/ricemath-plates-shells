@@ -1,8 +1,8 @@
 function test_series_sum()
-%TEST_SERIES_SUM Check callback convergence helpers against closed forms.
-%   Run by run_tests.m.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_SERIES_SUM Check callback convergence helpers against closed forms.
+    %   Run by run_tests.m.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function names = methods()

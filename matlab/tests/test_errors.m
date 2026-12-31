@@ -1,8 +1,8 @@
 function test_errors()
-%TEST_ERRORS Octave tests of the two output error forms.
-%   Run by run_tests.m. The fixtures hold one error kind: invalid_input.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_ERRORS Octave tests of the two output error forms.
+    %   Run by run_tests.m. The fixtures hold one error kind: invalid_input.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
