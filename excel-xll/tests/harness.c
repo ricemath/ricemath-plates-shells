@@ -87,7 +87,9 @@ static void test_version(HMODULE module) {
     check(version != NULL);
     if (version == NULL) { return; }
     const char *expected = rm_platesshells_version();
-    check(expected != NULL && expected[0] != '\0');
+    check(expected != NULL);
+    if (expected == NULL) { return; }
+    check(expected[0] != '\0');
     check(equals(version(), expected));
     check(equals(version(), expected));
 }
