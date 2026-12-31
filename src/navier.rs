@@ -149,7 +149,12 @@ pub fn navier_uniform<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/navier.md#navier_patch`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; formula; not read; the formula is not yet traced to a text.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), untraced formula; see the gap below.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: open gap: differs from the source: the full patch sine projection includes even indices for off-centre patches; the code sums odd indices only.
 pub fn navier_patch<T: Float>(
     plate: &Plate<T>,

@@ -33,3 +33,13 @@ validation:
     what: "the input errors; w = 0 at y = +-b/2; symmetry in y; a long plate (b = 20 a) at its centre gives the strip deflection 5 q a^4 / (384 D)"
     test: tests/levy.rs
 types: [f32, f64]
+
+# Convergence properties compare different finite series, not a rounded oracle row.
+# These bounds do not replace or enlarge any fixture bound.
+property_bounds:
+  - test: tests/validation_report.rs::navier_and_levy_agree_at_the_centre
+    bound: "abs(nw - lw) <= 1e-6 * abs(lw); abs(nmx - lmx) <= 1e-3 * abs(lmx)"
+    reason: "At size [2, 3], centre [1, 1.5] (Levy y = 0), q = 1, E = 12, h = 1, nu = 0.3, the two 201-term partial sums have different truncation tails. Differentiation twice for moments removes two inverse powers of frequency, so the moment tail converges more slowly than deflection. This property checks convergence to the same solution, not rounding of identical partial sums."
+  - test: tests/levy.rs::long_plate_centre_approaches_strip_deflection
+    bound: "abs(w / strip - 1) <= 1e-6; strip = 5 / (384 * D)"
+    reason: "For a = 1, b = 20, q = 1 and 201 odd terms, this compares a finite plate with an infinite-strip limit. The omitted strip terms decay as m^-5 and the finite-edge correction decays exponentially with t = m*pi*b/(2*a), whose first value is 10*pi. Both errors are truncation/geometry errors independent of machine epsilon; the same bound applies to supported and clamped y edges."

@@ -398,6 +398,7 @@ fn navier_and_levy_agree_at_the_centre() {
     let plate = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
     let [nw, nmx, _, _] = navier_uniform(&plate, [2.0, 3.0], 1.0, [1.0, 1.5], 201).unwrap();
     let [lw, lmx, _, _] = levy_simply_supported(&plate, [2.0, 3.0], 1.0, [1.0, 0.0], 201).unwrap();
+    // Distinct truncation tails: property_bounds in spec/navier.yaml and spec/levy.yaml.
     assert!((nw - lw).abs() <= 1e-6 * lw.abs(), "w: {nw} vs {lw}");
     assert!((nmx - lmx).abs() <= 1e-3 * lmx.abs(), "mx: {nmx} vs {lmx}");
 }

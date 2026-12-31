@@ -1825,3 +1825,20 @@ console.log(`Wasm injected statuses: ${checked} passed`);
     command.args(["--input-type=module", "-e", script, &wrapper]);
     assert_eq!(run(&mut command).trim(), "Wasm injected statuses: 12 passed");
 }
+
+/// F8: convergence tests keep explicit spec bounds and distinguish truncation from rounding.
+#[test]
+fn convergence_bounds_have_spec_reasons() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for module in ["navier", "levy"] {
+        let spec = std::fs::read_to_string(root.join(format!("spec/{module}.yaml"))).unwrap();
+        assert!(spec.contains("property_bounds:"));
+        assert!(spec.contains("navier_and_levy_agree_at_the_centre"));
+        assert!(spec.contains("1e-6") && spec.contains("1e-3"));
+        assert!(spec.contains("reason:") && spec.contains("truncation"));
+        if module == "levy" {
+            assert!(spec.contains("long_plate_centre_approaches_strip_deflection"));
+            assert!(spec.contains("10*pi"));
+        }
+    }
+}
