@@ -96,7 +96,9 @@ def doc_before(text: str, position: int) -> str:
 def read_defines(text: str) -> list[tuple[str, str]]:
     """Return (name, line) of each `pub const RM_PLATESSHELLS_` item."""
     found = []
-    pattern = re.compile(r'#\[doc = "(.*?)"\] pub const (RM_PLATESSHELLS_\w+): (\w+) = (\d+);')
+    pattern = re.compile(
+        r'#\[doc = "(.*?)"\] pub const (RM_PLATESSHELLS_\w+): (\w+) = (\d+);'
+    )
     for line in text.split("\n"):
         if "pub const RM_PLATESSHELLS_" not in line:
             continue
@@ -108,7 +110,9 @@ def read_defines(text: str) -> list[tuple[str, str]]:
         if kind not in DEFINE_TYPES:
             message = f"unknown type {kind!r} of constant {name}"
             raise GenError(message)
-        found.append((name, f"#define {name} {value}{DEFINE_TYPES[kind]} {comment(doc)}"))
+        found.append(
+            (name, f"#define {name} {value}{DEFINE_TYPES[kind]} {comment(doc)}")
+        )
     return found
 
 
@@ -136,7 +140,9 @@ def read_structs(text: str) -> list[tuple[str, bool, str, list[tuple[str, str]]]
     return found
 
 
-def field_text(name: str, rust: str, flt: str, structs: dict[str, bool], item: str) -> str:
+def field_text(
+    name: str, rust: str, flt: str, structs: dict[str, bool], item: str
+) -> str:
     """Return the C field of a struct field."""
     array = re.fullmatch(r"\[(\w+); (\d+)\]", rust)
     if array:
@@ -169,7 +175,9 @@ def read_abi(text: str) -> dict[str, str]:
     return dict(re.findall(r"\((\w+), \$t:ty\) => \{ (.+?) \};", block.group(1)))
 
 
-def read_exports(text: str, abi: dict[str, str], structs: dict[str, bool]) -> list[tuple[str, str]]:
+def read_exports(
+    text: str, abi: dict[str, str], structs: dict[str, bool]
+) -> list[tuple[str, str]]:
     """Return (name, text) of the declarations of each `export!(` line."""
     pattern = re.compile(
         r'export!\(\s*"((?:[^"\\]|\\.)*)",\s*(\w+),\s*(\w+),\s*\(([^;)]*);\s*(\w+)\s*:\s*(\w+)\)',
@@ -190,9 +198,13 @@ def read_exports(text: str, abi: dict[str, str], structs: dict[str, bool]) -> li
                 if kind.strip() not in abi:
                     message = f"unknown kind {kind.strip()!r} in {name}"
                     raise GenError(message)
-                arguments.append(ctype(abi[kind.strip()], flt, structs, name) + pname.strip())
+                arguments.append(
+                    ctype(abi[kind.strip()], flt, structs, name) + pname.strip()
+                )
             arguments.append(f"{DETAIL} *detail")
-            found.append((name, comment(doc) + f"\nint32_t {name}({', '.join(arguments)});"))
+            found.append(
+                (name, comment(doc) + f"\nint32_t {name}({', '.join(arguments)});")
+            )
     return found
 
 
@@ -218,7 +230,9 @@ def read_callbacks(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]
 
 def read_fixed(text: str, structs: dict[str, bool]) -> list[tuple[str, str]]:
     """Return (name, text) of each fixed `pub extern "C" fn` and `pub unsafe extern "C" fn`."""
-    pattern = re.compile(r'pub (?:unsafe )?extern "C" fn (\w+)\(([^)]*)\) -> ([^{]+?) \{')
+    pattern = re.compile(
+        r'pub (?:unsafe )?extern "C" fn (\w+)\(([^)]*)\) -> ([^{]+?) \{'
+    )
     found = []
     for match in pattern.finditer(text):
         name, params, result = match.groups()
@@ -247,10 +261,23 @@ def build() -> str:
     kinds["RmPlatesshellsPlate_i64"] = False
     extra = extra.replace("RmPlatesshellsPlate<RmRatio>", "RmPlatesshellsPlate_ratio")
     extra = extra.replace("RmPlatesshellsPlate<i64>", "RmPlatesshellsPlate_i64")
-    items += [("rm_ratio", "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"),
-              ("plate_ratio", "typedef struct RmPlatesshellsPlate_ratio { rm_ratio e; rm_ratio h; rm_ratio nu; } RmPlatesshellsPlate_ratio;"),
-              ("plate_i64", "typedef struct RmPlatesshellsPlate_i64 { int64_t e; int64_t h; int64_t nu; } RmPlatesshellsPlate_i64;")]
-    items += [(name, body.replace("RmRatio", "rm_ratio")) for name, body in read_fixed(extra, kinds)]
+    items += [
+        ("rm_ratio", "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"),
+        (
+            "plate_ratio",
+            "typedef struct RmPlatesshellsPlate_ratio { "
+            "rm_ratio e; rm_ratio h; rm_ratio nu; } RmPlatesshellsPlate_ratio;",
+        ),
+        (
+            "plate_i64",
+            "typedef struct RmPlatesshellsPlate_i64 { "
+            "int64_t e; int64_t h; int64_t nu; } RmPlatesshellsPlate_i64;",
+        ),
+    ]
+    items += [
+        (name, body.replace("RmRatio", "rm_ratio"))
+        for name, body in read_fixed(extra, kinds)
+    ]
     names = [name for name, _ in items]
     for name in sorted(set(names)):
         if names.count(name) > 1:

@@ -38,7 +38,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_uniform_ratio(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_uniform_i64(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -125,7 +125,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_uniform_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -170,7 +170,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_uniform_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -215,7 +215,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_inner_load_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -260,7 +260,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_inner_load_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -304,7 +304,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_point_ratio(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -345,7 +345,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_point_i64(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -387,7 +387,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_patch_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -432,7 +432,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_patch_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -478,7 +478,7 @@ pub unsafe extern "C" fn rm_platesshells_cylinder_edge_ratio(
         if out.is_null() {
             return Err(null_fault(4, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -486,7 +486,7 @@ pub unsafe extern "C" fn rm_platesshells_cylinder_edge_ratio(
             nu: real(plate.nu, 0, "nu")?,
         };
         let radius = real(radius, 1, "radius")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let loads = unsafe { loads.read() };
         let loads = array(loads, 2, "loads")?;
         let x = real(x, 3, "x")?;
@@ -532,7 +532,7 @@ pub unsafe extern "C" fn rm_platesshells_cylinder_edge_i64(
         if out.is_null() {
             return Err(null_fault(4, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -540,7 +540,7 @@ pub unsafe extern "C" fn rm_platesshells_cylinder_edge_i64(
             nu: real(plate.nu, 0, "nu")?,
         };
         let radius = real(radius, 1, "radius")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let loads = unsafe { loads.read() };
         let loads = array(loads, 2, "loads")?;
         let x = real(x, 3, "x")?;
@@ -764,18 +764,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_simply_supported_ratio(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -825,18 +825,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_simply_supported_i64(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -886,18 +886,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_clamped_ratio(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -947,18 +947,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_clamped_i64(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1298,18 +1298,18 @@ pub unsafe extern "C" fn rm_platesshells_navier_uniform_ratio(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1359,18 +1359,18 @@ pub unsafe extern "C" fn rm_platesshells_navier_uniform_i64(
         if out.is_null() {
             return Err(null_fault(5, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 3, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1424,21 +1424,21 @@ pub unsafe extern "C" fn rm_platesshells_navier_patch_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let patch = unsafe { patch.read() };
         let patch = array(patch, 3, "patch")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1493,21 +1493,21 @@ pub unsafe extern "C" fn rm_platesshells_navier_patch_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let q = real(q, 2, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let patch = unsafe { patch.read() };
         let patch = array(patch, 3, "patch")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1562,21 +1562,21 @@ pub unsafe extern "C" fn rm_platesshells_navier_point_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let p = real(p, 2, "p")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let load = unsafe { load.read() };
         let load = array(load, 3, "load")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1631,21 +1631,21 @@ pub unsafe extern "C" fn rm_platesshells_navier_point_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 1, "size")?;
         let p = real(p, 2, "p")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let load = unsafe { load.read() };
         let load = array(load, 3, "load")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1694,7 +1694,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_uniform_edges_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -1742,7 +1742,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_uniform_edges_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -1791,7 +1791,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_ring_ratio(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -1841,7 +1841,7 @@ pub unsafe extern "C" fn rm_platesshells_annular_ring_i64(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -1896,18 +1896,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_edges_uniform_ratio(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 2, "size")?;
         let q = real(q, 3, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -1962,18 +1962,18 @@ pub unsafe extern "C" fn rm_platesshells_levy_edges_uniform_i64(
         if out.is_null() {
             return Err(null_fault(6, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 2, "size")?;
         let q = real(q, 3, "q")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 4, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -2032,21 +2032,21 @@ pub unsafe extern "C" fn rm_platesshells_levy_edges_point_ratio(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 2, "size")?;
         let p = real(p, 3, "p")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let load_at = unsafe { load_at.read() };
         let load_at = array(load_at, 4, "load_at")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 5, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -2106,21 +2106,21 @@ pub unsafe extern "C" fn rm_platesshells_levy_edges_point_i64(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
             h: real(plate.h, 0, "h")?,
             nu: real(plate.nu, 0, "nu")?,
         };
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let size = unsafe { size.read() };
         let size = array(size, 2, "size")?;
         let p = real(p, 3, "p")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let load_at = unsafe { load_at.read() };
         let load_at = array(load_at, 4, "load_at")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 5, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -2171,7 +2171,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_offcentre_ratio(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -2181,7 +2181,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_offcentre_ratio(
         let a = real(a, 2, "a")?;
         let p = real(p, 3, "p")?;
         let c = real(c, 4, "c")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 5, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.
@@ -2232,7 +2232,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_offcentre_i64(
         if out.is_null() {
             return Err(null_fault(7, "out"));
         }
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let plate = unsafe { plate.read() };
         let plate = RmPlatesshellsPlate {
             e: real(plate.e, 0, "e")?,
@@ -2242,7 +2242,7 @@ pub unsafe extern "C" fn rm_platesshells_circular_offcentre_i64(
         let a = real(a, 2, "a")?;
         let p = real(p, 3, "p")?;
         let c = real(c, 4, "c")?;
-        // SAFETY: the pointer was checked; the caller supplies one readable value.
+        // SAFETY: checked pointer; caller supplies one readable value.
         let at = unsafe { at.read() };
         let at = array(at, 5, "at")?;
         // SAFETY: all pointers were checked; converted inputs live through the call.

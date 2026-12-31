@@ -32,7 +32,9 @@ BANNER = (
     "import CRiceMathPlatesShells\n\n"
 )
 PROTO = re.compile(r"^int32_t rm_platesshells_(\w+)\((.*)\);", re.MULTILINE)
-STRUCT = re.compile(r"^typedef struct (RmPlatesshells\w+) \{ (.*?) \} \w+;", re.MULTILINE)
+STRUCT = re.compile(
+    r"^typedef struct (RmPlatesshells\w+) \{ (.*?) \} \w+;", re.MULTILINE
+)
 HAND = {
     "series_sum_st": "seriesSumSt(maxTerms: Int, relTol: Double, term: (Int) -> Double)",
     "series_sum_aitken": "seriesSumAitken(maxTerms: Int, relTol: Double, term: (Int) -> Double)",
@@ -45,7 +47,12 @@ SERIES_IN = "`maxTerms`: most terms (count); `relTol`: relative tolerance (no un
 SERIES_OUT = "sum (unit of the terms), terms (count)"
 HAND_ROWS = (
     ("seriesSumSt", "series sum, method ST", SERIES_IN, SERIES_OUT),
-    ("seriesSumAitken", "series sum, method A2", SERIES_IN + " (at least 3)", SERIES_OUT),
+    (
+        "seriesSumAitken",
+        "series sum, method A2",
+        SERIES_IN + " (at least 3)",
+        SERIES_OUT,
+    ),
     ("version", "text", "none", "version text"),
     ("errorKind", "code", "`code`: error code", "error kind"),
     ("errorKindName", "code", "`code`: error code", "text"),
@@ -110,7 +117,10 @@ RESULTS = {
 }
 NUMBERS = {"double": "Double", "float": "Float"}
 MEASURED = {"rm_measured": "Measured", "rm_measured_f32": "MeasuredF32"}
-MEASURED_OUT = {"rm_measured_out": "MeasuredOut", "rm_measured_out_f32": "MeasuredOutF32"}
+MEASURED_OUT = {
+    "rm_measured_out": "MeasuredOut",
+    "rm_measured_out_f32": "MeasuredOutF32",
+}
 FIXED_TYPES = """\
 /// A number with a standard deviation, in double precision.
 public struct Measured: Sendable, Equatable {
@@ -268,7 +278,10 @@ def classify(proto: Proto, ctype: str, name: str) -> Arg | None:
         return Arg(name, "edge: Edge", (), "edge.rawValue")
     if name == "edges":
         kind = "AnnularEdge" if proto.name.startswith("annular") else "LevyEdge"
-        pre = ('try need(edges.count, 2, "edges")', "let c_edges = edges.map(\\.rawValue)")
+        pre = (
+            'try need(edges.count, 2, "edges")',
+            "let c_edges = edges.map(\\.rawValue)",
+        )
         return Arg(name, f"edges: [{kind}]", pre, "c_edges")
     return classify_value(proto, ctype, name)
 
@@ -286,7 +299,9 @@ def classify_value(proto: Proto, ctype: str, name: str) -> Arg:
         pre = (f'try need({camel(name)}.count, {SIZES.get(name, 2)}, "{name}")',)
         return Arg(camel(name), f"{camel(name)}: [{NUMBERS[lone]}]", pre, camel(name))
     if plain in MEASURED:
-        return Arg(camel(name), f"{camel(name)}: {MEASURED[plain]}", (), f"{camel(name)}.c")
+        return Arg(
+            camel(name), f"{camel(name)}: {MEASURED[plain]}", (), f"{camel(name)}.c"
+        )
     message = f"gen_swift: no rule for {proto.name} {ctype} {name}"
     raise SystemExit(message)
 
@@ -319,9 +334,15 @@ def wrapper(proto: Proto, protos: dict[str, Proto]) -> tuple[str, str, str]:
     result = swift_type(out_type(proto))
     sig = f"{swift}({', '.join(a.decl for a in args)}) throws -> {result}"
     lines = [line for a in args for line in a.pre]
-    lines += [f"var out = {out_type(proto)}()", "var detail = RmPlatesshellsErrorDetail()"]
+    lines += [
+        f"var out = {out_type(proto)}()",
+        "var detail = RmPlatesshellsErrorDetail()",
+    ]
     call = ", ".join([a.call for a in args] + ["&out", "&detail"])
-    lines += [f"let code = rm_platesshells_{proto.name}({call})", "try check(code, detail)"]
+    lines += [
+        f"let code = rm_platesshells_{proto.name}({call})",
+        "try check(code, detail)",
+    ]
     lines += [f"return {result}(out)"]
     body = "".join(f"        {ln}\n" for ln in lines)
     return swift, sig, f"{doc}    public static func {sig} {{\n{body}    }}\n"
@@ -357,7 +378,10 @@ def render_struct(cname: str, body: str) -> str:
     """Write one Swift struct for a C struct."""
     fields = [tuple(f.split()) for f in body.split(";") if f.strip()]
     kind = swift_type(cname)
-    lines = [f"/// The C struct `{cname}`.", f"public struct {kind}: Sendable, Equatable {{"]
+    lines = [
+        f"/// The C struct `{cname}`.",
+        f"public struct {kind}: Sendable, Equatable {{",
+    ]
     lines += [f"    public var {camel(n)}: {swift_field(t)}" for t, n in fields]
     params = ", ".join(f"{camel(n)}: {swift_field(t)}" for t, n in fields)
     lines += ["", f"    public init({params}) {{"]
@@ -402,9 +426,18 @@ def render_functions(wrappers: list[tuple[str, str, str]]) -> str:
 
 def render_tsv() -> str:
     """Write the list of C functions that this package does not call."""
-    names = sorted({n for path in HEADERS for n in re.findall(
-        r"rm_platesshells_(\w+)\(", path.read_text()) if n.endswith(("_ratio", "_i64"))})
-    return "".join(f"rm_platesshells_{n}\tthe forms of this language come with its own task\n" for n in names)
+    names = sorted(
+        {
+            n
+            for path in HEADERS
+            for n in re.findall(r"rm_platesshells_(\w+)\(", path.read_text())
+            if n.endswith(("_ratio", "_i64"))
+        }
+    )
+    return "".join(
+        f"rm_platesshells_{n}\tthe forms of this language come with its own task\n"
+        for n in names
+    )
 
 
 def forms_of(group: list[Proto]) -> str:
@@ -438,7 +471,10 @@ def render_page_block(protos: list[Proto], wrappers: dict[str, str]) -> str:
     for proto in protos:
         key = re.sub(r"(_f32)?(_u|_propagate)?$", "", proto.name)
         groups.setdefault(key, []).append(proto)
-    rows = ["| Function | Forms | Inputs with units | Result with unit |", "|---|---|---|---|"]
+    rows = [
+        "| Function | Forms | Inputs with units | Result with unit |",
+        "|---|---|---|---|",
+    ]
     rows += starmap(table_row, groups.items())
     rows += [f"| `{n}` | {f} | {i} | {r} |" for n, f, i, r in HAND_ROWS]
     words = plain_words()

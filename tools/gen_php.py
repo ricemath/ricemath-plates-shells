@@ -30,7 +30,10 @@ ARRAY_LENGTH = {
     "edges": 2,
 }
 OTHER_ROWS = {
-    "error_kind": ("`code`: an error code of the library, as a whole number.", "the kind number."),
+    "error_kind": (
+        "`code`: an error code of the library, as a whole number.",
+        "the kind number.",
+    ),
     "error_kind_name": (
         "`code`: an error code of the library, as a whole number.",
         "the name of the kind, as text.",
@@ -41,9 +44,7 @@ OTHER_ROWS = {
     ),
     "version": ("none.", "the version of the C library, as text."),
 }
-UNCERTAIN_NOTE = (
-    " The measured forms give each number as an `Output`: value, standard deviation and note."
-)
+UNCERTAIN_NOTE = " The measured forms give each number as an `Output`: value, standard deviation and note."
 PROTO = re.compile(r"^(int32_t|const char \*)\s*(rm_platesshells_\w+)\((.*)\);$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*) \} \w+;$")
 
@@ -121,9 +122,18 @@ def parse_functions(text: str, *, uncertain: bool) -> list[Func]:
             continue
         doc = " ".join(match.group(1).split("  #")[0].split()).replace("*/", "")
         counts = re.search(r"(\d+) inputs, (\d+) outputs", doc)
-        inputs, outputs = (int(counts.group(1)), int(counts.group(2))) if counts else (0, 0)
+        inputs, outputs = (
+            (int(counts.group(1)), int(counts.group(2))) if counts else (0, 0)
+        )
         funcs.append(
-            Func(proto.group(2), parse_params(proto.group(3)), doc, uncertain, outputs, inputs)
+            Func(
+                proto.group(2),
+                parse_params(proto.group(3)),
+                doc,
+                uncertain,
+                outputs,
+                inputs,
+            )
         )
     return funcs
 
@@ -213,7 +223,9 @@ def marshal(func: Func, param: Param) -> tuple[str, str, str]:
     cvar = "$c" + camel(name, first_upper=True)
     elem = "float" if "float" in ctype else "double"
     if "Plate" in ctype:
-        php, helper = ("MeasuredPlate", "mplate") if "Measured" in ctype else ("Plate", "plate")
+        php, helper = (
+            ("MeasuredPlate", "mplate") if "Measured" in ctype else ("Plate", "plate")
+        )
         cname = re.sub(r"const | \*|\*", "", ctype).strip()
         line = f"{cvar} = Native::{helper}($ffi, {var}, '{cname}');"
         return f"{php} {var}", line, f"FFI::addr({cvar})"
@@ -255,9 +267,7 @@ def plain_method(func: Func, structs: dict[str, list[Param]]) -> str:
     for field in fields:
         value = f"$out->{field.name}"
         if field.ctype.startswith("rm_measured_out"):
-            items.append(
-                f"new Output({value}->value, {value}->std_dev, {value}->note)"
-            )
+            items.append(f"new Output({value}->value, {value}->std_dev, {value}->note)")
         else:
             items.append(value)
     body = [
@@ -348,7 +358,9 @@ def simple_method(func: Func) -> str:
     return render(func, "errorKind", ["int $code"], "int", body)
 
 
-def render(func: Func, name: str, params: list[str], returns: str, body: list[str]) -> str:
+def render(
+    func: Func, name: str, params: list[str], returns: str, body: list[str]
+) -> str:
     """Return the text of one static method."""
     lines = [
         method_doc(func),
@@ -366,7 +378,9 @@ def wrapper(funcs: list[Func], structs: dict[str, list[Param]]) -> str:
     for func in funcs:
         if "series_sum" in func.name:
             methods.append(series_method(func))
-        elif func.name.endswith(("version", "error_kind", "error_kind_name", "note_text")):
+        elif func.name.endswith(
+            ("version", "error_kind", "error_kind_name", "note_text")
+        ):
             methods.append(simple_method(func))
         elif func.name.endswith("_propagate"):
             methods.append(propagate_method(func))
@@ -392,12 +406,17 @@ def section_rows(functions_md: str) -> dict[str, tuple[str, str]]:
     """Return the inputs and the result text of each ### section of functions.md."""
     rows: dict[str, tuple[str, str]] = {}
     flags = re.MULTILINE | re.DOTALL
-    for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags):
+    for match in re.finditer(
+        r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags
+    ):
         body = match.group(2)
         inputs = re.search(r"\*\*Inputs:\*\*\s*(.*?)\n\n", body, re.DOTALL)
         result = re.search(r"\*\*Result:\*\*\s*(.*?)\n\n", body, re.DOTALL)
         if inputs and result:
-            rows[match.group(1)] = (cell(inputs.group(1)), first_sentence(result.group(1)))
+            rows[match.group(1)] = (
+                cell(inputs.group(1)),
+                first_sentence(result.group(1)),
+            )
     return rows
 
 
@@ -421,10 +440,17 @@ def table(funcs: list[Func], rows: dict[str, tuple[str, str]]) -> str:
     for func in funcs:
         base = split_name(func.name)[0]
         groups.setdefault(base, []).append(f"`{method_name(func.name)}`")
-    lines = ["| PHP calls | Inputs (with units) | Result (with unit) |", "| --- | --- | --- |"]
+    lines = [
+        "| PHP calls | Inputs (with units) | Result (with unit) |",
+        "| --- | --- | --- |",
+    ]
     for base, names in groups.items():
         inputs, result = rows.get(base) or OTHER_ROWS.get(base) or missing(base)
-        note = UNCERTAIN_NOTE if any("Measured" in n or "Propagate" in n for n in names) else ""
+        note = (
+            UNCERTAIN_NOTE
+            if any("Measured" in n or "Propagate" in n for n in names)
+            else ""
+        )
         lines.append(f"| {', '.join(names)} | {inputs} | {result}{note} |")
     return "\n".join(lines)
 
@@ -439,7 +465,9 @@ def plain_words(functions_md: str) -> dict[str, str]:
     """Return the In plain words paragraph of each ### section of functions.md."""
     out: dict[str, str] = {}
     flags = re.MULTILINE | re.DOTALL
-    for match in re.finditer(r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags):
+    for match in re.finditer(
+        r"^### `(\w+)`\n(.*?)(?=^#{1,3} |\Z)", functions_md, flags
+    ):
         pattern = r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)"
         words = re.search(pattern, match.group(2), re.DOTALL)
         if words:
@@ -467,7 +495,10 @@ def sections(funcs: list[Func], functions_md: str, wrapper_text: str) -> str:
         out += [f"**In plain words:** {text}", ""]
         out += [f"**PHP:** `{sigs[methods[0]]}`", ""]
         if len(methods) > 1:
-            out += ["**Other forms:** " + ", ".join(f"`{m}`" for m in methods[1:]) + ".", ""]
+            out += [
+                "**Other forms:** " + ", ".join(f"`{m}`" for m in methods[1:]) + ".",
+                "",
+            ]
     own = {split_name(f.name)[0] for f in funcs}
     rust_only = [n for n in words if n not in own and n.islower()]
     ticks = ", ".join(f"`{n}`" for n in rust_only)
@@ -486,7 +517,9 @@ def between(page: str, marks: tuple[str, str], text: str) -> str:
 def build(root: Path) -> dict[Path, str]:
     """Return the new text of every generated file."""
     texts = [(root / "capi/include" / h).read_text(encoding="utf-8") for h in HEADERS]
-    funcs = parse_functions(texts[0], uncertain=False) + parse_functions(texts[1], uncertain=True)
+    funcs = parse_functions(texts[0], uncertain=False) + parse_functions(
+        texts[1], uncertain=True
+    )
     omitted = [f for f in funcs if f.name.endswith(("_ratio", "_i64"))]
     funcs = [f for f in funcs if f not in omitted]
     structs = parse_structs("\n".join(texts))
@@ -498,11 +531,14 @@ def build(root: Path) -> dict[Path, str]:
         (BEGIN, END),
         table(funcs, section_rows(functions_md)),
     )
-    page = between(page, (SEC_BEGIN, SEC_END), sections(funcs, functions_md, wrapper_text))
+    page = between(
+        page, (SEC_BEGIN, SEC_END), sections(funcs, functions_md, wrapper_text)
+    )
     return {
         root / "php/not-in-this-package.tsv": "".join(
             f"{f.name.removeprefix(PREFIX)}\tthe forms of this language come with its own task\n"
-            for f in omitted),
+            for f in omitted
+        ),
         root / "php/src/declarations.h": declarations(texts),
         root / "php/src/Results.php": result_classes(structs),
         root / "php/src/PlatesShells.php": wrapper_text,

@@ -1230,7 +1230,8 @@ does not carry their inputs or results. This includes variable slices, callbacks
 and records with no C layout. Fixed arrays and plate records in the present
 binding use caller memory and stack conversion, with no library allocation.
 
-The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent because the index marks them `-`.
+The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent
+because the index marks them `-`.
 
 `sphere_pressure_batch`, `cylinder_pressure_batch`, `series_sum_st`, `series_sum_aitken`.
 <!-- c-number-forms:end -->

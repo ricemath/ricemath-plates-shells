@@ -32,4296 +32,1166 @@ use ricemath_plates_shells_capi::{
     rm_platesshells_ellipsoid_pressure_i64, rm_platesshells_ellipsoid_pressure_ratio,
     rm_platesshells_levy_clamped, rm_platesshells_levy_clamped_f32,
     rm_platesshells_levy_clamped_i64, rm_platesshells_levy_clamped_ratio,
-    rm_platesshells_levy_edges_hydrostatic, rm_platesshells_levy_edges_hydrostatic_f32,
-    rm_platesshells_levy_edges_point, rm_platesshells_levy_edges_point_f32,
-    rm_platesshells_levy_edges_point_i64, rm_platesshells_levy_edges_point_ratio,
-    rm_platesshells_levy_edges_uniform, rm_platesshells_levy_edges_uniform_f32,
-    rm_platesshells_levy_edges_uniform_i64, rm_platesshells_levy_edges_uniform_ratio,
-    rm_platesshells_levy_simply_supported, rm_platesshells_levy_simply_supported_f32,
-    rm_platesshells_levy_simply_supported_i64, rm_platesshells_levy_simply_supported_ratio,
-    rm_platesshells_navier_patch, rm_platesshells_navier_patch_f32,
-    rm_platesshells_navier_patch_i64, rm_platesshells_navier_patch_ratio,
-    rm_platesshells_navier_point, rm_platesshells_navier_point_f32,
-    rm_platesshells_navier_point_i64, rm_platesshells_navier_point_ratio,
-    rm_platesshells_navier_uniform, rm_platesshells_navier_uniform_f32,
-    rm_platesshells_navier_uniform_i64, rm_platesshells_navier_uniform_ratio,
-    rm_platesshells_sphere_pressure, rm_platesshells_sphere_pressure_f32,
-    rm_platesshells_sphere_pressure_i64, rm_platesshells_sphere_pressure_ratio,
-    rm_platesshells_spherical_dome_snow, rm_platesshells_spherical_dome_snow_f32,
-    rm_platesshells_spherical_dome_snow_i64, rm_platesshells_spherical_dome_snow_ratio,
-    rm_platesshells_spherical_dome_weight, rm_platesshells_spherical_dome_weight_f32,
-    rm_platesshells_spherical_dome_weight_i64, rm_platesshells_spherical_dome_weight_ratio,
-    rm_platesshells_torus_pressure, rm_platesshells_torus_pressure_f32,
-    rm_platesshells_torus_pressure_i64, rm_platesshells_torus_pressure_ratio,
+    rm_platesshells_levy_edges_hydrostatic_f32, rm_platesshells_levy_edges_point,
+    rm_platesshells_levy_edges_point_f32, rm_platesshells_levy_edges_point_i64,
+    rm_platesshells_levy_edges_point_ratio, rm_platesshells_levy_edges_uniform,
+    rm_platesshells_levy_edges_uniform_f32, rm_platesshells_levy_edges_uniform_i64,
+    rm_platesshells_levy_edges_uniform_ratio, rm_platesshells_levy_simply_supported,
+    rm_platesshells_levy_simply_supported_f32, rm_platesshells_levy_simply_supported_i64,
+    rm_platesshells_levy_simply_supported_ratio, rm_platesshells_navier_patch,
+    rm_platesshells_navier_patch_f32, rm_platesshells_navier_patch_i64,
+    rm_platesshells_navier_patch_ratio, rm_platesshells_navier_point,
+    rm_platesshells_navier_point_f32, rm_platesshells_navier_point_i64,
+    rm_platesshells_navier_point_ratio, rm_platesshells_navier_uniform,
+    rm_platesshells_navier_uniform_f32, rm_platesshells_navier_uniform_i64,
+    rm_platesshells_navier_uniform_ratio, rm_platesshells_sphere_pressure,
+    rm_platesshells_sphere_pressure_f32, rm_platesshells_sphere_pressure_i64,
+    rm_platesshells_sphere_pressure_ratio, rm_platesshells_spherical_dome_snow,
+    rm_platesshells_spherical_dome_snow_f32, rm_platesshells_spherical_dome_snow_i64,
+    rm_platesshells_spherical_dome_snow_ratio, rm_platesshells_spherical_dome_weight,
+    rm_platesshells_spherical_dome_weight_f32, rm_platesshells_spherical_dome_weight_i64,
+    rm_platesshells_spherical_dome_weight_ratio, rm_platesshells_torus_pressure,
+    rm_platesshells_torus_pressure_f32, rm_platesshells_torus_pressure_i64,
+    rm_platesshells_torus_pressure_ratio,
 };
 #[test]
+#[rustfmt::skip]
 fn circular_uniform_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                1,
-                2.0_f64,
-                3.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 1, 2.0_f64, 3.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                1,
-                2.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 1, 2.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                2_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 2_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                9_007_199_254_740_993_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 9_007_199_254_740_993_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn annular_uniform_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                1,
-                2.0_f64,
-                0.4_f64,
-                3.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 1, 2.0_f64, 0.4_f64, 3.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                1,
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 1, 2.0_f64, 0.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                2_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 2_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                9_007_199_254_740_993_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 9_007_199_254_740_993_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn annular_inner_load_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_inner_load(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                0,
-                2.0_f64,
-                0.4_f64,
-                3.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_inner_load(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 0, 2.0_f64, 0.4_f64, 3.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_inner_load_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_inner_load_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_inner_load_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_inner_load_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_inner_load_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_inner_load_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_inner_load(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                0,
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_inner_load(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 0, 2.0_f64, 0.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_inner_load_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                0,
-                2_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_inner_load_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 0, 2_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_inner_load_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                0,
-                9_007_199_254_740_993_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_inner_load_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 0, 9_007_199_254_740_993_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_inner_load_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                0,
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_inner_load_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_inner_load_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                0,
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_inner_load_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn circular_point_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                0,
-                2.0_f64,
-                3.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 0, 2.0_f64, 3.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                0,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 0, RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                0,
-                2.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 0, 2.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                0,
-                2_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 0, 2_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                0,
-                9_007_199_254_740_993_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 0, 9_007_199_254_740_993_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                0,
-                2.0_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                0,
-                2.0_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn circular_patch_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_patch(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                1,
-                2.0_f64,
-                3.0_f64,
-                1.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_patch(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 1, 2.0_f64, 3.0_f64, 1.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_patch(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                1,
-                2.0_f64,
-                3.0_f64,
-                1.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_patch(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 1, 2.0_f64, 3.0_f64, 1.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_patch_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                2_i64,
-                3_i64,
-                1_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_patch_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 2_i64, 3_i64, 1_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_patch_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                9_007_199_254_740_993_i64,
-                3_i64,
-                1_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_patch_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 9_007_199_254_740_993_i64, 3_i64, 1_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_patch_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                3.0_f32,
-                1.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_patch_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                2.0_f32,
-                3.0_f32,
-                1.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn cylinder_edge_forms() {
     {
-        let mut expected = RmPlatesshellsResult4 {
-            w: 0.0,
-            slope: 0.0,
-            mx: 0.0,
-            qx: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult4 { w: 0.0, slope: 0.0, mx: 0.0, qx: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_edge(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                1.0_f64,
-                core::ptr::from_ref(&[2.0_f64, -3.0_f64]),
-                0.5_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_edge(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 1.0_f64, core::ptr::from_ref(&[2.0_f64, -3.0_f64]), 0.5_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_edge_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]),
-                RmRatio { num: 1, den: 2 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_edge_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]), RmRatio { num: 1, den: 2 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_edge_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]),
-                RmRatio { num: 1, den: 2 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_edge_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]), RmRatio { num: 1, den: 2 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 513);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_edge_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]),
-                RmRatio { num: 1, den: 2 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_edge_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }]), RmRatio { num: 1, den: 2 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 513);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult4 {
-            w: 0.0,
-            slope: 0.0,
-            mx: 0.0,
-            qx: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult4 { w: 0.0, slope: 0.0, mx: 0.0, qx: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_edge(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                1.0_f64,
-                core::ptr::from_ref(&[2.0_f64, -3.0_f64]),
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_edge(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 1.0_f64, core::ptr::from_ref(&[2.0_f64, -3.0_f64]), 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_edge_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1_i64,
-                core::ptr::from_ref(&[2_i64, -3_i64]),
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_edge_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1_i64, core::ptr::from_ref(&[2_i64, -3_i64]), 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_edge_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[2_i64, -3_i64]),
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_edge_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[2_i64, -3_i64]), 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 513);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult4 {
-            w: 0.0,
-            slope: 0.0,
-            mx: 0.0,
-            qx: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult4 { w: 0.0, slope: 0.0, mx: 0.0, qx: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_edge_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1.0_f32,
-                core::ptr::from_ref(&[2.0_f32, -3.0_f32]),
-                0.5_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_edge_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1.0_f32, core::ptr::from_ref(&[2.0_f32, -3.0_f32]), 0.5_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_edge_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1.0_f32,
-                core::ptr::from_ref(&[2.0_f32, -3.0_f32]),
-                0.5_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_edge_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1.0_f32, core::ptr::from_ref(&[2.0_f32, -3.0_f32]), 0.5_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn spherical_dome_weight_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_weight(
-                2.0_f64,
-                5.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_weight(2.0_f64, 5.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_weight_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_weight_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_weight_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_weight_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_weight_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_weight_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_weight(
-                2.0_f64,
-                5.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_weight(2.0_f64, 5.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_weight_i64(
-                2_i64,
-                5_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_weight_i64(2_i64, 5_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_weight_i64(
-                9_007_199_254_740_993_i64,
-                5_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_weight_i64(9_007_199_254_740_993_i64, 5_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_weight_f32(
-                2.0_f32,
-                5.0_f32,
-                0.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_weight_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_weight_f32(
-                2.0_f32,
-                5.0_f32,
-                0.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_weight_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn spherical_dome_snow_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_snow(
-                2.0_f64,
-                5.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_snow(2.0_f64, 5.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_snow_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_snow_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_snow_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_snow_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_snow_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_snow_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_snow(
-                2.0_f64,
-                5.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_snow(2.0_f64, 5.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_snow_i64(
-                2_i64,
-                5_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_snow_i64(2_i64, 5_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_spherical_dome_snow_i64(
-                9_007_199_254_740_993_i64,
-                5_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_spherical_dome_snow_i64(9_007_199_254_740_993_i64, 5_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_spherical_dome_snow_f32(
-                2.0_f32,
-                5.0_f32,
-                0.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_spherical_dome_snow_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_spherical_dome_snow_f32(
-                2.0_f32,
-                5.0_f32,
-                0.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_spherical_dome_snow_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn conical_roof_weight_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_conical_roof_weight(
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_conical_roof_weight(2.0_f64, 0.0_f64, 3.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_conical_roof_weight_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_conical_roof_weight_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_conical_roof_weight_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_conical_roof_weight_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_conical_roof_weight_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_conical_roof_weight_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_conical_roof_weight(
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_conical_roof_weight(2.0_f64, 0.0_f64, 3.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_conical_roof_weight_i64(
-                2_i64,
-                0_i64,
-                3_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_conical_roof_weight_i64(2_i64, 0_i64, 3_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_conical_roof_weight_i64(
-                9_007_199_254_740_993_i64,
-                0_i64,
-                3_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_conical_roof_weight_i64(9_007_199_254_740_993_i64, 0_i64, 3_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_conical_roof_weight_f32(
-                2.0_f32,
-                0.0_f32,
-                3.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_conical_roof_weight_f32(2.0_f32, 0.0_f32, 3.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_conical_roof_weight_f32(
-                2.0_f32,
-                0.0_f32,
-                3.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_conical_roof_weight_f32(2.0_f32, 0.0_f32, 3.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn levy_simply_supported_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_simply_supported(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_simply_supported(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_simply_supported_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_simply_supported_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_simply_supported_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_simply_supported_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_simply_supported_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_simply_supported_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_simply_supported(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_simply_supported(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_simply_supported_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                1_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_simply_supported_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 1_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_simply_supported_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_simply_supported_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_simply_supported_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_simply_supported_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_simply_supported_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_simply_supported_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn levy_clamped_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_clamped(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_clamped(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_clamped_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_clamped_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_clamped_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_clamped_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_clamped_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_clamped_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_clamped(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_clamped(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_clamped_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                1_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_clamped_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 1_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_clamped_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_clamped_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_clamped_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_clamped_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_clamped_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_clamped_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn sphere_pressure_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_sphere_pressure(
-                4.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_sphere_pressure(4.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_sphere_pressure_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_sphere_pressure_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_sphere_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_sphere_pressure_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_sphere_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_sphere_pressure_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_sphere_pressure(
-                4.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_sphere_pressure(4.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_sphere_pressure_i64(
-                4_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_sphere_pressure_i64(4_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_sphere_pressure_i64(
-                9_007_199_254_740_993_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_sphere_pressure_i64(9_007_199_254_740_993_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_sphere_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_sphere_pressure_f32(4.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_sphere_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_sphere_pressure_f32(4.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn cylinder_pressure_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_pressure(
-                4.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_pressure(4.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_pressure_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_pressure_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_pressure_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_pressure_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_pressure(
-                4.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_pressure(4.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_pressure_i64(
-                4_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_pressure_i64(4_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cylinder_pressure_i64(
-                9_007_199_254_740_993_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cylinder_pressure_i64(9_007_199_254_740_993_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cylinder_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cylinder_pressure_f32(4.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cylinder_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cylinder_pressure_f32(4.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn cone_pressure_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cone_pressure(
-                4.0_f64,
-                0.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cone_pressure(4.0_f64, 0.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cone_pressure_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cone_pressure_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cone_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cone_pressure_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cone_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cone_pressure_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cone_pressure(
-                4.0_f64,
-                0.0_f64,
-                2.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cone_pressure(4.0_f64, 0.0_f64, 2.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cone_pressure_i64(
-                4_i64,
-                0_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cone_pressure_i64(4_i64, 0_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_cone_pressure_i64(
-                9_007_199_254_740_993_i64,
-                0_i64,
-                2_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_cone_pressure_i64(9_007_199_254_740_993_i64, 0_i64, 2_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_cone_pressure_f32(
-                4.0_f32,
-                0.0_f32,
-                2.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_cone_pressure_f32(4.0_f32, 0.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_cone_pressure_f32(
-                4.0_f32,
-                0.0_f32,
-                2.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_cone_pressure_f32(4.0_f32, 0.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn ellipsoid_pressure_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_ellipsoid_pressure(
-                4.0_f64,
-                2.0_f64,
-                2.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_ellipsoid_pressure(4.0_f64, 2.0_f64, 2.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_ellipsoid_pressure_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_ellipsoid_pressure_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_ellipsoid_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_ellipsoid_pressure_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_ellipsoid_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_ellipsoid_pressure_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_ellipsoid_pressure(
-                4.0_f64,
-                2.0_f64,
-                2.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_ellipsoid_pressure(4.0_f64, 2.0_f64, 2.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_ellipsoid_pressure_i64(
-                4_i64,
-                2_i64,
-                2_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_ellipsoid_pressure_i64(4_i64, 2_i64, 2_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_ellipsoid_pressure_i64(
-                9_007_199_254_740_993_i64,
-                2_i64,
-                2_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_ellipsoid_pressure_i64(9_007_199_254_740_993_i64, 2_i64, 2_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_ellipsoid_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                2.0_f32,
-                0.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_ellipsoid_pressure_f32(4.0_f32, 2.0_f32, 2.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_ellipsoid_pressure_f32(
-                4.0_f32,
-                2.0_f32,
-                2.0_f32,
-                0.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_ellipsoid_pressure_f32(4.0_f32, 2.0_f32, 2.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn torus_pressure_forms() {
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_torus_pressure(
-                4.0_f64,
-                1.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_torus_pressure(4.0_f64, 1.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_torus_pressure_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_torus_pressure_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_torus_pressure_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_torus_pressure_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_torus_pressure_ratio(
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_torus_pressure_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_torus_pressure(
-                4.0_f64,
-                1.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_torus_pressure(4.0_f64, 1.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_torus_pressure_i64(
-                4_i64,
-                1_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_torus_pressure_i64(4_i64, 1_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_torus_pressure_i64(
-                9_007_199_254_740_993_i64,
-                1_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_torus_pressure_i64(9_007_199_254_740_993_i64, 1_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 257);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 {
-            n_meridian: 0.0,
-            n_hoop: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_torus_pressure_f32(
-                4.0_f32,
-                1.0_f32,
-                3.0_f32,
-                0.0_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_torus_pressure_f32(4.0_f32, 1.0_f32, 3.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_torus_pressure_f32(
-                4.0_f32,
-                1.0_f32,
-                3.0_f32,
-                0.0_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_torus_pressure_f32(4.0_f32, 1.0_f32, 3.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn navier_uniform_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                core::ptr::from_ref(&[1.0_f64, 1.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[0.5_f64, 0.5_f64]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), core::ptr::from_ref(&[1.0_f64, 1.0_f64]), 1.0_f64, core::ptr::from_ref(&[0.5_f64, 0.5_f64]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                core::ptr::from_ref(&[1.0_f64, 1.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[0.0_f64, 0.0_f64]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), core::ptr::from_ref(&[1.0_f64, 1.0_f64]), 1.0_f64, core::ptr::from_ref(&[0.0_f64, 0.0_f64]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[1_i64, 1_i64]),
-                1_i64,
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[1_i64, 1_i64]), 1_i64, core::ptr::from_ref(&[0_i64, 0_i64]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[1_i64, 1_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[1_i64, 1_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[0_i64, 0_i64]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[1.0_f32, 1.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[0.5_f32, 0.5_f32]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[1.0_f32, 1.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[0.5_f32, 0.5_f32]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn navier_patch_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_patch(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 1.5_f64, 1.0_f64, 1.0_f64]),
-                core::ptr::from_ref(&[0.4_f64, 0.7_f64]),
-                11,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_patch(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 1.5_f64, 1.0_f64, 1.0_f64]), core::ptr::from_ref(&[0.4_f64, 0.7_f64]), 11, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 3, den: 2 },
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 1, den: 1 },
-                ]),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 3, den: 2 },
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 1, den: 1 },
-                ]),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_patch_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 3, den: 2 },
-                    RmRatio { num: 1, den: 1 },
-                    RmRatio { num: 1, den: 1 },
-                ]),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_patch_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 2, den: 5 }, RmRatio { num: 7, den: 10 }]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_patch(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64]),
-                core::ptr::from_ref(&[0.0_f64, 0.0_f64]),
-                11,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_patch(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64]), core::ptr::from_ref(&[0.0_f64, 0.0_f64]), 11, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_patch_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                1_i64,
-                core::ptr::from_ref(&[1_i64, 1_i64, 1_i64, 1_i64]),
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_patch_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 1_i64, core::ptr::from_ref(&[1_i64, 1_i64, 1_i64, 1_i64]), core::ptr::from_ref(&[0_i64, 0_i64]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_patch_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[1_i64, 1_i64, 1_i64, 1_i64]),
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_patch_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[2_i64, 3_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[1_i64, 1_i64, 1_i64, 1_i64]), core::ptr::from_ref(&[0_i64, 0_i64]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_patch_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]),
-                core::ptr::from_ref(&[0.4_f32, 0.7_f32]),
-                11,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]), core::ptr::from_ref(&[0.4_f32, 0.7_f32]), 11, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_patch_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]),
-                core::ptr::from_ref(&[0.4_f32, 0.7_f32]),
-                11,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]), core::ptr::from_ref(&[0.4_f32, 0.7_f32]), 11, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn navier_point_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                core::ptr::from_ref(&[1.0_f64, 1.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[0.5_f64, 0.5_f64]),
-                core::ptr::from_ref(&[0.3_f64, 0.4_f64]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), core::ptr::from_ref(&[1.0_f64, 1.0_f64]), 1.0_f64, core::ptr::from_ref(&[0.5_f64, 0.5_f64]), core::ptr::from_ref(&[0.3_f64, 0.4_f64]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]),
-                core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }]), core::ptr::from_ref(&[RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                core::ptr::from_ref(&[1.0_f64, 1.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[0.0_f64, 0.0_f64]),
-                core::ptr::from_ref(&[0.0_f64, 0.0_f64]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), core::ptr::from_ref(&[1.0_f64, 1.0_f64]), 1.0_f64, core::ptr::from_ref(&[0.0_f64, 0.0_f64]), core::ptr::from_ref(&[0.0_f64, 0.0_f64]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[1_i64, 1_i64]),
-                1_i64,
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[1_i64, 1_i64]), 1_i64, core::ptr::from_ref(&[0_i64, 0_i64]), core::ptr::from_ref(&[0_i64, 0_i64]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_navier_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                core::ptr::from_ref(&[1_i64, 1_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                core::ptr::from_ref(&[0_i64, 0_i64]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_navier_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), core::ptr::from_ref(&[1_i64, 1_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[0_i64, 0_i64]), core::ptr::from_ref(&[0_i64, 0_i64]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_navier_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[1.0_f32, 1.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[0.5_f32, 0.5_f32]),
-                core::ptr::from_ref(&[0.3_f32, 0.4_f32]),
-                25,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_navier_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), core::ptr::from_ref(&[0.3_f32, 0.4_f32]), 25, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_navier_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                core::ptr::from_ref(&[1.0_f32, 1.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[0.5_f32, 0.5_f32]),
-                core::ptr::from_ref(&[0.3_f32, 0.4_f32]),
-                25,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_navier_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), core::ptr::from_ref(&[0.3_f32, 0.4_f32]), 25, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn annular_uniform_edges_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform_edges(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                [1, 3].as_ptr(),
-                2.0_f64,
-                0.4_f64,
-                3.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform_edges(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), [1, 3].as_ptr(), 2.0_f64, 0.4_f64, 3.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_edges_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [1, 3].as_ptr(),
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_edges_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [1, 3].as_ptr(), RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_edges_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [1, 3].as_ptr(),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_edges_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [1, 3].as_ptr(), RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_edges_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [1, 3].as_ptr(),
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_edges_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [1, 3].as_ptr(), RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform_edges(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                [1, 3].as_ptr(),
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform_edges(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), [1, 3].as_ptr(), 2.0_f64, 0.0_f64, 3.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_edges_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [1, 3].as_ptr(),
-                2_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_edges_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [1, 3].as_ptr(), 2_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_uniform_edges_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [1, 3].as_ptr(),
-                9_007_199_254_740_993_i64,
-                0_i64,
-                3_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_uniform_edges_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [1, 3].as_ptr(), 9_007_199_254_740_993_i64, 0_i64, 3_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_uniform_edges_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [1, 3].as_ptr(),
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_uniform_edges_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 3].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_uniform_edges_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [1, 3].as_ptr(),
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_uniform_edges_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 3].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn annular_ring_forms() {
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_ring(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                [3, 1].as_ptr(),
-                2.0_f64,
-                0.4_f64,
-                3.0_f64,
-                1.0_f64,
-                0.7_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_ring(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), [3, 1].as_ptr(), 2.0_f64, 0.4_f64, 3.0_f64, 1.0_f64, 0.7_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_ring_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [3, 1].as_ptr(),
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_ring_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [3, 1].as_ptr(), RmRatio { num: 2, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_ring_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [3, 1].as_ptr(),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_ring_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [3, 1].as_ptr(), RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_ring_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [3, 1].as_ptr(),
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 2, den: 5 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 7, den: 10 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_ring_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [3, 1].as_ptr(), RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 7, den: 10 }, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_ring(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                [3, 1].as_ptr(),
-                2.0_f64,
-                0.0_f64,
-                3.0_f64,
-                1.0_f64,
-                0.0_f64,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_ring(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), [3, 1].as_ptr(), 2.0_f64, 0.0_f64, 3.0_f64, 1.0_f64, 0.0_f64, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_ring_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [3, 1].as_ptr(),
-                2_i64,
-                0_i64,
-                3_i64,
-                1_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_ring_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [3, 1].as_ptr(), 2_i64, 0_i64, 3_i64, 1_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_annular_ring_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [3, 1].as_ptr(),
-                9_007_199_254_740_993_i64,
-                0_i64,
-                3_i64,
-                1_i64,
-                0_i64,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_annular_ring_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [3, 1].as_ptr(), 9_007_199_254_740_993_i64, 0_i64, 3_i64, 1_i64, 0_i64, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 {
-            w: 0.0,
-            slope: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            shear: 0.0,
-        };
+        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_annular_ring_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [3, 1].as_ptr(),
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                1.0_f32,
-                0.7_f32,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_annular_ring_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [3, 1].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_annular_ring_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [3, 1].as_ptr(),
-                2.0_f32,
-                0.4_f32,
-                3.0_f32,
-                1.0_f32,
-                0.7_f32,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_annular_ring_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [3, 1].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn levy_edges_uniform_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [0, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [0, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_uniform_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_uniform_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [0, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_uniform(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_uniform(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                1_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2_i64, 3_i64]), 1_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_uniform_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_uniform_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2_i64, 3_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_uniform_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [0, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn levy_edges_hydrostatic_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_hydrostatic_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [1, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                core::ptr::from_ref(&[0.0_f32, 1.0_f32]),
-                core::ptr::from_ref(&[1.0_f32, 0.5_f32]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_hydrostatic_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), core::ptr::from_ref(&[0.0_f32, 1.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_hydrostatic_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [1, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                core::ptr::from_ref(&[0.0_f32, 1.0_f32]),
-                core::ptr::from_ref(&[1.0_f32, 0.5_f32]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_hydrostatic_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), core::ptr::from_ref(&[0.0_f32, 1.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn levy_edges_point_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                core::ptr::from_ref(&[1.0_f64, 0.5_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), core::ptr::from_ref(&[1.0_f64, 0.5_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 1 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [2, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [2, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 9_007_199_254_740_993, den: 1 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_point_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]),
-                RmRatio { num: 1, den: 0 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]),
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_point_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), [2, 2].as_ptr(), core::ptr::from_ref(&[RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 1 }]), RmRatio { num: 1, den: 0 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }]), core::ptr::from_ref(&[RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_point(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f64, 3.0_f64]),
-                1.0_f64,
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                core::ptr::from_ref(&[1.0_f64, 0.0_f64]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_point(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f64, 3.0_f64]), 1.0_f64, core::ptr::from_ref(&[1.0_f64, 0.0_f64]), core::ptr::from_ref(&[1.0_f64, 0.0_f64]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                1_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2_i64, 3_i64]), 1_i64, core::ptr::from_ref(&[1_i64, 0_i64]), core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_levy_edges_point_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2_i64, 3_i64]),
-                9_007_199_254_740_993_i64,
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                core::ptr::from_ref(&[1_i64, 0_i64]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_levy_edges_point_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2_i64, 3_i64]), 9_007_199_254_740_993_i64, core::ptr::from_ref(&[1_i64, 0_i64]), core::ptr::from_ref(&[1_i64, 0_i64]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 1025);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments {
-            w: 0.0,
-            mx: 0.0,
-            my: 0.0,
-            mxy: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_levy_edges_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                core::ptr::from_ref(&[1.0_f32, 0.5_f32]),
-                41,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_levy_edges_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_levy_edges_point_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                [2, 2].as_ptr(),
-                core::ptr::from_ref(&[2.0_f32, 3.0_f32]),
-                1.0_f32,
-                core::ptr::from_ref(&[1.0_f32, 0.0_f32]),
-                core::ptr::from_ref(&[1.0_f32, 0.5_f32]),
-                41,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_levy_edges_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }
 }
 
 #[test]
+#[rustfmt::skip]
 fn circular_offcentre_forms() {
     {
-        let mut expected = RmPlatesshellsResultOffcentre {
-            w: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            mrt: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultOffcentre { w: 0.0, mr: 0.0, mt: 0.0, mrt: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_offcentre(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.3_f64,
-                }),
-                1,
-                1.0_f64,
-                1.0_f64,
-                0.5_f64,
-                core::ptr::from_ref(&[0.5_f64, 1.0_f64]),
-                60,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_offcentre(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.3_f64 }), 1, 1.0_f64, 1.0_f64, 0.5_f64, core::ptr::from_ref(&[0.5_f64, 1.0_f64]), 60, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_offcentre_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_offcentre_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_offcentre_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_offcentre_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_offcentre_ratio(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: RmRatio { num: 12, den: 1 },
-                    h: RmRatio { num: 1, den: 1 },
-                    nu: RmRatio { num: 3, den: 10 },
-                }),
-                1,
-                RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_offcentre_ratio(core::ptr::from_ref(&RmPlatesshellsPlate { e: RmRatio { num: 12, den: 1 }, h: RmRatio { num: 1, den: 1 }, nu: RmRatio { num: 3, den: 10 } }), 1, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, core::ptr::from_ref(&[RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 1 }]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultOffcentre {
-            w: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            mrt: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultOffcentre { w: 0.0, mr: 0.0, mt: 0.0, mrt: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_offcentre(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f64,
-                    h: 1.0_f64,
-                    nu: 0.0_f64,
-                }),
-                1,
-                1.0_f64,
-                1.0_f64,
-                0.0_f64,
-                core::ptr::from_ref(&[0.0_f64, 1.0_f64]),
-                60,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_offcentre(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f64, h: 1.0_f64, nu: 0.0_f64 }), 1, 1.0_f64, 1.0_f64, 0.0_f64, core::ptr::from_ref(&[0.0_f64, 1.0_f64]), 60, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_offcentre_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                1_i64,
-                1_i64,
-                0_i64,
-                core::ptr::from_ref(&[0_i64, 1_i64]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_offcentre_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 1_i64, 1_i64, 0_i64, core::ptr::from_ref(&[0_i64, 1_i64]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
         // SAFETY: pointers remain valid; invalid values must be refused.
-        let refused = unsafe {
-            rm_platesshells_circular_offcentre_i64(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12_i64,
-                    h: 1_i64,
-                    nu: 0_i64,
-                }),
-                1,
-                9_007_199_254_740_993_i64,
-                1_i64,
-                0_i64,
-                core::ptr::from_ref(&[0_i64, 1_i64]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let refused = unsafe { rm_platesshells_circular_offcentre_i64(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12_i64, h: 1_i64, nu: 0_i64 }), 1, 9_007_199_254_740_993_i64, 1_i64, 0_i64, core::ptr::from_ref(&[0_i64, 1_i64]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(refused, 769);
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultOffcentre {
-            w: 0.0,
-            mr: 0.0,
-            mt: 0.0,
-            mrt: 0.0,
-        };
+        let mut expected = RmPlatesshellsResultOffcentre { w: 0.0, mr: 0.0, mt: 0.0, mrt: 0.0 };
         let mut actual = expected;
         // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe {
-            rm_platesshells_circular_offcentre_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                1.0_f32,
-                1.0_f32,
-                0.5_f32,
-                core::ptr::from_ref(&[0.5_f32, 1.0_f32]),
-                60,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
+        let before = unsafe { rm_platesshells_circular_offcentre_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 1.0_f32, 1.0_f32, 0.5_f32, core::ptr::from_ref(&[0.5_f32, 1.0_f32]), 60, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all example inputs and outputs are valid for the call.
-        let after = unsafe {
-            rm_platesshells_circular_offcentre_f32(
-                core::ptr::from_ref(&RmPlatesshellsPlate {
-                    e: 12.0_f32,
-                    h: 1.0_f32,
-                    nu: 0.3_f32,
-                }),
-                1,
-                1.0_f32,
-                1.0_f32,
-                0.5_f32,
-                core::ptr::from_ref(&[0.5_f32, 1.0_f32]),
-                60,
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
+        let after = unsafe { rm_platesshells_circular_offcentre_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 1.0_f32, 1.0_f32, 0.5_f32, core::ptr::from_ref(&[0.5_f32, 1.0_f32]), 60, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(after, before);
         assert_eq!(actual, expected);
     }

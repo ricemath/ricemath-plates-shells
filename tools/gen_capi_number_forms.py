@@ -2,6 +2,7 @@
 
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,7 +26,10 @@ OUT = {
 }
 
 
-def exports():
+Item = tuple[str, list[tuple[str, str]], str]
+
+
+def exports() -> list[Item]:
     """Read only the existing plain, fixed-size C bindings."""
     text = c.SOURCE.read_text()
     return [
@@ -42,7 +46,7 @@ def exports():
     ]
 
 
-def wrapper(name, params, output, form):
+def wrapper(name: str, params: list[tuple[str, str]], output: str, form: str) -> str:
     """Emit one full exported function, including checks before input reads."""
     scalar = "RmRatio" if form == "ratio" else "i64"
     abi = c.read_abi(c.SOURCE.read_text())
@@ -61,7 +65,7 @@ def wrapper(name, params, output, form):
                 convert.append(f'        let {p} = real({p}, {i}, "{p}")?;')
             else:
                 convert += [
-                    "        // SAFETY: the pointer was checked; the caller supplies one readable value.",
+                    "        // SAFETY: checked pointer; caller supplies one readable value.",
                     f"        let {p} = unsafe {{ {p}.read() }};",
                 ]
                 if k == "plate":
@@ -108,9 +112,8 @@ def wrapper(name, params, output, form):
     )
 
 
-def argument(text, kind, form):
+def argument(text: str, kind: str, form: str) -> str:
     """Translate an index example into a C ABI input for a Rust test."""
-    scalar = "RmRatio" if form == "ratio" else "i64" if form == "i64" else form
     if kind == "edge":
         return "1" if "Clamped" in text else "0"
     if kind == "edges":
@@ -145,6 +148,12 @@ def argument(text, kind, form):
             )
             + "])"
         )
+    return scalar_argument(text, form)
+
+
+def scalar_argument(text: str, form: str) -> str:
+    """Translate one numeric literal into the requested representation."""
+    scalar = form
     value = forms.number(text)
     if value is None:
         raise ValueError(text)
@@ -157,7 +166,7 @@ def argument(text, kind, form):
     return repr(float(value)) + "_" + scalar
 
 
-def tests(items, rows):
+def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
     """Exercise every generated form using its index example, including refused integers."""
     lines = [
         BANNER,
@@ -171,7 +180,7 @@ def tests(items, rows):
             name + suffix
             for name, _, _ in items
             for suffix in (
-                ("", "_f32")
+                ("_f32",)
                 if rows[name.removeprefix("rm_platesshells_")]["ratio"] == "-"
                 else ("", "_f32", "_ratio", "_i64")
             )
@@ -185,7 +194,7 @@ def tests(items, rows):
         if len(args) != len(params):
             raise ValueError(short)
         result, fields = OUT[output]
-        lines += ["#[test]", f"fn {short}_forms() {{"]
+        lines += ["#[test]", "#[rustfmt::skip]", f"fn {short}_forms() {{"]
         for form in ("f32",) if row["ratio"] == "-" else ("ratio", "i64", "f32"):
             plain = (
                 "f32" if form == "f32" else "integer_plain" if form == "i64" else "f64"
@@ -203,9 +212,11 @@ def tests(items, rows):
                 f"        let mut expected = {result} {{ {init} }};",
                 "        let mut actual = expected;",
                 "        // SAFETY: all example inputs and outputs are valid for the call.",
-                f"        let before = unsafe {{ {name}{suffix}({', '.join(base)}, &raw mut expected, core::ptr::null_mut()) }};",
+                f"        let before = unsafe {{ {name}{suffix}({', '.join(base)}, "
+                "&raw mut expected, core::ptr::null_mut()) };",
                 "        // SAFETY: all example inputs and outputs are valid for the call.",
-                f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, &raw mut actual, core::ptr::null_mut()) }};",
+                f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
+                "&raw mut actual, core::ptr::null_mut()) };",
                 "        assert_eq!(after, before);",
                 "        assert_eq!(actual, expected);",
             ]
@@ -224,7 +235,8 @@ def tests(items, rows):
                     )
                     lines += [
                         "        // SAFETY: pointers remain valid; invalid values must be refused.",
-                        f"        let refused = unsafe {{ {name}_{form}({', '.join(badvals)}, &raw mut actual, core::ptr::null_mut()) }};",
+                        f"        let refused = unsafe {{ {name}_{form}({', '.join(badvals)}, "
+                        "&raw mut actual, core::ptr::null_mut()) };",
                         f"        assert_eq!(refused, {1 + 256 * (at + 1)});",
                         "        assert_eq!(actual, expected);",
                     ]
@@ -233,10 +245,10 @@ def tests(items, rows):
     return rustfmt("\n".join(lines))
 
 
-def rustfmt(text):
+def rustfmt(text: str) -> str:
     """Use the project Rust formatter for generated sources."""
     return subprocess.run(
-        ["rustfmt", "--edition", "2024"],
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
         input=text,
         text=True,
         capture_output=True,
@@ -244,7 +256,7 @@ def rustfmt(text):
     ).stdout
 
 
-def build():
+def build() -> dict[str, str]:
     """Return generated bindings, example checks and the documented absent index entries."""
     rows = {
         r["function"]: r
@@ -259,9 +271,8 @@ def build():
         if row["ratio"] == "-":
             continue
         if row["ratio"] != "rounded" or row["f32"] == "-":
-            raise ValueError(
-                f"{name}: unsupported index change; update C forms explicitly"
-            )
+            message = f"{name}: unsupported index change; update C forms explicitly"
+            raise ValueError(message)
         generated += [wrapper(name, params, output, form) for form in ("ratio", "i64")]
     bound = {n.removeprefix("rm_platesshells_") for n, _, _ in items}
     absent = [
@@ -276,7 +287,8 @@ def build():
         "does not carry their inputs or results. This includes variable slices, callbacks\n"
         "and records with no C layout. Fixed arrays and plate records in the present\n"
         "binding use caller memory and stack conversion, with no library allocation.\n\n"
-        "The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent because the index marks them `-`.\n\n"
+        "The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent\n"
+        "because the index marks them `-`.\n\n"
         + ", ".join(f"`{n}`" for n in absent)
         + ".\n<!-- c-number-forms:end -->"
     )
@@ -327,7 +339,7 @@ def build():
     }
 
 
-def main():
+def main() -> None:
     """Write the generated files, or reject any stale output."""
     stale = []
     for name, text in build().items():
