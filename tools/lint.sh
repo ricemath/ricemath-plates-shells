@@ -109,7 +109,7 @@ lint_excel() {
     if [ -f excel/.eslintrc.json ]; then
         ESLINT_USE_FLAT_CONFIG=false node "$JS/eslint/bin/eslint.js" --no-eslintrc -c excel/.eslintrc.json 'excel/tests/*.mjs'
     elif [ -f excel/eslint.config.js ] || [ -f excel/eslint.config.mjs ]; then
-        (cd excel && node "$JS/eslint/bin/eslint.js" .)
+        node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
     fi
 }
 
