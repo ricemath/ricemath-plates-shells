@@ -17,8 +17,8 @@ pip install pyrmathplatesshells
 | Platform | Package | State |
 |---|---|---|
 | Linux, macOS and Windows (Python 3.11 or later) | Wheel | On PyPI |
-| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python 3.14t | Free-threaded wheel | Built on a release tag, not on PyPI yet |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Source package only |
+| Free-threaded Python 3.14t | Free-threaded wheel | Built on a release tag |
 
 Import the package like this:
 
