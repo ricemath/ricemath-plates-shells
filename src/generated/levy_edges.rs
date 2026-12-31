@@ -39,4 +39,17 @@ pub fn levy_edges_point_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn levy_edges_uniform_forms() {
+        assert_eq!(levy_edges_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 1_i64, [1.0, 0.0], 41), super::super::levy_edges_uniform(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], 41));
+        let big = levy_edges_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 9_007_199_254_740_993_i64, [1.0, 0.0], 41);
+        assert_eq!(big.err(), Some(number::refused("q")));
+    }
+
+    #[test]
+    fn levy_edges_point_forms() {
+        assert_eq!(levy_edges_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 1_i64, [1.0, 0.0], [1.0, 0.5], 41), super::super::levy_edges_point(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], [1.0, 0.5], 41));
+        let big = levy_edges_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 9_007_199_254_740_993_i64, [1.0, 0.0], [1.0, 0.5], 41);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
 }

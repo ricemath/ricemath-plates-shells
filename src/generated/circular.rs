@@ -22,4 +22,10 @@ pub fn circular_uniform_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn circular_uniform_forms() {
+        assert_eq!(circular_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2_i64, 3_i64, (7, 10)), super::super::circular_uniform(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2.0, 3.0, 0.7));
+        let big = circular_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 9_007_199_254_740_993_i64, 3_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

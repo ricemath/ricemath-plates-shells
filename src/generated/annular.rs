@@ -38,4 +38,17 @@ pub fn annular_inner_load_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn annular_uniform_forms() {
+        assert_eq!(annular_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2_i64, (2, 5), 3_i64, (7, 10)), super::super::annular_uniform(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2.0, 0.4, 3.0, 0.7));
+        let big = annular_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 9_007_199_254_740_993_i64, (2, 5), 3_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn annular_inner_load_forms() {
+        assert_eq!(annular_inner_load_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 2_i64, (2, 5), 3_i64, (7, 10)), super::super::annular_inner_load(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 2.0, 0.4, 3.0, 0.7));
+        let big = annular_inner_load_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 9_007_199_254_740_993_i64, (2, 5), 3_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

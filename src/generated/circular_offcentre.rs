@@ -24,4 +24,10 @@ pub fn circular_offcentre_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn circular_offcentre_forms() {
+        assert_eq!(circular_offcentre_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 1_i64, 1_i64, (1, 2), [0.5, 1.0], 60), super::super::circular_offcentre(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 1.0, 1.0, 0.5, [0.5, 1.0], 60));
+        let big = circular_offcentre_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 9_007_199_254_740_993_i64, 1_i64, (1, 2), [0.5, 1.0], 60);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

@@ -52,4 +52,24 @@ pub fn navier_point_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn navier_uniform_forms() {
+        assert_eq!(navier_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1_i64, [0.5, 0.5], 25), super::super::navier_uniform(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], 25));
+        let big = navier_uniform_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 9_007_199_254_740_993_i64, [0.5, 0.5], 25);
+        assert_eq!(big.err(), Some(number::refused("q")));
+    }
+
+    #[test]
+    fn navier_patch_forms() {
+        assert_eq!(navier_patch_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1_i64, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11), super::super::navier_patch(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11));
+        let big = navier_patch_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 9_007_199_254_740_993_i64, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11);
+        assert_eq!(big.err(), Some(number::refused("q")));
+    }
+
+    #[test]
+    fn navier_point_forms() {
+        assert_eq!(navier_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1_i64, [0.5, 0.5], [0.3, 0.4], 25), super::super::navier_point(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], [0.3, 0.4], 25));
+        let big = navier_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [1.0, 1.0], 9_007_199_254_740_993_i64, [0.5, 0.5], [0.3, 0.4], 25);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
 }

@@ -37,4 +37,17 @@ pub fn circular_patch_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn circular_point_forms() {
+        assert_eq!(circular_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 2_i64, 3_i64, (7, 10)), super::super::circular_point(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 2.0, 3.0, 0.7));
+        let big = circular_point_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 9_007_199_254_740_993_i64, 3_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn circular_patch_forms() {
+        assert_eq!(circular_patch_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2_i64, 3_i64, 1_i64, (7, 10)), super::super::circular_patch(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2.0, 3.0, 1.0, 0.7));
+        let big = circular_patch_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 9_007_199_254_740_993_i64, 3_i64, 1_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

@@ -21,4 +21,10 @@ pub fn cylinder_edge_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn cylinder_edge_forms() {
+        assert_eq!(cylinder_edge_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), 1_i64, [2.0, -3.0], (1, 2)), super::super::cylinder_edge(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), 1.0, [2.0, -3.0], 0.5));
+        let big = cylinder_edge_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), 9_007_199_254_740_993_i64, [2.0, -3.0], (1, 2));
+        assert_eq!(big.err(), Some(number::refused("radius")));
+    }
 }

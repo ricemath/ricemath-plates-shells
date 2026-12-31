@@ -36,4 +36,17 @@ pub fn levy_clamped_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn levy_simply_supported_forms() {
+        assert_eq!(levy_simply_supported_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1_i64, [1.0, 0.0], 41), super::super::levy_simply_supported(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41));
+        let big = levy_simply_supported_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 9_007_199_254_740_993_i64, [1.0, 0.0], 41);
+        assert_eq!(big.err(), Some(number::refused("q")));
+    }
+
+    #[test]
+    fn levy_clamped_forms() {
+        assert_eq!(levy_clamped_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1_i64, [1.0, 0.0], 41), super::super::levy_clamped(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41));
+        let big = levy_clamped_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 9_007_199_254_740_993_i64, [1.0, 0.0], 41);
+        assert_eq!(big.err(), Some(number::refused("q")));
+    }
 }

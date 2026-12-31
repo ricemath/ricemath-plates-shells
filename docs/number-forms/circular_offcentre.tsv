@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-circular_offcentre	yes	native	-	rounded	yes		?	?
+circular_offcentre	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 1.0, 1.0, 0.5, [0.5, 1.0], 60	uncertain: to do

@@ -39,4 +39,17 @@ pub fn annular_ring_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn annular_uniform_edges_forms() {
+        assert_eq!(annular_uniform_edges_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Clamped, AnnularEdge::Free], 2_i64, (2, 5), 3_i64, (7, 10)), super::super::annular_uniform_edges(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Clamped, AnnularEdge::Free], 2.0, 0.4, 3.0, 0.7));
+        let big = annular_uniform_edges_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Clamped, AnnularEdge::Free], 9_007_199_254_740_993_i64, (2, 5), 3_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn annular_ring_forms() {
+        assert_eq!(annular_ring_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Free, AnnularEdge::Clamped], 2_i64, (2, 5), 3_i64, 1_i64, (7, 10)), super::super::annular_ring(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Free, AnnularEdge::Clamped], 2.0, 0.4, 3.0, 1.0, 0.7));
+        let big = annular_ring_ratio(&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [AnnularEdge::Free, AnnularEdge::Clamped], 9_007_199_254_740_993_i64, (2, 5), 3_i64, 1_i64, (7, 10));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }
