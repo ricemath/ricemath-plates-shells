@@ -147,3 +147,8 @@ pub fn cylinder_pressure_batch<T: Float>(
     kernel::cylinder(p, radius, out);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
