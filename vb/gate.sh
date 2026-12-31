@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
-command -v python3 >/dev/null 2>&1 || { echo "ERROR: Visual Basic: python3 is not installed" >&2; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 
 echo "Visual Basic: native library"
 nice -n 10 cargo build --release --offline --locked -p ricemath-plates-shells-capi

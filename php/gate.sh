@@ -3,13 +3,13 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
   echo "PHP: version $(php -r 'echo PHP_VERSION;') is older than 8.2" >&2
   exit 1
 fi
 if ! php -r 'exit(extension_loaded("ffi") ? 0 : 1);'; then
-  echo "PHP: the ffi extension is not loaded" >&2
+  echo "MISSING TOOL: PHP extension ffi" >&2
   exit 1
 fi
 

@@ -71,12 +71,21 @@ assert args[0] == ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff
 assert kwargs == dict(cwd=root, capture_output=True, text=True, check=False), kwargs`);
 });
 
-test("Given unavailable Ruff, when checked, then no process starts", () => {
+test("Given unavailable Ruff, when checked, then it fails without starting a process", () => {
   check(`folder = root / "tools" / "lint"
 folder.mkdir(parents=True)
 (folder / "ruff-baseline.toml").write_text('extend = "ruff.toml"\\n[lint.extend-per-file-ignores]\\n')
 (root / "tools" / "sample.py").write_text("pass\\n")
 with patch.object(checker.shutil, "which", return_value=None), patch.object(checker.subprocess, "run") as run:
-    assert checker.check_r5(root) == []
+    assert checker.check_r5(root) == ["MISSING TOOL: ruff"]
     run.assert_not_called()`);
+});
+
+
+test("Given no Ruff executable, when baseline checking runs, then it fails by name", () => {
+  check(`folder = root / "tools" / "lint"
+folder.mkdir(parents=True)
+(folder / "ruff-baseline.toml").write_text('extend = "ruff.toml"\\n[lint.extend-per-file-ignores]\\n')
+with patch.object(checker.shutil, "which", return_value=None):
+    assert checker.check_r5(root) == ["MISSING TOOL: ruff"]`);
 });
