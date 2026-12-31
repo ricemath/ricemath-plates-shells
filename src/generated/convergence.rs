@@ -7,7 +7,7 @@ use crate::{Error, ExactNumber, number};
 ///
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn series_sum_st_ratio(
+pub fn series_sum_st_ratio<F: FnMut(u32) -> f64>(
     max_terms: u32,
     rel_tol: impl ExactNumber,
     term: F,
@@ -19,7 +19,7 @@ pub fn series_sum_st_ratio(
 ///
 /// # Errors
 /// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn series_sum_aitken_ratio(
+pub fn series_sum_aitken_ratio<F: FnMut(u32) -> f64>(
     max_terms: u32,
     rel_tol: impl ExactNumber,
     term: F,
