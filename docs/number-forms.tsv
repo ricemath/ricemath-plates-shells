@@ -10,8 +10,8 @@ circular	circular_uniform	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0,
 circular_load	circular_point	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::SimplySupported, 2.0, 3.0, 0.7	ratio: the whole result is a record, not one arithmetic expression
 circular_load	circular_patch	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 2.0, 3.0, 1.0, 0.7	ratio: the whole result is a record, not one arithmetic expression
 circular_offcentre	circular_offcentre	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), Edge::Clamped, 1.0, 1.0, 0.5, [0.5, 1.0], 60	uncertain: to do
-convergence	series_sum_st	yes	native	-	rounded	yes		?	uncertain: callbacks are not measured inputs
-convergence	series_sum_aitken	yes	native	-	rounded	yes		?	uncertain: callbacks are not measured inputs
+convergence	series_sum_st	yes	native	-	rounded	yes		10, 1e-6_f64, |k| 1.0 / f64::from(k + 1)	uncertain: callbacks are not measured inputs
+convergence	series_sum_aitken	yes	native	-	rounded	yes		10, 1e-6_f64, |k| 1.0 / f64::from(k + 1)	uncertain: callbacks are not measured inputs
 cylinder_edge	cylinder_edge	yes	native	-	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), 1.0, [2.0, -3.0], 0.5	uncertain: to do
 dome	spherical_dome_weight	yes	native	yes	rounded	yes		2.0_f64, 5.0, 0.0	ratio: the whole result is a record, not one arithmetic expression
 dome	spherical_dome_snow	yes	native	yes	rounded	yes		2.0_f64, 5.0, 0.0	ratio: the whole result is a record, not one arithmetic expression

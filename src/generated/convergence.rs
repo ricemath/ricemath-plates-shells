@@ -31,4 +31,17 @@ pub fn series_sum_aitken_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn series_sum_st_forms() {
+        assert_eq!(series_sum_st_ratio(10, (1, 1_000_000), |k| 1.0 / f64::from(k + 1)), super::super::series_sum_st(10, 1.0e-6, |k| 1.0 / f64::from(k + 1)));
+        let big = series_sum_st_ratio(10, 9_007_199_254_740_993_i64, |k| 1.0 / f64::from(k + 1));
+        assert_eq!(big.err(), Some(number::refused("rel_tol")));
+    }
+
+    #[test]
+    fn series_sum_aitken_forms() {
+        assert_eq!(series_sum_aitken_ratio(10, (1, 1_000_000), |k| 1.0 / f64::from(k + 1)), super::super::series_sum_aitken(10, 1.0e-6, |k| 1.0 / f64::from(k + 1)));
+        let big = series_sum_aitken_ratio(10, 9_007_199_254_740_993_i64, |k| 1.0 / f64::from(k + 1));
+        assert_eq!(big.err(), Some(number::refused("rel_tol")));
+    }
 }
