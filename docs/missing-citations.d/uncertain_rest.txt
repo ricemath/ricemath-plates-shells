@@ -1,0 +1,1 @@
+navier_patch_u	Same method as navier_patch; the patch coefficient citation has no locator or read source.

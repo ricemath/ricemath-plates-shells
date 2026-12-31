@@ -368,7 +368,7 @@ pub fn navier_uniform_u<T: Float>(
 /// # References
 ///
 /// - Same method as `navier_patch`; see its references.
-/// - Status: complete.
+/// - Status: open gap: Same method as navier_patch; the patch coefficient citation has no locator or read source..
 pub fn navier_patch_u<T: Float>(
     plate: &MeasuredPlate<T>,
     size: [Measured<T>; 2],
