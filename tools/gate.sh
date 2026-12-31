@@ -88,7 +88,7 @@ qemu_aarch64=qemu-aarch64
 if ! command -v "$qemu_aarch64" >/dev/null 2>&1 && command -v qemu-aarch64-static >/dev/null 2>&1; then
   qemu_aarch64=qemu-aarch64-static
 fi
-require_tools bash dirname env cat mkdir cp find sort grep sed awk tr cut diff tar mktemp git make nice uname readlink tee touch \
+require_tools bash dirname basename cmp head tail chmod rustc ld as ar env cat mkdir cp find sort grep sed awk tr cut diff tar mktemp git make nice uname readlink tee touch \
   c++ cargo cc dotnet cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofmt gofumpt goimports golangci-lint \
   nm node octave mkoctfile mh_lint mh_style perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup \
   staticcheck tsc eslint prettier pyright maturin gprbuild gnatformat gnatcheck gnatprove javac java javadoc jar \
