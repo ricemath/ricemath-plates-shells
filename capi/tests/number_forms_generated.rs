@@ -90,13 +90,11 @@ fn circular_uniform_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::circular::circular_uniform(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::Clamped, 2.0, 3.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_circular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_circular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -137,13 +135,11 @@ fn annular_uniform_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::annular::annular_uniform(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::Clamped, 2.0, 0.4, 3.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_annular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_annular_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -184,13 +180,11 @@ fn annular_inner_load_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::annular::annular_inner_load(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::SimplySupported, 2.0, 0.4, 3.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_annular_inner_load_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_annular_inner_load_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -231,13 +225,11 @@ fn circular_point_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::circular_load::circular_point(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::SimplySupported, 2.0, 3.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_circular_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_circular_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 0, 2.0_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -278,13 +270,11 @@ fn circular_patch_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::circular_load::circular_patch(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::Clamped, 2.0, 3.0, 1.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_circular_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_circular_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 2.0_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -325,13 +315,11 @@ fn cylinder_edge_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult4 { w: 0.0, slope: 0.0, mx: 0.0, qx: 0.0 };
+        let expected = RmPlatesshellsResult4::from(ricemath_plates_shells::cylinder_edge::cylinder_edge(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), 1.0, [2.0, -3.0], 0.5).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_cylinder_edge_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1.0_f32, core::ptr::from_ref(&[2.0_f32, -3.0_f32]), 0.5_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_cylinder_edge_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1.0_f32, core::ptr::from_ref(&[2.0_f32, -3.0_f32]), 0.5_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -372,13 +360,11 @@ fn spherical_dome_weight_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::dome::spherical_dome_weight(2.0_f32, 5.0, 0.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_spherical_dome_weight_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_spherical_dome_weight_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -419,13 +405,11 @@ fn spherical_dome_snow_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::dome::spherical_dome_snow(2.0_f32, 5.0, 0.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_spherical_dome_snow_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_spherical_dome_snow_f32(2.0_f32, 5.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -466,13 +450,11 @@ fn conical_roof_weight_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::dome::conical_roof_weight(2.0_f32, 0.0, 3.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_conical_roof_weight_f32(2.0_f32, 0.0_f32, 3.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_conical_roof_weight_f32(2.0_f32, 0.0_f32, 3.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -513,13 +495,11 @@ fn levy_simply_supported_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::levy::levy_simply_supported(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_levy_simply_supported_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_levy_simply_supported_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -560,13 +540,11 @@ fn levy_clamped_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::levy::levy_clamped(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_levy_clamped_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_levy_clamped_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -607,13 +585,11 @@ fn sphere_pressure_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::membrane::sphere_pressure(4.0_f32, 2.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_sphere_pressure_f32(4.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_sphere_pressure_f32(4.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -654,13 +630,11 @@ fn cylinder_pressure_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::membrane::cylinder_pressure(4.0_f32, 2.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_cylinder_pressure_f32(4.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_cylinder_pressure_f32(4.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -701,13 +675,11 @@ fn cone_pressure_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::membrane::cone_pressure(4.0_f32, 0.0, 2.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_cone_pressure_f32(4.0_f32, 0.0_f32, 2.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_cone_pressure_f32(4.0_f32, 0.0_f32, 2.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -748,13 +720,11 @@ fn ellipsoid_pressure_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::membrane::ellipsoid_pressure(4.0_f32, 2.0, 2.0, 0.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_ellipsoid_pressure_f32(4.0_f32, 2.0_f32, 2.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_ellipsoid_pressure_f32(4.0_f32, 2.0_f32, 2.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -795,13 +765,11 @@ fn torus_pressure_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult2 { n_meridian: 0.0, n_hoop: 0.0 };
+        let expected = RmPlatesshellsResult2::from(ricemath_plates_shells::membrane::torus_pressure(4.0_f32, 1.0, 3.0, 0.0).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_torus_pressure_f32(4.0_f32, 1.0_f32, 3.0_f32, 0.0_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_torus_pressure_f32(4.0_f32, 1.0_f32, 3.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -842,13 +810,11 @@ fn navier_uniform_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::navier::navier_uniform(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], 25).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_navier_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), 25, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_navier_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), 25, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -889,13 +855,11 @@ fn navier_patch_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::navier::navier_patch(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 1.5, 1.0, 1.0], [0.4, 0.7], 11).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_navier_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]), core::ptr::from_ref(&[0.4_f32, 0.7_f32]), 11, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_navier_patch_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 1.5_f32, 1.0_f32, 1.0_f32]), core::ptr::from_ref(&[0.4_f32, 0.7_f32]), 11, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -936,13 +900,11 @@ fn navier_point_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::navier::navier_point(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [1.0, 1.0], 1.0, [0.5, 0.5], [0.3, 0.4], 25).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_navier_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), core::ptr::from_ref(&[0.3_f32, 0.4_f32]), 25, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_navier_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), core::ptr::from_ref(&[1.0_f32, 1.0_f32]), 1.0_f32, core::ptr::from_ref(&[0.5_f32, 0.5_f32]), core::ptr::from_ref(&[0.3_f32, 0.4_f32]), 25, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -983,13 +945,11 @@ fn annular_uniform_edges_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::annular_edges::annular_uniform_edges(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [ricemath_plates_shells::annular_edges::AnnularEdge::Clamped, ricemath_plates_shells::annular_edges::AnnularEdge::Free], 2.0, 0.4, 3.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_annular_uniform_edges_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 3].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_annular_uniform_edges_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 3].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -1030,13 +990,11 @@ fn annular_ring_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResult5 { w: 0.0, slope: 0.0, mr: 0.0, mt: 0.0, shear: 0.0 };
+        let expected = RmPlatesshellsResult5::from(ricemath_plates_shells::annular_edges::annular_ring(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [ricemath_plates_shells::annular_edges::AnnularEdge::Free, ricemath_plates_shells::annular_edges::AnnularEdge::Clamped], 2.0, 0.4, 3.0, 1.0, 0.7).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_annular_ring_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [3, 1].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_annular_ring_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [3, 1].as_ptr(), 2.0_f32, 0.4_f32, 3.0_f32, 1.0_f32, 0.7_f32, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -1077,13 +1035,11 @@ fn levy_edges_uniform_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::levy_edges::levy_edges_uniform(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [ricemath_plates_shells::levy_edges::LevyEdge::SimplySupported, ricemath_plates_shells::levy_edges::LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], 41).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_levy_edges_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_levy_edges_uniform_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [0, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -1092,13 +1048,11 @@ fn levy_edges_uniform_forms() {
 #[rustfmt::skip]
 fn levy_edges_hydrostatic_forms() {
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::levy_edges::levy_edges_hydrostatic(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [ricemath_plates_shells::levy_edges::LevyEdge::Clamped, ricemath_plates_shells::levy_edges::LevyEdge::Free], [2.0, 3.0], [0.0, 1.0], [1.0, 0.5], 41).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_levy_edges_hydrostatic_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), core::ptr::from_ref(&[0.0_f32, 1.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_levy_edges_hydrostatic_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [1, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), core::ptr::from_ref(&[0.0_f32, 1.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -1139,13 +1093,11 @@ fn levy_edges_point_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultMoments { w: 0.0, mx: 0.0, my: 0.0, mxy: 0.0 };
+        let expected = RmPlatesshellsResultMoments::from(ricemath_plates_shells::levy_edges::levy_edges_point(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), [ricemath_plates_shells::levy_edges::LevyEdge::Free, ricemath_plates_shells::levy_edges::LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], [1.0, 0.5], 41).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_levy_edges_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_levy_edges_point_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), [2, 2].as_ptr(), core::ptr::from_ref(&[2.0_f32, 3.0_f32]), 1.0_f32, core::ptr::from_ref(&[1.0_f32, 0.0_f32]), core::ptr::from_ref(&[1.0_f32, 0.5_f32]), 41, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }
@@ -1186,13 +1138,11 @@ fn circular_offcentre_forms() {
         assert_eq!(actual, expected);
     }
     {
-        let mut expected = RmPlatesshellsResultOffcentre { w: 0.0, mr: 0.0, mt: 0.0, mrt: 0.0 };
+        let expected = RmPlatesshellsResultOffcentre::from(ricemath_plates_shells::circular_offcentre::circular_offcentre(&ricemath_plates_shells::Plate::new(12.0_f32, 1.0, 0.3).unwrap(), ricemath_plates_shells::Edge::Clamped, 1.0, 1.0, 0.5, [0.5, 1.0], 60).unwrap());
         let mut actual = expected;
-        // SAFETY: all example inputs and outputs are valid for the call.
-        let before = unsafe { rm_platesshells_circular_offcentre_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 1.0_f32, 1.0_f32, 0.5_f32, core::ptr::from_ref(&[0.5_f32, 1.0_f32]), 60, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all example inputs and outputs are valid for the call.
+        // SAFETY: valid example inputs and writable output.
         let after = unsafe { rm_platesshells_circular_offcentre_f32(core::ptr::from_ref(&RmPlatesshellsPlate { e: 12.0_f32, h: 1.0_f32, nu: 0.3_f32 }), 1, 1.0_f32, 1.0_f32, 0.5_f32, core::ptr::from_ref(&[0.5_f32, 1.0_f32]), 60, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(after, before);
+        assert_eq!(after, 0);
         assert_eq!(actual, expected);
     }
 }

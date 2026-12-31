@@ -2,6 +2,7 @@
 
 See [the C API page](../docs/c-api.md) for building and the full API.
 
+## Number types
 
 The plain functions take and give `double`; `_f32` takes and gives `float`.
 The `_ratio` forms take `rm_ratio { int64_t num; int64_t den; }` for each real

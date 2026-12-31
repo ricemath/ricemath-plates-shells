@@ -206,6 +206,7 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
             ]
             init = ", ".join(f"{f}: 0.0" for f in fields)
             suffix = "_f32" if form == "f32" else ""
+            block_start = len(lines)
             lines += [
                 "    {",
                 f"        let mut expected = {result} {{ {init} }};",
@@ -219,6 +220,26 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
                 "        assert_eq!(after, before);",
                 "        assert_eq!(actual, expected);",
             ]
+            if form == "f32":
+                example = row["example"].replace("_f64", "_f32")
+                for symbol, path in (
+                    ("Plate", "ricemath_plates_shells::Plate"),
+                    ("Edge", "ricemath_plates_shells::Edge"),
+                    ("AnnularEdge", "ricemath_plates_shells::annular_edges::AnnularEdge"),
+                    ("LevyEdge", "ricemath_plates_shells::levy_edges::LevyEdge"),
+                ):
+                    example = re.sub(rf"(?<![\w:]){symbol}::", path + "::", example)
+                core = f"ricemath_plates_shells::{row['module']}::{short}({example})"
+                lines[block_start:] = [
+                    "    {",
+                    f"        let expected = {result}::from({core}.unwrap());",
+                    "        let mut actual = expected;",
+                    "        // SAFETY: valid example inputs and writable output.",
+                    (f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
+                     "&raw mut actual, core::ptr::null_mut()) };"),
+                    "        assert_eq!(after, 0);",
+                    "        assert_eq!(actual, expected);",
+                ]
             if form != "f32":
                 at = next(i for i, (_, k) in enumerate(params) if k == "scalar")
                 for bad in ("big", "zero") if form == "ratio" else ("big",):
@@ -303,7 +324,7 @@ def build() -> dict[str, str]:
     else:
         current = current.replace("\n## Threads\n", "\n" + section + "\n\n## Threads\n")
     readme = (
-        "# C library\n\nSee [the C API page](../docs/c-api.md) for building and the full API.\n\n"
+        "# C library\n\nSee [the C API page](../docs/c-api.md) for building and the full API.\n\n## Number types\n"
         + current.split("## Number types\n", 1)[1].split("\n## Threads", 1)[0]
     )
     readme = readme.replace("See [the C", "See [the C")
