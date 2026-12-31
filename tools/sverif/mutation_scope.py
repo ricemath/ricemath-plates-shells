@@ -24,7 +24,7 @@ def run_tests(work: pathlib.Path) -> subprocess.CompletedProcess[str]:
     """Run only the two independent fresh-point tests, with a bounded build time."""
     return subprocess.run(
         [
-            shutil.which("nice") or "/usr/bin/nice",
+            "/usr/bin/nice",
             "-n",
             "10",
             "cargo",

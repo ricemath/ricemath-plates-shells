@@ -1740,7 +1740,17 @@ func main() {
 fn scope_docs_state_citation_and_computation_type() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
-    for module in ["plate", "circular", "circular_load", "annular", "navier", "levy", "membrane", "dome", "cylinder_edge"] {
+    for module in [
+        "plate",
+        "circular",
+        "circular_load",
+        "annular",
+        "navier",
+        "levy",
+        "membrane",
+        "dome",
+        "cylinder_edge",
+    ] {
         let text = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
         let mut docs = String::new();
         for line in text.lines() {
@@ -1750,13 +1760,26 @@ fn scope_docs_state_citation_and_computation_type() {
                 docs.push('\n');
             } else {
                 if line.starts_with("pub fn ")
-                    && (line.contains("<T: Float>") || line.starts_with("pub fn new(")) {
-                    let name = line.split_whitespace().nth(2).unwrap().split('<').next().unwrap();
-                    if !name.ends_with("_u") && !name.ends_with("_propagate") && name != "new_measured" {
+                    && (line.contains("<T: Float>") || line.starts_with("pub fn new("))
+                {
+                    let name = line
+                        .split_whitespace()
+                        .nth(2)
+                        .unwrap()
+                        .split('<')
+                        .next()
+                        .unwrap();
+                    if !name.ends_with("_u")
+                        && !name.ends_with("_propagate")
+                        && name != "new_measured"
+                    {
                         assert!(docs.contains("Source:"), "{name}: source");
                         assert!(docs.contains("Locator:"), "{name}: locator");
                         assert!(docs.contains("read:"), "{name}: read status");
-                        assert!(docs.contains("Computes in the caller's type"), "{name}: computation type");
+                        assert!(
+                            docs.contains("Computes in the caller's type"),
+                            "{name}: computation type"
+                        );
                         count += 1;
                     }
                 }
@@ -1820,10 +1843,16 @@ for (const [kind, name] of [[2, 'null_pointer'], [3, 'panic'], [4, 'unknown_erro
 }
 console.log(`Wasm injected statuses: ${checked} passed`);
 ";
-    let wrapper = format!("file://{}/wasm/js/plates-shells.js", env!("CARGO_MANIFEST_DIR"));
+    let wrapper = format!(
+        "file://{}/wasm/js/plates-shells.js",
+        env!("CARGO_MANIFEST_DIR")
+    );
     let mut command = std::process::Command::new("node");
     command.args(["--input-type=module", "-e", script, &wrapper]);
-    assert_eq!(run(&mut command).trim(), "Wasm injected statuses: 12 passed");
+    assert_eq!(
+        run(&mut command).trim(),
+        "Wasm injected statuses: 12 passed"
+    );
 }
 
 /// F8: convergence tests keep explicit spec bounds and distinguish truncation from rounding.

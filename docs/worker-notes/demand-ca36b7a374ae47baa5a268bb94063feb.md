@@ -5,3 +5,4 @@ Read all open findings. Preparing documentation, strict binding bounds, Wasm sta
 Added a regression for missing citation fields and arithmetic type; running it before documentation repair.
 Documentation regression failed on missing source as expected. Added scope rustdoc fields and Wasm status injection; removed superseded 4096-epsilon Go test.
 Focused suites running. Implemented isolated mutation generator for 19 functions, two output perturbations each; no working source mutation.
+Focused suites pass: SVERIF 37, Levy 5, validation report 2. Mutation sweep running; fixtures, specs, and public-doc checks pass.
