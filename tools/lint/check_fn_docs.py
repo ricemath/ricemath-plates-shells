@@ -46,6 +46,9 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
     faults: list[str] = []
     count = 0
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         lines = path.read_text(encoding="utf-8").splitlines()
         for index, text in enumerate(lines):
             found = FN_RE.match(text)
