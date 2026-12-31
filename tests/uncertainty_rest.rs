@@ -1,4 +1,5 @@
 //! Independent analytic checks for the remaining uncertainty forms.
+mod common;
 use ricemath_plates_shells::uncertain::{Measured, Uncertain};
 use ricemath_plates_shells::{Edge, Float, Plate};
 use ricemath_plates_shells::{
@@ -469,4 +470,101 @@ fn navier_point_load_derivative_and_nominal_bits() {
         )
         .unwrap(),
     );
+}
+
+// Given independent material errors, when deflection is propagated, then its E^-1 h^-3 derivatives combine.
+#[test]
+fn material_deviations_combine_analytic_derivatives() {
+    let plate = Plate::new_u(
+        Measured::new(12.0, 0.02).unwrap(),
+        Measured::new(1.0, 0.001).unwrap(),
+        exact(0.3),
+    )
+    .unwrap();
+    let [w, ..] = navier_uniform_u(
+        &plate,
+        [exact(2.0), exact(3.0)],
+        exact(3.0),
+        [exact(0.7), exact(0.8)],
+        9,
+    )
+    .unwrap();
+    let expected = w.value.abs() * (0.02_f64 / 12.0).hypot(0.003);
+    assert!((w.std_dev / expected - 1.0).abs() < 1e-6);
+}
+
+// Given a shear jump at the ring, when its radius is uncertain, then no finite slope is returned.
+#[test]
+fn ring_seam_is_unavailable_but_exact_inputs_preserve_the_nominal() {
+    let plate = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
+    let edges = [AnnularEdge::Free, AnnularEdge::Clamped];
+    let out = annular_ring_u(
+        &plate,
+        edges,
+        exact(2.0),
+        exact(0.4),
+        exact(3.0),
+        exact(1.0),
+        Measured::new(1.0, 0.01).unwrap(),
+    );
+    assert!(matches!(
+        out,
+        Err(ricemath_plates_shells::uncertain::UncertainError::Unavailable(_))
+    ));
+    let p = Plate::new(12.0, 1.0, 0.3).unwrap();
+    let nominal = annular_ring(&p, edges, 2.0, 0.4, 3.0, 1.0, 1.0).unwrap();
+    let out = annular_ring_u(
+        &plate,
+        edges,
+        exact(2.0),
+        exact(0.4),
+        exact(3.0),
+        exact(1.0),
+        exact(1.0),
+    )
+    .unwrap();
+    for (v, u) in nominal.into_iter().zip(out) {
+        assert_eq!(v.to_bits(), u.value.to_bits());
+        assert_eq!(u.std_dev, 0.0);
+        assert!(u.warning.is_none());
+    }
+}
+
+// Given a domain edge, when the evaluation position has uncertainty, then a finite one-sided slope warns.
+#[test]
+fn boundary_position_warns_and_plain_errors_are_preserved() {
+    use ricemath_plates_shells::uncertain::{UncertainError, WarningKind};
+    let plate = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
+    let out = cylinder_edge_u(
+        &plate,
+        exact(2.0),
+        [exact(3.0), exact(1.0)],
+        Measured::new(0.0, 0.001).unwrap(),
+    )
+    .unwrap();
+    assert!(out.iter().all(|v| {
+        v.warning
+            .is_some_and(|w| w.kind == WarningKind::NearLimit && w.input == "x")
+    }));
+    assert!(out.iter().all(|v| v.std_dev.is_finite()));
+    let err = navier_uniform_u(
+        &plate,
+        [exact(2.0), exact(3.0)],
+        exact(3.0),
+        [exact(0.7), exact(0.8)],
+        0,
+    )
+    .unwrap_err();
+    assert!(matches!(
+        err,
+        UncertainError::Plain(ricemath_plates_shells::Error::InvalidInput { name: "terms", .. })
+    ));
+}
+
+// Given the original cylinder fixtures, when the nominal function is replayed, then its reference bounds still hold.
+#[test]
+fn original_cylinder_fixtures_keep_their_bounds() {
+    common::replay::<f64, _>("cylinder_edge", "-", |c| {
+        Ok(cylinder_edge(&c.plate::<f64>()?, c.arg(3), [c.arg(4), c.arg(5)], c.arg(6))?.to_vec())
+    });
 }
