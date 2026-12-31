@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-sphere_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	
-cylinder_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	
-cone_pressure	yes	native	yes	rounded	yes		4.0_f64, 0.0, 2.0	
-ellipsoid_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 0.0	
-torus_pressure	yes	native	yes	rounded	yes		4.0_f64, 1.0, 3.0, 0.0	
+sphere_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	ratio: the whole result is a record, not one arithmetic expression
+cylinder_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	ratio: the whole result is a record, not one arithmetic expression
+cone_pressure	yes	native	yes	rounded	yes		4.0_f64, 0.0, 2.0	ratio: the whole result is a record, not one arithmetic expression
+ellipsoid_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 0.0	ratio: the whole result is a record, not one arithmetic expression
+torus_pressure	yes	native	yes	rounded	yes		4.0_f64, 1.0, 3.0, 0.0	ratio: the whole result is a record, not one arithmetic expression
