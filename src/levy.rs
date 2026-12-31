@@ -102,7 +102,12 @@ use crate::{Edge, Error, Float, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_simply_supported`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
@@ -161,7 +166,12 @@ pub fn levy_simply_supported<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_clamped`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn levy_clamped<T: Float>(
     plate: &Plate<T>,

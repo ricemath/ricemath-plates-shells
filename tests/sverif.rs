@@ -1021,9 +1021,6 @@ fn cargo_build(args: &[&str]) {
         .args(args));
 }
 
-/// Go uses its own math library (go/float.go): allow `GO_EPS_FACTOR * eps * largest Rust component`.
-const GO_EPS_FACTOR: f64 = 4096.0;
-
 fn bits_value(hex: &str) -> Option<f64> {
     match hex.len() {
         8 => u32::from_str_radix(hex, 16)
@@ -1397,17 +1394,6 @@ fn go_environment_preserves_configured_directories() {
     assert!(envs.iter().all(|(name, _)| name != "GOCACHE"));
 }
 
-#[test]
-fn fresh_points_go_binding_within_scaled_bound_of_rust() {
-    if !tool_present::tool_present("go", "version") {
-        return;
-    }
-    go_setup("go");
-    let envs = go_envs();
-    let envs: Vec<(&str, &str)> = envs.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    check("go", "go", &["run", "runner.go"], &envs, GO_EPS_FACTOR);
-}
-
 /// D5.13 as written: every fresh row of Go is within the row bound `k * eps * scale` of Rust.
 #[test]
 fn fresh_points_go_binding_within_row_bound_of_rust() {
@@ -1763,7 +1749,8 @@ fn scope_docs_state_citation_and_computation_type() {
                 docs.push_str(doc);
                 docs.push('\n');
             } else {
-                if line.starts_with("pub fn ") && line.contains("<T: Float>") {
+                if line.starts_with("pub fn ")
+                    && (line.contains("<T: Float>") || line.starts_with("pub fn new(")) {
                     let name = line.split_whitespace().nth(2).unwrap().split('<').next().unwrap();
                     if !name.ends_with("_u") && !name.ends_with("_propagate") && name != "new_measured" {
                         assert!(docs.contains("Source:"), "{name}: source");
@@ -1778,4 +1765,63 @@ fn scope_docs_state_citation_and_computation_type() {
         }
     }
     assert_eq!(count, 20);
+}
+
+/// F9: exercise statuses which normal mechanics inputs cannot produce.
+#[test]
+fn wasm_wrapper_raises_each_injected_status_in_both_types() {
+    let script = r"
+import assert from 'node:assert/strict';
+const {load, PlatesShellsError} = await import(process.argv[1]);
+const memory = new WebAssembly.Memory({initial: 1});
+const put = (offset, value) => new Uint8Array(memory.buffer, offset).set(new TextEncoder().encode(value + '\0'));
+put(0, 'stand-in');
+put(32, 'sphere_pressure');
+put(1024 + 48, 'radius');
+put(1024 + 80, 'injected detail');
+let status = 0;
+const exports = {
+  memory,
+  rm_platesshells_wasm_version: () => 0,
+  rm_platesshells_wasm_function_count: () => 1,
+  rm_platesshells_wasm_function_name: () => 32,
+  rm_platesshells_wasm_args: () => 512,
+  rm_platesshells_wasm_error_ptr: () => 1024,
+  rm_platesshells_wasm_status_name: () => 64,
+  rm_platesshells_wasm_call: () => status,
+  rm_platesshells_wasm_call_f32: () => status,
+};
+const instantiate = WebAssembly.instantiate;
+let module;
+try {
+  WebAssembly.instantiate = async () => ({exports});
+  module = await load(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+} finally {
+  WebAssembly.instantiate = instantiate;
+}
+let checked = 0;
+for (const [kind, name] of [[2, 'null_pointer'], [3, 'panic'], [4, 'unknown_error']]) {
+  put(64, name);
+  for (const input of [0, 3]) {
+    status = kind + 256 * input;
+    for (const f of [module.f64, module.f32]) {
+      assert.throws(() => f.spherePressure(1, 2), e => {
+        assert.ok(e instanceof PlatesShellsError);
+        assert.equal(e.name, 'PlatesShellsError');
+        assert.equal(e.status, status);
+        assert.equal(e.code, name);
+        assert.equal(e.input, 'radius');
+        assert.equal(e.reason, 'injected detail');
+        return true;
+      });
+      checked++;
+    }
+  }
+}
+console.log(`Wasm injected statuses: ${checked} passed`);
+";
+    let wrapper = format!("file://{}/wasm/js/plates-shells.js", env!("CARGO_MANIFEST_DIR"));
+    let mut command = std::process::Command::new("node");
+    command.args(["--input-type=module", "-e", script, &wrapper]);
+    assert_eq!(run(&mut command).trim(), "Wasm injected statuses: 12 passed");
 }

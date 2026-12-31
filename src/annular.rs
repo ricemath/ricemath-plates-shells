@@ -233,7 +233,12 @@ fn inner_values<T: Float>(edge: Edge, p: T, d: T, g: &Geom<T>) -> [T; 5] {
 /// # References
 ///
 /// - Method: `docs/methods/annular.md#annular_uniform`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn annular_uniform<T: Float>(
     plate: &Plate<T>,
@@ -300,7 +305,12 @@ pub fn annular_uniform<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/annular.md#annular_inner_load`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn annular_inner_load<T: Float>(
     plate: &Plate<T>,

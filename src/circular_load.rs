@@ -101,7 +101,12 @@ use crate::plate::{Edge, Plate};
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_point`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn circular_point<T: Float>(
     plate: &Plate<T>,
@@ -200,7 +205,12 @@ pub fn circular_point<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/circular_load.md#circular_patch`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+///   Theory of Plates and Shells (1959), background only.
+/// - Locator: missing; read: none. No source text or locator is claimed.
 /// - Status: complete.
 pub fn circular_patch<T: Float>(
     plate: &Plate<T>,

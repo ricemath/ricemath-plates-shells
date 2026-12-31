@@ -61,7 +61,12 @@ impl<T: Float> Plate<T> {
     /// # References
     ///
     /// - Method: `docs/methods/plate.md#plate-new`.
-    /// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+    /// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+    /// This general algorithm uses no published floating-point coefficient table.
+    ///
+    /// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S.,
+    ///   Theory of Plates and Shells (1959), background only.
+    /// - Locator: missing; read: none. No source text or locator is claimed.
     /// - Status: complete.
     pub fn new(e: T, h: T, nu: T) -> Result<Self, Error> {
         check_positive("e", e)?;
