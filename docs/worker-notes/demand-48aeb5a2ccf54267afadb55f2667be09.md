@@ -10,3 +10,5 @@ Examples will be generated through the compiled C binding; next verify search fa
 All 27 searches and examples pass; inspected every generated result, including equal sphere forces, 2:1 cylinder forces, and prescribed pipe-end moment/shear.
 Corrected spreadsheet aliases to match the existing add-in identifiers; source resource comparison and ruff pass.
 Building the wheel offline to check its resource after installation; the new gate part runs both checker modes and the installed-resource test.
+Offline wheel build succeeded and explicitly included assistant.json. Installing into an isolated virtual environment for the resource comparison.
+The focused source tests and both relevant ruff configurations pass. Basics initially needed the ignored bibliography output; bibliography --check generated it and Basics now passes.
