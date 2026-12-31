@@ -12,3 +12,4 @@ Moved explicit citation fields into bibliography generator and arithmetic rule o
 Bibliography generation and Ruff pass. Focused no_std suite running; native isolated mutation sweep has a green baseline and caught initial mutants.
 Both feature modes pass: 37 SVERIF, 5 Levy, 2 validation-report tests each. Clippy, fixture hashes, specs, docs, bibliography, and lint baseline pass.
 Found mutation selector matching module-doc signatures instead of declarations. Anchored it to actual pub fn lines; rerunning sweep. Added bibliography field-generation regression.
+Bibliography regression fails against base generator and passes repaired generator (13 checks). All 62 doctests pass. Anchored mutation sweep is running.
