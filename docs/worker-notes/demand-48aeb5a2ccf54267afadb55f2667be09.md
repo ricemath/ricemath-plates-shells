@@ -12,3 +12,5 @@ Corrected spreadsheet aliases to match the existing add-in identifiers; source r
 Building the wheel offline to check its resource after installation; the new gate part runs both checker modes and the installed-resource test.
 Offline wheel build succeeded and explicitly included assistant.json. Installing into an isolated virtual environment for the resource comparison.
 The focused source tests and both relevant ruff configurations pass. Basics initially needed the ignored bibliography output; bibliography --check generated it and Basics now passes.
+Installed-wheel resource test passed in isolation (1 test, 0.05 seconds); catalog and installed copy are byte-identical.
+Final focused verification runs the new gate part itself, both checker modes, source resource/build settings tests, ruff, formatting, parts, Basics, user-text and diff checks. Full gate remains for the factory as instructed.
