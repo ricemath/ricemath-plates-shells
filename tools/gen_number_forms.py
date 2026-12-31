@@ -84,6 +84,7 @@ class Function(NamedTuple):
     params: list[Param]
     result: str
     generic: bool
+    extra_generics: str
     docs: str
 
     def reals(self) -> list[Param]:
@@ -118,7 +119,9 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if type_ == "&mut [f64]" or re.fullmatch(
+        r"&mut \[Result<\[f64; \d+\], Error>\]", type_
+    ):
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -159,8 +162,14 @@ def read_module(module: str) -> list[Function]:
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
+        generic_text = (m[2] or "").strip("<>")
+        if number:
+            generic_text = re.sub(rf"\b{number[1]}\b", "f64", generic_text)
+            generic_text = ", ".join(
+                item for item in split_top(generic_text) if not item.startswith("f64:")
+            )
         docs = text[: m.start()].rsplit("\n\n", 1)[-1]
-        found.append(Function(m[1], params, out, bool(number), docs))
+        found.append(Function(m[1], params, out, bool(number), generic_text, docs))
     return found
 
 
@@ -324,12 +333,13 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
             'reason = "the plain form has the same inputs")]'
             "\n"
         )
-    line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
+    generics = f"<{f.extra_generics}>" if f.extra_generics else ""
+    line = f"pub fn {f.name}_{form}{generics}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
         return head + line
     return (
         head
-        + f"pub fn {f.name}_{form}(\n"
+        + f"pub fn {f.name}_{form}{generics}(\n"
         + "".join(f"    {p},\n" for p in params)
         + f") -> {result} {{"
     )
@@ -576,7 +586,9 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    nested = checked and not f.result.endswith(", Error>")
+    expected = f"Ok({plain})" if nested else plain
+    lines = [f"        assert_eq!({call}, {expected if checked else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -600,12 +612,14 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
-            lines += [
-                (
+            initial = 'Err(Error::InvalidInput { name: "", reason: "" })'
+            if row["f32"] == "rounded":
+                lines.append(
                     f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
-                    f"([0.0; {size}], [0.0; {size}]);"
+                    f"([{initial}; {size}], [{initial}; {size}]);"
                 )
-            ]
+            else:
+                lines.append(f"        let mut {p.name}_f64 = [{initial}; {size}];")
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":

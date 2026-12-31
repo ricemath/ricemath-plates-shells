@@ -189,3 +189,8 @@ pub fn series_sum_aitken<T: Float, F: FnMut(u32) -> T>(
         "extrapolated sums do not agree within max_terms terms",
     ))
 }
+
+#[rustfmt::skip]
+#[path = "generated/convergence.rs"]
+mod forms;
+pub use forms::*;

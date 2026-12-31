@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+sphere_pressure_batch	yes	native	-	rounded	yes		&[4.0_f64, 1.0], &[2.0, 2.0], &mut [0.0; 2]	uncertain: batch outputs are mutable result slices; measured lanes are unsupported
+cylinder_pressure_batch	yes	native	-	rounded	yes		&[4.0_f64], &[2.0], &mut [0.0; 1]	uncertain: batch outputs are mutable result slices; measured lanes are unsupported
