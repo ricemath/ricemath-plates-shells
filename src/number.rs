@@ -1,9 +1,9 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
 
+use crate::Error;
 use crate::Float;
 use crate::error::invalid;
-use crate::Error;
 
 pub use num_core::Fraction;
 
@@ -107,10 +107,7 @@ pub(crate) fn single(x: f64) -> Result<f32, Error> {
     if y.is_finite() || !x.is_finite() {
         Ok(y)
     } else {
-        Err(invalid(
-            "`f32` result",
-            "it is outside the range of `f32`",
-        ))
+        Err(invalid("`f32` result", "it is outside the range of `f32`"))
     }
 }
 
