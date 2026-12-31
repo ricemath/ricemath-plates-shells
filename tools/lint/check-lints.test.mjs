@@ -80,3 +80,12 @@ with patch.object(checker.shutil, "which", return_value=None), patch.object(chec
     assert checker.check_r5(root) == []
     run.assert_not_called()`);
 });
+
+
+test("Given no Ruff executable, when baseline checking runs, then it fails by name", () => {
+  check(`folder = root / "tools" / "lint"
+folder.mkdir(parents=True)
+(folder / "ruff-baseline.toml").write_text('extend = "ruff.toml"\\n[lint.extend-per-file-ignores]\\n')
+with patch.object(checker.shutil, "which", return_value=None):
+    assert checker.check_r5(root) == ["MISSING TOOL: ruff"]`);
+});

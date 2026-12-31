@@ -13,14 +13,16 @@ const tools = ["bash", "env", "cat", "mkdir", "cp", "find", "sort", "grep", "sed
   "perltidy", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
 
-function runGate({ missing, target, rustupFails, module, component, workflow } = {}) {
+function runGate({ missing, target, rustupFails, module, component, workflow, jsModule } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "plates-gate-"));
   try {
     const bin = join(dir, "bin");
     mkdirSync(bin);
     mkdirSync(join(dir, "tools"));
     for (const module of ["@types/node", "typescript-eslint"]) {
-      mkdirSync(join(dir, ".local/share/ricemath-js-tools/node_modules", module), { recursive: true });
+      if (module !== jsModule) {
+        mkdirSync(join(dir, ".local/share/ricemath-js-tools/node_modules", module), { recursive: true });
+      }
     }
     writeFileSync(join(dir, "tools/gate.sh"), gate);
     writeFileSync(join(dir, "tools/check_macos_runners.mjs"), readFileSync(join(root, "tools/check_macos_runners.mjs")));
@@ -34,6 +36,7 @@ else
 fi`,
       rustup: rustupFails ? "exit 9" : `printf "%s\\n" "${targets.filter(t => t !== target).join("\n")}"`,
       perl: `[ "$1" != "-M$MISSING_MODULE" ]`,
+      php: `[ "$MISSING_MODULE" != ffi ]`,
       python3: `case "$*" in *"import $MISSING_MODULE") [ -z "$MISSING_MODULE" ] ;; *) exit 0 ;; esac`,
       Rscript: `case "$*" in *"library($MISSING_MODULE)") [ -z "$MISSING_MODULE" ] ;; *) exit 0 ;; esac`,
       node: `if [ "$1" = --test ]; then exit 0; fi\nexec "$REAL_NODE" "$@"`,
@@ -158,6 +161,41 @@ test("Given gate scripts, when searched, then no missing-tool skip remains", () 
   }
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 2);
 });
+
+for (const jsModule of ["@types/node", "typescript-eslint"]) {
+  test(`Given missing ${jsModule}, when preflight runs, then it fails by name`, () => {
+    assertFailure(runGate({ jsModule }), `MISSING TOOL: ${jsModule}`);
+  });
+}
+test("Given missing PHP ffi, when preflight runs, then it fails by name", () => {
+  assertFailure(runGate({ module: "ffi" }), "MISSING TOOL: PHP extension ffi");
+});
+test("Given maturin as a program only, when preflight runs, then it proceeds", () => {
+  const result = runGate({ module: "maturin" });
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+  const sdist = readFileSync(join(root, "tools/python/sdist_install_check.sh"), "utf8");
+  assert.match(sdist, /if .*import maturin[\s\S]*else[\s\S]*maturin build/);
+});
+
+for (const [file, tool] of [
+  ["kotlin/gate.sh", "kotlinc"], ["php/gate.sh", "php"],
+  ["swift/gate.sh", "swift"], ["vb/gate.sh", "dotnet"], ["csharp/pack.sh", "dotnet"],
+]) {
+  test(`Given no ${tool}, when ${file} runs alone, then it fails by name`, () => {
+    const dir = mkdtempSync(join(tmpdir(), "plates-language-prerequisite-"));
+    try {
+      symlinkSync("/bin/dirname", join(dir, "dirname"));
+      const result = spawnSync("/bin/bash", [join(root, file)], {
+        cwd: root, env: { HOME: dir, PATH: dir }, encoding: "utf8", timeout: 5000,
+      });
+      assertFailure(result, `MISSING TOOL: ${tool}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 function runReleaseCheck(changes = {}) {
   const match = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\npython3 -I <<'PY'\n([\s\S]*?)\nPY/);
