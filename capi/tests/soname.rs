@@ -33,27 +33,15 @@ fn candidates(base: &Path, profile: &str, triple: Option<&str>) -> Vec<PathBuf> 
 /// Builds the cdylib into the workspace target folder (on the build machine only), then returns
 /// the first place of the library that exists. `None` means that the library is absent on a musl
 /// system or on a system other than the build machine: the caller then ends the test.
+/// A cross build is named by CARGO_BUILD_TARGET; its library lies in the folder of that triple.
 fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
-    let exe = env::current_exe()?;
-    let profile_dir = exe
-        .parent()
-        .and_then(Path::parent)
-        .map(Path::to_path_buf)
-        .ok_or_else(|| std::io::Error::other("no profile folder of the test"))?;
-    let profile = profile_dir
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or("debug")
-        .to_string();
+    let release = !cfg!(debug_assertions);
+    let profile = if release { "release" } else { "debug" };
     let base = target_base();
     let base = fs::canonicalize(&base).unwrap_or(base);
-    // A test built for a target triple lies in target/<triple>/<profile>/deps.
-    let triple = profile_dir
-        .parent()
-        .filter(|p| p.parent() == Some(base.as_path()))
-        .and_then(Path::file_name)
-        .and_then(|n| n.to_str())
-        .map(str::to_string);
+    let triple = env::var("CARGO_BUILD_TARGET")
+        .ok()
+        .filter(|t| !t.is_empty());
     let cross = triple.is_some();
     let musl = cfg!(target_env = "musl");
     if !cross {
@@ -65,7 +53,7 @@ fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
             "-p",
             "ricemath-plates-shells-capi",
         ]);
-        if profile == "release" {
+        if release {
             build.arg("--release");
         }
         let built = build.status().map(|s| s.success()).unwrap_or(false);
@@ -73,16 +61,20 @@ fn shared_library() -> Result<Option<PathBuf>, std::io::Error> {
             return Err(std::io::Error::other("cargo build of the cdylib failed"));
         }
     }
-    let found = candidates(&base, &profile, triple.as_deref())
+    let found = candidates(&base, profile, triple.as_deref())
         .into_iter()
         .find(|p| p.is_file());
-    if found.is_some() || (!musl && !cross) {
-        return found.map(Some).ok_or_else(|| {
-            std::io::Error::other(format!("missing {SHORT_NAME} in {}", base.display()))
-        });
+    if let Some(path) = found {
+        return Ok(Some(path));
     }
-    println!("skipped: no shared library ({SHORT_NAME}) on this system (musl or not the build machine)");
-    Ok(None)
+    if musl || cross {
+        println!("skipped: no shared library ({SHORT_NAME}) on this system (musl or not the build machine)");
+        return Ok(None);
+    }
+    Err(std::io::Error::other(format!(
+        "missing {SHORT_NAME} in {}",
+        base.display()
+    )))
 }
 
 /// The list of `Library ...` entries of the dynamic section, as `readelf -d` prints them.
