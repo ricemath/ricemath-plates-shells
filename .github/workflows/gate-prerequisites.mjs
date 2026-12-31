@@ -8,7 +8,7 @@ import test from "node:test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
-const tools = ["c++", "cargo", "cc", "dotnet", "cobc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go",
+const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "maturin", "pyright", "javac", "java", "javadoc", "jar", "eslint", "prettier", "kotlinc", "php", "swift", "pkg-config", "gofmt", "podchecker", "mh_style", "c++", "cargo", "cc", "dotnet", "cobc", "clang-tidy", "cppcheck", "fpm", "g++", "gcc", "gfortran", "go",
   "gofumpt", "goimports", "golangci-lint", "nm", "node", "octave", "mkoctfile", "mh_lint", "perl", "perlcritic",
   "perltidy", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc", "qemu-aarch64", "aarch64-linux-gnu-gcc", "wine", "x86_64-w64-mingw32-gcc"];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"];
@@ -35,7 +35,7 @@ fi`,
       node: `if [ "$1" = --test ]; then exit 0; fi\nexec "$REAL_NODE" "$@"`,
     };
     for (const tool of tools) {
-      if (tool !== missing) {
+      if (!(Array.isArray(missing) ? missing : [missing]).includes(tool)) {
         writeFileSync(join(bin, tool), `#!/bin/bash\n${scripts[tool] ?? "exit 0"}\n`, { mode: 0o755 });
       }
     }
@@ -57,33 +57,33 @@ fi`,
 function assertFailure(result, message) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message.startsWith("MISSING TOOL:") ? message : `gate: ERROR: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`missing tool ${tool} stops before cargo`, () => {
-    assertFailure(runGate({ missing: tool }), `required tool ${tool} is not installed`);
+    assertFailure(runGate({ missing: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
   test(`missing Rust target ${target}`, () => {
     assertFailure(runGate({ target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: Rust target ${target}`);
   });
 }
 test("rustup failure is reported", () => {
-  assertFailure(runGate({ rustupFails: true }), "cannot list installed Rust targets");
+  assertFailure(runGate({ rustupFails: true }), "MISSING TOOL: Rust targets (rustup target list --installed failed)");
 });
 for (const module of ["FFI::Platypus", "Test2::V0", "pytest"]) {
   test(`missing module ${module}`, () => {
     assertFailure(runGate({ module }),
-      `required ${module === "pytest" ? "Python" : "Perl"} module ${module} is missing`);
+      `MISSING TOOL: ${module === "pytest" ? "Python" : "Perl"} module ${module}`);
   });
 }
 for (const [component, name] of [["fmt", "rustfmt"], ["clippy", "clippy"]]) {
   test(`missing Rust component ${name}`, () => {
-    assertFailure(runGate({ component }), `required Rust component ${name} is not installed`);
+    assertFailure(runGate({ component }), `MISSING TOOL: Rust component ${name}`);
   });
 }
 for (const workflow of ["steps:\n  - uses: actions/checkout@v4\n",
@@ -140,17 +140,18 @@ for (const [name, from, to] of [
   });
 }
 
-test("only the repository-file guard can skip a step", () => {
-  assert.deepEqual(gate.split("\n").filter(line => line.includes("SKIPPED")),
-    ['if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"',
-      '  echo "SKIPPED: gnatformat"',
-      '  echo "SKIPPED: gnatcheck"',
-      '  echo "SKIPPED: gnatprove"',
-      '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
-      '  echo "SKIPPED: excel/manifest.xml does not exist yet"',
-      '  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"']);
-  assert.doesNotMatch(gate, /\bhave(?:_go)?\b/);
-  assert.equal((gate.match(/rustup target list/g) ?? []).length, 1);
+test("Given several missing programs, when preflight runs, then it names all of them", () => {
+  const result = runGate({ missing: ["cargo", "node", "gnatformat", "maturin"] });
+  for (const tool of ["cargo", "node", "gnatformat", "maturin"]) {
+    assertFailure(result, `MISSING TOOL: ${tool}`);
+  }
+});
+
+test("Given gate scripts, when searched, then no missing-tool skip remains", () => {
+  for (const file of ["tools/gate.sh", "kotlin/gate.sh", "php/gate.sh", "swift/gate.sh", "vb/gate.sh"]) {
+    assert.doesNotMatch(readFileSync(join(root, file), "utf8"), /SKIPPED/);
+  }
+  assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 2);
 });
 
 function runReleaseCheck(changes = {}) {
