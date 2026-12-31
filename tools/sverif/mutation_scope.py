@@ -27,7 +27,7 @@ def run_tests(work: pathlib.Path) -> subprocess.CompletedProcess[str]:
             "/usr/bin/nice",
             "-n",
             "10",
-            str(pathlib.Path(shutil.which("rustup") or "rustup").with_name("cargo")),
+            "cargo",
             "test",
             "--offline",
             "--locked",
@@ -40,7 +40,13 @@ def run_tests(work: pathlib.Path) -> subprocess.CompletedProcess[str]:
             "--test-threads=1",
         ],
         cwd=work,
-        env={**os.environ, "CARGO_TARGET_DIR": str(work / "target")},
+        env={
+            **os.environ,
+            "CARGO_TARGET_DIR": str(work / "target"),
+            "PATH": str(pathlib.Path(shutil.which("rustup") or "rustup").parent)
+            + os.pathsep
+            + os.environ.get("PATH", ""),
+        },
         capture_output=True,
         text=True,
         check=False,
