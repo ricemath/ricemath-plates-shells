@@ -240,7 +240,7 @@ def read_protos() -> list[Proto]:
     for path in HEADERS:
         text = path.read_text(encoding="utf-8")
         for m in PROTO.finditer(text):
-            if m[1] in SKIP:
+            if m[1] in SKIP or m[1].endswith(("_ratio", "_i64")):
                 continue
             before = text[: m.start()].rstrip()
             doc = ""
@@ -402,7 +402,9 @@ def render_functions(wrappers: list[tuple[str, str, str]]) -> str:
 
 def render_tsv() -> str:
     """Write the list of C functions that this package does not call."""
-    return "# function<TAB>reason; every function of the headers has a Swift call\n"
+    names = sorted({n for path in HEADERS for n in re.findall(
+        r"rm_platesshells_(\w+)\(", path.read_text()) if n.endswith(("_ratio", "_i64"))})
+    return "".join(f"rm_platesshells_{n}\tthe forms of this language come with its own task\n" for n in names)
 
 
 def forms_of(group: list[Proto]) -> str:

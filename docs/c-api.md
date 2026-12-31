@@ -1224,6 +1224,17 @@ The integer 9007199254740993 is refused by `_i64` and by `_ratio` with denominat
 refused by the existing finite-input checks. The existing `_f32` arithmetic and
 plain functions retain their results.
 
+<!-- c-number-forms:begin -->
+The following index entries have no C number forms because the present C binding
+does not carry their inputs or results. This includes variable slices, callbacks
+and records with no C layout. Fixed arrays and plate records in the present
+binding use caller memory and stack conversion, with no library allocation.
+
+The `_ratio` and `_i64` forms of `levy_edges_hydrostatic` are absent because the index marks them `-`.
+
+`sphere_pressure_batch`, `cylinder_pressure_batch`, `series_sum_st`, `series_sum_aitken`.
+<!-- c-number-forms:end -->
+
 ## Threads
 
 The library keeps no error state. Threads can call it at the same time when each has its own `out` and `detail`. Shared inputs must not change during the calls.

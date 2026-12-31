@@ -100,6 +100,9 @@ internal static class Program
         foreach (Match match in Regex.Matches(header, @"rm_platesshells_(\w+)\("))
         {
             string symbol = match.Groups[1].Value;
+            // The forms of this language come with its own task; require the plain export.
+            if ((symbol.EndsWith("_ratio", StringComparison.Ordinal) || symbol.EndsWith("_i64", StringComparison.Ordinal))
+                && header.Contains("rm_platesshells_" + symbol[..symbol.LastIndexOf('_')] + "(", StringComparison.Ordinal)) continue;
             bool f32 = symbol.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = f32 ? symbol[..^4] : symbol;
             string method = string.Concat(baseName.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));

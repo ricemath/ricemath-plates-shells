@@ -189,6 +189,9 @@ static void check_exports(void) {
         memcpy(name, line + sizeof(prefix) - 1, n);
         /* The series helpers take a C callback for the term, which a worksheet cell cannot pass: no row. */
         if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strcmp(name, "error_kind") == 0) { continue; }
+        /* The forms of this language come with its own task. */
+        if ((n > 6 && strcmp(name + n - 6, "_ratio") == 0) ||
+            (n > 4 && strcmp(name + n - 4, "_i64") == 0)) { continue; }
         if (strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(names[i], name) == 0) { found = 1; } }

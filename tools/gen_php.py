@@ -487,6 +487,8 @@ def build(root: Path) -> dict[Path, str]:
     """Return the new text of every generated file."""
     texts = [(root / "capi/include" / h).read_text(encoding="utf-8") for h in HEADERS]
     funcs = parse_functions(texts[0], uncertain=False) + parse_functions(texts[1], uncertain=True)
+    omitted = [f for f in funcs if f.name.endswith(("_ratio", "_i64"))]
+    funcs = [f for f in funcs if f not in omitted]
     structs = parse_structs("\n".join(texts))
     functions_md = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     page_path = root / "php/README.md"
@@ -498,6 +500,9 @@ def build(root: Path) -> dict[Path, str]:
     )
     page = between(page, (SEC_BEGIN, SEC_END), sections(funcs, functions_md, wrapper_text))
     return {
+        root / "php/not-in-this-package.tsv": "".join(
+            f"{f.name.removeprefix(PREFIX)}\tthe forms of this language come with its own task\n"
+            for f in omitted),
         root / "php/src/declarations.h": declarations(texts),
         root / "php/src/Results.php": result_classes(structs),
         root / "php/src/PlatesShells.php": wrapper_text,
