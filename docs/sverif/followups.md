@@ -55,3 +55,18 @@ All 62 Rust doc examples pass, and the same 37/5/2 focused suites also pass
 without default features. Focused Clippy, Ruff and formatting checks pass.
 The full project gate is reserved to factory merge tests by the session
 instructions; this document does not claim a new GATE GREEN result.
+
+## Author post-check repairs
+
+All five Refurb findings in `tools/sverif/mutation_scope.py` are repaired:
+FURB173 uses an environment union, and the four FURB109 sites iterate tuples.
+`refurb tools/sverif/mutation_scope.py` reported all five findings before the
+repair and exits zero afterward. Ruff check with
+`tools/lint/ruff-baseline.toml` and Ruff format check also pass.
+`cargo test --offline --locked -j 2 --test sverif fresh_points_f -- --test-threads=1`
+passes both precision tests (two passed, zero failed or ignored).
+A focused mocked subprocess check confirms that inherited environment values
+survive, target and PATH overrides take precedence, an empty PATH is supported,
+and the parent environment remains unchanged. The operation inventory still
+contains nineteen entries. These changes preserve numerical results and do not
+require regenerating the mutation report.
