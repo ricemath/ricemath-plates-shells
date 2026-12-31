@@ -36,9 +36,7 @@ def exports() -> list[Item]:
             m[1],
             [
                 (name.strip(), kind.strip())
-                for name, kind in (
-                    p.split(":") for p in m[2].split(",") if p.strip()
-                )
+                for name, kind in (p.split(":") for p in m[2].split(",") if p.strip())
             ],
             m[3],
         )
@@ -213,11 +211,15 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
                 f"        let mut expected = {result} {{ {init} }};",
                 "        let mut actual = expected;",
                 "        // SAFETY: all example inputs and outputs are valid for the call.",
-                (f"        let before = unsafe {{ {name}{suffix}({', '.join(base)}, "
-                "&raw mut expected, core::ptr::null_mut()) };"),
+                (
+                    f"        let before = unsafe {{ {name}{suffix}({', '.join(base)}, "
+                    "&raw mut expected, core::ptr::null_mut()) };"
+                ),
                 "        // SAFETY: all example inputs and outputs are valid for the call.",
-                (f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
-                "&raw mut actual, core::ptr::null_mut()) };"),
+                (
+                    f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
+                    "&raw mut actual, core::ptr::null_mut()) };"
+                ),
                 "        assert_eq!(after, before);",
                 "        assert_eq!(actual, expected);",
             ]
@@ -226,7 +228,10 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
                 for symbol, path in (
                     ("Plate", "ricemath_plates_shells::Plate"),
                     ("Edge", "ricemath_plates_shells::Edge"),
-                    ("AnnularEdge", "ricemath_plates_shells::annular_edges::AnnularEdge"),
+                    (
+                        "AnnularEdge",
+                        "ricemath_plates_shells::annular_edges::AnnularEdge",
+                    ),
                     ("LevyEdge", "ricemath_plates_shells::levy_edges::LevyEdge"),
                 ):
                     example = re.sub(rf"(?<![\w:]){symbol}::", path + "::", example)
@@ -236,8 +241,10 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
                     f"        let expected = {result}::from({core}.unwrap());",
                     "        let mut actual = expected;",
                     "        // SAFETY: valid example inputs and writable output.",
-                    (f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
-                     "&raw mut actual, core::ptr::null_mut()) };"),
+                    (
+                        f"        let after = unsafe {{ {name}_{form}({', '.join(values)}, "
+                        "&raw mut actual, core::ptr::null_mut()) };"
+                    ),
                     "        assert_eq!(after, 0);",
                     "        assert_eq!(actual, expected);",
                 ]
@@ -256,8 +263,10 @@ def tests(items: list[Item], rows: dict[str, dict[str, str]]) -> str:
                     )
                     lines += [
                         "        // SAFETY: pointers remain valid; invalid values must be refused.",
-                        (f"        let refused = unsafe {{ {name}_{form}({', '.join(badvals)}, "
-                        "&raw mut actual, core::ptr::null_mut()) };"),
+                        (
+                            f"        let refused = unsafe {{ {name}_{form}({', '.join(badvals)}, "
+                            "&raw mut actual, core::ptr::null_mut()) };"
+                        ),
                         f"        assert_eq!(refused, {1 + 256 * (at + 1)});",
                         "        assert_eq!(actual, expected);",
                     ]
