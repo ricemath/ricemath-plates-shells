@@ -1337,3 +1337,5 @@ Not in this language: `sphere_pressure_batch`, `cylinder_pressure_batch`, `batch
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-plates-shells/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Measured array forms (same units and field order as the plain functions): `annular_uniform_edges_u`, `annular_ring_u`, `circular_offcentre_u`, `cylinder_edge_u`, `levy_simply_supported_u`, `levy_clamped_u`, `levy_edges_uniform_u`, `levy_edges_point_u`, `navier_uniform_u`, `navier_patch_u`, `navier_point_u`. See [examples and precision](docs/methods/uncertainty_rest.md).

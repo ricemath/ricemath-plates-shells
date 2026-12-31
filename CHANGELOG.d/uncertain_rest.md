@@ -1,0 +1,1 @@
+- Added independent measured-value forms for annular edges and ring loads, off-centre circular loads, cylinder edge bending, and the remaining Navier and Levy functions; nominal values keep the plain result bits.

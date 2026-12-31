@@ -2,8 +2,9 @@ name: circular_offcentre
 module: circular_offcentre
 status: implemented
 row: PLATES-CIRCULAR-OFF-CENTRE-LOAD-RS
-items: [circular_offcentre]
+items: [circular_offcentre, circular_offcentre_u]
 signatures: |
+  pub fn circular_offcentre_u<T: Float>(     plate: &MeasuredPlate<T>,     edge: Edge,     a: Measured<T>,     p: Measured<T>,     c: Measured<T>,     at: [Measured<T>; 2],     terms: u32, ) -> Result<[Uncertain<T>; 4], UncertainError>
   pub fn circular_offcentre<T: Float>(plate: &Plate<T>, edge: Edge, a: T, p: T, c: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
 summary: "solid circular plate, simply supported or clamped, under a point force at radius c; result [w, mr, mt, mrt] at (r, theta)"
 fixture: circular_offcentre.tsv circular_offcentre ss

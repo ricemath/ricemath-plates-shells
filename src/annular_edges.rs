@@ -3,7 +3,8 @@
 //! Derivation (direct integration of the plate equation; no source text read): write
 //! `x = r/a`, `B = b/a`, and `L w = w'' + w'/x`. Then `L(L w) = q a^4/D`.
 //! Its homogeneous basis is `1, x^2, ln(x), x^2 ln(x)`. A unit pressure particular
-//! solution is `x^4/64`. For a ring of total force P at `C = c/a`, use the scale
+//! solution is `x^4/64`. For a ring of total force P at `C = c/a`, use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
+use the scale
 //! `P a^2/(2 pi D)` and the particular solution
 //! `H(x-C) ((x^2+C^2) ln(x/C) - x^2 + C^2)/4`.
 //! It and its first two derivatives are continuous, while `(L w)'` jumps by `1/C`.
@@ -406,3 +407,82 @@ fn solve(mut matrix: [[f64; 5]; 4]) -> Result<[f64; 4], Error> {
 #[path = "generated/annular_edges.rs"]
 mod forms;
 pub use forms::*;
+
+/// First-order independent uncertainty for [`annular_uniform_edges`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`annular_uniform_edges`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `annular_uniform_edges`; see its references.
+/// - Status: complete.
+pub fn annular_uniform_edges_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edges: [AnnularEdge; 2],
+    a: Measured<T>,
+    b: Measured<T>,
+    q: Measured<T>,
+    r: Measured<T>,
+) -> Result<[Uncertain<T>; 5], UncertainError> {
+    let nominal = annular_uniform_edges(&plate.plain, edges, a.value(), b.value(), q.value(), r.value());
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, a, b, q, r],
+        ["e", "h", "nu", "a", "b", "q", "r"],
+        nominal,
+        |&[e, h, nu, a, b, q, r]| annular_uniform_edges(&Plate::new(e, h, nu).ok()?, edges, a, b, q, r).ok(),
+    )
+}
+
+/// First-order independent uncertainty for [`annular_ring`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`annular_ring`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `annular_ring`; see its references.
+/// - Status: complete.
+pub fn annular_ring_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edges: [AnnularEdge; 2],
+    a: Measured<T>,
+    b: Measured<T>,
+    p: Measured<T>,
+    c: Measured<T>,
+    r: Measured<T>,
+) -> Result<[Uncertain<T>; 5], UncertainError> {
+    let nominal = annular_ring(&plate.plain, edges, a.value(), b.value(), p.value(), c.value(), r.value());
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, a, b, p, c, r],
+        ["e", "h", "nu", "a", "b", "p", "c", "r"],
+        nominal,
+        |&[e, h, nu, a, b, p, c, r]| annular_ring(&Plate::new(e, h, nu).ok()?, edges, a, b, p, c, r).ok(),
+    )
+}

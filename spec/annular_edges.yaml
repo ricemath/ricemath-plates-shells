@@ -2,8 +2,10 @@ name: annular_edges
 module: annular_edges
 status: implemented
 row: CIRCULAR-ANNULAR-LOADS-RS
-items: [AnnularEdge, annular_uniform_edges, annular_ring]
+items: [AnnularEdge, annular_uniform_edges, annular_ring, annular_uniform_edges_u, annular_ring_u]
 signatures: |
+  pub fn annular_ring_u<T: Float>(     plate: &MeasuredPlate<T>,     edges: [AnnularEdge; 2],     a: Measured<T>,     b: Measured<T>,     p: Measured<T>,     c: Measured<T>,     r: Measured<T>, ) -> Result<[Uncertain<T>; 5], UncertainError>
+  pub fn annular_uniform_edges_u<T: Float>(     plate: &MeasuredPlate<T>,     edges: [AnnularEdge; 2],     a: Measured<T>,     b: Measured<T>,     q: Measured<T>,     r: Measured<T>, ) -> Result<[Uncertain<T>; 5], UncertainError>
   pub enum AnnularEdge { SimplySupported, Clamped, Guided, Free }
   pub fn annular_uniform_edges<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, q: T, r: T) -> Result<[T; 5], Error>
   pub fn annular_ring<T: Float>(plate: &Plate<T>, edges: [AnnularEdge; 2], a: T, b: T, p: T, c: T, r: T) -> Result<[T; 5], Error>

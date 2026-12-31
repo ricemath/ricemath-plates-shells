@@ -1,0 +1,44 @@
+
+["annular_uniform_edges_u"]
+kind = "same-as"
+of = "annular_uniform_edges"
+
+["annular_ring_u"]
+kind = "same-as"
+of = "annular_ring"
+
+["circular_offcentre_u"]
+kind = "same-as"
+of = "circular_offcentre"
+
+["cylinder_edge_u"]
+kind = "same-as"
+of = "cylinder_edge"
+
+["levy_simply_supported_u"]
+kind = "same-as"
+of = "levy_simply_supported"
+
+["levy_clamped_u"]
+kind = "same-as"
+of = "levy_clamped"
+
+["levy_edges_uniform_u"]
+kind = "same-as"
+of = "levy_edges_uniform"
+
+["levy_edges_point_u"]
+kind = "same-as"
+of = "levy_edges_point"
+
+["navier_uniform_u"]
+kind = "same-as"
+of = "navier_uniform"
+
+["navier_patch_u"]
+kind = "same-as"
+of = "navier_patch"
+
+["navier_point_u"]
+kind = "same-as"
+of = "navier_point"
