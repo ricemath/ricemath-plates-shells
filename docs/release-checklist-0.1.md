@@ -65,7 +65,7 @@ Trusted publishing, after the first publish by hand:
    `ricemath/ricemath-plates-shells-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: repository settings, Environments, add the environment `crates-io` with required reviewers.
 3. A later version: set `version` in `Cargo.toml`, run the gate, push the tag `v<version>`. The workflow
-   `.github/workflows/release.yml` checks, then publishes only when that version is not on crates.io.
+   `.github/workflows/release.yml` checks, then publishes only when crates.io has no such version.
 
 Proof in a copy of the packed folder (step 7 of the row, run once on 2026-12-07):
 
