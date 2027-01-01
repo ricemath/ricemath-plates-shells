@@ -8,7 +8,7 @@ from enum import IntEnum
 from inspect import Parameter, Signature
 from typing import Final
 
-from . import _errors, _native, _uncertain
+from . import _errors, _native, _number_forms, _uncertain
 
 Edge: Final[type[IntEnum]] = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 AnnularEdge: Final[type[IntEnum]] = IntEnum(
@@ -55,7 +55,6 @@ PLAIN = frozenset((int, float, Edge, AnnularEdge, LevyEdge))
 def factory(name: str, params: str, out: str) -> Callable:
     """Build a bound call with the Rust parameter names and owned C storage."""
     signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
-    result_type = _native.RESULTS[out][name.endswith("_f32")]
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -71,13 +70,11 @@ def factory(name: str, params: str, out: str) -> Callable:
                 bound.arguments[key] = vector(bound.arguments[key], key, count)
         if name.removesuffix("_f32") == "levy_edges_hydrostatic":
             bound.arguments["q"] = vector(bound.arguments["q"], "q", 2)
-        if "patch" in bound.arguments:
-            xi, eta, u, v = bound.arguments["patch"]
-            scalar = ct.c_float if name.endswith("_f32") else ct.c_double
-            bound.arguments["patch"] = (scalar * 4)(xi, eta, u, v)
-        values = _native.arguments(name, tuple(bound.arguments.values()))
+        selected, arguments = _number_forms.select(name, dict(bound.arguments))
+        values = _native.arguments(selected, tuple(arguments.values()))
+        result_type = _native.RESULTS[out][selected.endswith("_f32")]
         result, detail = result_type(), _native.ErrorDetail()
-        native = getattr(_native.LIB, "rm_platesshells_" + name)
+        native = getattr(_native.LIB, "rm_platesshells_" + selected)
         _errors.check(native(*values, ct.byref(result), ct.byref(detail)), detail)
         return TYPES[out](*(getattr(result, field) for field in _native.FIELDS[out].split()))
 
@@ -90,7 +87,7 @@ def factory(name: str, params: str, out: str) -> Callable:
         "patch": tuple[float, float, float, float],
         **dict.fromkeys(("loads", "size", "at", "load"), tuple[float, float]),
     }
-    function.__annotations__ = {p: annotations.get(p, float) for p in params.split()}
+    function.__annotations__ = {p: annotations.get(p, _number_forms.Real) for p in params.split()}
     function.__annotations__["return"] = TYPES[out]
     return function
 
