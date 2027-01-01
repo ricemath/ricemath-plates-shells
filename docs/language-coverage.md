@@ -7,6 +7,10 @@ language cannot have, or has with another name, is in the table below with the r
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | series_sum_aitken | Requires a callable term; worksheet arguments cannot pass a callback across the add-in and WebAssembly boundary. |
+| excel | series_sum_st | Requires a callable term; worksheet arguments cannot pass a callback across the add-in and WebAssembly boundary. |
+| excel-xll | series_sum_aitken | Requires a C term callback and context pointer; worksheet cells cannot supply native function pointers. |
+| excel-xll | series_sum_st | Requires a C term callback and context pointer; worksheet cells cannot supply native function pointers. |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |

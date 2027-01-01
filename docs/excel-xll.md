@@ -55,6 +55,7 @@ sum with that many terms, not an automatic convergence estimate. Enum or count i
 
 | Excel name | Arguments in call order, with units | C function |
 |---|---|---|
+| `PLATESSHELLS.VERSION` | none; returns version text | `rm_platesshells_version` |
 | `PLATESSHELLS.CIRCULAR` | e(P), h(L), nu(1), edge(enum), a(L), q(P), r(L) | `rm_platesshells_circular_uniform` |
 | `PLATESSHELLS.ANNULAR` | e(P), h(L), nu(1), edge(enum), a(L), b(L), q(P), r(L) | `rm_platesshells_annular_uniform` |
 | `PLATESSHELLS.ANNULAR_INNER_LOAD` | e(P), h(L), nu(1), edge(enum), a(L), b(L), p(F), r(L) | `rm_platesshells_annular_inner_load` |
@@ -74,6 +75,13 @@ sum with that many terms, not an automatic convergence estimate. Enum or count i
 | `PLATESSHELLS.NAVIER_UNIFORM` | e(P), h(L), nu(1), size([L, L]), q(P), at([L, L]), terms(count) | `rm_platesshells_navier_uniform` |
 | `PLATESSHELLS.NAVIER_PATCH` | e(P), h(L), nu(1), size([L, L]), q(P), patch([L, L, L, L]), at([L, L]), terms(count) | `rm_platesshells_navier_patch` |
 | `PLATESSHELLS.NAVIER_POINT` | e(P), h(L), nu(1), size([L, L]), p(F), load([L, L]), at([L, L]), terms(count) | `rm_platesshells_navier_point` |
+
+`=PLATESSHELLS.VERSION()` returns the linked C library version as text in one
+cell. It takes no arguments and has no units.
+
+The series helpers `series_sum_aitken` and `series_sum_st` require a C term
+callback and a context pointer. Worksheet cells cannot supply native function
+pointers, so the XLL does not expose these helpers.
 
 `a` is the outer radius of a circular or annular plate, `b` the inner radius,
 `c` the radius of a central loaded disk, and `r` the evaluation radius. The
