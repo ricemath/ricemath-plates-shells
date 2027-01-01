@@ -46,6 +46,7 @@ static const struct Registration { const char *procedure; const char *name; cons
 #define UDFU(c, id, shape, help) {"xll_" #c "_u", "PLATESSHELLS." #id "_U", EXPECT_##shape##_u, help},
 #include "udf_u_list.h"
 #undef UDFU
+    {"xll_version", "PLATESSHELLS.VERSION", "Q$", "Library version as text. No arguments or units."},
 };
 static unsigned registrations[sizeof(expected_rows) / sizeof(expected_rows[0])];
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -62,12 +63,13 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args != NULL) { *out = *args[0]; return xlretSuccess; }
-    if (fn != xlfRegister || args == NULL || count < 11) { return 1; }
+    if (fn != xlfRegister || args == NULL || count < 10) { return 1; }
     if (reject_registration) { return 1; }
     for (size_t i = 0; i < sizeof(expected_rows) / sizeof(expected_rows[0]); ++i) {
         if (!equals(args[3], expected_rows[i].name)) { continue; }
         check(equals(args[0], "harness")); check(equals(args[1], expected_rows[i].procedure));
         check(equals(args[2], expected_rows[i].type)); check(equals(args[9], expected_rows[i].help));
+        if (strcmp(expected_rows[i].procedure, "xll_version") == 0) { check(equals(args[4], "")); }
         check(equals(args[6], "ricemath platesshells"));
         check(count == (int)strlen(expected_rows[i].type) + 8);
         check(args[5]->xltype == xltypeNum); check(args[5]->val.num == 1);
@@ -75,6 +77,21 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         return xlretSuccess;
     }
     return 1;
+}
+/* Given the loaded XLL, VERSION returns the C library version on every call. */
+static void test_version(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Version)(void);
+    Version version = NULL;
+    FARPROC address = GetProcAddress(module, "xll_version");
+    memcpy((void *)&version, (const void *)&address, sizeof(version));
+    check(version != NULL);
+    if (version == NULL) { return; }
+    const char *expected = rm_platesshells_version();
+    check(expected != NULL);
+    if (expected == NULL) { return; }
+    check(expected[0] != '\0');
+    check(equals(version(), expected));
+    check(equals(version(), expected));
 }
 static void result(const XLOPER12 *v, const RmPlatesshellsResult5 *expected) {
     const double values[] = {expected->w, expected->slope, expected->mr, expected->mt, expected->shear};
@@ -171,7 +188,17 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     }
 #include "udf_list.h"
 #undef UDF
-/* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
+static int export_without_udf(const char *name, size_t n) {
+    /* The forms of this language come with its own task. */
+    if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) ||
+        (n > 6 && strcmp(name + n - 6, "_ratio") == 0) ||
+        (n > 4 && strcmp(name + n - 4, "_i64") == 0)) { return 1; }
+    /* Error metadata is not a worksheet calculation. */
+    if (strcmp(name, "error_kind") == 0) { return 1; }
+    /* The series helpers take a C callback, which a worksheet cell cannot pass. */
+    return strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0;
+}
+/* Every other C export of the header needs a UDF row; a missing one is named. */
 static void check_exports(void) {
     static const char *const names[] = {
 #define UDF(c, id, shape, help) #c,
@@ -187,9 +214,7 @@ static void check_exports(void) {
         char name[96] = {0}; size_t n = strcspn(line + sizeof(prefix) - 1, "(");
         if (n >= sizeof(name)) { continue; }
         memcpy(name, line + sizeof(prefix) - 1, n);
-        /* The series helpers take a C callback for the term, which a worksheet cell cannot pass: no row. */
-        if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strcmp(name, "error_kind") == 0) { continue; }
-        if (strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0) { continue; }
+        if (export_without_udf(name, n)) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(names[i], name) == 0) { found = 1; } }
         if (!found) { (void)fprintf(stderr, "no UDF row for export %s\n", name); }
@@ -203,6 +228,7 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
+    test_version(module);
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; Lifecycle close = NULL;
     FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof(open));
@@ -214,6 +240,7 @@ int main(int argc, char **argv) {
 #define UDF(c, id, shape, help) test_##c(module);
 #include "udf_list.h"
 #undef UDF
+    test_version(module);
     typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
     Info info = NULL; address = GetProcAddress(module, "xlAddInManagerInfo12");
     memcpy((void *)&info, (const void *)&address, sizeof(info)); check(info != NULL);

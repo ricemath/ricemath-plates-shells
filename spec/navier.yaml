@@ -37,3 +37,10 @@ validation:
     what: "the input errors; symmetry of a square plate (w(x, y) = w(y, x)); w and Mx = 0 at x = 0; the patch on the whole plate equals the uniform load (the report row also compares many terms with the Levy series)"
     test: tests/navier.rs
 types: [f32, f64]
+
+# Convergence properties compare different finite series, not a rounded oracle row.
+# These bounds do not replace or enlarge any fixture bound.
+property_bounds:
+  - test: tests/validation_report.rs::navier_and_levy_agree_at_the_centre
+    bound: "abs(nw - lw) <= 1e-6 * abs(lw); abs(nmx - lmx) <= 1e-3 * abs(lmx)"
+    reason: "At size [2, 3], centre [1, 1.5] (Levy y = 0), q = 1, E = 12, h = 1, nu = 0.3, the two 201-term partial sums have different truncation tails. Differentiation twice for moments removes two inverse powers of frequency, so the moment tail converges more slowly than deflection. This property checks convergence to the same solution, not rounding of identical partial sums."

@@ -15,6 +15,7 @@ static const char *const doc_names[] = {
 #define UDF(c, id, shape, help) "| `PLATESSHELLS." #id "` |",
 #include "udf_list.h"
 #undef UDF
+    "| `PLATESSHELLS.VERSION` |",
 };
 
 static int format_example(char *line, size_t capacity, const char *name, const XLOPER12 *value, int columns) {
