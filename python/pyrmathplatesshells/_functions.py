@@ -59,6 +59,7 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
+        _number_forms.reject_bool(dict(bound.arguments))
         if any(type(v) not in PLAIN for v in bound.arguments.values()) and _uncertain.has_measured(
             bound.arguments,
         ):
