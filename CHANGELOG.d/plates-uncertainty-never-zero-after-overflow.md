@@ -1,0 +1,1 @@
+- Rust and Go uncertainty propagation tests cover zero-deviation overflow, large slopes with negative correlation, and ordinary deviations; non-finite correlation pivots are documented as impossible after bounded-input checks.
