@@ -120,7 +120,8 @@ def literal_value(m: re.Match[str]) -> Fraction | None:
     """Return the exact value of a decimal literal, or None if it is not decimal."""
     if m.group().startswith("0") and m.group()[1:2] in ("x", "o", "b"):
         return None
-    if not (m.group("frac") or m.group("exp") or (m.group("suf") or "").lstrip("_").startswith("f")):
+    suffix = (m.group("suf") or "").lstrip("_")
+    if not (m.group("frac") or m.group("exp") or suffix.startswith("f")):
         return None
     body = m.group()[: m.end() - m.start() - len(m.group("suf") or "")].replace("_", "")
     return Fraction(Decimal(body.rstrip(".") if body.endswith(".") else body))
@@ -172,7 +173,8 @@ def check_text(name: str, text: str) -> list[str]:
         mark = parse_mark(comments.get(n))
         if mark:
             update_blocks(blocks, mark)
-        ok = blocks["cited"] or blocks["exact-ok"] or bool(mark and mark[1] and mark[0] in ("cited", "exact-ok"))
+        inline = bool(mark and mark[1] and mark[0] in ("cited", "exact-ok"))
+        ok = blocks["cited"] or blocks["exact-ok"] or inline
         errors += line_errors(name, n, line, ok=ok)
         if mark and mark[0].endswith("-end"):
             blocks[mark[0][:-4]] = False
