@@ -1345,4 +1345,4 @@ Measured array forms use the same field order as their plain functions:
 - `cylinder_edge_u`: w (length), slope (rad), mx (moment/length), qx (force/length).
 - `levy_simply_supported_u`, `levy_clamped_u`, `levy_edges_uniform_u`, `levy_edges_point_u`, `navier_uniform_u`, `navier_patch_u`, `navier_point_u`: w (length), mx, my and mxy (moment/length).
 
-See [examples and precision](docs/methods/uncertainty_rest.md).
+See [examples and precision](https://github.com/ricemath/ricemath-plates-shells/blob/main/docs/methods/uncertainty_rest.md).
