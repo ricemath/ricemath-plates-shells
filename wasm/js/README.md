@@ -904,6 +904,16 @@ All arguments and results are JavaScript numbers, which are double-precision flo
 {"n_meridian":100000,"n_hoop":100000}
 ```
 
+<!-- wasm-number-forms:begin -->
+These register entries have no number forms in this package because the present
+WebAssembly binding has no call for their slices, callbacks, structures or results:
+
+`sphere_pressure_batch`, `cylinder_pressure_batch`, `series_sum_st`, `series_sum_aitken`.
+
+`levyEdgesHydrostaticRatio` and `levyEdgesHydrostaticI64` are absent because
+the register marks these forms `-`. All other bound functions have all three suffixes.
+<!-- wasm-number-forms:end -->
+
 ## Accuracy
 
 The worst difference to the reference values is less than 8 units of rounding of the type in all cases, except `cylinderEdge` (80.2 for `f64`, 59.0 for `f32`).
