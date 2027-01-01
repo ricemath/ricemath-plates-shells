@@ -73,7 +73,7 @@ def generate() -> str:
         for suffix in ("", "_f32") if "f32" in available else ("",):
             params, output = next((p, o) for n, p, o in calls if n == name)
             bindings.append(
-                f"        {name + suffix!r}: factory({name + suffix!r}, {params!r}, {output!r}),"
+                f"        {name + suffix!r}: factory({name + suffix!r}, {params!r}, {output!r},),"
             )
         examples.append(
             f"    {name!r}: ({', '.join(example(x) for x in forms.split_top(row['example']))}),"

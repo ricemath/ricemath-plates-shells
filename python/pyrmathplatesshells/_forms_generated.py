@@ -65,70 +65,254 @@ EXAMPLES = {
 def bind(factory: Callable) -> dict:
     """Build every table-backed form through the shared signature-preserving factory."""
     return {
-        "circular_uniform": factory("circular_uniform", "plate edge a q r", "out5"),
-        "circular_uniform_f32": factory("circular_uniform_f32", "plate edge a q r", "out5"),
-        "annular_uniform": factory("annular_uniform", "plate edge a b q r", "out5"),
-        "annular_uniform_f32": factory("annular_uniform_f32", "plate edge a b q r", "out5"),
-        "annular_inner_load": factory("annular_inner_load", "plate edge a b p r", "out5"),
-        "annular_inner_load_f32": factory("annular_inner_load_f32", "plate edge a b p r", "out5"),
-        "circular_point": factory("circular_point", "plate edge a p r", "out5"),
-        "circular_point_f32": factory("circular_point_f32", "plate edge a p r", "out5"),
-        "circular_patch": factory("circular_patch", "plate edge a q c r", "out5"),
-        "circular_patch_f32": factory("circular_patch_f32", "plate edge a q c r", "out5"),
-        "cylinder_edge": factory("cylinder_edge", "plate radius loads x", "out4"),
-        "cylinder_edge_f32": factory("cylinder_edge_f32", "plate radius loads x", "out4"),
-        "spherical_dome_weight": factory("spherical_dome_weight", "g radius phi", "out2"),
-        "spherical_dome_weight_f32": factory("spherical_dome_weight_f32", "g radius phi", "out2"),
-        "spherical_dome_snow": factory("spherical_dome_snow", "s radius phi", "out2"),
-        "spherical_dome_snow_f32": factory("spherical_dome_snow_f32", "s radius phi", "out2"),
-        "conical_roof_weight": factory("conical_roof_weight", "g alpha s", "out2"),
-        "conical_roof_weight_f32": factory("conical_roof_weight_f32", "g alpha s", "out2"),
-        "levy_simply_supported": factory("levy_simply_supported", "plate size q at terms", "outm"),
+        "circular_uniform": factory(
+            "circular_uniform",
+            "plate edge a q r",
+            "out5",
+        ),
+        "circular_uniform_f32": factory(
+            "circular_uniform_f32",
+            "plate edge a q r",
+            "out5",
+        ),
+        "annular_uniform": factory(
+            "annular_uniform",
+            "plate edge a b q r",
+            "out5",
+        ),
+        "annular_uniform_f32": factory(
+            "annular_uniform_f32",
+            "plate edge a b q r",
+            "out5",
+        ),
+        "annular_inner_load": factory(
+            "annular_inner_load",
+            "plate edge a b p r",
+            "out5",
+        ),
+        "annular_inner_load_f32": factory(
+            "annular_inner_load_f32",
+            "plate edge a b p r",
+            "out5",
+        ),
+        "circular_point": factory(
+            "circular_point",
+            "plate edge a p r",
+            "out5",
+        ),
+        "circular_point_f32": factory(
+            "circular_point_f32",
+            "plate edge a p r",
+            "out5",
+        ),
+        "circular_patch": factory(
+            "circular_patch",
+            "plate edge a q c r",
+            "out5",
+        ),
+        "circular_patch_f32": factory(
+            "circular_patch_f32",
+            "plate edge a q c r",
+            "out5",
+        ),
+        "cylinder_edge": factory(
+            "cylinder_edge",
+            "plate radius loads x",
+            "out4",
+        ),
+        "cylinder_edge_f32": factory(
+            "cylinder_edge_f32",
+            "plate radius loads x",
+            "out4",
+        ),
+        "spherical_dome_weight": factory(
+            "spherical_dome_weight",
+            "g radius phi",
+            "out2",
+        ),
+        "spherical_dome_weight_f32": factory(
+            "spherical_dome_weight_f32",
+            "g radius phi",
+            "out2",
+        ),
+        "spherical_dome_snow": factory(
+            "spherical_dome_snow",
+            "s radius phi",
+            "out2",
+        ),
+        "spherical_dome_snow_f32": factory(
+            "spherical_dome_snow_f32",
+            "s radius phi",
+            "out2",
+        ),
+        "conical_roof_weight": factory(
+            "conical_roof_weight",
+            "g alpha s",
+            "out2",
+        ),
+        "conical_roof_weight_f32": factory(
+            "conical_roof_weight_f32",
+            "g alpha s",
+            "out2",
+        ),
+        "levy_simply_supported": factory(
+            "levy_simply_supported",
+            "plate size q at terms",
+            "outm",
+        ),
         "levy_simply_supported_f32": factory(
-            "levy_simply_supported_f32", "plate size q at terms", "outm"
+            "levy_simply_supported_f32",
+            "plate size q at terms",
+            "outm",
         ),
-        "levy_clamped": factory("levy_clamped", "plate size q at terms", "outm"),
-        "levy_clamped_f32": factory("levy_clamped_f32", "plate size q at terms", "outm"),
-        "sphere_pressure": factory("sphere_pressure", "p radius", "out2"),
-        "sphere_pressure_f32": factory("sphere_pressure_f32", "p radius", "out2"),
-        "cylinder_pressure": factory("cylinder_pressure", "p radius", "out2"),
-        "cylinder_pressure_f32": factory("cylinder_pressure_f32", "p radius", "out2"),
-        "cone_pressure": factory("cone_pressure", "p alpha r0", "out2"),
-        "cone_pressure_f32": factory("cone_pressure_f32", "p alpha r0", "out2"),
-        "ellipsoid_pressure": factory("ellipsoid_pressure", "p a b phi", "out2"),
-        "ellipsoid_pressure_f32": factory("ellipsoid_pressure_f32", "p a b phi", "out2"),
-        "torus_pressure": factory("torus_pressure", "p a r0 phi", "out2"),
-        "torus_pressure_f32": factory("torus_pressure_f32", "p a r0 phi", "out2"),
-        "navier_uniform": factory("navier_uniform", "plate size q at terms", "outm"),
-        "navier_uniform_f32": factory("navier_uniform_f32", "plate size q at terms", "outm"),
-        "navier_patch": factory("navier_patch", "plate size q patch at terms", "outm"),
-        "navier_patch_f32": factory("navier_patch_f32", "plate size q patch at terms", "outm"),
-        "navier_point": factory("navier_point", "plate size p load at terms", "outm"),
-        "navier_point_f32": factory("navier_point_f32", "plate size p load at terms", "outm"),
-        "annular_uniform_edges": factory("annular_uniform_edges", "plate edges a b q r", "out5"),
+        "levy_clamped": factory(
+            "levy_clamped",
+            "plate size q at terms",
+            "outm",
+        ),
+        "levy_clamped_f32": factory(
+            "levy_clamped_f32",
+            "plate size q at terms",
+            "outm",
+        ),
+        "sphere_pressure": factory(
+            "sphere_pressure",
+            "p radius",
+            "out2",
+        ),
+        "sphere_pressure_f32": factory(
+            "sphere_pressure_f32",
+            "p radius",
+            "out2",
+        ),
+        "cylinder_pressure": factory(
+            "cylinder_pressure",
+            "p radius",
+            "out2",
+        ),
+        "cylinder_pressure_f32": factory(
+            "cylinder_pressure_f32",
+            "p radius",
+            "out2",
+        ),
+        "cone_pressure": factory(
+            "cone_pressure",
+            "p alpha r0",
+            "out2",
+        ),
+        "cone_pressure_f32": factory(
+            "cone_pressure_f32",
+            "p alpha r0",
+            "out2",
+        ),
+        "ellipsoid_pressure": factory(
+            "ellipsoid_pressure",
+            "p a b phi",
+            "out2",
+        ),
+        "ellipsoid_pressure_f32": factory(
+            "ellipsoid_pressure_f32",
+            "p a b phi",
+            "out2",
+        ),
+        "torus_pressure": factory(
+            "torus_pressure",
+            "p a r0 phi",
+            "out2",
+        ),
+        "torus_pressure_f32": factory(
+            "torus_pressure_f32",
+            "p a r0 phi",
+            "out2",
+        ),
+        "navier_uniform": factory(
+            "navier_uniform",
+            "plate size q at terms",
+            "outm",
+        ),
+        "navier_uniform_f32": factory(
+            "navier_uniform_f32",
+            "plate size q at terms",
+            "outm",
+        ),
+        "navier_patch": factory(
+            "navier_patch",
+            "plate size q patch at terms",
+            "outm",
+        ),
+        "navier_patch_f32": factory(
+            "navier_patch_f32",
+            "plate size q patch at terms",
+            "outm",
+        ),
+        "navier_point": factory(
+            "navier_point",
+            "plate size p load at terms",
+            "outm",
+        ),
+        "navier_point_f32": factory(
+            "navier_point_f32",
+            "plate size p load at terms",
+            "outm",
+        ),
+        "annular_uniform_edges": factory(
+            "annular_uniform_edges",
+            "plate edges a b q r",
+            "out5",
+        ),
         "annular_uniform_edges_f32": factory(
-            "annular_uniform_edges_f32", "plate edges a b q r", "out5"
+            "annular_uniform_edges_f32",
+            "plate edges a b q r",
+            "out5",
         ),
-        "annular_ring": factory("annular_ring", "plate edges a b p c r", "out5"),
-        "annular_ring_f32": factory("annular_ring_f32", "plate edges a b p c r", "out5"),
-        "circular_offcentre": factory("circular_offcentre", "plate edge a p c at terms", "outo"),
+        "annular_ring": factory(
+            "annular_ring",
+            "plate edges a b p c r",
+            "out5",
+        ),
+        "annular_ring_f32": factory(
+            "annular_ring_f32",
+            "plate edges a b p c r",
+            "out5",
+        ),
+        "circular_offcentre": factory(
+            "circular_offcentre",
+            "plate edge a p c at terms",
+            "outo",
+        ),
         "circular_offcentre_f32": factory(
-            "circular_offcentre_f32", "plate edge a p c at terms", "outo"
+            "circular_offcentre_f32",
+            "plate edge a p c at terms",
+            "outo",
         ),
-        "levy_edges_uniform": factory("levy_edges_uniform", "plate edges size q at terms", "outm"),
+        "levy_edges_uniform": factory(
+            "levy_edges_uniform",
+            "plate edges size q at terms",
+            "outm",
+        ),
         "levy_edges_uniform_f32": factory(
-            "levy_edges_uniform_f32", "plate edges size q at terms", "outm"
+            "levy_edges_uniform_f32",
+            "plate edges size q at terms",
+            "outm",
         ),
         "levy_edges_hydrostatic": factory(
-            "levy_edges_hydrostatic", "plate edges size q at terms", "outm"
+            "levy_edges_hydrostatic",
+            "plate edges size q at terms",
+            "outm",
         ),
         "levy_edges_hydrostatic_f32": factory(
-            "levy_edges_hydrostatic_f32", "plate edges size q at terms", "outm"
+            "levy_edges_hydrostatic_f32",
+            "plate edges size q at terms",
+            "outm",
         ),
         "levy_edges_point": factory(
-            "levy_edges_point", "plate edges size p load_at at terms", "outm"
+            "levy_edges_point",
+            "plate edges size p load_at at terms",
+            "outm",
         ),
         "levy_edges_point_f32": factory(
-            "levy_edges_point_f32", "plate edges size p load_at at terms", "outm"
+            "levy_edges_point_f32",
+            "plate edges size p load_at at terms",
+            "outm",
         ),
     }

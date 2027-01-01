@@ -70,7 +70,7 @@ def test_index_examples(name: str) -> None:
     plain = function(**arguments(name, float))
     check(
         function(**arguments(name, numpy.float32))
-        == getattr(plates, name + "_f32")(**arguments(name, float))
+        == getattr(plates, name + "_f32")(**arguments(name, float)),
     )
     if "ratio" in FORMS[name]:
         check(function(**arguments(name, lambda v: Fraction(str(v)))) == plain)
@@ -116,6 +116,13 @@ def test_table_coverage() -> None:
     """Given the index, every form is bound or has a technical reason on the page."""
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text().split("## Number types\n")[1].split("\n## ")[0]
+    reasons = {
+        cells[1].strip(" `"): set(cells[2].strip().split(", "))
+        for line in page.splitlines()
+        if line.startswith("| `")
+        for cells in [line.split("|")]
+        if cells[3].strip()
+    }
     rows = csv.DictReader((root / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
     for row in rows:
         name = row["function"]
@@ -123,7 +130,7 @@ def test_table_coverage() -> None:
             if row[form] == "-":
                 check(form not in FORMS.get(name, ()), f"{name}: unexpected {form}")
             elif form not in FORMS.get(name, ()):
-                check(f"`{name}`" in page and form in page, f"{name}: undocumented {form}")
+                check(form in reasons.get(name, set()), f"{name}: undocumented {form}")
     check(set(FORMS) == {name for name, _, _ in _native.CALLS})
 
 
