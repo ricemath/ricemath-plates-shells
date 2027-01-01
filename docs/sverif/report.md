@@ -426,3 +426,25 @@ implementation. The 37/5/2 focused Rust suites also pass without default feature
 Focused Clippy, Ruff, formatting, fixture integrity, spec consistency, bibliography
 consistency and lint self-tests pass. The intentional compatibility-output helper
 ignore is explained in followups.md; no ignored finding regression was left hidden.
+
+## R5 recheck after the last fixes (2026-12-31)
+
+Each result below comes from a command run in this recheck, not from the word `repaired`.
+
+| Finding / statements | Command or comparison | Result | Status |
+|---|---|---|---|
+| F4 / D1.8 | Compare the specs with the upstream book inventory | No inventory in the repository and none may be fetched; `read: none` stays in the specs | Open, limit, grade B |
+| F5 / D7.9 | `python3 -I tools/sverif/mutation_scope.py` | `Scope mutation proof: 38 caught, 0 missed, 0 timeouts`; the tree stayed unchanged | Closed for the sign/constant criterion |
+| F6 / D6.1, D6.3 | `cargo test --offline --locked -j 2 --test sverif` (test `scope_docs_state_citation_and_computation_type`) | 37 passed, 0 failed, 0 ignored; `tools/lint/check_fn_docs.py`: 59 public functions ok | Closed |
+| F7 / D6.9 | `grep -n "C ABI and WebAssembly" PLAN.md` | PLAN.md line 144 still lists C ABI and WebAssembly as later work, while rows WASM-1 to -4 and PYTHON-1 to -4 are in the table | Open, limit, grade B |
+| F8 / D7.4 | `cargo test --offline --locked -j 2 --test levy --test validation_report`; `tools/check_specs.py` | 5 and 2 passed; 15 specs consistent | Closed |
+| F9 / D5.8 | `cargo test --offline --locked -j 2 --test sverif` (test `wasm_wrapper_raises_each_injected_status_in_both_types`) | Passed in the 37 | Closed |
+| Skipped oracle draw | `fresh_points_f32`, `fresh_points_f64` in the same run | Both passed | Closed |
+| `cargo public-api` skipped | Not installed; optional tool, no claim made | Not run | Limit, no grade effect |
+
+Also: `tools/check_fixtures.py`: 5 files match the manifest. No code was changed.
+F4 needs a source that we may not use. F7 needs a task that names PLAN.md (AGENTS.md
+reserves that file). Both keep grade B. The whole gate is not run in this session;
+no GATE GREEN claim is made here.
+
+SVERIF: B 2026-12-31 f803cdd

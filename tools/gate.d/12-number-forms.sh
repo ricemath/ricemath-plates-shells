@@ -11,3 +11,5 @@ cargo test --offline --locked -j 2 -p ricemath-plates-shells-capi --test number_
 
 python3 -I tools/gen_wasm_number_forms.py --check
 node --test wasm/tests/number-forms.mjs
+
+python3 -I tools/gen_python_number_forms.py --check
