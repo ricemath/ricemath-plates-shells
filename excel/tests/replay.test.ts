@@ -22,7 +22,9 @@ await test("every f64 member has a custom function and every result row replays"
   const custom = new Map<string, (...args: number[]) => number[][]>(Object.entries(functions));
   // Excel cells cannot carry bigint inputs; its custom functions use the plain number form.
   const numberForms = /(?:F32|Ratio|I64)$/;
-  for (const member of Object.keys(lib.f64).filter((name) => name !== "call" && !numberForms.test(name))) {
+  for (const member of Object.keys(lib.f64).filter(
+    (name) => name !== "call" && !numberForms.test(name),
+  )) {
     assert.ok(custom.has(bindings.get(member) ?? ""), `missing custom function: ${member}`);
   }
   assert.equal(bindings.size, custom.size, "one custom function per wrapper member");
