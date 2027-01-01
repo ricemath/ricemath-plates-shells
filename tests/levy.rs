@@ -71,6 +71,7 @@ fn long_plate_centre_approaches_strip_deflection() {
     let strip = 5.0 / (384.0 * p.d);
     for solve in SOLVERS {
         let [w, _, _, _] = solve(&p, [1.0, 20.0], 1.0, [0.5, 0.0], 201).unwrap();
+        // The finite-length and series-tail bound is specified in spec/levy.yaml.
         assert!((w / strip - 1.0).abs() <= 1e-6);
     }
 }

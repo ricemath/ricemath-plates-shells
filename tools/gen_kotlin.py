@@ -65,6 +65,8 @@ UNCERTAIN = {"Measured", "MeasuredPlate"}
 DEFAULTS = {"terms": "41", "corr": "null"}
 NO_JAVA_CALL = "The Java package has no such call."
 REASONS = {
+    "_ratio": "the forms of this language come with its own task",
+    "_i64": "the forms of this language come with its own task",
     "_f32_u": "The Java package has no single-precision uncertain call; use the double call.",
     "note_text": "The Java package reads the note code inside Output and has no text call.",
 }
