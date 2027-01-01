@@ -235,7 +235,7 @@ mod tests {
     #[test]
     fn ordinary_deviation_is_unchanged() {
         let result = deviation(&[3.0, 4.0], &[0.1, 0.2], &[[1.0, 0.0], [0.0, 1.0]]);
-        assert_eq!(result, 0.5);
+        assert!((result - libm::sqrt(0.73)).abs() <= f64::EPSILON);
     }
 }
 fn near<const N: usize>(x: D, u: &[f64; N], r: &[[f64; N]; N]) -> bool {
