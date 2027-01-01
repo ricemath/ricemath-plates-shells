@@ -14,7 +14,10 @@ const body = declarations.match(/export interface Functions extends NumberFuncti
 assert.ok(body, 'Functions declaration is missing');
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_plates_shells_wasm.wasm'));
 // Overloads (plain first, then uncertain) repeat a name in the declaration.
-assert.deepEqual([...new Set(names(body + readFileSync(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8').split('export interface NumberFunctions {')[1].split('\n}')[0], /^\s+(\w+)\(/gm))], Object.keys(m.f64).sort());
+const numberDeclarations = readFileSync(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
+const numberBody = numberDeclarations.match(/export interface NumberFunctions \{([\s\S]*?)\n\}/)?.[1];
+assert.ok(numberBody, 'NumberFunctions declaration is missing');
+assert.deepEqual([...new Set(names(body + numberBody, /^\s+(\w+)\(/gm))], Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
 assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
