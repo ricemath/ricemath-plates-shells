@@ -20,6 +20,9 @@ fn no_function_has_the_uncertain_mark_to_do() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line is absent"));
         let reason = line.split('\t').nth(8).unwrap_or("");
-        assert!(!reason.contains("to do"), "{module}::{name}: reason has `to do`");
+        assert!(
+            !reason.contains("to do"),
+            "{module}::{name}: reason has `to do`"
+        );
     }
 }
