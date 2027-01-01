@@ -1105,12 +1105,60 @@ The [Python guide](https://github.com/ricemath/ricemath-plates-shells/blob/main/
 
 ## Number types
 
-- Scalar inputs and result fields use Python `float`. Counts and edge choices use integers. The default functions calculate with 64-bit numbers.
+- All Python `float` inputs use the unchanged 64-bit calculation. Counts and edge choices use integers and do not select a number form.
 - `Plate(e, h, nu)` holds the material and the thickness of a plate: `e` is Young's modulus, which measures material stiffness in pressure units. `h` is the thickness, in length units. `nu` is Poisson's ratio, which describes how the material gets thinner when stretched. It has no unit. All three are `float`. Plate stores inputs without checking them. The function that uses the plate checks them. Use finite `e > 0`, `h > 0` and `-1 < nu <= 0.5`. The computed resistance to bending must be finite and more than 0.
 - `Edge` is an integer enumeration: `Edge.SimplySupported` is 0 and `Edge.Clamped` is 1.
 - A pair (`size`, `at`, `load`, `loads`) is a tuple of two floats. `patch` is a tuple of four floats.
 - `terms` is an `int` from 1 to 4294967295. It sets the largest series index. Navier sums indices in both directions. Uniform and patch loads use odd indices only. Levy uses odd indices in one direction. The result is a partial sum. Increase `terms` and compare results to check convergence, especially for moments near a point load.
 - A function with the suffix `_f32` passes the numbers to the library as 32-bit numbers. The result is still a Python `float`.
+
+The same function name accepts `int` and `fractions.Fraction` in its real arguments,
+including the fields of a `Plate` and fixed tuples. With only integers and Fractions,
+it uses the C ratio form. A float beside an exact input selects the plain form.
+An integer must convert to a float without changing its value; `2**53 + 1` raises
+`ValueError`. Fractions with denominator one follow the same rule. Other Fractions
+round once. The C ratio numerator and denominator must fit signed 64-bit integers;
+larger values raise `OverflowError`. A zero denominator raises `ZeroDivisionError`
+when the Fraction is made. `bool` is refused as a real input.
+
+When every real input is a `numpy.float32`, the same name selects the 32-bit form.
+This package does not import NumPy. The explicit `_f32` names remain available.
+Finite inputs above the 32-bit range raise `ValueError` before conversion.
+The current index has only rounded result records: their fields remain floats.
+If the index gains an exact scalar result, its Python value must be a `Fraction`.
+
+```python
+from fractions import Fraction
+import pyrmathplatesshells as plates
+
+print(plates.sphere_pressure(4.0, 2.0))
+print(plates.sphere_pressure(4, 2))
+print(plates.sphere_pressure(Fraction(1, 3), Fraction(2)))
+print(plates.sphere_pressure_f32(4.0, 2.0))
+```
+
+```text
+Result2(n_meridian=4.0, n_hoop=4.0)
+Result2(n_meridian=4.0, n_hoop=4.0)
+Result2(n_meridian=0.3333333333333333, n_hoop=0.3333333333333333)
+Result2(n_meridian=4.0, n_hoop=4.0)
+```
+
+With NumPy already imported, `plates.sphere_pressure(numpy.float32(4),
+numpy.float32(2))` also returns `Result2(n_meridian=4.0, n_hoop=4.0)`.
+
+The following forms cannot be carried by the current binding. The coverage test
+checks this list against the number-form index. Fixed tuples and Plate records
+otherwise support every form provided by their C functions, using caller-owned
+fixed-size native storage.
+
+| Function | Unavailable forms | Reason |
+| --- | --- | --- |
+| `sphere_pressure_batch` | f32, ratio, integer | No Python batch binding; its mutable output slice is outside the fixed-size call interface. |
+| `cylinder_pressure_batch` | f32, ratio, integer | No Python batch binding; its mutable output slice is outside the fixed-size call interface. |
+| `series_sum_st` | f32, ratio, integer | The present callback ABI carries only double arguments and results. |
+| `series_sum_aitken` | f32, ratio, integer | The present callback ABI carries only double arguments and results. |
+| `levy_edges_hydrostatic` | ratio, integer | The index marks these forms absent; the C generator cannot convert its fixed-size load array in this position. |
 
 ## Uncertainty
 

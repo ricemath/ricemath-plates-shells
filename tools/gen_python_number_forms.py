@@ -73,12 +73,13 @@ def generate() -> str:
     lines += ["}", "", "EXAMPLES = {", *examples, "}", ""]
     return subprocess.run(
         [
+            "/usr/bin/env",
             "ruff",
             "format",
             "--config",
             "tools/lint/ruff.toml",
             "--stdin-filename",
-            str(OUTPUT),
+            "python/pyrmathplatesshells/_forms_generated.py",
             "-",
         ],
         input="\n".join(lines),

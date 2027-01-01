@@ -1,10 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Number dispatch, checked conversion, and coverage of the number-form index."""
 
+import csv
+from collections.abc import Callable
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathplatesshells as plates
 import pytest
+from pyrmathplatesshells import _native
+from pyrmathplatesshells._forms_generated import EXAMPLES, FORMS
 
 
 def test_integer_precision() -> None:
@@ -36,10 +41,8 @@ def check(condition: object, message: str = "number form mismatch") -> None:
         pytest.fail(message)
 
 
-def arguments(name: str, cast: object) -> dict:
+def arguments(name: str, cast: Callable) -> dict:
     """Use generated index literals and apply a representation to every real field."""
-    from pyrmathplatesshells import _native
-    from pyrmathplatesshells._forms_generated import EXAMPLES
 
     def convert(value: object) -> object:
         if isinstance(value, tuple):
@@ -57,16 +60,16 @@ def arguments(name: str, cast: object) -> dict:
     return result
 
 
-from pyrmathplatesshells._forms_generated import FORMS
-
-
 @pytest.mark.parametrize("name", FORMS)
 def test_index_examples(name: str) -> None:
     """Given each index example, all its available representations match plain or f32."""
     numpy = pytest.importorskip("numpy")
     function = getattr(plates, name)
     plain = function(**arguments(name, float))
-    check(function(**arguments(name, numpy.float32)) == getattr(plates, name + "_f32")(**arguments(name, float)))
+    check(
+        function(**arguments(name, numpy.float32))
+        == getattr(plates, name + "_f32")(**arguments(name, float))
+    )
     if "ratio" in FORMS[name]:
         check(function(**arguments(name, lambda v: Fraction(str(v)))) == plain)
         # Scale decimals to integral values to keep the example's geometry valid.
@@ -98,7 +101,58 @@ def test_zero_denominator() -> None:
 def test_f32_range(name: str) -> None:
     """Given a finite value above f32 range, every f32 spelling refuses overflow."""
     values = arguments(name, float)
-    key = next(k for k, v in values.items() if isinstance(v, float))
-    values[key] = 2.0**128
+    if name == "levy_edges_hydrostatic":
+        values["q"] = (0.0, 2.0**128)
+    else:
+        key = next(k for k, v in values.items() if isinstance(v, float))
+        values[key] = 2.0**128
     with pytest.raises(ValueError, match="range of f32"):
         getattr(plates, name + "_f32")(**values)
+
+
+def test_table_coverage() -> None:
+    """Given the index, every form is bound or has a technical reason on the page."""
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "python/README.md").read_text().split("## Number types\n")[1].split("\n## ")[0]
+    rows = csv.DictReader((root / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+    for row in rows:
+        name = row["function"]
+        for form in ("f32", "ratio", "integer"):
+            if row[form] == "-":
+                check(form not in FORMS.get(name, ()), f"{name}: unexpected {form}")
+            elif form not in FORMS.get(name, ()):
+                check(f"`{name}`" in page and form in page, f"{name}: undocumented {form}")
+    check(set(FORMS) == {name for name, _, _ in _native.CALLS})
+
+
+def test_nested_inputs_and_bounds() -> None:
+    """Given records or arrays, bool and integer checks cover their real fields."""
+    values = arguments("circular_uniform", float)
+    values["plate"] = plates.Plate(12, 1, True)
+    with pytest.raises(TypeError, match="bool"):
+        plates.circular_uniform(**values)
+    values = arguments("navier_uniform", float)
+    values["size"] = (2**53 + 1, 1.0)
+    with pytest.raises(ValueError, match="integer"):
+        plates.navier_uniform(**values)
+    with pytest.raises(OverflowError, match="64-bit"):
+        plates.sphere_pressure(Fraction(1, 2**64), Fraction(2))
+
+
+def test_import_does_not_load_numpy() -> None:
+    """Given an interpreter without numpy, importing the package does not load numpy."""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathplatesshells; print('numpy' in sys.modules)",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    check(result.stdout == "False\n")
