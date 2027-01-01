@@ -897,12 +897,45 @@ A panic in the module (an internal failure) traps as a `WebAssembly.RuntimeError
 
 ## Number types
 
-All arguments and results are JavaScript numbers, which are double-precision floats. Use one consistent unit system. Angles are in radians.
+The plain functions take and return JavaScript numbers, which are double-precision floats. Use one consistent unit system. Angles are in radians.
 `f64` uses double precision. `f32` rounds the inputs to single precision in the module and widens the results to JavaScript numbers. For example, `console.log(JSON.stringify(m.f32.spherePressure(1e5, 2)));` prints:
 
 ```text
 {"n_meridian":100000,"n_hoop":100000}
 ```
+
+The suffix `F32` gives the same single precision calculation in either namespace.
+It rounds each real input with `Math.fround` and rejects values outside the finite
+single precision range. Discrete arguments such as `edge` and `terms` stay numbers.
+
+```js
+console.log(m.f64.spherePressure(2, 3));
+// > { n_meridian: 3, n_hoop: 3 }
+console.log(m.f64.spherePressureF32(2, 3));
+// > { n_meridian: 3, n_hoop: 3 }
+console.log(m.f64.spherePressureI64(2n, 3n));
+// > { n_meridian: 3, n_hoop: 3 }
+console.log(m.f64.spherePressureRatio({num: 1n, den: 2n}, 3n));
+// > { n_meridian: 0.75, n_hoop: 0.75 }
+```
+
+`I64` takes signed 64-bit `bigint` real inputs. `Ratio` takes either such integers
+or `{num, den}` records with signed 64-bit `bigint` parts; you can mix them.
+A zero denominator, an out-of-range part, or an integer that cannot be represented
+exactly as a JavaScript number throws an error. For example, `2n ** 53n + 1n`
+is refused. Nonintegral ratios round once to double precision before the plain
+calculation. These bound functions return records of numbers; none has an exact
+scalar ratio result. TypeScript exports `Ratio` and `RatioInput` for the inputs.
+
+<!-- wasm-number-forms:begin -->
+These register entries have no number forms in this package because the present
+WebAssembly binding has no call for their slices, callbacks, structures or results:
+
+`sphere_pressure_batch`, `cylinder_pressure_batch`, `series_sum_st`, `series_sum_aitken`.
+
+`levyEdgesHydrostaticRatio` and `levyEdgesHydrostaticI64` are absent because
+the register marks these forms `-`. All other bound functions have all three suffixes.
+<!-- wasm-number-forms:end -->
 
 ## Accuracy
 

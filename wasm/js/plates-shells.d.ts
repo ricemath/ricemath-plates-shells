@@ -24,7 +24,9 @@ export type Uncertain<T extends string> = Readonly<{[K in T]: MeasuredOut | null
 export type UncertainRound = Uncertain<'w' | 'slope' | 'mr' | 'mt' | 'shear'>;
 export type UncertainMembrane = Uncertain<'n_meridian' | 'n_hoop'>;
 /** Positional arguments use one consistent unit system; angles are radians. */
-export interface Functions {
+export type {Ratio, RatioInput} from './number-forms.js';
+import type {NumberFunctions} from './number-forms.js';
+export interface Functions extends NumberFunctions {
   call(name: string, args: readonly number[]): Result;
   annularUniformEdges(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, q: number, r: number): RoundResult;
   annularRing(e: number, h: number, nu: number, inner: number, outer: number, a: number, b: number, p: number, c: number, r: number): RoundResult;

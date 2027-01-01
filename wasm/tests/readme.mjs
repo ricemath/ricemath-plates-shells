@@ -97,3 +97,14 @@ test('the checks find a bad line', () => {
   assert.deepEqual(oldNameLines('a\nsee ricemath-plates-shells-rust here'), ['line 2: see ricemath-plates-shells-rust here']);
   assert.deepEqual(badLinks('[x](docs/wasm.md) [y](https://a.b)'), ['docs/wasm.md']);
 });
+
+
+test('the suffix number form examples print their stated outputs', () => {
+  const section = readme.split('\n## Number types\n')[1]?.split('\n## ')[0];
+  const example = section?.match(/```js\n([\s\S]*?)```/)?.[1];
+  assert.ok(example, 'no suffix number-form examples');
+  const expected = example.split('\n').filter(line => line.startsWith('// > ')).map(line => line.slice(5));
+  assert.equal(expected.length, 4, 'plain, F32, I64 and mixed Ratio examples');
+  const code = `import {load} from '@ricemath/plates-shells';\nconst m = await load();\n${example}\n`;
+  assert.deepEqual(runModule(code, 'number-forms.mjs'), expected);
+});

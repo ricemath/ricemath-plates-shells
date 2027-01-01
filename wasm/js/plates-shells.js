@@ -1,4 +1,5 @@
 /** Named calls over the plain WebAssembly ABI; all calculation stays in Rust. */
+import {installForms} from './number-forms.js';
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NULL_POINTER: 2, PANIC: 3, UNKNOWN_ERROR: 4, BAD_CALL: 100,
 });
@@ -213,7 +214,10 @@ export async function load(source) {
     for (const [member, name] of members) {
       result[member] = /** @param {...number} args */ (...args) => call(name, args);
     }
-    return Object.freeze(result);
+    return result;
   };
-  return {version, exports, functionNames, f64: functions('call'), f32: functions('call_f32')};
+  const f64 = functions('call'), f32 = functions('call_f32');
+  installForms(f64, f64.call, f32.call);
+  installForms(f32, f64.call, f32.call);
+  return {version, exports, functionNames, f64: Object.freeze(f64), f32: Object.freeze(f32)};
 }
