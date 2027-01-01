@@ -51,6 +51,8 @@ for (const [member, , names, suffixes, example, ratioText] of forms) {
         } else {
           // Use integral counterparts where the register example has fractions.
           const whole = example.map((v, i) => names[i] === 'nu' ? Math.trunc(v) : Math.ceil(v));
+          const a = names.indexOf('a'), c = names.indexOf('c');
+          if (c >= 0 && a >= 0 && whole[c] >= whole[a]) whole[a] = whole[c] + 1;
           args = whole.map((v, i) => discrete.has(names[i]) ? v : BigInt(v));
           expected = m.f64[member](...whole);
         }
