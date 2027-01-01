@@ -74,10 +74,12 @@ def build() -> dict[str, str]:
             if row[column] != "-"
         ]
         if row["ratio"] == "exact":
-            raise ValueError(f"{name}: exact scalar result needs a binding")
+            message = f"{name}: exact scalar result needs a binding"
+            raise ValueError(message)
         args = example(row["example"])
         if len(args) != len(names):
-            raise ValueError(f"{name}: example does not fit binding")
+            message = f"{name}: example does not fit binding"
+            raise ValueError(message)
         # The Levy free edge has code 2; the annular free edge has code 3.
         if name.startswith("levy_"):
             args = [
@@ -127,14 +129,20 @@ def build() -> dict[str, str]:
         page = page.replace("\n## Accuracy", "\n" + section + "\n\n## Accuracy")
     return {
         "wasm/js/number-forms.js": BANNER
-        + "/** @type {readonly [string, string, string[], string[], number[], string][]} */\nexport const forms = "
-        + json.dumps(metadata, indent=2)
-        + ";\n"
-        + RUNTIME,
+        + "/** @type {readonly [string, string, string[], string[], number[], string][]} */\n"
+        "export const forms = " + json.dumps(metadata, indent=2) + ";\n" + RUNTIME,
         "wasm/js/number-forms.d.ts": BANNER
-        + "import type {RoundResult, CylinderResult, MembraneResult, MomentsResult, OffcentreResult} from './plates-shells.js';\nexport type Ratio = Readonly<{num: bigint; den: bigint}>;\nexport type RatioInput = bigint | Ratio;\nexport interface NumberFunctions {\n"
+        + "import type {RoundResult, CylinderResult, MembraneResult, MomentsResult, "
+        "OffcentreResult} from './plates-shells.js';\n"
+        "export type Ratio = Readonly<{num: bigint; den: bigint}>;\n"
+        "export type RatioInput = bigint | Ratio;\nexport interface NumberFunctions {\n"
         + "\n".join(declarations)
-        + "\n}\nexport const forms: readonly [string, string, string[], string[], number[], string][];\nexport function installForms(target: Record<string, unknown>, plain: (name: string, args: readonly number[]) => Readonly<Record<string, number>>, single: (name: string, args: readonly number[]) => Readonly<Record<string, number>>): void;\n",
+        + "\n}\nexport const forms: readonly "
+        "[string, string, string[], string[], number[], string][];\n"
+        "export function installForms(target: Record<string, unknown>, "
+        "plain: (name: string, args: readonly number[]) => Readonly<Record<string, number>>, "
+        "single: (name: string, args: readonly number[]) => "
+        "Readonly<Record<string, number>>): void;\n",
         "wasm/js/README.md": page,
     }
 
