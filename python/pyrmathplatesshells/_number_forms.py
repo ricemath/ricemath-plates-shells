@@ -21,10 +21,10 @@ def leaves(value: object) -> tuple:
 def plain(value: Real) -> float:
     """Refuse integer rounding, including a Fraction whose denominator is one."""
     converted = float(value)
-    if isinstance(value, (int, Fraction)) and (not isinstance(value, Fraction) or value.denominator == 1):
-        if not math.isfinite(converted) or int(converted) != value:
-            message = "integer cannot be represented exactly as a float"
-            raise ValueError(message)
+    integer = isinstance(value, int) or isinstance(value, Fraction) and value.denominator == 1
+    if integer and (not math.isfinite(converted) or int(converted) != value):
+        message = "integer cannot be represented exactly as a float"
+        raise ValueError(message)
     return converted
 
 
@@ -37,7 +37,11 @@ def convert(value: object, mode: str) -> object:
     if mode == "ratio":
         return Fraction(value)
     converted = plain(value)
-    if mode == "f32" and math.isfinite(converted) and abs(converted) > float.fromhex("0x1.fffffep127"):
+    if (
+        mode == "f32"
+        and math.isfinite(converted)
+        and abs(converted) > float.fromhex("0x1.fffffep127")
+    ):
         message = "real input exceeds the range of f32"
         raise ValueError(message)
     return converted
@@ -46,19 +50,27 @@ def convert(value: object, mode: str) -> object:
 def select(name: str, arguments: dict) -> tuple[str, dict]:
     """Choose a table-backed form using every real field, excluding control arguments."""
     base = name.removesuffix("_f32")
-    values = tuple(v for key, value in arguments.items() if key not in CONTROL for v in leaves(value))
+    values = tuple(
+        v for key, value in arguments.items() if key not in CONTROL for v in leaves(value)
+    )
     if any(isinstance(value, bool) for value in values):
         message = "bool is not a real input"
         raise TypeError(message)
     numpy = sys.modules.get("numpy")
-    single = getattr(numpy, "float32", ())
+    single = getattr(numpy, "float32", type(None))
     all_single = bool(values) and all(isinstance(value, single) for value in values)
     exact = any(isinstance(value, (int, Fraction)) for value in values)
     mode = "f32" if name.endswith("_f32") or all_single else "plain"
-    if mode == "plain" and exact and not any(isinstance(value, float) or isinstance(value, single) for value in values):
+    if (
+        mode == "plain"
+        and exact
+        and not any(isinstance(value, (float, single)) for value in values)
+    ):
         mode = "ratio"
     if mode != "plain" and mode not in FORMS[base]:
         message = f"{base}: the {mode} form is unavailable; see Number types"
         raise TypeError(message)
-    converted = {key: value if key in CONTROL else convert(value, mode) for key, value in arguments.items()}
+    converted = {
+        key: value if key in CONTROL else convert(value, mode) for key, value in arguments.items()
+    }
     return base + ("" if mode == "plain" else "_" + mode), converted

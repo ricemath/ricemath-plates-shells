@@ -4,6 +4,7 @@ import ast
 import csv
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -37,14 +38,22 @@ def generate() -> str:
     calls = next(
         ast.literal_eval(node.value)
         for node in source.body
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "CALLS" for t in node.targets)
+        if isinstance(node, ast.Assign)
+        and any(getattr(t, "id", "") == "CALLS" for t in node.targets)
     )
     rows = {
         row["function"]: row
-        for row in csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+        for row in csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
     }
     header = (ROOT / "capi/include/ricemath_platesshells.h").read_text()
-    lines = [BANNER, '"""Available forms and index examples for the shared Python call factory."""', "", "FORMS = {"]
+    lines = [
+        BANNER,
+        '"""Available forms and index examples for the shared Python call factory."""',
+        "",
+        "FORMS = {",
+    ]
     examples = []
     for name, _, _ in calls:
         row = rows[name]
@@ -52,11 +61,29 @@ def generate() -> str:
         for key in available:
             suffix = "i64" if key == "integer" else key
             if not re.search(rf"\brm_platesshells_{name}_{suffix}\s*\(", header):
-                raise ValueError(f"{name}: no C {key} form")
+                message = f"{name}: no C {key} form"
+                raise ValueError(message)
         lines.append(f"    {name!r}: {available!r},")
-        examples.append(f"    {name!r}: ({', '.join(example(x) for x in forms.split_top(row['example']))}),")
+        examples.append(
+            f"    {name!r}: ({', '.join(example(x) for x in forms.split_top(row['example']))}),"
+        )
     lines += ["}", "", "EXAMPLES = {", *examples, "}", ""]
-    return "\n".join(lines)
+    return subprocess.run(
+        [
+            "ruff",
+            "format",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--stdin-filename",
+            str(OUTPUT),
+            "-",
+        ],
+        input="\n".join(lines),
+        text=True,
+        capture_output=True,
+        check=True,
+        cwd=ROOT,
+    ).stdout
 
 
 def main() -> int:

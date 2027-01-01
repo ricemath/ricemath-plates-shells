@@ -121,13 +121,17 @@ for _name, _params, _out in CALLS:
         _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
         _symbol = "rm_platesshells_" + _name + ("_f32" if _precision else "")
         PROTOTYPES[_symbol] = (_args, ct.c_int32)
+
+
 class Ratio(ct.Structure):
     """The C ABI signed 64-bit numerator and denominator."""
 
     _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
 
 
-RatioPlate = type("RatioPlate", (ct.Structure,), {"_fields_": [(n, Ratio) for n in ("e", "h", "nu")]})
+RatioPlate = type(
+    "RatioPlate", (ct.Structure,), {"_fields_": [(n, Ratio) for n in ("e", "h", "nu")]}
+)
 for _name, _params, _out in CALLS:
     if "ratio" not in FORMS[_name]:
         continue
@@ -140,7 +144,8 @@ for _name, _params, _out in CALLS:
     }
     PROTOTYPES["rm_platesshells_" + _name + "_ratio"] = (
         [_types.get(p, Ratio) for p in _params.split()]
-        + [ct.POINTER(RESULTS[_out][0]), ct.POINTER(ErrorDetail)], ct.c_int32,
+        + [ct.POINTER(RESULTS[_out][0]), ct.POINTER(ErrorDetail)],
+        ct.c_int32,
     )
 for _name, _args, _return in (
     ("error_kind", [ct.c_int32], ct.c_int32),
@@ -164,7 +169,9 @@ def arguments(name: str, values: tuple) -> list:
                 converted = ct.byref(RatioPlate(*(ratio(v) for v in (value.e, value.h, value.nu))))
             elif isinstance(value, tuple):
                 scalar = kind._type_
-                converted = (scalar * len(value))(*(ratio(v) if scalar is Ratio else v for v in value))
+                converted = (scalar * len(value))(
+                    *(ratio(v) if scalar is Ratio else v for v in value)
+                )
             elif kind is Ratio:
                 converted = ratio(value)
         elif hasattr(value, "e"):

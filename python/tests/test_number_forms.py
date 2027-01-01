@@ -18,11 +18,12 @@ def test_integer_precision() -> None:
 
 def test_fraction_inputs() -> None:
     """Given exact inputs, the rounded record agrees with the plain call."""
-    assert plates.sphere_pressure(Fraction(1, 3), 2) == plates.sphere_pressure(1 / 3, 2.0)
+    if plates.sphere_pressure(Fraction(1, 3), 2) != plates.sphere_pressure(1 / 3, 2.0):
+        pytest.fail("ratio and plain results differ")
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_refused(value: bool) -> None:
+def test_bool_refused(value: object) -> None:
     """Given bool in a real argument, each spelling refuses it."""
     for name in ("sphere_pressure", "sphere_pressure_f32"):
         with pytest.raises(TypeError):
