@@ -180,9 +180,11 @@ def refs_block(
         out.append(f"{p} - Method: `{e['method']}`.")
     for r in e.get("refs", []):
         loc = r.get("locator", "missing")
-        loc = "no locator yet" if loc == "missing" else loc
-        out.append(
-            f"{p} - {short(works, r['work'])}: {loc}; {r['role']}; {read_words(works, r)}."
+        out.extend(
+            [
+                f"{p} - Source: {short(works, r['work'])}.",
+                f"{p}   Locator: {loc}; read: {r['read']}; {r['role']}; {read_words(works, r)}.",
+            ]
         )
     if name in gaps:
         out.append(f"{p} - Status: open gap: {gaps[name]}.")

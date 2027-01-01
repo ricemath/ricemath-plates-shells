@@ -5,6 +5,7 @@ Run: python3 -I tests/bibliography/test_bibliography.py
 
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
@@ -63,6 +64,23 @@ def sample(over: dict | None = None) -> Path:
 def errs(root: Path) -> str:
     """Return the faults of --check as one text."""
     return "\n".join(b.check(root))
+
+
+def test_reference_fields_preserve_unread_locator() -> None:
+    """Given an unread work, when rustdoc is generated, then explicit fields keep that limit."""
+    text = "\n".join(
+        b.refs_block(
+            tomllib.loads(WORKS),
+            tomllib.loads(GAP_FUNCS),
+            {"add": "unread formula"},
+            "add",
+            "",
+        )
+    )
+    assert "Source: Brent, R., T (1973)." in text
+    assert "Locator: missing; read: none" in text
+    assert "formula is not yet traced" in text
+    assert "Status: open gap: unread formula" in text
 
 
 def test_sample_is_clean() -> None:

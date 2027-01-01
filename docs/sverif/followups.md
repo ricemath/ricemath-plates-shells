@@ -1,71 +1,72 @@
-KEY_TAIL: SVERIF-FIX-R4-1-WASM-STATUS-ERRORS
-TITLE: Platesshells SVERIF fix R4-1: show the Wasm wrapper error for each status
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F9 (D5.8). The core never returns kind 2, 3 or 4, so the test gives the wrapper a stand-in module whose call returns them. No ignored test is turned on.
-Files it may change: tests/sverif.rs, docs/sverif/report.md, docs/sverif/followups.md
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the Wasm wrapper over a module whose call returns status 2, 3 or 4, when an operation is called in f64 and f32, then it throws PlatesShellsError with that status and its name.
-2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+# Independent-check finding repairs
 
-KEY_TAIL: SVERIF-FIX-R4-2-DOC-CITATIONS-F32-RULE
-TITLE: Platesshells SVERIF fix R4-2: add citations and the f32 rule to the function docs
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F6 (D6.1, D6.3). Doc comments only; a source that was not read is marked `read: none` and gets no page or equation number. No ignored test is turned on.
-Files it may change: src/*.rs (doc comments only), docs/sverif/report.md, docs/sverif/followups.md
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the 20 public functions in src/, when each doc comment is read, then it has source, locator and read fields.
-2. Given the same doc comments, when they are read, then each states the type in which the computation is done.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+This records repairs and repository limits; it assigns no verification grade.
+Historical assessments remain in `report.md`. Commands run from the repository root.
+The original check covers nineteen operations plus `Plate::new`; newer APIs are not
+silently included in that historical inventory.
 
-KEY_TAIL: SVERIF-FIX-R4-3-PLAN-LATER-BINDINGS
-TITLE: Platesshells SVERIF fix R4-3: remove finished bindings from the later list of the plan
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F7 (D6.9). The owner approves a PLAN.md edit by starting this row. No ignored test is turned on.
-Files it may change: PLAN.md, docs/sverif/report.md, docs/sverif/followups.md
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given PLAN.md "Later (not 0.1)", when it is read, then it does not list the Python package, C ABI or WebAssembly.
-2. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+| Finding / statements | Disposition | Proof or repository limit |
+|---|---|---|
+| F4 / D1.8 | Not repaired: cannot close in this repository | The upstream book and its topic inventory are absent. The spec citations remain `read: none`, locator `missing`; no book topic or locator is invented. Neither oracle values nor a scan of the public API proves completeness against an unavailable book. An owner-supplied, legally usable topic inventory is required for that comparison. |
+| F5 / D7.9 | Repaired for the stated sign/constant criterion | `python3 -I tools/sverif/mutation_scope.py --write` generates `docs/mutants/sverif-scope.md`: an unmutated baseline passes, then 38 isolated sign/gain mutants across all nineteen operations each fail both `fresh_points_f32` and `fresh_points_f64`. Each mutant must compile and run, so a build failure cannot count as caught. This bounded sensitivity proof is not an exhaustive mutation score. |
+| F6 / D6.1, D6.3 | Repaired | `cargo test --offline --locked -j 2 --test sverif scope_docs_state_citation_and_computation_type -- --exact` checks all twenty original function docs for Source, Locator, read, and caller-type arithmetic. It failed before repair on `circular_uniform: source`. All twenty docs now state missing/unread source limits and computation in f32 or f64, including intermediates. The existing untraced `navier_patch` formula gap stays explicit. |
+| F7 / D6.9 | Not repaired: cannot close within the packet scope | `PLAN.md` Later still lists Python, C ABI and WebAssembly. The packet names no permission to edit PLAN.md; AGENTS.md reserves that file to a task naming it. This task therefore records the inconsistency without changing the plan. The completed bindings are documented in `docs/c-api.md`, `docs/python.md`, `docs/wasm.md` and README.md. A separately authorized PLAN.md documentation edit is required. |
+| F8 / D7.4 | Repaired for the identified convergence and Go bounds | `spec/levy.yaml` and `spec/navier.yaml` now state the exact existing convergence bounds, geometry, partial-sum lengths and reasons. `convergence_bounds_have_spec_reasons` enforces their presence. `tests/levy.rs::long_plate_centre_approaches_strip_deflection` and `tests/validation_report.rs::navier_and_levy_agree_at_the_centre` pass. The superseded 4096-epsilon Go test is removed; `fresh_points_go_binding_within_row_bound_of_rust` alone compares Go with Rust at `k * eps * scale`. No fixture or test tolerance was enlarged. |
+| F9 / D5.8 | Repaired | `tests/sverif.rs::wasm_wrapper_raises_each_injected_status_in_both_types` passes twelve probes: kinds 2, 3 and 4, both unencoded and with an argument-position byte, in f64 and f32. A stand-in module drives the real load/call/error path. Each probe requires PlatesShellsError, exact status, kind name, input and reason. The stand-in is confined to one Node child; the real module's live-status test remains. |
 
-KEY_TAIL: SVERIF-FIX-R4-4-TEST-TOLERANCE-RULE
-TITLE: Platesshells SVERIF fix R4-4: settle the bounds of the convergence and Go tests
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F8 (D7.4). Series convergence and limit checks cannot meet a rounding bound, so the specs must state their bounds. The Go test with 4096 * eps is superseded by the row-bound test. No ignored test is turned on.
-Files it may change: spec/levy.yaml, spec/navier.yaml, tests/sverif.rs, docs/sverif/report.md, docs/sverif/followups.md
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the checks in tests/validation_report.rs and tests/levy.rs, when the specs are read, then each of their tolerances is stated with its reason.
-2. Given tests/sverif.rs, when it is read, then the Go binding is compared only within the row bound k * eps * scale.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+## SKIPPED statements and other no decisions
 
-KEY_TAIL: SVERIF-FIX-R4-5-MUTATION-ALL-FUNCTIONS
-TITLE: Platesshells SVERIF fix R4-5: run mutation tests for all 19 functions
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F5 (D7.9). Split by module with a continuation row if one session cannot finish. No ignored test is turned on.
-Files it may change: docs/mutants/*.md, tests/mutants_*.rs, docs/sverif/report.md, docs/sverif/followups.md
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each of the 19 functions, when a sign and a constant mutation run, then a test fails or the report shows the mutant is equivalent.
-2. Given the reports in docs/mutants, when they are read, then no mutant is left as a timeout without a reason.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+- The skipped upstream read is the same unresolved F4 inventory gap. No source is
+  represented as read. No external download or paid-standard read was attempted.
+- The skipped oracle draw in the initial definition document was completed by the
+  earlier fresh-point task: `fresh_points_f32` and `fresh_points_f64` replay the
+  generated independent points. Their committed provenance names
+  `tools/sverif/fresh_points.py`; no numerical expectation was typed or copied from
+  the crate. Both tests pass again in this repair run. Regeneration is unnecessary
+  for documentation and binding-error-path repairs.
+- `cargo public-api` was historically SKIPPED because it was not installed. It is
+  an optional inventory tool, not a numerical route. The scope compile calls,
+  source declarations, spec check and number-form inventory provide the local
+  API checks; absence of this tool is not claimed as a successful execution.
+- The no decisions D1.8, D5.8, D6.1, D6.3, D6.9, D7.4 and D7.9 map to the rows above.
+  Historical no/SKIPPED records in report.md and dod.md describe their original
+  runs; they are not deleted or rewritten as if those runs had passed.
+- No ignored finding regression needs enabling. The current checkout has one
+  intentionally ignored helper, `tests/plain_api_unchanged.rs::dump_plain_api`:
+  it emits compatibility pins for `tools/oracle/gen_plain_api.py`, which invokes
+  it with `--ignored`. It is an output generator, not a hidden correctness test;
+  removing its marker alone would break that generator. It remains outside the
+  finding repairs, with its explicit reason. This repair adds no ignore or lint
+  exception.
+- The old C `fill` mutation timeout already has a reason in
+  `docs/mutants/capi-1-take.md`: deleting the boundary predicate causes an endless
+  loop at zero. The four equivalent float/Levy mutants have bit-level/sign reasons
+  in `docs/mutants/3-float-levy.md`. They are not unexplained misses or new repairs.
 
-KEY_TAIL: SVERIF-FIX-R4-6-BOOK-TOPIC-INVENTORY
-TITLE: Platesshells SVERIF fix R4-6: record the book topic inventory
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F4 (D1.8). The owner must supply the book; without it the finding stays and no locator is written. No ignored test is turned on.
-Files it may change: PROVENANCE.md, docs/sverif/report.md, docs/sverif/followups.md
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the book is available and read, when the report is read, then each plate and shell topic is listed as in scope or later, with a locator that was read.
-2. Given the book is not available, when the report is read, then D1.8 stays no with that reason.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+## Focused validation
+
+`cargo test --offline --locked -j 2 --test sverif --test levy --test validation_report`:
+37, 5 and 2 passed respectively, zero failed or ignored; per-file test times
+35.05 s, 0.17 s and 2.57 s. New documentation and status probes run in under one second.
+`tools/check_specs.py`, `tools/lint/check_fn_docs.py` and `tools/check_fixtures.py`
+also pass. The bibliography generator has thirteen standard-library regression checks;
+its new explicit-field check fails against the base generator and passes after repair.
+All 62 Rust doc examples pass, and the same 37/5/2 focused suites also pass
+without default features. Focused Clippy, Ruff and formatting checks pass.
+The full project gate is reserved to factory merge tests by the session
+instructions; this document does not claim a new GATE GREEN result.
+
+## Author post-check repairs
+
+All five Refurb findings in `tools/sverif/mutation_scope.py` are repaired:
+FURB173 uses an environment union, and the four FURB109 sites iterate tuples.
+`refurb tools/sverif/mutation_scope.py` reported all five findings before the
+repair and exits zero afterward. Ruff check with
+`tools/lint/ruff-baseline.toml` and Ruff format check also pass.
+`cargo test --offline --locked -j 2 --test sverif fresh_points_f -- --test-threads=1`
+passes both precision tests (two passed, zero failed or ignored).
+A focused mocked subprocess check confirms that inherited environment values
+survive, target and PATH overrides take precedence, an empty PATH is supported,
+and the parent environment remains unchanged. The operation inventory still
+contains nineteen entries. These changes preserve numerical results and do not
+require regenerating the mutation report.
