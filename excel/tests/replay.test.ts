@@ -20,7 +20,7 @@ await test("every f64 member has a custom function and every result row replays"
     ),
   );
   const custom = new Map<string, (...args: number[]) => number[][]>(Object.entries(functions));
-  // Excel cells cannot carry bigint inputs; its custom functions use the plain number form.
+  // Excel cells cannot carry bigint inputs. Custom functions use f64; F32 needs a separate id.
   const numberForms = /(?:F32|Ratio|I64)$/;
   for (const member of Object.keys(lib.f64).filter(
     (name) => name !== "call" && !numberForms.test(name),

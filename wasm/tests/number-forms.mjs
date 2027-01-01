@@ -49,16 +49,10 @@ for (const [member, , names, suffixes, example, ratioText] of forms) {
           assert.equal(args.length, names.length);
           expected = m.f64[member](...example);
         } else {
-          args = example.map((v, i) => discrete.has(names[i]) ? v : BigInt(Math.trunc(v)));
-          // Fractional examples need integral counterparts for the integer-only form.
-          expected = () => m.f64[member](...example.map((v, i) => discrete.has(names[i]) ? v : Math.trunc(v)));
-        }
-        if (typeof expected === 'function') {
-          try { expected = expected(); }
-          catch (error) {
-            assert.throws(() => m[precision][member + suffix](...args), error.constructor);
-            return;
-          }
+          // Use integral counterparts where the register example has fractions.
+          const whole = example.map((v, i) => names[i] === 'nu' ? Math.trunc(v) : Math.ceil(v));
+          args = whole.map((v, i) => discrete.has(names[i]) ? v : BigInt(v));
+          expected = m.f64[member](...whole);
         }
         assert.deepEqual(m[precision][member + suffix](...args), expected);
         if (suffix === 'F32') {
