@@ -54,6 +54,10 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
+# Tests and text pages: the Rust steps and the checks of the repository run, no language step.
+CORE_FILES = ("tests/", "AGENTS.md", "README.md", "docs/")
+# Folders of tools whose files may carry a language name.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/language_gaps.", "tools/lint/")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,7 +75,23 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(PARTS):
+        # A part that names one language counts for it; a part with no language name, for none.
+        base = name.rsplit("/", 1)[-1] if name.startswith(PARTS[:1] + PARTS[3:]) else name
+        found = [
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if any(_word(s, base) for s in stems)
+        ]
+        return found[0] if len(found) == 1 else None
+    if name.startswith(CORE_FILES):
+        return "core"
     return None
+
+
+def _word(stem: str, text: str) -> bool:
+    """Return whether stem stands alone (no letter or digit next to it) in text."""
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", text) is not None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -160,7 +180,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "core" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +235,24 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php", "php/b.php"], {"php"}),
+            (["excel-xll/a.c"], {"xll", "excel", "wasm"}),
+            (["wasm/a.rs"], {"wasm", "excel", "sheets"}),
+            (["tests/a.rs"], {"core"}),
+            (["tests/a.rs", "AGENTS.md", "docs/x.md"], {"core"}),
+            (["tests/a.rs", "perl/a.pm"], {"core", "perl"}),
+            (["src/a.rs", "tests/a.rs"], None),
+            (["capi/a.rs"], None),
+            (["unknown/file.txt", "perl/a.pm"], None),
+            (["tools/gate.d/40-php.sh"], {"php"}),
+            (["tools/gate.d/50-basics.sh"], None),
+            (["tools/gate.d/50-basics.sh", "php/a.php"], None),
+            (["tools/language_gaps/perl.txt"], {"perl"}),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/swift-baseline.txt"], {"swift"}),
+            (["tools/lint/ruff.toml"], None),
+            (["README.md", "perl/a.pm"], {"core", "perl"}),
+            (["docs/perl.md", "docs/guide.md"], {"core", "perl"}),
         )
         if kept(files) != want
     ]
@@ -222,6 +264,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    short, left_out = shorten(text, {"core"})
+    if any(CORE.match(t) for t in left_out) or not any(language(t) for t in left_out):
+        errors.append("core: a Rust step is left out or no language step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

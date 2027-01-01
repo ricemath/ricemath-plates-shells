@@ -1,0 +1,1 @@
+| `tools/gate_scope.py` of the public repository ricemath/ricemath-psychro, branch dev-001 (merge 0f24005d3) | the rules as the task text states them | same owner | no text read (`read: none`), locator missing | The rules for tests, pages and language parts of the gate are written new from the task text; this library keeps its own language list and step titles. |
