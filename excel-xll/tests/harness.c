@@ -188,7 +188,17 @@ static void compare_cells(const XLOPER12 *v, const double *want, size_t count) {
     }
 #include "udf_list.h"
 #undef UDF
-/* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
+static int export_without_udf(const char *name, size_t n) {
+    /* The forms of this language come with its own task. */
+    if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) ||
+        (n > 6 && strcmp(name + n - 6, "_ratio") == 0) ||
+        (n > 4 && strcmp(name + n - 4, "_i64") == 0)) { return 1; }
+    /* Error metadata is not a worksheet calculation. */
+    if (strcmp(name, "error_kind") == 0) { return 1; }
+    /* The series helpers take a C callback, which a worksheet cell cannot pass. */
+    return strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0;
+}
+/* Every other C export of the header needs a UDF row; a missing one is named. */
 static void check_exports(void) {
     static const char *const names[] = {
 #define UDF(c, id, shape, help) #c,
@@ -204,9 +214,7 @@ static void check_exports(void) {
         char name[96] = {0}; size_t n = strcspn(line + sizeof(prefix) - 1, "(");
         if (n >= sizeof(name)) { continue; }
         memcpy(name, line + sizeof(prefix) - 1, n);
-        /* The series helpers take a C callback for the term, which a worksheet cell cannot pass: no row. */
-        if ((n > 4 && strcmp(name + n - 4, "_f32") == 0) || strcmp(name, "error_kind") == 0) { continue; }
-        if (strcmp(name, "series_sum_st") == 0 || strcmp(name, "series_sum_aitken") == 0) { continue; }
+        if (export_without_udf(name, n)) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { if (strcmp(names[i], name) == 0) { found = 1; } }
         if (!found) { (void)fprintf(stderr, "no UDF row for export %s\n", name); }

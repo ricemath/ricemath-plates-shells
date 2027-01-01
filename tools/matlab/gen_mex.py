@@ -81,7 +81,7 @@ def parse() -> list[Func]:
                 )
             )
             continue
-        if name.endswith("_f32") or not re.search(r"\bout\b", params):
+        if name.endswith(("_f32", "_ratio", "_i64")) or not re.search(r"\bout\b", params):
             continue
         kinds, names, result = [], [], ""
         for par in [p.strip() for p in params.split(",")]:

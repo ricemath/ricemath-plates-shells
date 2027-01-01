@@ -78,10 +78,16 @@ use crate::float::Float;
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#spherical_dome_weight`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
@@ -129,10 +135,16 @@ pub fn spherical_dome_weight<T: Float>(g: T, radius: T, phi: T) -> Result<[T; 2]
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#spherical_dome_snow`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], Error> {
     check_finite("s", s)?;
@@ -180,10 +192,16 @@ pub fn spherical_dome_snow<T: Float>(s: T, radius: T, phi: T) -> Result<[T; 2], 
 ///
 /// Background: [membrane stress](https://en.wikipedia.org/wiki/Membrane_stress).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/dome.md#conical_roof_weight`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn conical_roof_weight<T: Float>(g: T, alpha: T, s: T) -> Result<[T; 2], Error> {
     check_finite("g", g)?;
