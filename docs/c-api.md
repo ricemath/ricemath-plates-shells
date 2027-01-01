@@ -1339,6 +1339,7 @@ Their plain C functions remain available.
 - `levy_simply_supported_u`: not exported, the C form comes with its own task.
 - `levy_clamped_u`: not exported, the C form comes with its own task.
 - `levy_edges_uniform_u`: not exported, the C form comes with its own task.
+- `levy_edges_hydrostatic_u`: not exported, the C form comes with its own task.
 - `levy_edges_point_u`: not exported, the C form comes with its own task.
 - `navier_uniform_u`: not exported, the C form comes with its own task.
 - `navier_patch_u`: not exported, the C form comes with its own task.

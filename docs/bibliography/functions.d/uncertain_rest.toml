@@ -27,6 +27,10 @@ of = "levy_clamped"
 kind = "same-as"
 of = "levy_edges_uniform"
 
+["levy_edges_hydrostatic_u"]
+kind = "same-as"
+of = "levy_edges_hydrostatic"
+
 ["levy_edges_point_u"]
 kind = "same-as"
 of = "levy_edges_point"
