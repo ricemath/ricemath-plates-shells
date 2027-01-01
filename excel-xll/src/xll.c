@@ -281,12 +281,19 @@ static const RegistrationRow rows[] = {
 #define UDFU(c, id, shape, help) {"xll_" #c "_u", TYPE_##shape##_u, "PLATESSHELLS." #id "_U", NAMES_##id "," SD_##shape, help, N_##shape##_u},
 #include "udf_u_list.h"
 #undef UDFU
+    {"xll_version", "Q$", "PLATESSHELLS.VERSION", "", "Library version as text. No arguments or units.", 0},
 };
 static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     size_t n = strlen(source);
     if (n > 255) { return 0; }
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)source[i]; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer; return 1;
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR buffer[256];
+    if (!text(&output, buffer, rm_platesshells_version())) { return error_result(xlerrValue); }
+    return &output;
 }
 static const char *argument_name(const char *list, size_t position, char *token) {
     size_t start = 0;

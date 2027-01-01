@@ -44,6 +44,7 @@ use crate::circular_load::circular_point;
 use crate::error::{Error, check_finite, check_positive, check_range, invalid};
 use crate::float::Float;
 use crate::plate::{Edge, Plate};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 
 /// A radial mode value and its first two derivatives with respect to `x`.
 #[derive(Clone, Copy)]
@@ -272,3 +273,63 @@ pub fn circular_offcentre<T: Float>(
 #[path = "generated/circular_offcentre.rs"]
 mod forms;
 pub use forms::*;
+
+/// First-order independent uncertainty for [`circular_offcentre`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`circular_offcentre`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `circular_offcentre`; see its references.
+/// - Status: complete.
+pub fn circular_offcentre_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edge: Edge,
+    a: Measured<T>,
+    p: Measured<T>,
+    c: Measured<T>,
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = circular_offcentre(
+        &plate.plain,
+        edge,
+        a.value(),
+        p.value(),
+        c.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, a, p, c, at0, at1],
+        ["e", "h", "nu", "a", "p", "c", "at0", "at1"],
+        nominal,
+        |&[e, h, nu, a, p, c, at0, at1]| {
+            circular_offcentre(
+                &Plate::new(e, h, nu).ok()?,
+                edge,
+                a,
+                p,
+                c,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}

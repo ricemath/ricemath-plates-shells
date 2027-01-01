@@ -1,0 +1,5 @@
+- Add explicit citation limits and arithmetic-type rules to the original twenty function docs; preserve the untraced patch-formula gap.
+- Verify Wasm wrapper errors for unreachable core status kinds in both precisions, and retain the strict Go row-bound comparison.
+- State convergence bounds with their finite-series and finite-geometry reasons; add isolated sign/gain mutation proof for the original nineteen operations.
+- Record unavailable upstream inventory and the PLAN.md edit outside this task scope; no production numerical result changes.
+- Repair five Refurb findings in the mutation proof runner using an environment union and tuple iteration; preserve subprocess settings and numerical results.

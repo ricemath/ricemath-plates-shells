@@ -24,6 +24,7 @@
 use crate::error::{Error, check_finite, check_positive, check_range, finite_result};
 use crate::float::Float;
 use crate::plate::Plate;
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 
 /// The deflection, slope, bending moment and shear force of a long thin cylinder at `x`:
 /// `[w, slope, mx, qx]`.
@@ -74,10 +75,16 @@ use crate::plate::Plate;
 ///
 /// Background: [thin shell](https://en.wikipedia.org/wiki/Thin-shell_structure).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/cylinder_edge.md#cylinder_edge`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn cylinder_edge<T: Float>(
     plate: &Plate<T>,
@@ -108,3 +115,48 @@ pub fn cylinder_edge<T: Float>(
 #[path = "generated/cylinder_edge.rs"]
 mod forms;
 pub use forms::*;
+
+/// First-order independent uncertainty for [`cylinder_edge`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`cylinder_edge`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `cylinder_edge`; see its references.
+/// - Status: complete.
+pub fn cylinder_edge_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    radius: Measured<T>,
+    loads: [Measured<T>; 2],
+    x: Measured<T>,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = cylinder_edge(
+        &plate.plain,
+        radius.value(),
+        loads.map(|v| v.value()),
+        x.value(),
+    );
+    let [loads0, loads1] = loads;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, radius, loads0, loads1, x],
+        ["e", "h", "nu", "radius", "loads0", "loads1", "x"],
+        nominal,
+        |&[e, h, nu, radius, loads0, loads1, x]| {
+            cylinder_edge(&Plate::new(e, h, nu).ok()?, radius, [loads0, loads1], x).ok()
+        },
+    )
+}

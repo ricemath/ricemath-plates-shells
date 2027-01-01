@@ -55,6 +55,7 @@
 //! check_finite, check_positive, check_range}`.
 
 use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::{Edge, Error, Float, Plate};
 
 /// Levy partial sum for a uniform load with all four edges simply supported.
@@ -99,10 +100,16 @@ use crate::{Edge, Error, Float, Plate};
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_simply_supported`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn levy_simply_supported<T: Float>(
     plate: &Plate<T>,
@@ -158,10 +165,16 @@ pub fn levy_simply_supported<T: Float>(
 ///
 /// Background: [Lévy solution for plates](https://en.wikipedia.org/wiki/Bending_of_plates).
 ///
+/// # Computation
+///
+/// Computes in the caller's type (`f32` or `f64`), including intermediate arithmetic.
+/// This general algorithm uses no published floating-point coefficient table.
+///
 /// # References
 ///
 /// - Method: `docs/methods/levy.md#levy_clamped`.
-/// - Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959): no locator yet; see-also; not read; background only.
+/// - Source: Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (1959).
+///   Locator: missing; read: none; see-also; not read; background only.
 /// - Status: complete.
 pub fn levy_clamped<T: Float>(
     plate: &Plate<T>,
@@ -241,3 +254,113 @@ fn levy<T: Float>(
 #[path = "generated/levy.rs"]
 mod forms;
 pub use forms::*;
+
+/// First-order independent uncertainty for [`levy_simply_supported`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`levy_simply_supported`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `levy_simply_supported`; see its references.
+/// - Status: complete.
+pub fn levy_simply_supported_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    size: [Measured<T>; 2],
+    q: Measured<T>,
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = levy_simply_supported(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [size0, size1] = size;
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
+        ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
+        nominal,
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_simply_supported(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}
+
+/// First-order independent uncertainty for [`levy_clamped`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`levy_clamped`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `levy_clamped`; see its references.
+/// - Status: complete.
+pub fn levy_clamped_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    size: [Measured<T>; 2],
+    q: Measured<T>,
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = levy_clamped(
+        &plate.plain,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [size0, size1] = size;
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
+        ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
+        nominal,
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_clamped(
+                &Plate::new(e, h, nu).ok()?,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}

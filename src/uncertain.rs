@@ -371,3 +371,28 @@ fn corner<const N: usize>(
         Ok((g, s))
     })
 }
+
+// The nominal call uses T, while slopes use f64 and are rounded once on output.
+pub(crate) fn numerical<T: Float, const N: usize, const M: usize>(
+    inputs: [Measured<T>; N],
+    names: [&'static str; N],
+    nominal: Result<[T; M], Error>,
+    f: impl Fn(&[f64; N]) -> Option<[f64; M]>,
+) -> Result<[Uncertain<T>; M], UncertainError> {
+    let nominal = nominal?;
+    let x = inputs.map(|v| v.value().to_f64());
+    let u = inputs.map(|v| v.std_dev().to_f64());
+    let (stds, warning) = crate::numeric_slope::std_devs(f, &names, &x, &u)?;
+    let result = core::array::from_fn(|i| Uncertain {
+        value: nominal.get(i).copied().unwrap_or(T::ZERO),
+        std_dev: T::from_f64(stds.get(i).copied().unwrap_or(0.0)),
+        warning,
+    });
+    if result.iter().all(|v| v.std_dev.is_finite()) {
+        Ok(result)
+    } else {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "no finite uncertainty in the output type",
+        }))
+    }
+}

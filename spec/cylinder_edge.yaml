@@ -3,8 +3,9 @@ name: cylinder_edge
 module: cylinder_edge
 status: implemented
 row: CYLINDER-EDGE-BENDING
-items: [cylinder_edge]
+items: [cylinder_edge, cylinder_edge_u]
 signatures: |
+  pub fn cylinder_edge_u<T: Float>(     plate: &MeasuredPlate<T>,     radius: Measured<T>,     loads: [Measured<T>; 2],     x: Measured<T>, ) -> Result<[Uncertain<T>; 4], UncertainError>
   pub fn cylinder_edge<T: Float>(plate: &Plate<T>, radius: T, loads: [T; 2], x: T) -> Result<[T; 4], Error>
 summary: "the bending of a long thin cylinder under an edge moment and an edge shear force: w, slope, Mx, Qx"
 fixture: cases.tsv cylinder_edge

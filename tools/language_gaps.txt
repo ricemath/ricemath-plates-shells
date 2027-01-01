@@ -65,4 +65,3 @@ torus_pressure_f32: ada cobol excel excel-xll go matlab r
 torus_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 torus_pressure_propagate: cobol excel excel-xll matlab perl
 torus_pressure_u: ada cobol csharp java matlab perl r wasm
-version: excel-xll

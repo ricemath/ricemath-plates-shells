@@ -1,0 +1,1 @@
+- Add `PLATESSHELLS.VERSION()` to the native Excel XLL and test its text result and registration. Record the term-callback boundary reasons for the two series helpers in both Excel routes.
