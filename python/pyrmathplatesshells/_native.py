@@ -5,7 +5,10 @@ import ctypes as ct
 import importlib.util
 import os
 import sys
+from fractions import Fraction
 from pathlib import Path
+
+from ._forms_generated import FORMS
 
 
 class LibraryNotFoundError(OSError):
@@ -118,6 +121,34 @@ for _name, _params, _out in CALLS:
         _args += [ct.POINTER(RESULTS[_out][_precision]), ct.POINTER(ErrorDetail)]
         _symbol = "rm_platesshells_" + _name + ("_f32" if _precision else "")
         PROTOTYPES[_symbol] = (_args, ct.c_int32)
+
+
+class Ratio(ct.Structure):
+    """The C ABI signed 64-bit numerator and denominator."""
+
+    _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
+
+
+RatioPlate = type(
+    "RatioPlate",
+    (ct.Structure,),
+    {"_fields_": [(n, Ratio) for n in ("e", "h", "nu")]},
+)
+for _name, _params, _out in CALLS:
+    if "ratio" not in FORMS[_name]:
+        continue
+    _types = {
+        "plate": ct.POINTER(RatioPlate),
+        "edge": ct.c_int32,
+        "edges": ct.POINTER(ct.c_int32),
+        "terms": ct.c_uint32,
+        **dict.fromkeys(("loads", "size", "at", "load", "patch", "load_at"), ct.POINTER(Ratio)),
+    }
+    PROTOTYPES["rm_platesshells_" + _name + "_ratio"] = (
+        [_types.get(p, Ratio) for p in _params.split()]
+        + [ct.POINTER(RESULTS[_out][0]), ct.POINTER(ErrorDetail)],
+        ct.c_int32,
+    )
 for _name, _args, _return in (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
@@ -135,10 +166,27 @@ def arguments(name: str, values: tuple) -> list:
     result = []
     for kind, value in zip(PROTOTYPES["rm_platesshells_" + name][0][:-2], values, strict=True):
         converted = value
-        if hasattr(value, "e"):
+        if name.endswith("_ratio"):
+            if hasattr(value, "e"):
+                converted = ct.byref(RatioPlate(*(ratio(v) for v in (value.e, value.h, value.nu))))
+            elif isinstance(value, tuple):
+                scalar = kind._type_
+                converted = (scalar * len(value))(
+                    *(ratio(v) if scalar is Ratio else v for v in value),
+                )
+            elif kind is Ratio:
+                converted = ratio(value)
+        elif hasattr(value, "e"):
             converted = ct.byref(kind._type_(value.e, value.h, value.nu))
         elif isinstance(value, (tuple, list)):
-            first, second = value
-            converted = (kind._type_ * 2)(first, second)
+            converted = (kind._type_ * len(value))(*value)
         result.append(converted)
     return result
+
+
+def ratio(value: Fraction) -> Ratio:
+    """Check bounds before ctypes can silently wrap an exact input."""
+    if not -(2**63) <= value.numerator < 2**63 or not 0 < value.denominator < 2**63:
+        message = "ratio numerator or denominator exceeds the signed 64-bit ABI"
+        raise OverflowError(message)
+    return Ratio(value.numerator, value.denominator)

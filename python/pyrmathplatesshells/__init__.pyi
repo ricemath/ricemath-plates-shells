@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import IntEnum
+from fractions import Fraction
 from typing import Any, Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -13,13 +14,20 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
 
+class _Float32(Protocol):
+    @property
+    def itemsize(self) -> int: ...
+    def __float__(self) -> float: ...
+
+_Real: TypeAlias = float | int | Fraction | _Float32
+
 class Measured(Protocol):
     @property
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
 
-_M: TypeAlias = _F | Measured
+_M: TypeAlias = _Real | Measured
 
 class NearLimitWarning(UserWarning): ...
 
@@ -42,9 +50,9 @@ __version__: str
 
 @dataclass(frozen=True)
 class Plate:
-    e: _F
-    h: _F
-    nu: _F
+    e: _Real
+    h: _Real
+    nu: _Real
 
 @dataclass(frozen=True)
 class Uncertain5:
@@ -82,36 +90,43 @@ class Result2(Uncertain2):
     n_hoop: _F
 
 @overload
-def circular_uniform(plate: Plate, edge: int, a: _F, q: _F, r: _F) -> Result5: ...
+def circular_uniform(plate: Plate, edge: int, a: _Real, q: _Real, r: _Real) -> Result5: ...
 @overload
 def circular_uniform(plate: Plate, edge: int, a: _M, q: _M, r: _M) -> Uncertain5: ...
 @overload
-def annular_uniform(plate: Plate, edge: int, a: _F, b: _F, q: _F, r: _F) -> Result5: ...
+def annular_uniform(plate: Plate, edge: int, a: _Real, b: _Real, q: _Real, r: _Real) -> Result5: ...
 @overload
 def annular_uniform(plate: Plate, edge: int, a: _M, b: _M, q: _M, r: _M) -> Uncertain5: ...
 @overload
-def annular_inner_load(plate: Plate, edge: int, a: _F, b: _F, p: _F, r: _F) -> Result5: ...
+def annular_inner_load(
+    plate: Plate,
+    edge: int,
+    a: _Real,
+    b: _Real,
+    p: _Real,
+    r: _Real,
+) -> Result5: ...
 @overload
 def annular_inner_load(plate: Plate, edge: int, a: _M, b: _M, p: _M, r: _M) -> Uncertain5: ...
 @overload
-def circular_point(plate: Plate, edge: int, a: _F, p: _F, r: _F) -> Result5: ...
+def circular_point(plate: Plate, edge: int, a: _Real, p: _Real, r: _Real) -> Result5: ...
 @overload
 def circular_point(plate: Plate, edge: int, a: _M, p: _M, r: _M) -> Uncertain5: ...
 @overload
-def circular_patch(plate: Plate, edge: int, a: _F, q: _F, c: _F, r: _F) -> Result5: ...
+def circular_patch(plate: Plate, edge: int, a: _Real, q: _Real, c: _Real, r: _Real) -> Result5: ...
 @overload
 def circular_patch(plate: Plate, edge: int, a: _M, q: _M, c: _M, r: _M) -> Uncertain5: ...
-def cylinder_edge(plate: Plate, radius: _F, loads: tuple[_F, _F], x: _F) -> Result4: ...
+def cylinder_edge(plate: Plate, radius: _Real, loads: tuple[_Real, _Real], x: _Real) -> Result4: ...
 @overload
-def spherical_dome_weight(g: _F, radius: _F, phi: _F) -> Result2: ...
+def spherical_dome_weight(g: _Real, radius: _Real, phi: _Real) -> Result2: ...
 @overload
 def spherical_dome_weight(g: _M, radius: _M, phi: _M) -> Uncertain2: ...
 @overload
-def spherical_dome_snow(s: _F, radius: _F, phi: _F) -> Result2: ...
+def spherical_dome_snow(s: _Real, radius: _Real, phi: _Real) -> Result2: ...
 @overload
 def spherical_dome_snow(s: _M, radius: _M, phi: _M) -> Uncertain2: ...
 @overload
-def conical_roof_weight(g: _F, alpha: _F, s: _F) -> Result2: ...
+def conical_roof_weight(g: _Real, alpha: _Real, s: _Real) -> Result2: ...
 @overload
 def conical_roof_weight(g: _M, alpha: _M, s: _M) -> Uncertain2: ...
 
@@ -142,201 +157,201 @@ class OffcentreResult:
 def circular_offcentre(
     plate: Plate,
     edge: Edge,
-    a: _F,
-    p: _F,
-    c: _F,
-    at: tuple[_F, _F],
+    a: _Real,
+    p: _Real,
+    c: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> OffcentreResult: ...
 def circular_offcentre_f32(
     plate: Plate,
     edge: Edge,
-    a: _F,
-    p: _F,
-    c: _F,
-    at: tuple[_F, _F],
+    a: _Real,
+    p: _Real,
+    c: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> OffcentreResult: ...
 def levy_simply_supported(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_simply_supported_f32(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_clamped(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_clamped_f32(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 @overload
-def sphere_pressure(p: _F, radius: _F) -> Result2: ...
+def sphere_pressure(p: _Real, radius: _Real) -> Result2: ...
 @overload
 def sphere_pressure(p: _M, radius: _M) -> Uncertain2: ...
-def sphere_pressure_f32(p: _F, radius: _F) -> Result2: ...
+def sphere_pressure_f32(p: _Real, radius: _Real) -> Result2: ...
 @overload
-def cylinder_pressure(p: _F, radius: _F) -> Result2: ...
+def cylinder_pressure(p: _Real, radius: _Real) -> Result2: ...
 @overload
 def cylinder_pressure(p: _M, radius: _M) -> Uncertain2: ...
-def cylinder_pressure_f32(p: _F, radius: _F) -> Result2: ...
+def cylinder_pressure_f32(p: _Real, radius: _Real) -> Result2: ...
 @overload
-def cone_pressure(p: _F, alpha: _F, r0: _F) -> Result2: ...
+def cone_pressure(p: _Real, alpha: _Real, r0: _Real) -> Result2: ...
 @overload
 def cone_pressure(p: _M, alpha: _M, r0: _M) -> Uncertain2: ...
-def cone_pressure_f32(p: _F, alpha: _F, r0: _F) -> Result2: ...
+def cone_pressure_f32(p: _Real, alpha: _Real, r0: _Real) -> Result2: ...
 @overload
-def ellipsoid_pressure(p: _F, a: _F, b: _F, phi: _F) -> Result2: ...
+def ellipsoid_pressure(p: _Real, a: _Real, b: _Real, phi: _Real) -> Result2: ...
 @overload
 def ellipsoid_pressure(p: _M, a: _M, b: _M, phi: _M) -> Uncertain2: ...
-def ellipsoid_pressure_f32(p: _F, a: _F, b: _F, phi: _F) -> Result2: ...
+def ellipsoid_pressure_f32(p: _Real, a: _Real, b: _Real, phi: _Real) -> Result2: ...
 @overload
-def torus_pressure(p: _F, a: _F, r0: _F, phi: _F) -> Result2: ...
+def torus_pressure(p: _Real, a: _Real, r0: _Real, phi: _Real) -> Result2: ...
 @overload
 def torus_pressure(p: _M, a: _M, r0: _M, phi: _M) -> Uncertain2: ...
-def torus_pressure_f32(p: _F, a: _F, r0: _F, phi: _F) -> Result2: ...
+def torus_pressure_f32(p: _Real, a: _Real, r0: _Real, phi: _Real) -> Result2: ...
 def navier_uniform(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def navier_uniform_f32(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def navier_patch(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    patch: tuple[_F, _F, _F, _F],
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    patch: tuple[_Real, _Real, _Real, _Real],
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def navier_patch_f32(
     plate: Plate,
-    size: tuple[_F, _F],
-    q: _F,
-    patch: tuple[_F, _F, _F, _F],
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    q: _Real,
+    patch: tuple[_Real, _Real, _Real, _Real],
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def navier_point(
     plate: Plate,
-    size: tuple[_F, _F],
-    p: _F,
-    load: tuple[_F, _F],
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    p: _Real,
+    load: tuple[_Real, _Real],
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def navier_point_f32(
     plate: Plate,
-    size: tuple[_F, _F],
-    p: _F,
-    load: tuple[_F, _F],
-    at: tuple[_F, _F],
+    size: tuple[_Real, _Real],
+    p: _Real,
+    load: tuple[_Real, _Real],
+    at: tuple[_Real, _Real],
     terms: int,
 ) -> RectangularResult: ...
 def annular_uniform_edges(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    a: _F,
-    b: _F,
-    q: _F,
-    r: _F,
+    a: _Real,
+    b: _Real,
+    q: _Real,
+    r: _Real,
 ) -> Result5: ...
 def annular_uniform_edges_f32(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    a: _F,
-    b: _F,
-    q: _F,
-    r: _F,
+    a: _Real,
+    b: _Real,
+    q: _Real,
+    r: _Real,
 ) -> Result5: ...
 def annular_ring(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    a: _F,
-    b: _F,
-    p: _F,
-    c: _F,
-    r: _F,
+    a: _Real,
+    b: _Real,
+    p: _Real,
+    c: _Real,
+    r: _Real,
 ) -> Result5: ...
 def annular_ring_f32(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    a: _F,
-    b: _F,
-    p: _F,
-    c: _F,
-    r: _F,
+    a: _Real,
+    b: _Real,
+    p: _Real,
+    c: _Real,
+    r: _Real,
 ) -> Result5: ...
 def levy_edges_uniform(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    q: _F,
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    q: _Real,
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_edges_uniform_f32(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    q: _F,
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    q: _Real,
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_edges_hydrostatic(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    q: tuple[_F, _F] | list[_F],
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    q: tuple[_Real, _Real] | list[_Real],
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_edges_hydrostatic_f32(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    q: tuple[_F, _F] | list[_F],
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    q: tuple[_Real, _Real] | list[_Real],
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_edges_point(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    p: _F,
-    load_at: tuple[_F, _F] | list[_F],
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    p: _Real,
+    load_at: tuple[_Real, _Real] | list[_Real],
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
 def levy_edges_point_f32(
     plate: Plate,
     edges: tuple[int, int] | list[int],
-    size: tuple[_F, _F] | list[_F],
-    p: _F,
-    load_at: tuple[_F, _F] | list[_F],
-    at: tuple[_F, _F] | list[_F],
+    size: tuple[_Real, _Real] | list[_Real],
+    p: _Real,
+    load_at: tuple[_Real, _Real] | list[_Real],
+    at: tuple[_Real, _Real] | list[_Real],
     terms: int,
 ) -> RectangularResult: ...
