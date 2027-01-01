@@ -720,3 +720,27 @@ export const forms = [
     "{num: 12n, den: 1n}, {num: 1n, den: 1n}, {num: 3n, den: 10n}, 1, {num: 1n, den: 1n}, {num: 1n, den: 1n}, {num: 1n, den: 2n}, {num: 1n, den: 2n}, {num: 1n, den: 1n}, 60"
   ]
 ];
+
+import {ratioNumber, singleNumber} from './number-inputs.js';
+/** Install suffix forms on one precision namespace.
+ * @param {Record<string, unknown>} target
+ * @param {(name: string, args: readonly number[]) => Readonly<Record<string, number>>} plain
+ * @param {(name: string, args: readonly number[]) => Readonly<Record<string, number>>} single
+ */
+export function installForms(target, plain, single) {
+  for (const [member, name, names, suffixes] of forms) {
+    for (const suffix of suffixes) {
+      target[member + suffix] = (/** @type {unknown[]} */ ...args) => {
+        if (args.length !== names.length) throw new TypeError('wrong argument count');
+        const values = args.map((value, i) => {
+          if (['edge', 'inner', 'outer', 'lower', 'upper', 'terms'].includes(names[i] ?? '')) {
+            if (typeof value !== 'number') throw new TypeError('discrete arguments are numbers');
+            return value;
+          }
+          return suffix === 'F32' ? singleNumber(value) : ratioNumber(value, suffix === 'I64');
+        });
+        return (suffix === 'F32' ? single : plain)(name, values);
+      };
+    }
+  }
+}

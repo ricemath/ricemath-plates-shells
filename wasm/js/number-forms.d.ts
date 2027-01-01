@@ -78,3 +78,4 @@ export interface NumberFunctions {
   circularOffcentreI64(e: bigint, h: bigint, nu: bigint, edge: number, a: bigint, p: bigint, c: bigint, r: bigint, theta: bigint, terms: number): OffcentreResult;
 }
 export const forms: readonly [string, string, string[], string[], number[], string][];
+export function installForms(target: Record<string, unknown>, plain: (name: string, args: readonly number[]) => Readonly<Record<string, number>>, single: (name: string, args: readonly number[]) => Readonly<Record<string, number>>): void;
