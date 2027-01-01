@@ -8,6 +8,9 @@
   "exports": {".": {"types": "./plates-shells.d.ts", "import": "./plates-shells.js"}},
   "files": [
     "plates-shells.js",
+    "number-forms.js",
+    "number-forms.d.ts",
+    "number-inputs.js",
     "plates-shells.d.ts",
     "plates-shells.wasm",
     "README.md",

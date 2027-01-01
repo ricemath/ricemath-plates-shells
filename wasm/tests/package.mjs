@@ -31,7 +31,7 @@ test('package.json is publishable and its version equals Cargo.toml', () => {
   assert.equal(Object.hasOwn(pkg, 'private'), false);
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
   assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/m)?.[1]);
-  assert.deepEqual([...pkg.files].sort(), ['plates-shells.js', 'plates-shells.d.ts', 'README.md', ...built].sort());
+  assert.deepEqual([...pkg.files].sort(), ['plates-shells.js', 'plates-shells.d.ts', 'number-forms.js', 'number-forms.d.ts', 'number-inputs.js', 'README.md', ...built].sort());
   assert.deepEqual(pkg.publishConfig, {access: 'public'});
   assert.equal(pkg.repository.directory, 'wasm/js');
 });

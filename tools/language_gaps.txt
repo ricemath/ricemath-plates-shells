@@ -1,67 +1,67 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-annular_inner_load_f32: ada cobol excel excel-xll go matlab r wasm
+annular_inner_load_f32: ada cobol excel excel-xll go matlab r
 annular_inner_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 annular_inner_load_propagate: cobol excel excel-xll matlab perl
 annular_inner_load_u: ada cobol csharp java matlab perl r wasm
-annular_ring_f32: ada cobol excel excel-xll go matlab r wasm
-annular_uniform_edges_f32: ada cobol excel excel-xll go matlab r wasm
-annular_uniform_f32: ada cobol excel excel-xll go matlab r wasm
+annular_ring_f32: ada cobol excel excel-xll go matlab r
+annular_uniform_edges_f32: ada cobol excel excel-xll go matlab r
+annular_uniform_f32: ada cobol excel excel-xll go matlab r
 annular_uniform_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 annular_uniform_propagate: cobol excel excel-xll matlab perl
 annular_uniform_u: ada cobol csharp excel excel-xll java matlab perl r wasm
-circular_offcentre_f32: ada cobol excel excel-xll go matlab r wasm
-circular_patch_f32: ada cobol excel excel-xll go matlab r wasm
+circular_offcentre_f32: ada cobol excel excel-xll go matlab r
+circular_patch_f32: ada cobol excel excel-xll go matlab r
 circular_patch_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 circular_patch_propagate: cobol excel excel-xll matlab perl
 circular_patch_u: ada cobol csharp java matlab perl r wasm
-circular_point_f32: ada cobol excel excel-xll go matlab r wasm
+circular_point_f32: ada cobol excel excel-xll go matlab r
 circular_point_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 circular_point_propagate: cobol excel excel-xll matlab perl
 circular_point_u: ada cobol csharp excel excel-xll java matlab perl r wasm
-circular_uniform_f32: ada cobol excel excel-xll go matlab r wasm
+circular_uniform_f32: ada cobol excel excel-xll go matlab r
 circular_uniform_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 circular_uniform_propagate: cobol excel excel-xll matlab perl
 circular_uniform_u: ada cobol csharp excel excel-xll java matlab perl r wasm
-cone_pressure_f32: ada cobol excel excel-xll go matlab r wasm
+cone_pressure_f32: ada cobol excel excel-xll go matlab r
 cone_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 cone_pressure_propagate: cobol excel excel-xll matlab perl
 cone_pressure_u: ada cobol csharp java matlab perl r wasm
-conical_roof_weight_f32: ada cobol excel excel-xll go matlab r wasm
+conical_roof_weight_f32: ada cobol excel excel-xll go matlab r
 conical_roof_weight_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 conical_roof_weight_propagate: cobol excel excel-xll matlab perl
 conical_roof_weight_u: ada cobol csharp java matlab perl r wasm
-cylinder_edge_f32: ada cobol excel excel-xll go matlab r wasm
-cylinder_pressure_f32: ada cobol excel excel-xll go matlab r wasm
+cylinder_edge_f32: ada cobol excel excel-xll go matlab r
+cylinder_pressure_f32: ada cobol excel excel-xll go matlab r
 cylinder_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 cylinder_pressure_propagate: cobol excel excel-xll matlab perl
 cylinder_pressure_u: ada cobol csharp java matlab perl r wasm
-ellipsoid_pressure_f32: ada cobol excel excel-xll go matlab r wasm
+ellipsoid_pressure_f32: ada cobol excel excel-xll go matlab r
 ellipsoid_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 ellipsoid_pressure_propagate: cobol excel excel-xll matlab perl
 ellipsoid_pressure_u: ada cobol csharp java matlab perl r wasm
-levy_clamped_f32: ada cobol excel excel-xll go matlab r wasm
-levy_edges_hydrostatic_f32: ada cobol excel excel-xll go matlab r wasm
-levy_edges_point_f32: ada cobol excel excel-xll go matlab r wasm
-levy_edges_uniform_f32: ada cobol excel excel-xll go matlab r wasm
-levy_simply_supported_f32: ada cobol excel excel-xll go matlab r wasm
-navier_patch_f32: ada cobol excel excel-xll go matlab r wasm
-navier_point_f32: ada cobol excel excel-xll go matlab r wasm
-navier_uniform_f32: ada cobol excel excel-xll go matlab r wasm
+levy_clamped_f32: ada cobol excel excel-xll go matlab r
+levy_edges_hydrostatic_f32: ada cobol excel excel-xll go matlab r
+levy_edges_point_f32: ada cobol excel excel-xll go matlab r
+levy_edges_uniform_f32: ada cobol excel excel-xll go matlab r
+levy_simply_supported_f32: ada cobol excel excel-xll go matlab r
+navier_patch_f32: ada cobol excel excel-xll go matlab r
+navier_point_f32: ada cobol excel excel-xll go matlab r
+navier_uniform_f32: ada cobol excel excel-xll go matlab r
 series_sum_aitken: excel excel-xll wasm
 series_sum_st: excel excel-xll wasm
-sphere_pressure_f32: ada cobol excel excel-xll go matlab r wasm
+sphere_pressure_f32: ada cobol excel excel-xll go matlab r
 sphere_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 sphere_pressure_propagate: excel excel-xll matlab perl
 sphere_pressure_u: ada cobol csharp java matlab perl r wasm
-spherical_dome_snow_f32: ada cobol excel excel-xll go matlab r wasm
+spherical_dome_snow_f32: ada cobol excel excel-xll go matlab r
 spherical_dome_snow_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 spherical_dome_snow_propagate: cobol excel excel-xll matlab perl
 spherical_dome_snow_u: ada cobol csharp java matlab perl r wasm
-spherical_dome_weight_f32: ada cobol excel excel-xll go matlab r wasm
+spherical_dome_weight_f32: ada cobol excel excel-xll go matlab r
 spherical_dome_weight_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 spherical_dome_weight_propagate: cobol excel excel-xll matlab perl
 spherical_dome_weight_u: ada cobol csharp java matlab perl r wasm
-torus_pressure_f32: ada cobol excel excel-xll go matlab r wasm
+torus_pressure_f32: ada cobol excel excel-xll go matlab r
 torus_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 torus_pressure_propagate: cobol excel excel-xll matlab perl
 torus_pressure_u: ada cobol csharp java matlab perl r wasm

@@ -51,16 +51,28 @@ def example(text: str) -> list[str]:
 
 def build() -> dict[str, str]:
     """Build metadata, declarations and the documented register omissions."""
-    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"))
+    rows = list(
+        csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+    )
     by_name = {r["function"]: r for r in rows}
     source = (ROOT / "wasm/js/plates-shells.js").read_text()
     entries = re.findall(r"\['(\w+)', '(\w+)', '([^']+)', (\w+)\]", source)
-    kinds = {"round": "RoundResult", "cylinder": "CylinderResult", "membrane": "MembraneResult", "moments": "MomentsResult", "offcentre": "OffcentreResult"}
+    kinds = {
+        "round": "RoundResult",
+        "cylinder": "CylinderResult",
+        "membrane": "MembraneResult",
+        "moments": "MomentsResult",
+        "offcentre": "OffcentreResult",
+    }
     metadata, declarations = [], []
     for member, name, params, result in entries:
         row = by_name[name]
         names = params.split()
-        enabled = [suffix for column, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")) if row[column] != "-"]
+        enabled = [
+            suffix
+            for column, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64"))
+            if row[column] != "-"
+        ]
         if row["ratio"] == "exact":
             raise ValueError(f"{name}: exact scalar result needs a binding")
         args = example(row["example"])
@@ -68,37 +80,61 @@ def build() -> dict[str, str]:
             raise ValueError(f"{name}: example does not fit binding")
         # The Levy free edge has code 2; the annular free edge has code 3.
         if name.startswith("levy_"):
-            args = ["2" if p in DISCRETE and a == "3" else a for p, a in zip(names, args, strict=True)]
+            args = [
+                "2" if p in DISCRETE and a == "3" else a for p, a in zip(names, args, strict=True)
+            ]
         values, ratios = [], []
         for param, arg in zip(names, args, strict=True):
             value = forms.number(arg)
             if value is None:
                 raise ValueError(arg)
             values.append(float(value))
-            ratios.append(str(int(value)) if param in DISCRETE else f"{{num: {value.numerator}n, den: {value.denominator}n}}")
+            ratios.append(
+                str(int(value))
+                if param in DISCRETE
+                else f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+            )
         metadata.append([member, name, names, enabled, values, ", ".join(ratios)])
         for suffix in enabled:
             scalar = "number" if suffix == "F32" else "bigint" if suffix == "I64" else "RatioInput"
             signature = ", ".join(f"{p}: {'number' if p in DISCRETE else scalar}" for p in names)
             declarations.append(f"  {member}{suffix}({signature}): {kinds[result]};")
-    absent = [r["function"] for r in rows if r["function"] not in {e[1] for e in entries} and any(r[k] != "-" for k in ("f32", "ratio", "integer"))]
+    absent = [
+        r["function"]
+        for r in rows
+        if r["function"] not in {e[1] for e in entries}
+        and any(r[k] != "-" for k in ("f32", "ratio", "integer"))
+    ]
     section = (
         "<!-- wasm-number-forms:begin -->\n"
         "These register entries have no number forms in this package because the present\n"
         "WebAssembly binding has no call for their slices, callbacks, structures or results:\n\n"
-        + ", ".join(f"`{n}`" for n in absent) + ".\n\n"
+        + ", ".join(f"`{n}`" for n in absent)
+        + ".\n\n"
         "`levyEdgesHydrostaticRatio` and `levyEdgesHydrostaticI64` are absent because\n"
         "the register marks these forms `-`. All other bound functions have all three suffixes.\n"
         "<!-- wasm-number-forms:end -->"
     )
     page = (ROOT / "wasm/js/README.md").read_text()
     if "<!-- wasm-number-forms:begin -->" in page:
-        page = re.sub(r"<!-- wasm-number-forms:begin -->.*?<!-- wasm-number-forms:end -->", section, page, flags=re.DOTALL)
+        page = re.sub(
+            r"<!-- wasm-number-forms:begin -->.*?<!-- wasm-number-forms:end -->",
+            section,
+            page,
+            flags=re.DOTALL,
+        )
     else:
         page = page.replace("\n## Accuracy", "\n" + section + "\n\n## Accuracy")
     return {
-        "wasm/js/number-forms.js": BANNER + "/** @type {readonly [string, string, string[], string[], number[], string][]} */\nexport const forms = " + json.dumps(metadata, indent=2) + ";\n" + RUNTIME,
-        "wasm/js/number-forms.d.ts": BANNER + "import type {RoundResult, CylinderResult, MembraneResult, MomentsResult, OffcentreResult} from './plates-shells.js';\nexport type Ratio = Readonly<{num: bigint; den: bigint}>;\nexport type RatioInput = bigint | Ratio;\nexport interface NumberFunctions {\n" + "\n".join(declarations) + "\n}\nexport const forms: readonly [string, string, string[], string[], number[], string][];\nexport function installForms(target: Record<string, unknown>, plain: (name: string, args: readonly number[]) => Readonly<Record<string, number>>, single: (name: string, args: readonly number[]) => Readonly<Record<string, number>>): void;\n",
+        "wasm/js/number-forms.js": BANNER
+        + "/** @type {readonly [string, string, string[], string[], number[], string][]} */\nexport const forms = "
+        + json.dumps(metadata, indent=2)
+        + ";\n"
+        + RUNTIME,
+        "wasm/js/number-forms.d.ts": BANNER
+        + "import type {RoundResult, CylinderResult, MembraneResult, MomentsResult, OffcentreResult} from './plates-shells.js';\nexport type Ratio = Readonly<{num: bigint; den: bigint}>;\nexport type RatioInput = bigint | Ratio;\nexport interface NumberFunctions {\n"
+        + "\n".join(declarations)
+        + "\n}\nexport const forms: readonly [string, string, string[], string[], number[], string][];\nexport function installForms(target: Record<string, unknown>, plain: (name: string, args: readonly number[]) => Readonly<Record<string, number>>, single: (name: string, args: readonly number[]) => Readonly<Record<string, number>>): void;\n",
         "wasm/js/README.md": page,
     }
 
