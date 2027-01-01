@@ -74,7 +74,11 @@ fn c_examples_of_the_page_print_the_text_of_the_page() {
     let page = fs::read_to_string(root.join("docs/c-api.md")).unwrap();
     let functions = page.split("\n## Functions\n").nth(1).unwrap();
     let section = functions.split("\n## Number types\n").next().unwrap();
-    let pairs = examples(section);
+    let mut pairs = examples(section);
+    let number_types = page.split("\n## Number types\n").nth(1).unwrap();
+    pairs.extend(examples(
+        number_types.split("\n## Threads\n").next().unwrap(),
+    ));
     assert!(
         pairs.len() >= 20,
         "19 functions and one failed call, found {}",
@@ -129,7 +133,11 @@ fn the_page_lists_each_numeric_function_of_the_header() {
         .filter(|l| l.starts_with("int32_t rm_platesshells_"))
     {
         let name = line["int32_t ".len()..].split('(').next().unwrap();
-        if name.ends_with("_f32") || name == "rm_platesshells_error_kind" {
+        if name.ends_with("_f32")
+            || name.ends_with("_ratio")
+            || name.ends_with("_i64")
+            || name == "rm_platesshells_error_kind"
+        {
             continue;
         }
         let short = &name["rm_platesshells_".len()..];

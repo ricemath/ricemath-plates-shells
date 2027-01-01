@@ -1,0 +1,1 @@
+- Add generated C `_ratio` and `_i64` forms for fixed-size bindings, checked integer conversion, index coverage and examples. Keep index exclusions documented and record the forms reserved for other language tasks.

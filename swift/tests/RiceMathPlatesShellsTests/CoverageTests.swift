@@ -58,7 +58,10 @@ final class CoverageTests: XCTestCase {
     func testThePageHasNoPreparationLineAndNamesEveryFunction() throws {
         let page = try Data.lines("swift/README.md").joined(separator: "\n")
         XCTAssertFalse(page.contains("package: in preparation"))
+        let reasons = try Self.reasonNames()
         for name in try Self.headerNames() {
+            // The forms of this language come with its own task.
+            if reasons.contains(name) { continue }
             var base = name
             for suffix in ["_propagate", "_u", "_f32"] where base.hasSuffix(suffix) {
                 base.removeLast(suffix.count)
