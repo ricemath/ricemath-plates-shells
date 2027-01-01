@@ -44,13 +44,13 @@ def check(condition: object, message: str = "number form mismatch") -> None:
         pytest.fail(message)
 
 
-def arguments(name: str, cast: Callable) -> dict:
+def arguments(name: str, number: Callable) -> dict:
     """Use generated index literals and apply a representation to every real field."""
 
     def convert(value: object) -> object:
         if isinstance(value, tuple):
             return tuple(convert(v) for v in value)
-        return cast(value)
+        return number(value)
 
     params = next(params for n, params, _ in _native.CALLS if n == name)
     result = {}
@@ -59,7 +59,7 @@ def arguments(name: str, cast: Callable) -> dict:
             result[key] = int(value) if key != "edges" else tuple(int(v) for v in value)
         else:
             converted = convert(value)
-            result[key] = plates.Plate(*cast(tuple, converted)) if key == "plate" else converted
+            result[key] = plates.Plate(*cast("tuple", converted)) if key == "plate" else converted
     return result
 
 

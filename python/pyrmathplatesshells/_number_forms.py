@@ -4,6 +4,7 @@
 import math
 import sys
 from fractions import Fraction
+from typing import cast
 
 from ._forms_generated import FORMS
 
@@ -31,15 +32,16 @@ def plain(value: Real) -> float:
     return converted
 
 
-def convert(value: Real | tuple, mode: str) -> object:
+def convert(value: object, mode: str) -> object:
     """Preserve records and arrays while checking each scalar before C conversion."""
     if hasattr(value, "e"):
         return type(value)(*(convert(v, mode) for v in leaves(value)))
     if isinstance(value, tuple):
         return tuple(convert(v, mode) for v in value)
+    scalar = cast("Real", value)
     if mode == "ratio":
-        return Fraction(value)
-    converted = plain(value)
+        return Fraction(scalar)
+    converted = plain(scalar)
     if (
         mode == "f32"
         and math.isfinite(converted)
