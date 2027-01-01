@@ -212,32 +212,6 @@ fn deviation<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f
     scale * libm::sqrt(sum.max(0.0))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::deviation;
-
-    #[test]
-    fn zero_deviation_skips_an_overflowing_slope_product() {
-        let result = deviation(&[1.0e200, 1.0], &[0.0, 1.0], &[[1.0, 0.0], [0.0, 1.0]]);
-        assert_eq!(result, 1.0);
-    }
-
-    #[test]
-    fn negative_correlation_keeps_large_finite_deviation() {
-        let result = deviation(
-            &[1.0e200, 1.0e200],
-            &[1.0, 1.0],
-            &[[1.0, -0.5], [-0.5, 1.0]],
-        );
-        assert!((result / 1.0e200 - 1.0).abs() <= 4.0 * f64::EPSILON);
-    }
-
-    #[test]
-    fn ordinary_deviation_is_unchanged() {
-        let result = deviation(&[3.0, 4.0], &[0.1, 0.2], &[[1.0, 0.0], [0.0, 1.0]]);
-        assert!((result - libm::sqrt(0.73)).abs() <= f64::EPSILON);
-    }
-}
 fn near<const N: usize>(x: D, u: &[f64; N], r: &[[f64; N]; N]) -> bool {
     let g = core::array::from_fn(|i| x.g.get(i).copied().unwrap_or(0.0));
     let s = deviation(&g, u, r);
@@ -422,5 +396,32 @@ pub(crate) fn numerical<T: Float, const N: usize, const M: usize>(
         Err(UncertainError::Unavailable(Unavailable {
             reason: "no finite uncertainty in the output type",
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::deviation;
+
+    #[test]
+    fn zero_deviation_skips_an_overflowing_slope_product() {
+        let result = deviation(&[1.0e200, 1.0], &[0.0, 1.0], &[[1.0, 0.0], [0.0, 1.0]]);
+        assert_eq!(result, 1.0);
+    }
+
+    #[test]
+    fn negative_correlation_keeps_large_finite_deviation() {
+        let result = deviation(
+            &[1.0e200, 1.0e200],
+            &[1.0, 1.0],
+            &[[1.0, -0.5], [-0.5, 1.0]],
+        );
+        assert!((result / 1.0e200 - 1.0).abs() <= 4.0 * f64::EPSILON);
+    }
+
+    #[test]
+    fn ordinary_deviation_is_unchanged() {
+        let result = deviation(&[3.0, 4.0], &[0.1, 0.2], &[[1.0, 0.0], [0.0, 1.0]]);
+        assert!((result - libm::sqrt(0.73)).abs() <= f64::EPSILON);
     }
 }

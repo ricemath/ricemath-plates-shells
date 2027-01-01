@@ -219,3 +219,18 @@ func mustUint32(t *testing.T, s string) uint32 {
 	}
 	return uint32(v)
 }
+
+func TestDeviationOverflowCases(t *testing.T) {
+	zeroDeviation := deviation([]float64{1e200, 1}, []float64{0, 1}, [][]float64{{1, 0}, {0, 1}})
+	if zeroDeviation != 1 {
+		t.Fatalf("zero deviation overflow case: got %v want 1", zeroDeviation)
+	}
+	negativeCorrelation := deviation([]float64{1e200, 1e200}, []float64{1, 1}, [][]float64{{1, -0.5}, {-0.5, 1}})
+	if math.Abs(negativeCorrelation/1e200-1) > 4*math.Nextafter(1, 2)-4 {
+		t.Fatalf("negative correlation case: got %v want 1e200", negativeCorrelation)
+	}
+	ordinary := deviation([]float64{3, 4}, []float64{0.1, 0.2}, [][]float64{{1, 0}, {0, 1}})
+	if math.Abs(ordinary-math.Sqrt(0.73)) > math.Nextafter(1, 2)-1 {
+		t.Fatalf("ordinary case: got %v want sqrt(0.73)", ordinary)
+	}
+}
