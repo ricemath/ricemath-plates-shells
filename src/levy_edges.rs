@@ -525,6 +525,65 @@ pub fn levy_edges_uniform_u<T: Float>(
     )
 }
 
+/// First-order independent uncertainty for [`levy_edges_hydrostatic`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`levy_edges_hydrostatic`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `levy_edges_hydrostatic`; see its references.
+/// - Status: complete.
+pub fn levy_edges_hydrostatic_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edges: [LevyEdge; 2],
+    size: [Measured<T>; 2],
+    q: [Measured<T>; 2],
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = levy_edges_hydrostatic(
+        &plate.plain,
+        edges,
+        size.map(|v| v.value()),
+        q.map(|v| v.value()),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [size0, size1] = size;
+    let [q0, q1] = q;
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, size0, size1, q0, q1, at0, at1],
+        ["e", "h", "nu", "size0", "size1", "q0", "q1", "at0", "at1"],
+        nominal,
+        |&[e, h, nu, size0, size1, q0, q1, at0, at1]| {
+            levy_edges_hydrostatic(
+                &Plate::new(e, h, nu).ok()?,
+                edges,
+                [size0, size1],
+                [q0, q1],
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}
+
 /// First-order independent uncertainty for [`levy_edges_point`].
 ///
 /// # Usage

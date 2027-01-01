@@ -109,6 +109,7 @@ and have no real-valued slope across the choice.
 | `levy::levy_clamped_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
 | `levy_edges::levy_edges_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
 | `levy_edges::levy_edges_uniform_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
+| `levy_edges::levy_edges_hydrostatic_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
 | `levy_edges::levy_edges_point_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
 | `navier::navier_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |
 | `navier::navier_uniform_u` | Out: uncertainty API, not a plain function | See source signature | Numerical slope checks |

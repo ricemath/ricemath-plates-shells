@@ -568,3 +568,43 @@ fn original_cylinder_fixtures_keep_their_bounds() {
         Ok(cylinder_edge(&c.plate::<f64>()?, c.arg(3), [c.arg(4), c.arg(5)], c.arg(6))?.to_vec())
     });
 }
+
+// Given a linear load response, when only the top pressure is measured, then nominal bits equal the plain result and sigma is finite.
+#[test]
+fn levy_edges_hydrostatic_nominal_bits_and_std_dev() {
+    let p = Plate::new(12.0_f64, 1.0, 0.3).unwrap();
+    let u = Plate::new_u(exact(12.0), exact(1.0), exact(0.3)).unwrap();
+    let plain = levy_edges_hydrostatic(
+        &p,
+        [LevyEdge::Clamped, LevyEdge::Free],
+        [2.0, 3.0],
+        [0.0, 1.0],
+        [0.7, 0.2],
+        9,
+    )
+    .unwrap();
+    let with = levy_edges_hydrostatic_u(
+        &u,
+        [LevyEdge::Clamped, LevyEdge::Free],
+        [exact(2.0), exact(3.0)],
+        [exact(0.0), Measured::new(1.0, 0.01).unwrap()],
+        [exact(0.7), exact(0.2)],
+        9,
+    )
+    .unwrap();
+    let uniform_like = levy_edges_hydrostatic(
+        &p,
+        [LevyEdge::Clamped, LevyEdge::Free],
+        [2.0, 3.0],
+        [0.0, 1.01],
+        [0.7, 0.2],
+        9,
+    )
+    .unwrap();
+    for i in 0..4 {
+        assert_eq!(with[i].value.to_bits(), plain[i].to_bits());
+        // The response is linear in q_hi, so sigma = |dR/dq| * 0.01.
+        let want = (uniform_like[i] - plain[i]).abs();
+        assert!((with[i].std_dev - want).abs() <= 1e-6 * want.max(1e-300) + 1e-12 * plain[i].abs());
+    }
+}

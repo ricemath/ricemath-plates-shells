@@ -19,7 +19,7 @@ dome	conical_roof_weight	yes	native	yes	rounded	yes		2.0_f64, 0.0, 3.0	ratio: th
 levy	levy_simply_supported	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41	Independent uncertainty: levy_simply_supported_u.
 levy	levy_clamped	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [2.0, 3.0], 1.0, [1.0, 0.0], 41	Independent uncertainty: levy_clamped_u.
 levy_edges	levy_edges_uniform	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::SimplySupported, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], 41	Independent uncertainty: levy_edges_uniform_u.
-levy_edges	levy_edges_hydrostatic	yes	native	-	-	-		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Clamped, LevyEdge::Free], [2.0, 3.0], [0.0, 1.0], [1.0, 0.5], 41	uncertain: to do; ratio and integer: generator does not convert fixed-size real arrays or Plate inputs without a scalar real parameter
+levy_edges	levy_edges_hydrostatic	yes	native	yes	-	-		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Clamped, LevyEdge::Free], [2.0, 3.0], [0.0, 1.0], [1.0, 0.5], 41	ratio and integer: generator does not convert fixed-size real arrays or Plate inputs without a scalar real parameter
 levy_edges	levy_edges_point	yes	native	yes	rounded	yes		&Plate::new(12.0_f64, 1.0, 0.3).unwrap(), [LevyEdge::Free, LevyEdge::Free], [2.0, 3.0], 1.0, [1.0, 0.0], [1.0, 0.5], 41	Independent uncertainty: levy_edges_point_u.
 membrane	sphere_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	ratio: the whole result is a record, not one arithmetic expression
 membrane	cylinder_pressure	yes	native	yes	rounded	yes		4.0_f64, 2.0	ratio: the whole result is a record, not one arithmetic expression

@@ -74,6 +74,13 @@ let result = levy_edges_uniform_u(&u, [LevyEdge::Clamped, LevyEdge::Free], [exac
 assert!(result.iter().all(|v| v.std_dev.is_finite()));
 ```
 
+## levy_edges_hydrostatic_u
+
+```rust
+let result = levy_edges_hydrostatic_u(&u, [LevyEdge::Clamped, LevyEdge::Free], [exact(2.0), exact(3.0)], [exact(0.0), Measured::new(1.0, 0.01).unwrap()], [exact(1.0), exact(0.5)], 9).unwrap();
+assert!(result.iter().all(|v| v.std_dev.is_finite()));
+```
+
 ## levy_edges_point_u
 
 ```rust
