@@ -2,6 +2,8 @@
 """Number dispatch, checked conversion, and coverage of the number-form index."""
 
 import csv
+import subprocess
+import sys
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
@@ -128,7 +130,7 @@ def test_table_coverage() -> None:
 def test_nested_inputs_and_bounds() -> None:
     """Given records or arrays, bool and integer checks cover their real fields."""
     values = arguments("circular_uniform", float)
-    values["plate"] = plates.Plate(12, 1, True)
+    values["plate"] = plates.Plate(e=12, h=1, nu=True)
     with pytest.raises(TypeError, match="bool"):
         plates.circular_uniform(**values)
     values = arguments("navier_uniform", float)
@@ -141,9 +143,6 @@ def test_nested_inputs_and_bounds() -> None:
 
 def test_import_does_not_load_numpy() -> None:
     """Given an interpreter without numpy, importing the package does not load numpy."""
-    import subprocess
-    import sys
-
     result = subprocess.run(
         [
             sys.executable,

@@ -9,7 +9,7 @@ from inspect import Parameter, Signature
 from typing import Final
 
 from . import _errors, _native, _number_forms, _uncertain
-from ._forms_generated import FORMS
+from ._forms_generated import bind
 
 Edge: Final[type[IntEnum]] = IntEnum("Edge", {"SimplySupported": 0, "Clamped": 1})
 AnnularEdge: Final[type[IntEnum]] = IntEnum(
@@ -93,11 +93,7 @@ def factory(name: str, params: str, out: str) -> Callable:
     return function
 
 
-FUNCTIONS = {
-    name + suffix: factory(name + suffix, params, out)
-    for name, params, out in _native.CALLS
-    for suffix in (("", "_f32") if "f32" in FORMS[name] else ("",))
-}
+FUNCTIONS = bind(factory)
 exports = list(FUNCTIONS) + [value.__name__ for value in TYPES.values()]
 exports += ["AnnularEdge", "LevyEdge", "Edge", "LibraryNotFoundError", "NearLimitWarning"]
 exports += [name for name in vars(_errors) if name.endswith("Error")]

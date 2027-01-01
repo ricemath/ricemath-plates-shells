@@ -55,9 +55,12 @@ def generate() -> str:
         BANNER,
         '"""Available forms and index examples for the shared Python call factory."""',
         "",
+        "from collections.abc import Callable",
+        "",
         "FORMS = {",
     ]
     examples = []
+    bindings = []
     for name, _, _ in calls:
         row = rows[name]
         available = tuple(key for key in ("f32", "ratio", "integer") if row[key] != "-")
@@ -67,10 +70,29 @@ def generate() -> str:
                 message = f"{name}: no C {key} form"
                 raise ValueError(message)
         lines.append(f"    {name!r}: {available!r},")
+        for suffix in ("", "_f32") if "f32" in available else ("",):
+            params, output = next((p, o) for n, p, o in calls if n == name)
+            bindings.append(
+                f"        {name + suffix!r}: factory({name + suffix!r}, {params!r}, {output!r}),"
+            )
         examples.append(
             f"    {name!r}: ({', '.join(example(x) for x in forms.split_top(row['example']))}),"
         )
-    lines += ["}", "", "EXAMPLES = {", *examples, "}", ""]
+    lines += [
+        "}",
+        "",
+        "EXAMPLES = {",
+        *examples,
+        "}",
+        "",
+        "",
+        "def bind(factory: Callable) -> dict:",
+        '    """Build every table-backed form through the shared signature-preserving factory."""',
+        "    return {",
+        *bindings,
+        "    }",
+        "",
+    ]
     return subprocess.run(
         [
             "/usr/bin/env",
