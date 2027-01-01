@@ -57,7 +57,7 @@ test('every function has its own section and its example output is the one on th
   const parts = section.split('\n### ').slice(1);
   assert.equal(parts.length, 25, 'one section for each of the 25 functions');
   const dts = readFileSync(join(js, 'plates-shells.d.ts'), 'utf8');
-  const declared = [...new Set([...dts.matchAll(/^ {2}([a-z][A-Za-z]*)\(/gm)].map(m => m[1]).filter(n => n !== 'call' && n !== 'constructor' && !/(?:F32|Ratio|I64)$/.test(n)))];
+  const declared = [...new Set([...dts.matchAll(/^ {2}([a-z][A-Za-z]*)\(/gm)].map(m => m[1]).filter(n => n !== 'call' && n !== 'constructor'))];
   assert.deepEqual(parts.map(p => p.match(/^`(\w+)`/)?.[1]).sort(), [...declared].sort());
   const calls = [];
   const expected = [];
