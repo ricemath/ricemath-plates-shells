@@ -47,8 +47,8 @@ levy_simply_supported_f32: ada cobol excel excel-xll go matlab r
 navier_patch_f32: ada cobol excel excel-xll go matlab r
 navier_point_f32: ada cobol excel excel-xll go matlab r
 navier_uniform_f32: ada cobol excel excel-xll go matlab r
-series_sum_aitken: excel excel-xll wasm
-series_sum_st: excel excel-xll wasm
+series_sum_aitken: wasm
+series_sum_st: wasm
 sphere_pressure_f32: ada cobol excel excel-xll go matlab r
 sphere_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 sphere_pressure_propagate: excel excel-xll matlab perl
