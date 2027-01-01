@@ -130,7 +130,9 @@ class Ratio(ct.Structure):
 
 
 RatioPlate = type(
-    "RatioPlate", (ct.Structure,), {"_fields_": [(n, Ratio) for n in ("e", "h", "nu")]}
+    "RatioPlate",
+    (ct.Structure,),
+    {"_fields_": [(n, Ratio) for n in ("e", "h", "nu")]},
 )
 for _name, _params, _out in CALLS:
     if "ratio" not in FORMS[_name]:
@@ -170,7 +172,7 @@ def arguments(name: str, values: tuple) -> list:
             elif isinstance(value, tuple):
                 scalar = kind._type_
                 converted = (scalar * len(value))(
-                    *(ratio(v) if scalar is Ratio else v for v in value)
+                    *(ratio(v) if scalar is Ratio else v for v in value),
                 )
             elif kind is Ratio:
                 converted = ratio(value)

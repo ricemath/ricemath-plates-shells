@@ -28,3 +28,77 @@ def test_bool_refused(value: object) -> None:
     for name in ("sphere_pressure", "sphere_pressure_f32"):
         with pytest.raises(TypeError):
             getattr(plates, name)(value, 2.0)
+
+
+def check(condition: object, message: str = "number form mismatch") -> None:
+    """Raise a useful failure without optimization-dependent assertions."""
+    if not condition:
+        pytest.fail(message)
+
+
+def arguments(name: str, cast: object) -> dict:
+    """Use generated index literals and apply a representation to every real field."""
+    from pyrmathplatesshells import _native
+    from pyrmathplatesshells._forms_generated import EXAMPLES
+
+    def convert(value: object) -> object:
+        if isinstance(value, tuple):
+            return tuple(convert(v) for v in value)
+        return cast(value)
+
+    params = next(params for n, params, _ in _native.CALLS if n == name)
+    result = {}
+    for key, value in zip(params.split(), EXAMPLES[name], strict=True):
+        if key in ("terms", "edge", "edges"):
+            result[key] = int(value) if key != "edges" else tuple(int(v) for v in value)
+        else:
+            converted = convert(value)
+            result[key] = plates.Plate(*converted) if key == "plate" else converted
+    return result
+
+
+from pyrmathplatesshells._forms_generated import FORMS
+
+
+@pytest.mark.parametrize("name", FORMS)
+def test_index_examples(name: str) -> None:
+    """Given each index example, all its available representations match plain or f32."""
+    numpy = pytest.importorskip("numpy")
+    function = getattr(plates, name)
+    plain = function(**arguments(name, float))
+    check(function(**arguments(name, numpy.float32)) == getattr(plates, name + "_f32")(**arguments(name, float)))
+    if "ratio" in FORMS[name]:
+        check(function(**arguments(name, lambda v: Fraction(str(v)))) == plain)
+        # Scale decimals to integral values to keep the example's geometry valid.
+        integers = arguments(name, lambda v: int(v * 10))
+        floats = arguments(name, lambda v: float(int(v * 10)))
+        if "plate" in integers:
+            integers["plate"] = plates.Plate(12, 1, 0)
+            floats["plate"] = plates.Plate(12.0, 1.0, 0.0)
+        check(function(**integers) == function(**floats))
+
+
+@pytest.mark.parametrize("name", [n for n in FORMS if "ratio" in FORMS[n]])
+def test_each_rounded_form_refuses_big_integer(name: str) -> None:
+    """Given 2^53+1 in any rounded form, conversion fails before mechanics."""
+    values = arguments(name, lambda v: Fraction(str(v)))
+    key = next(k for k, v in values.items() if isinstance(v, Fraction))
+    values[key] = 2**53 + 1
+    with pytest.raises((ValueError, OverflowError)):
+        getattr(plates, name)(**values)
+
+
+def test_zero_denominator() -> None:
+    """Given a zero denominator, Python refuses the ratio before native conversion."""
+    with pytest.raises(ZeroDivisionError):
+        plates.sphere_pressure(Fraction(1, 0), 2)
+
+
+@pytest.mark.parametrize("name", FORMS)
+def test_f32_range(name: str) -> None:
+    """Given a finite value above f32 range, every f32 spelling refuses overflow."""
+    values = arguments(name, float)
+    key = next(k for k, v in values.items() if isinstance(v, float))
+    values[key] = 2.0**128
+    with pytest.raises(ValueError, match="range of f32"):
+        getattr(plates, name + "_f32")(**values)

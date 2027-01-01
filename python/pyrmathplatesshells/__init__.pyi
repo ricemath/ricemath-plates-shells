@@ -99,7 +99,12 @@ def annular_uniform(plate: Plate, edge: int, a: _Real, b: _Real, q: _Real, r: _R
 def annular_uniform(plate: Plate, edge: int, a: _M, b: _M, q: _M, r: _M) -> Uncertain5: ...
 @overload
 def annular_inner_load(
-    plate: Plate, edge: int, a: _Real, b: _Real, p: _Real, r: _Real
+    plate: Plate,
+    edge: int,
+    a: _Real,
+    b: _Real,
+    p: _Real,
+    r: _Real,
 ) -> Result5: ...
 @overload
 def annular_inner_load(plate: Plate, edge: int, a: _M, b: _M, p: _M, r: _M) -> Uncertain5: ...

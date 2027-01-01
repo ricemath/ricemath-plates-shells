@@ -21,7 +21,7 @@ def leaves(value: object) -> tuple:
 def plain(value: Real) -> float:
     """Refuse integer rounding, including a Fraction whose denominator is one."""
     converted = float(value)
-    integer = isinstance(value, int) or isinstance(value, Fraction) and value.denominator == 1
+    integer = isinstance(value, int) or (isinstance(value, Fraction) and value.denominator == 1)
     if integer and (not math.isfinite(converted) or int(converted) != value):
         message = "integer cannot be represented exactly as a float"
         raise ValueError(message)
