@@ -1,0 +1,1 @@
+- Python selects generated f32 and ratio forms from real input types, checks integer precision and ratio bounds, and documents unsupported callback and batch forms.
