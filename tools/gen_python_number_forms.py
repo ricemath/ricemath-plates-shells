@@ -2,8 +2,8 @@
 
 import ast
 import csv
+import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -69,15 +69,21 @@ def generate() -> str:
             if not re.search(rf"\brm_platesshells_{name}_{suffix}\s*\(", header):
                 message = f"{name}: no C {key} form"
                 raise ValueError(message)
-        lines.append(f"    {name!r}: {available!r},")
+        lines.append(f"    {json.dumps(name)}: {str(available).replace(chr(39), chr(34))},")
         for suffix in ("", "_f32") if "f32" in available else ("",):
             params, output = next((p, o) for n, p, o in calls if n == name)
-            bindings.append(
-                f"        {name + suffix!r}: factory({name + suffix!r}, {params!r}, {output!r},),"
-            )
-        examples.append(
-            f"    {name!r}: ({', '.join(example(x) for x in forms.split_top(row['example']))}),"
-        )
+            bindings += [
+                f"        {json.dumps(name + suffix)}: factory(",
+                f"            {json.dumps(name + suffix)},",
+                f"            {json.dumps(params)},",
+                f"            {json.dumps(output)},",
+                "        ),",
+            ]
+        examples += [
+            f"    {json.dumps(name)}: (",
+            *(f"        {example(x)}," for x in forms.split_top(row["example"])),
+            "    ),",
+        ]
     lines += [
         "}",
         "",
@@ -93,23 +99,7 @@ def generate() -> str:
         "    }",
         "",
     ]
-    return subprocess.run(
-        [
-            "/usr/bin/env",
-            "ruff",
-            "format",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--stdin-filename",
-            "python/pyrmathplatesshells/_forms_generated.py",
-            "-",
-        ],
-        input="\n".join(lines),
-        text=True,
-        capture_output=True,
-        check=True,
-        cwd=ROOT,
-    ).stdout
+    return "\n".join(lines)
 
 
 def main() -> int:
