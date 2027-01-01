@@ -81,12 +81,17 @@ def owner(name: str) -> str | None:
         found = [
             lang
             for lang, (_, _, stems) in LANGUAGES.items()
-            if any(re.search(rf"(?<![A-Za-z0-9]){re.escape(s)}(?![A-Za-z0-9])", base) for s in stems)
+            if any(_word(s, base) for s in stems)
         ]
         return found[0] if len(found) == 1 else None
     if name.startswith(CORE_FILES):
         return "core"
     return None
+
+
+def _word(stem: str, text: str) -> bool:
+    """Return whether stem stands alone (no letter or digit next to it) in text."""
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", text) is not None
 
 
 def kept(changed: list[str]) -> set[str] | None:
