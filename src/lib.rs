@@ -54,6 +54,7 @@ mod simd;
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 mod plate;
 pub mod uncertain;
 mod uncertain_math;

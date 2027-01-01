@@ -3,8 +3,11 @@ name: navier
 module: navier
 status: implemented
 row: NAVIER-SERIES
-items: [navier_uniform, navier_patch, navier_point]
+items: [navier_uniform, navier_patch, navier_point, navier_uniform_u, navier_patch_u, navier_point_u]
 signatures: |
+  pub fn navier_point_u<T: Float>(     plate: &MeasuredPlate<T>,     size: [Measured<T>; 2],     p: Measured<T>,     load: [Measured<T>; 2],     at: [Measured<T>; 2],     terms: u32, ) -> Result<[Uncertain<T>; 4], UncertainError>
+  pub fn navier_patch_u<T: Float>(     plate: &MeasuredPlate<T>,     size: [Measured<T>; 2],     q: Measured<T>,     patch: [Measured<T>; 4],     at: [Measured<T>; 2],     terms: u32, ) -> Result<[Uncertain<T>; 4], UncertainError>
+  pub fn navier_uniform_u<T: Float>(     plate: &MeasuredPlate<T>,     size: [Measured<T>; 2],     q: Measured<T>,     at: [Measured<T>; 2],     terms: u32, ) -> Result<[Uncertain<T>; 4], UncertainError>
   pub fn navier_uniform<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, at: [T; 2], terms: u32) -> Result<[T; 4], Error>
   pub fn navier_patch<T: Float>(plate: &Plate<T>, size: [T; 2], q: T, patch: [T; 4], at: [T; 2], terms: u32) -> Result<[T; 4], Error>
   pub fn navier_point<T: Float>(plate: &Plate<T>, size: [T; 2], p: T, load: [T; 2], at: [T; 2], terms: u32) -> Result<[T; 4], Error>

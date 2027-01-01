@@ -47,6 +47,7 @@
 //! `m <= terms` (point load).
 
 use crate::error::{check_finite, check_positive, check_range, finite_result, invalid};
+use crate::uncertain::{Measured, MeasuredPlate, Uncertain, UncertainError};
 use crate::{Error, Float, Plate};
 
 /// The condition at one of the two edges `y = +-b/2` of a plate with `x = 0, a` simply supported.
@@ -465,3 +466,127 @@ pub fn levy_edges_point<T: Float>(
 #[path = "generated/levy_edges.rs"]
 mod forms;
 pub use forms::*;
+
+/// First-order independent uncertainty for [`levy_edges_uniform`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`levy_edges_uniform`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `levy_edges_uniform`; see its references.
+/// - Status: complete.
+pub fn levy_edges_uniform_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edges: [LevyEdge; 2],
+    size: [Measured<T>; 2],
+    q: Measured<T>,
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = levy_edges_uniform(
+        &plate.plain,
+        edges,
+        size.map(|v| v.value()),
+        q.value(),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [size0, size1] = size;
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [plate.e, plate.h, plate.nu, size0, size1, q, at0, at1],
+        ["e", "h", "nu", "size0", "size1", "q", "at0", "at1"],
+        nominal,
+        |&[e, h, nu, size0, size1, q, at0, at1]| {
+            levy_edges_uniform(
+                &Plate::new(e, h, nu).ok()?,
+                edges,
+                [size0, size1],
+                q,
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}
+
+/// First-order independent uncertainty for [`levy_edges_point`].
+///
+/// # Usage
+/// Measured arguments follow the plain units and order; edge settings and terms are exact.
+/// Results use the plain field order. The nominal values retain the plain result bits.
+///
+/// Precision: slopes use f64 central differences with agreement checks, then round once to T.
+/// This is a local linear estimate; correlations are not represented.
+///
+/// # Errors
+/// Returns a plain input error or an unavailable error when a finite slope cannot be found.
+///
+/// # Examples
+/// See the executable examples for every form in `docs/methods/uncertainty_rest.md`.
+///
+/// # See also
+/// [`levy_edges_point`] for the nominal calculation.
+///
+/// # References
+///
+/// - Same method as `levy_edges_point`; see its references.
+/// - Status: complete.
+pub fn levy_edges_point_u<T: Float>(
+    plate: &MeasuredPlate<T>,
+    edges: [LevyEdge; 2],
+    size: [Measured<T>; 2],
+    p: Measured<T>,
+    load_at: [Measured<T>; 2],
+    at: [Measured<T>; 2],
+    terms: u32,
+) -> Result<[Uncertain<T>; 4], UncertainError> {
+    let nominal = levy_edges_point(
+        &plate.plain,
+        edges,
+        size.map(|v| v.value()),
+        p.value(),
+        load_at.map(|v| v.value()),
+        at.map(|v| v.value()),
+        terms,
+    );
+    let [size0, size1] = size;
+    let [load_at0, load_at1] = load_at;
+    let [at0, at1] = at;
+    crate::uncertain::numerical(
+        [
+            plate.e, plate.h, plate.nu, size0, size1, p, load_at0, load_at1, at0, at1,
+        ],
+        [
+            "e", "h", "nu", "size0", "size1", "p", "load_at0", "load_at1", "at0", "at1",
+        ],
+        nominal,
+        |&[e, h, nu, size0, size1, p, load_at0, load_at1, at0, at1]| {
+            levy_edges_point(
+                &Plate::new(e, h, nu).ok()?,
+                edges,
+                [size0, size1],
+                p,
+                [load_at0, load_at1],
+                [at0, at1],
+                terms,
+            )
+            .ok()
+        },
+    )
+}
