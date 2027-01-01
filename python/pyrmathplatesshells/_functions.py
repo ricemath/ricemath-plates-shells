@@ -59,20 +59,20 @@ def factory(name: str, params: str, out: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        _number_forms.reject_bool(dict(bound.arguments))
+        _number_forms.reject_bool(bound.arguments.copy())
         if any(type(v) not in PLAIN for v in bound.arguments.values()) and _uncertain.has_measured(
             bound.arguments,
         ):
             if name.endswith("_f32"):
                 message = f"{name}: an uncertain number is not accepted by the _f32 function"
                 raise TypeError(message)
-            return _uncertain.call(name, out, dict(bound.arguments))
+            return _uncertain.call(name, out, bound.arguments.copy())
         for key, count in VECTORS.items():
             if key in bound.arguments:
                 bound.arguments[key] = vector(bound.arguments[key], key, count)
         if name.removesuffix("_f32") == "levy_edges_hydrostatic":
             bound.arguments["q"] = vector(bound.arguments["q"], "q", 2)
-        selected, arguments = _number_forms.select(name, dict(bound.arguments))
+        selected, arguments = _number_forms.select(name, bound.arguments.copy())
         values = _native.arguments(selected, tuple(arguments.values()))
         result_type = _native.RESULTS[out][selected.endswith("_f32")]
         result, detail = result_type(), _native.ErrorDetail()

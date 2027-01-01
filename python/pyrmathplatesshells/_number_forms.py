@@ -14,7 +14,7 @@ Real = float | int | Fraction
 def leaves(value: object) -> tuple:
     """Collect the real fields of an already normalized argument."""
     if hasattr(value, "e"):
-        return value.e, value.h, value.nu
+        return tuple(getattr(value, field) for field in ("e", "h", "nu"))
     return tuple(value) if isinstance(value, (tuple, list)) else (value,)
 
 
@@ -31,7 +31,7 @@ def plain(value: Real) -> float:
     return converted
 
 
-def convert(value: object, mode: str) -> object:
+def convert(value: Real | tuple, mode: str) -> object:
     """Preserve records and arrays while checking each scalar before C conversion."""
     if hasattr(value, "e"):
         return type(value)(*(convert(v, mode) for v in leaves(value)))

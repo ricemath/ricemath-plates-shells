@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import pyrmathplatesshells as plates
 import pytest
@@ -58,7 +59,7 @@ def arguments(name: str, cast: Callable) -> dict:
             result[key] = int(value) if key != "edges" else tuple(int(v) for v in value)
         else:
             converted = convert(value)
-            result[key] = plates.Plate(*converted) if key == "plate" else converted
+            result[key] = plates.Plate(*cast(tuple, converted)) if key == "plate" else converted
     return result
 
 
