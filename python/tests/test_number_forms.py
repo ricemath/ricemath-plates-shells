@@ -74,13 +74,8 @@ def test_index_examples(name: str) -> None:
     )
     if "ratio" in FORMS[name]:
         check(function(**arguments(name, lambda v: Fraction(str(v)))) == plain)
-        # Scale decimals to integral values to keep the example's geometry valid.
-        integers = arguments(name, lambda v: int(v * 10))
-        floats = arguments(name, lambda v: float(int(v * 10)))
-        if "plate" in integers:
-            integers["plate"] = plates.Plate(12, 1, 0)
-            floats["plate"] = plates.Plate(12.0, 1.0, 0.0)
-        check(function(**integers) == function(**floats))
+        integers = arguments(name, lambda v: int(v) if v.is_integer() else Fraction(str(v)))
+        check(function(**integers) == plain)
 
 
 @pytest.mark.parametrize("name", [n for n in FORMS if "ratio" in FORMS[n]])

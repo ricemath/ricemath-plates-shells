@@ -14,12 +14,12 @@ from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 _F = float
 
-class Float32(Protocol):
+class _Float32(Protocol):
     @property
     def itemsize(self) -> int: ...
     def __float__(self) -> float: ...
 
-_Real: TypeAlias = float | int | Fraction | Float32
+_Real: TypeAlias = float | int | Fraction | _Float32
 
 class Measured(Protocol):
     @property
